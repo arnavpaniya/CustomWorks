@@ -56,6 +56,9 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
   };
 
   const generateQuoteText = () => {
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://customworks.in';
+    const productImage = product?.images?.[0] ? `${origin}${product.images[0]}` : '';
+
     const optionsStr = Object.entries(design.options)
       .map(([key, val]) => {
         if (key === "bannerDimensions") return `- Dimensions: ${val.width}ft x ${val.height}ft`;
@@ -66,11 +69,11 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
       .join("\n");
 
     const specs = [
-
       optionsStr,
       uploadedFile ? `- Artwork provided: Yes (${uploadedFile.name})` : "- Artwork provided: No",
       needDesignHelp ? "- Requires design assistance: Yes" : "",
       designSpecs ? `- Design Specs: ${designSpecs}` : "",
+      productImage ? `*Product Image:* ${productImage}` : "",
     ].filter(Boolean).join("\n");
 
     const message = `Hello CustomWorks,\n\nI would like to request a quote for:\n\n*Product:* ${productName}\n*Quantity:* ${quantity} units\n\n*Specifications:*\n${specs}\n\nPlease let me know the next steps!`;
