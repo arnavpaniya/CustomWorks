@@ -33,9 +33,9 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
 
   let order: any = null;
   let error: string | null = null;
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
 
   try {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
     const res = await fetch(`${apiUrl}/orders/public/${id}`, { cache: "no-store" });
     if (res.ok) {
       order = await res.json();
