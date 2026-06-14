@@ -224,7 +224,7 @@ export default function CheckoutPage() {
                             </div>
                           </div>
                           <p className="text-sm font-black text-[#0A0A0A] mt-3 text-right">
-                            {method.cost === 0 ? "FREE" : `₹${method.cost.toLocaleString("en-IN")}`}
+                            {method.cost === 0 ? "FREE" : formatPrice(method.cost)}
                           </p>
                         </label>
                       ))}

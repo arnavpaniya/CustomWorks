@@ -11,6 +11,7 @@ import { auth } from "@/lib/firebase";
 import { useAuth } from "@/lib/useAuth";
 import { getUserProfile, saveUserProfile, UserProfile } from "@/lib/profile-service";
 import { toast } from "sonner";
+import { formatPrice } from "@/lib/utils";
 
 interface MockOrder {
   id: string;
@@ -447,7 +448,7 @@ export default function AccountDashboard() {
                       </div>
                       <div className="flex items-center gap-3">
                         <Badge variant={status.variant}>{status.label}</Badge>
-                        <p className="text-sm font-bold">₹{orderTotal.toLocaleString("en-IN")}</p>
+                        <p className="text-sm font-bold">{formatPrice(orderTotal)}</p>
                         <ChevronRight size={14} className="text-[#9A9A9A]" />
                       </div>
                     </Link>
