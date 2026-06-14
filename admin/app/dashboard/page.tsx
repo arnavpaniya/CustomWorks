@@ -29,6 +29,7 @@ import {
   Filter,
   ArrowUpRight,
   Lock,
+  Upload,
 } from "lucide-react";
 import { Chart, registerables } from "chart.js";
 import { toast, Toaster } from "sonner";
@@ -494,12 +495,53 @@ export default function AdminDashboard() {
       });
 
       if (!response.ok) throw new Error("Bill generation failed");
-      toast.success("Bill generated via Swipe and saved!");
+      toast.success("Bill generated and saved!");
       fetchData();
     } catch (err) {
       console.error(err);
       toast.error("Invoice compilation failure.");
     }
+  };
+
+  // Upload Custom PDF/HTML Invoice
+  const handleUploadInvoice = async (orderId: string, file: File) => {
+    if (!adminToken) return;
+    const formData = new FormData();
+    formData.append("invoice", file);
+
+    try {
+      const response = await fetch(`${API_URL}/invoices/upload/${orderId}`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Invoice upload failed");
+      }
+
+      toast.success("Invoice uploaded successfully!");
+      fetchData();
+    } catch (err: any) {
+      console.error(err);
+      toast.error(err.message || "Invoice upload failure.");
+    }
+  };
+
+  const triggerUploadInvoice = (orderId: string) => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".pdf,.html";
+    input.onchange = (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (file) {
+        handleUploadInvoice(orderId, file);
+      }
+    };
+    input.click();
   };
 
   // CRM Note Submission handler
@@ -1542,6 +1584,13 @@ export default function AdminDashboard() {
                                     <span>Download Bill</span>
                                   </a>
                                 )}
+                                <button
+                                  onClick={() => triggerUploadInvoice(o.id)}
+                                  className="glow-button-secondary text-[10px] font-bold uppercase tracking-wider py-1.5 px-3 rounded-lg inline-flex items-center gap-1.5 cursor-pointer font-mono mr-2"
+                                >
+                                  <Upload className="w-3 h-3 text-emerald-400" />
+                                  <span>Upload Invoice</span>
+                                </button>
                                 <button
                                   onClick={() => handleCompileInvoice(o.id)}
                                   className="glow-button text-[10px] font-bold uppercase tracking-wider py-1.5 px-3 rounded-lg inline-flex items-center gap-1.5 cursor-pointer font-mono"

@@ -1,10 +1,39 @@
 const router = require('express').Router();
 const authMiddleware = require('../middleware/auth');
 const store = require('../store');
+const invoiceService = require('../services/invoiceService');
+const multer = require('multer');
+const fs = require('fs');
+const path = require('path');
 
-const swipeService = require('../services/swipeService');
+// Configure multer for custom invoice uploads
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    const dir = path.join(__dirname, '../uploads/invoices');
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+    cb(null, dir);
+  },
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname);
+    cb(null, `${req.params.orderId}${ext}`);
+  }
+});
 
-// POST /api/invoices/:orderId
+const upload = multer({
+  storage,
+  fileFilter: (req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (ext === '.pdf' || ext === '.html') {
+      cb(null, true);
+    } else {
+      cb(new Error('Only PDF and HTML invoices are allowed'));
+    }
+  }
+});
+
+// POST /api/invoices/:orderId (Compile/Auto-generate local invoice)
 router.post('/:orderId', authMiddleware, async (req, res) => {
   try {
     const { orderId } = req.params;
@@ -13,19 +42,19 @@ router.post('/:orderId', authMiddleware, async (req, res) => {
     const order = await store.getOrderById(orderId);
     if (!order) return res.status(404).json({ error: 'Order not found' });
 
-    // Generate Swipe invoice
-    const swipeResult = await swipeService.createInvoice(order);
+    // Generate Custom Local invoice
+    const invoiceResult = await invoiceService.createInvoice(order);
     
-    if (swipeResult) {
-      // Update DB with swipe info
-      const updatedOrder = await store.updateSwipeInvoice(orderId, swipeResult.invoiceId, swipeResult.invoiceUrl);
-      // Also update regular invoiceUrl to point to swipe for backward compatibility
-      await store.updateOrderInvoiceUrl(orderId, swipeResult.invoiceUrl);
+    if (invoiceResult) {
+      // Update DB with local info
+      const updatedOrder = await store.updateSwipeInvoice(orderId, invoiceResult.invoiceId, invoiceResult.invoiceUrl);
+      // Also update regular invoiceUrl to point to local invoice
+      await store.updateOrderInvoiceUrl(orderId, invoiceResult.invoiceUrl);
       
-      res.json({ orderId, invoiceUrl: swipeResult.invoiceUrl, swipeInvoiceId: swipeResult.invoiceId, order: updatedOrder });
+      res.json({ orderId, invoiceUrl: invoiceResult.invoiceUrl, swipeInvoiceId: invoiceResult.invoiceId, order: updatedOrder });
     } else {
       // Fallback
-      const path = `/uploads/invoices/${orderId}.pdf`;
+      const path = `/uploads/invoices/${orderId}.html`;
       const updatedOrder = await store.updateOrderInvoiceUrl(orderId, path);
       res.json({ orderId, invoiceUrl: path, order: updatedOrder });
     }
@@ -35,14 +64,38 @@ router.post('/:orderId', authMiddleware, async (req, res) => {
   }
 });
 
-// GET /api/invoices/:orderId
-router.get('/:orderId', authMiddleware, async (req, res) => {
+// POST /api/invoices/upload/:orderId (Upload manual invoice)
+router.post('/upload/:orderId', authMiddleware, upload.single('invoice'), async (req, res) => {
+  try {
+    const { orderId } = req.params;
+    if (!req.file) {
+      return res.status(400).json({ error: 'No invoice file uploaded' });
+    }
+
+    const order = await store.getOrderById(orderId);
+    if (!order) return res.status(404).json({ error: 'Order not found' });
+
+    const invoiceUrl = `/uploads/invoices/${req.file.filename}`;
+    
+    // Update DB with info
+    const updatedOrder = await store.updateSwipeInvoice(orderId, `UPLOADED-${orderId}`, invoiceUrl);
+    await store.updateOrderInvoiceUrl(orderId, invoiceUrl);
+    
+    res.json({ orderId, invoiceUrl, order: updatedOrder });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: err.message || 'Internal Server Error' });
+  }
+});
+
+// GET /api/invoices/:orderId (Public download/view redirect)
+router.get('/:orderId', async (req, res) => {
   try {
     const order = await store.getOrderById(req.params.orderId);
     if (!order || !order.invoiceUrl) {
       return res.status(404).send('Invoice not found for this order.');
     }
-    // Redirect to the actual invoice URL (Swipe PDF or placeholder path)
+    // Redirect to the actual invoice URL
     res.redirect(order.invoiceUrl);
   } catch (err) {
     console.error(err);

@@ -111,7 +111,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
         </div>
         <div className="flex items-center gap-3">
           {order.swipeInvoiceUrl || order.invoiceUrl ? (
-            <Link href={order.swipeInvoiceUrl || order.invoiceUrl} target="_blank">
+            <Link href={`${apiUrl}/invoices/${order.id}`} target="_blank">
               <Button variant="outline" size="sm" className="gap-1.5 bg-white">
                 <Download size={14} /> Invoice
               </Button>
@@ -126,6 +126,17 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           </Link>
         </div>
       </div>
+
+      {/* Invoice pending team confirmation alert */}
+      {!(order.swipeInvoiceUrl || order.invoiceUrl) && (
+        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex gap-3 text-sm text-amber-800 mb-6">
+          <Clock className="shrink-0 text-amber-500 mt-0.5" size={18} />
+          <div>
+            <p className="font-semibold">Order Awaiting Verification</p>
+            <p className="text-xs text-amber-700 mt-0.5">Your order will be verified and confirmed by our team shortly. The official invoice will be available for download once confirmed.</p>
+          </div>
+        </div>
+      )}
 
       {/* Status tracker */}
       {currentStatusIndex !== -1 && (

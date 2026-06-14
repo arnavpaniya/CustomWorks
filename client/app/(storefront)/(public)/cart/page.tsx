@@ -10,18 +10,17 @@ import { formatPrice } from "@/lib/utils";
 import { useState } from "react";
 
 export default function CartPage() {
-  const { items, removeItem, updateQuantity, subtotal, total, couponCode, couponDiscount, applyCoupon, removeCoupon } = useCartStore();
+  const { items, removeItem, updateQuantity, subtotal, total, couponCode, couponDiscount, applyCoupon, removeCoupon, getShippingCharge } = useCartStore();
   const [couponInput, setCouponInput] = useState("");
   const [couponError, setCouponError] = useState("");
 
   const sub = subtotal();
-  // Compute GST only on non-exempt items
-  const taxableSubtotal = items
+  // Compute GST dynamically based on item-specific gstRate
+  const gst = items
     .filter((i) => !i.gstExempt)
-    .reduce((sum, i) => sum + i.price * i.quantity, 0);
-  const gst = taxableSubtotal * 0.18;
+    .reduce((sum, i) => sum + (i.price * i.quantity) * ((i.gstRate || 18) / 100), 0);
   const allFreeShipping = items.length > 0 && items.every((i) => i.freeShipping);
-  const shipping = allFreeShipping ? 0 : (sub >= 1000 ? 0 : 50);
+  const shipping = allFreeShipping ? 0 : getShippingCharge();
   const finalTotal = total();
 
   const handleCoupon = () => {

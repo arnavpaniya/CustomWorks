@@ -122,7 +122,7 @@ export function calculatePricing(
   }
 
   // 4. Banners Calculation
-  if (product.customizerType === "banners") {
+  if (product.customizerType === "banners" || product.customizerType === "area-tiers") {
     const tiersToUse = product.priceTiers || [];
     if (tiersToUse.length === 0 && product.id !== "starflex-steel-frame") {
       return result;

@@ -20,6 +20,7 @@ export interface ProductCatalogItem {
   isQuoteOnly?: boolean;
   gstExempt?: boolean;
   freeShipping?: boolean;
+  gstRate?: number;
   
   // Custom metadata for our pricing engine & UI options
   customizerType: "apparel" | "business-cards" | "envelopes" | "banners" | "lanyards" | "standard-tiers" | "area-tiers" | "email-quote-only" | "upload-only";
@@ -36,6 +37,7 @@ export interface ProductCatalogItem {
 export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   {
     id: "visiting-card-300gsm",
+    gstRate: 12,
     slug: "visiting-card-300gsm",
     name: "Premium Visiting Cards",
     category: "Business Cards",
@@ -106,6 +108,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "textured-visiting-cards",
+    gstRate: 12,
     slug: "textured-visiting-cards",
     name: "Textured Visiting Cards",
     category: "Business Cards",
@@ -160,6 +163,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "metallic-visiting-cards",
+    gstRate: 12,
     slug: "metallic-visiting-cards",
     name: "Metallic Finishing Visiting Card",
     category: "Business Cards",
@@ -211,6 +215,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "square-cut-visiting-card",
+    gstRate: 12,
     slug: "square-cut-visiting-card",
     name: "Square Cut Visiting Card",
     category: "Business Cards",
@@ -267,6 +272,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "mini-business-card",
+    gstRate: 12,
     slug: "mini-business-card",
     name: "Mini Business Card",
     category: "Business Cards",
@@ -324,6 +330,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "envelopes-dl",
+    gstRate: 12,
     slug: "envelopes-dl",
     name: "DL Printed Envelopes",
     category: "Corporate Identity",
@@ -354,6 +361,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "envelopes-c5",
+    gstRate: 12,
     slug: "envelopes-c5",
     name: "C5 Printed Envelopes",
     category: "Corporate Identity",
@@ -389,6 +397,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "envelopes-c4",
+    gstRate: 12,
     slug: "envelopes-c4",
     name: "C4 Printed Envelopes",
     category: "Corporate Identity",
@@ -419,6 +428,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "flyers-a5-90gsm",
+    gstRate: 5,
     slug: "flyers-a5-90gsm",
     name: "Bulk Double-Sided Flyers A5 (90 GSM)",
     category: "Marketing & Promotions",
@@ -438,6 +448,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "flyers-a5-130gsm",
+    gstRate: 5,
     slug: "flyers-a5-130gsm",
     name: "Bulk Double-Sided Flyers A5 (130 GSM)",
     category: "Marketing & Promotions",
@@ -452,6 +463,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "flyers-a4-90gsm",
+    gstRate: 5,
     slug: "flyers-a4-90gsm",
     name: "Bulk Double-Sided Flyers A4 (90 GSM)",
     category: "Marketing & Promotions",
@@ -466,6 +478,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "flyers-a4-130gsm",
+    gstRate: 5,
     slug: "flyers-a4-130gsm",
     name: "Bulk Double-Sided Flyers A4 (130 GSM)",
     category: "Marketing & Promotions",
@@ -480,6 +493,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "brochures-premium-multipage",
+    gstRate: 5,
     slug: "brochures-premium-multipage",
     name: "Premium Multi-Page Brochures / Catalogs",
     category: "Marketing & Promotions",
@@ -494,6 +508,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "custom-letterheads",
+    gstRate: 12,
     slug: "custom-letterheads",
     name: "Custom Letterheads",
     category: "Corporate Identity",
@@ -530,6 +545,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "flex-banners",
+    gstRate: 18,
     slug: "flex-banners",
     name: "Normal Flex Banners (Frontlit)",
     category: "Marketing & Promotions",
@@ -550,6 +566,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "starflex-banners",
+    gstRate: 18,
     slug: "starflex-banners",
     name: "Premium Starflex Banners",
     category: "Marketing & Promotions",
@@ -570,6 +587,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "starflex-wood-frame",
+    gstRate: 18,
     slug: "starflex-wood-frame",
     name: "Starflex Banners (Wooden Frame)",
     category: "Marketing & Promotions",
@@ -589,6 +607,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "starflex-steel-frame",
+    gstRate: 18,
     slug: "starflex-steel-frame",
     name: "Starflex Banners (Steel Frame)",
     category: "Marketing & Promotions",
@@ -605,6 +624,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "lanyards-20mm",
+    gstRate: 18,
     slug: "lanyards-20mm",
     name: "20mm Polyester Lanyards",
     category: "Corporate Identity",
@@ -642,6 +662,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "keychain-lanyards",
+    gstRate: 18,
     slug: "keychain-lanyards",
     name: "Printed Keychain Lanyards",
     category: "Corporate Identity",
@@ -665,6 +686,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "id-card-xxl",
+    gstRate: 18,
     slug: "id-card-xxl",
     name: "XXL PVC ID Cards",
     category: "Corporate Identity",
@@ -686,6 +708,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "id-card-standard-pvc",
+    gstRate: 18,
     slug: "id-card-standard-pvc",
     name: "Standard PVC ID Card (With Cover)",
     category: "Corporate Identity",
@@ -707,6 +730,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "id-card-paper",
+    gstRate: 12,
     slug: "id-card-paper",
     name: "Paper ID Card (With Cover)",
     category: "Corporate Identity",
@@ -728,6 +752,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "table-calendar-rectangle",
+    gstRate: 12,
     slug: "table-calendar-rectangle",
     name: "Table Calendar (Rectangle)",
     category: "Corporate Gifting",
@@ -751,6 +776,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "table-calendar-square",
+    gstRate: 12,
     slug: "table-calendar-square",
     name: "Table Calendar (Square)",
     category: "Corporate Gifting",
@@ -830,6 +856,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "brochures-bifold",
+    gstRate: 5,
     slug: "brochures-bifold",
     name: "Bifold Brochures",
     category: "Marketing & Promotions",
@@ -869,6 +896,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "brochures-trifold",
+    gstRate: 5,
     slug: "brochures-trifold",
     name: "Trifold Brochures",
     category: "Marketing & Promotions",
@@ -895,6 +923,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "brochures-zfold",
+    gstRate: 5,
     slug: "brochures-zfold",
     name: "Z-Fold Brochures",
     category: "Marketing & Promotions",
@@ -922,6 +951,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "diaries-a5",
+    gstRate: 12,
     slug: "diaries-a5",
     name: "Custom Corporate Diaries (A5)",
     category: "Corporate Gifting",
@@ -956,6 +986,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "diaries-a4",
+    gstRate: 12,
     slug: "diaries-a4",
     name: "Custom Corporate Diaries (A4)",
     category: "Corporate Gifting",
@@ -989,6 +1020,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "bookmarks",
+    gstRate: 12,
     slug: "bookmarks",
     name: "Custom Printed Bookmarks",
     category: "Marketing & Promotions",
@@ -1012,6 +1044,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "table-tent-cards",
+    gstRate: 12,
     slug: "table-tent-cards",
     name: "Table Top Tent Cards",
     category: "Marketing & Promotions",
@@ -1039,6 +1072,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "custom-stickers",
+    gstRate: 12,
     slug: "custom-stickers",
     name: "Custom Stickers",
     category: "Stickers & Tags",
@@ -1075,6 +1109,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "hang-tags",
+    gstRate: 12,
     slug: "hang-tags",
     name: "Hang Tags / Clothing Tags",
     category: "Stickers & Tags",
@@ -1103,6 +1138,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "custom-mugs",
+    gstRate: 18,
     slug: "custom-mugs",
     name: "Custom Ceramic Mugs",
     category: "Corporate Gifting",
@@ -1126,6 +1162,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "standees",
+    gstRate: 18,
     slug: "standees",
     name: "Promotional Standees",
     category: "Marketing & Promotions",
@@ -1153,6 +1190,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "custom-badges",
+    gstRate: 18,
     slug: "custom-badges",
     name: "Custom Printed Badges",
     category: "Marketing & Promotions",
@@ -1175,6 +1213,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "ceiling-danglers",
+    gstRate: 12,
     slug: "ceiling-danglers",
     name: "Ceiling Danglers",
     category: "Marketing & Promotions",
@@ -1198,6 +1237,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "invoice-books",
+    gstRate: 12,
     slug: "invoice-books",
     name: "Invoice Books (A4, 50 Sets)",
     category: "Office & Speciality Printing",
@@ -1221,6 +1261,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "receipt-books",
+    gstRate: 12,
     slug: "receipt-books",
     name: "Receipt Books (Duplicate)",
     category: "Office & Speciality Printing",
@@ -1244,6 +1285,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "register-books",
+    gstRate: 12,
     slug: "register-books",
     name: "Register Books (A4 Hardbound, 100 Pages)",
     category: "Office & Speciality Printing",
@@ -1280,6 +1322,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "office-labels",
+    gstRate: 12,
     slug: "office-labels",
     name: "Custom Office Labels",
     category: "Office & Speciality Printing",
@@ -1303,6 +1346,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "certificates",
+    gstRate: 12,
     slug: "certificates",
     name: "Certificates (A4, 300 GSM)",
     category: "Office & Speciality Printing",
@@ -1323,24 +1367,6 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       { min: 250, max: 299, price: 15.00 },
       { min: 300, max: 499, price: 14.00 },
       { min: 500, max: 999999, price: 12.00 }
-    ]
-  },
-  {
-    id: "dummy-test-product",
-    slug: "dummy-test-product",
-    name: "Test Product (₹1)",
-    category: "Test",
-    basePrice: 1.00,
-    description: "A ₹1 dummy product designed for testing secure payment flow integrations.",
-    moq: 1,
-    images: ["/images/placeholder-product.jpg"],
-    rating: 5.0,
-    reviewCount: 1,
-    gstExempt: true,
-    freeShipping: true,
-    customizerType: "upload-only",
-    priceTiers: [
-      { min: 1, max: 999999, price: 1.00 }
     ]
   },
 ];

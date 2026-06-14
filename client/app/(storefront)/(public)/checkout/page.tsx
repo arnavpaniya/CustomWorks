@@ -55,11 +55,10 @@ export default function CheckoutPage() {
   }, [user]);
 
   const sub = subtotal();
-  // Compute GST only on non-exempt items
-  const taxableSubtotal = items
+  // Compute GST dynamically based on item-specific gstRate
+  const gst = items
     .filter((i) => !i.gstExempt)
-    .reduce((sum, i) => sum + i.price * i.quantity, 0);
-  const gst = taxableSubtotal * 0.18;
+    .reduce((sum, i) => sum + (i.price * i.quantity) * ((i.gstRate || 18) / 100), 0);
   const allFreeShipping = items.length > 0 && items.every((i) => i.freeShipping);
   const shipping = allFreeShipping ? 0 : getShippingCharge();
   const finalTotal = total();

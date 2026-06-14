@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { PRODUCTS_CATALOG } from "@/lib/products-catalog";
 
 export interface CartItem {
   id: string;
@@ -15,6 +16,7 @@ export interface CartItem {
   gstExempt?: boolean;
   freeShipping?: boolean;
   moq?: number;
+  gstRate?: number;
 }
 
 interface CartState {
@@ -48,7 +50,9 @@ export const useCartStore = create<CartState>()(
 
       addItem: (item) => {
         const id = `${item.productId}-${item.variantId ?? "default"}-${Date.now()}`;
-        set((s) => ({ items: [...s.items, { ...item, id }] }));
+        const catalogItem = PRODUCTS_CATALOG.find(p => p.id === item.productId);
+        const gstRate = item.gstRate ?? catalogItem?.gstRate ?? 18;
+        set((s) => ({ items: [...s.items, { ...item, id, gstRate }] }));
       },
 
       removeItem: (id) =>
@@ -98,11 +102,10 @@ export const useCartStore = create<CartState>()(
       total: () => {
         const s = get();
         const sub = s.subtotal();
-        // Compute GST only on items that are NOT gst-exempt
-        const taxableSubtotal = s.items
+        // Compute GST dynamically based on item-specific gstRate
+        const gst = s.items
           .filter((i) => !i.gstExempt)
-          .reduce((sum, i) => sum + i.price * i.quantity, 0);
-        const gst = taxableSubtotal * 0.18;
+          .reduce((sum, i) => sum + (i.price * i.quantity) * ((i.gstRate || 18) / 100), 0);
         // If ALL items are free-shipping, force shipping to 0
         const allFreeShipping = s.items.length > 0 && s.items.every((i) => i.freeShipping);
         const shipping = allFreeShipping ? 0 : s.getShippingCharge();
