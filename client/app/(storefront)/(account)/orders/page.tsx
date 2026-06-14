@@ -19,34 +19,25 @@ import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/utils";
 import { useAuth } from "@/lib/useAuth";
 
-interface MockOrder {
-  id: string;
-  date: string;
-  total: number;
-  status: string;
-  items: number;
-  products: string;
-}
-
-const MOCK_ORDERS: MockOrder[] = [];
-
 const statusConfig: Record<string, { label: string; variant: "default" | "success" | "warning" | "error" | "muted" }> = {
-  DESIGNING: { label: "Designing", variant: "muted" },
-  PROCESSING: { label: "Processing", variant: "warning" },
-  READY_TO_SHIP: { label: "Ready to Ship", variant: "warning" },
-  DISPATCHED: { label: "Dispatched", variant: "success" },
-  DELIVERED: { label: "Delivered", variant: "success" },
-  CANCELLED: { label: "Cancelled", variant: "error" },
+  pending_payment: { label: "Pending Payment", variant: "warning" },
+  designing: { label: "Designing", variant: "muted" },
+  processing: { label: "Processing", variant: "warning" },
+  ready_to_ship: { label: "Ready to Ship", variant: "warning" },
+  dispatched: { label: "Dispatched", variant: "success" },
+  delivered: { label: "Delivered", variant: "success" },
+  cancelled: { label: "Cancelled", variant: "error" },
 };
 
 const STATUS_OPTIONS = [
   { value: "all", label: "All Statuses" },
-  { value: "DESIGNING", label: "Designing" },
-  { value: "PROCESSING", label: "Processing" },
-  { value: "READY_TO_SHIP", label: "Ready to Ship" },
-  { value: "DISPATCHED", label: "Dispatched" },
-  { value: "DELIVERED", label: "Delivered" },
-  { value: "CANCELLED", label: "Cancelled" },
+  { value: "pending_payment", label: "Pending Payment" },
+  { value: "designing", label: "Designing" },
+  { value: "processing", label: "Processing" },
+  { value: "ready_to_ship", label: "Ready to Ship" },
+  { value: "dispatched", label: "Dispatched" },
+  { value: "delivered", label: "Delivered" },
+  { value: "cancelled", label: "Cancelled" },
 ];
 
 export default function OrdersPage() {
@@ -55,6 +46,32 @@ export default function OrdersPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
+  const [orders, setOrders] = useState<any[]>([]);
+  const [loadingOrders, setLoadingOrders] = useState(true);
+
+  // Load orders
+  useEffect(() => {
+    async function loadOrders() {
+      if (!user || !user.email) return;
+      setLoadingOrders(true);
+      try {
+        const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+        const res = await fetch(`${apiUrl}/orders/customer/${user.email}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.orders) {
+            setOrders(data.orders);
+          }
+        }
+      } catch (err) {
+        console.error("Failed to load customer orders:", err);
+      } finally {
+        setLoadingOrders(false);
+      }
+    }
+    loadOrders();
+  }, [user]);
+
   useEffect(() => {
     if (!loading && !user) {
       router.replace("/login");
@@ -62,16 +79,17 @@ export default function OrdersPage() {
   }, [user, loading, router]);
 
   const filtered = useMemo(() => {
-    return MOCK_ORDERS.filter((o) => {
+    return orders.filter((o) => {
+      const productsList = o.items?.map((item: any) => item.productName || item.name || "").join(", ") || "";
       const matchesSearch =
         o.id.toLowerCase().includes(search.toLowerCase()) ||
-        o.products.toLowerCase().includes(search.toLowerCase());
+        productsList.toLowerCase().includes(search.toLowerCase());
       const matchesStatus = statusFilter === "all" || o.status === statusFilter;
       return matchesSearch && matchesStatus;
     });
-  }, [search, statusFilter]);
+  }, [orders, search, statusFilter]);
 
-  if (loading) {
+  if (loading || loadingOrders) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
         <Loader2 size={28} className="animate-spin text-brand-muted" />
@@ -88,7 +106,7 @@ export default function OrdersPage() {
         <div>
           <h1 className="text-3xl font-black text-brand-black">My Orders</h1>
           <p className="text-sm text-brand-muted mt-1">
-            {MOCK_ORDERS.length} orders placed
+            {orders.length} {orders.length === 1 ? "order" : "orders"} placed
           </p>
         </div>
         <Link href="/products">

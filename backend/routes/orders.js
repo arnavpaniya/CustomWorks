@@ -70,6 +70,31 @@ router.post('/checkout', async (req, res) => {
   }
 });
 
+// GET /api/orders/customer/:email
+router.get('/customer/:email', async (req, res) => {
+  try {
+    const email = req.params.email;
+    if (!email) return res.status(400).json({ error: 'Email is required' });
+    const orders = await store.getOrdersByCustomerEmail(email);
+    res.json({ orders });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+// GET /api/orders/public/:id
+router.get('/public/:id', async (req, res) => {
+  try {
+    const order = await store.getOrderById(req.params.id);
+    if (!order) return res.status(404).json({ error: 'Order not found' });
+    res.json(order);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
 // GET /api/orders/:id
 router.get('/:id', authMiddleware, async (req, res) => {
   try {

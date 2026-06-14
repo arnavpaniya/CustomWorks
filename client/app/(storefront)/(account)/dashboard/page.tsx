@@ -20,15 +20,14 @@ interface MockOrder {
   items: number;
 }
 
-const MOCK_ORDERS: MockOrder[] = [];
-
 const statusConfig = {
-  DESIGNING:    { label: "Designing",      variant: "muted"    as const },
-  PROCESSING:   { label: "Processing",     variant: "warning"  as const },
-  READY_TO_SHIP:{ label: "Ready to Ship",  variant: "warning"  as const },
-  DISPATCHED:   { label: "Dispatched",     variant: "success"  as const },
-  DELIVERED:    { label: "Delivered",      variant: "success"  as const },
-  CANCELLED:    { label: "Cancelled",      variant: "error"    as const },
+  pending_payment: { label: "Pending Payment", variant: "warning" as const },
+  designing:       { label: "Designing",       variant: "muted"   as const },
+  processing:      { label: "Processing",      variant: "warning" as const },
+  ready_to_ship:   { label: "Ready to Ship",   variant: "warning" as const },
+  dispatched:      { label: "Dispatched",      variant: "success" as const },
+  delivered:       { label: "Delivered",       variant: "success" as const },
+  cancelled:       { label: "Cancelled",       variant: "error"   as const },
 };
 
 export default function AccountDashboard() {
@@ -45,6 +44,33 @@ export default function AccountDashboard() {
   const [saving, setSaving] = useState(false);
   const [fetchingProfile, setFetchingProfile] = useState(true);
 
+  // Orders States
+  const [orders, setOrders] = useState<any[]>([]);
+  const [loadingOrders, setLoadingOrders] = useState(true);
+
+  // Load orders
+  useEffect(() => {
+    async function loadOrders() {
+      if (!user || !user.email) return;
+      setLoadingOrders(true);
+      try {
+        const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+        const res = await fetch(`${apiUrl}/orders/customer/${user.email}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.orders) {
+            setOrders(data.orders);
+          }
+        }
+      } catch (err) {
+        console.error("Failed to load customer orders:", err);
+      } finally {
+        setLoadingOrders(false);
+      }
+    }
+    loadOrders();
+  }, [user]);
+
   useEffect(() => {
     if (!loading && !user) {
       router.replace("/login");
@@ -53,31 +79,32 @@ export default function AccountDashboard() {
 
   // Load profile details
   useEffect(() => {
-    if (user) {
+    async function loadProfile() {
+      if (!user) return;
       setFetchingProfile(true);
-      getUserProfile(user.uid)
-        .then((data) => {
-          if (data) {
-            setProfile(data);
-            setEditForm(data);
-          } else {
-            // Setup defaults from auth if no profile exists
-            const defaults = {
-              name: user.displayName || "",
-              phone: user.phoneNumber || "",
-              line1: "", line2: "", city: "", state: "", pincode: "", companyName: "", gstin: ""
-            };
-            setProfile(defaults);
-            setEditForm(defaults);
-          }
-        })
-        .catch((err) => {
-          console.error("Failed to load user profile:", err);
-        })
-        .finally(() => {
-          setFetchingProfile(false);
-        });
+      try {
+        const data = await getUserProfile(user.uid);
+        if (data) {
+          setProfile(data);
+          setEditForm(data);
+        } else {
+          // Setup defaults from auth if no profile exists
+          const defaults = {
+            name: user.displayName || "",
+            phone: user.phoneNumber || "",
+            line1: "", line2: "", city: "", state: "", pincode: "", companyName: "", gstin: ""
+          };
+          setProfile(defaults);
+          setEditForm(defaults);
+        }
+      } catch (err) {
+        console.error("Failed to load user profile:", err);
+      } finally {
+        setFetchingProfile(false);
+      }
     }
+
+    loadProfile();
   }, [user]);
 
   // Trigger Onboarding modal if profile is incomplete
@@ -144,9 +171,19 @@ export default function AccountDashboard() {
     .toUpperCase()
     .slice(0, 2);
 
-  const memberSince = user.metadata.creationTime
-    ? new Date(user.metadata.creationTime).toLocaleDateString("en-IN", { month: "long", year: "numeric" })
-    : "—";
+  // Safe formatting to avoid hydration mismatches
+  const getFormattedDate = (dateStr?: string) => {
+    if (!dateStr) return "—";
+    try {
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return "—";
+      const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      return `${months[d.getMonth()]} ${d.getFullYear()}`;
+    } catch {
+      return "—";
+    }
+  };
+  const memberSince = getFormattedDate(user.metadata.creationTime);
 
   const isProfileIncomplete = !profile?.phone || !profile?.line1 || !profile?.city || !profile?.pincode;
 
@@ -388,9 +425,16 @@ export default function AccountDashboard() {
               </Link>
             </div>
             <div className="space-y-3">
-              {MOCK_ORDERS.length > 0 ? (
-                MOCK_ORDERS.map((order) => {
-                  const status = statusConfig[order.status as keyof typeof statusConfig];
+              {loadingOrders ? (
+                <div className="flex justify-center py-6">
+                  <Loader2 className="animate-spin text-brand-muted" size={20} />
+                </div>
+              ) : orders.length > 0 ? (
+                orders.slice(0, 3).map((order) => {
+                  const status = statusConfig[order.status as keyof typeof statusConfig] || { label: order.status, variant: "muted" as const };
+                  const itemsCount = order.items?.reduce((sum: number, item: any) => sum + (Number(item.quantity) || 1), 0) || 0;
+                  const orderDate = order.date ? new Date(order.date).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "—";
+                  const orderTotal = order.pricing?.totalAmount || order.total || 0;
                   return (
                     <Link
                       key={order.id}
@@ -399,11 +443,11 @@ export default function AccountDashboard() {
                     >
                       <div>
                         <p className="text-sm font-semibold text-brand-black">#{order.id}</p>
-                        <p className="text-xs text-[#9A9A9A]">{order.date} · {order.items} items</p>
+                        <p className="text-xs text-[#9A9A9A]">{orderDate} · {itemsCount} items</p>
                       </div>
                       <div className="flex items-center gap-3">
                         <Badge variant={status.variant}>{status.label}</Badge>
-                        <p className="text-sm font-bold">₹{order.total.toLocaleString("en-IN")}</p>
+                        <p className="text-sm font-bold">₹{orderTotal.toLocaleString("en-IN")}</p>
                         <ChevronRight size={14} className="text-[#9A9A9A]" />
                       </div>
                     </Link>

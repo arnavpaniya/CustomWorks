@@ -24,7 +24,7 @@ export default function CheckoutPage() {
   const [step, setStep] = useState(1);
   const { user } = useAuth();
   
-  const { items, subtotal, total, getShippingCharge, setShippingCharge } = useCartStore();
+  const { items, subtotal, total, getShippingCharge, setShippingCharge, shippingMethod, setShippingMethod } = useCartStore();
 
   const [address, setAddress] = useState({
     name: "", phone: "", line1: "", line2: "", city: "", state: "", pincode: "",
@@ -64,15 +64,10 @@ export default function CheckoutPage() {
   const shipping = allFreeShipping ? 0 : getShippingCharge();
   const finalTotal = total();
 
-  // Dynamically calculate and update shipping charge based on address location
+  // Reset shipping charge override so cart store uses standard/express/founder calculation
   useEffect(() => {
-    if (address.city || address.pincode) {
-      const details = calculateShippingCharge(sub, address.city, address.pincode);
-      setShippingCharge(details.amount);
-    } else {
-      setShippingCharge(null);
-    }
-  }, [sub, address.city, address.pincode, setShippingCharge]);
+    setShippingCharge(null);
+  }, [setShippingCharge]);
 
   const handleCheckout = async () => {
     try {
@@ -180,6 +175,62 @@ export default function CheckoutPage() {
                       </div>
                     ))}
                   </div>
+
+                  {/* Shipping Method Section */}
+                  <div className="mt-8 border-t border-[#E5E5E5] pt-6">
+                    <h3 className="font-bold text-base text-[#0A0A0A] mb-4">Choose Shipping Method</h3>
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      {[
+                        {
+                          id: "standard",
+                          title: "Standard Shipping",
+                          desc: sub >= 1000 ? "FREE (above ₹1,000)" : "₹50 (3-5 business days)",
+                          cost: sub >= 1000 ? 0 : 50,
+                        },
+                        {
+                          id: "express",
+                          title: "Express Delivery",
+                          desc: sub >= 5000 ? "FREE (above ₹5,000)" : "₹99 (1-2 business days)",
+                          cost: sub >= 5000 ? 0 : 99,
+                        },
+                        {
+                          id: "founder",
+                          title: "Founder Delivery",
+                          desc: "₹25,000 (Delivered personally by the founders)",
+                          cost: 25000,
+                        },
+                      ].map((method) => (
+                        <label
+                          key={method.id}
+                          className={cn(
+                            "border rounded-xl p-4 flex flex-col justify-between cursor-pointer transition-all hover:bg-zinc-50",
+                            shippingMethod === method.id
+                              ? "border-[#0A0A0A] bg-[#0A0A0A]/5 ring-1 ring-[#0A0A0A]"
+                              : "border-[#E5E5E5] bg-white"
+                          )}
+                        >
+                          <div className="flex items-start gap-2">
+                            <input
+                              type="radio"
+                              name="shippingMethod"
+                              value={method.id}
+                              checked={shippingMethod === method.id}
+                              onChange={() => setShippingMethod(method.id as any)}
+                              className="mt-1 h-4 w-4 accent-black text-brand-black cursor-pointer"
+                            />
+                            <div className="min-w-0">
+                              <p className="text-sm font-bold text-[#0A0A0A] truncate">{method.title}</p>
+                              <p className="text-xs text-[#6B6B6B] mt-1 leading-normal">{method.desc}</p>
+                            </div>
+                          </div>
+                          <p className="text-sm font-black text-[#0A0A0A] mt-3 text-right">
+                            {method.cost === 0 ? "FREE" : `₹${method.cost.toLocaleString("en-IN")}`}
+                          </p>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
                   <Button variant="accent" size="lg" className="mt-6 w-full" onClick={() => setStep(2)}>
                     Continue to Payment
                   </Button>
@@ -253,7 +304,11 @@ export default function CheckoutPage() {
                     {address.city && address.pincode && (
                       <div className="mt-3 pt-3 border-t border-zinc-200/60">
                         <span className="inline-flex items-center rounded-md bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-600">
-                          {calculateShippingCharge(sub, address.city, address.pincode).message}
+                          {shippingMethod === "founder" 
+                            ? "Founder Hand-delivery (₹25,000)" 
+                            : shippingMethod === "express" 
+                            ? "Express Delivery" 
+                            : "Standard Shipping"}
                         </span>
                       </div>
                     )}
@@ -288,7 +343,11 @@ export default function CheckoutPage() {
                   </span>
                   {address.city && address.pincode && (
                     <p className="text-[10px] text-zinc-500 font-light mt-0.5">
-                      {calculateShippingCharge(sub, address.city, address.pincode).message}
+                      {shippingMethod === "founder" 
+                        ? "Delivered personally by founders" 
+                        : shippingMethod === "express" 
+                        ? "Express Delivery" 
+                        : "Standard Shipping"}
                     </p>
                   )}
                 </div>

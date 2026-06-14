@@ -22,6 +22,7 @@ interface CartState {
   couponCode: string;
   couponDiscount: number;
   shippingCharge: number | null;
+  shippingMethod: "standard" | "express" | "founder";
   addItem: (item: Omit<CartItem, "id">) => void;
   removeItem: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
@@ -29,6 +30,7 @@ interface CartState {
   applyCoupon: (code: string, discount: number) => void;
   removeCoupon: () => void;
   setShippingCharge: (charge: number | null) => void;
+  setShippingMethod: (method: "standard" | "express" | "founder") => void;
   getShippingCharge: () => number;
   subtotal: () => number;
   total: () => number;
@@ -42,6 +44,7 @@ export const useCartStore = create<CartState>()(
       couponCode: "",
       couponDiscount: 0,
       shippingCharge: null,
+      shippingMethod: "standard",
 
       addItem: (item) => {
         const id = `${item.productId}-${item.variantId ?? "default"}-${Date.now()}`;
@@ -61,7 +64,7 @@ export const useCartStore = create<CartState>()(
                 ),
         })),
 
-      clearCart: () => set({ items: [], couponCode: "", couponDiscount: 0, shippingCharge: null }),
+      clearCart: () => set({ items: [], couponCode: "", couponDiscount: 0, shippingCharge: null, shippingMethod: "standard" }),
 
       applyCoupon: (code, discount) =>
         set({ couponCode: code, couponDiscount: discount }),
@@ -70,13 +73,23 @@ export const useCartStore = create<CartState>()(
 
       setShippingCharge: (charge) => set({ shippingCharge: charge }),
 
+      setShippingMethod: (method) => set({ shippingMethod: method }),
+
       getShippingCharge: () => {
         const s = get();
         if (s.shippingCharge !== null) {
           return s.shippingCharge;
         }
         const sub = s.subtotal();
-        return sub >= 999 ? 0 : 99;
+        const method = s.shippingMethod || "standard";
+        if (method === "standard") {
+          return sub >= 1000 ? 0 : 50;
+        } else if (method === "express") {
+          return sub >= 5000 ? 0 : 99;
+        } else if (method === "founder") {
+          return 25000;
+        }
+        return 50;
       },
 
       subtotal: () =>
