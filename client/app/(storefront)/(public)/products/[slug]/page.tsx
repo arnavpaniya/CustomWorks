@@ -8,7 +8,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const product = PRODUCTS_CATALOG.find((p) => p.slug === slug || p.id === slug);
   const name = product ? product.name : slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
   const description = product ? product.description : `Customize your own ${name}. Premium quality, made-to-order.`;
-  const images = product && product.images.length > 0 ? product.images : ["/images/placeholder-product.jpg"];
+  const relativeImages = product && product.images.length > 0 ? product.images : ["/images/placeholder-product.jpg"];
+  
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://customworks.in";
+  const images = relativeImages.map(img => img.startsWith("http") ? img : `${appUrl}${img}`);
 
   return {
     title: name,
