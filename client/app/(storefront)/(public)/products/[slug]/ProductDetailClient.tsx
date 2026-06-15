@@ -165,6 +165,13 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                 <div className="text-sm text-brand-black font-semibold mt-1">
                   Total: {formatPrice(totalPrice)} <span className="font-normal text-brand-muted text-xs">(exclusive of taxes)</span>
                 </div>
+                {product.priceTiers && product.priceTiers.length > 0 && (
+                  <div className="mt-2">
+                    <span className="text-xs bg-amber-50 text-brand-orange border border-amber-200 px-3 py-1 rounded-full font-bold inline-flex items-center gap-1">
+                      🔥 Buy more to unlock lower pricing!
+                    </span>
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -222,16 +229,13 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
             </div>
 
             {product.priceTiers && product.priceTiers.length > 0 && !isEmailEnquiry && (
-              <div className="mt-4 flex items-center gap-3 flex-wrap">
+              <div className="mt-4">
                 <button 
                   onClick={() => setIsPricingModalOpen(true)}
                   className="text-sm font-bold underline text-brand-black hover:text-brand-orange transition-colors cursor-pointer"
                 >
                   View Volume Pricing
                 </button>
-                <span className="text-xs bg-amber-50 text-brand-orange border border-amber-200 px-3 py-1 rounded-full font-bold inline-flex items-center gap-1">
-                  🔥 Buy more to unlock lower pricing!
-                </span>
               </div>
             )}
           </div>
@@ -243,7 +247,7 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                 <>
                   <Button
                     variant="accent"
-                    className="flex-1 h-14 rounded-2xl text-xs sm:text-sm font-black uppercase tracking-wider shadow-md"
+                    className="w-full sm:flex-1 h-14 rounded-2xl text-xs sm:text-sm font-black uppercase tracking-wider shadow-md"
                     onClick={() => {
                       if (quantity < product.moq) {
                         toast.error(`Minimum order quantity for this product is ${product.moq}`);
@@ -259,7 +263,7 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                     href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Quote request for ${product.name}`)}&body=${encodeURIComponent(
                       `Hi CustomWorks,\n\nI want to enquire about "${product.name}", Quantity: ${quantity}.\n\nPlease share a quote.`
                     )}`}
-                    className="flex-1"
+                    className="w-full sm:flex-1"
                   >
                     <Button
                       variant="outline"
@@ -273,7 +277,7 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
               ) : (
                 <Button
                   variant="accent"
-                  className="flex-1 h-14 rounded-2xl text-xs sm:text-sm font-black uppercase tracking-wider shadow-md"
+                  className="w-full sm:flex-1 h-14 rounded-2xl text-xs sm:text-sm font-black uppercase tracking-wider shadow-md"
                   onClick={() => {
                     if (quantity < product.moq) {
                       toast.error(`Minimum order quantity for this product is ${product.moq}`);
