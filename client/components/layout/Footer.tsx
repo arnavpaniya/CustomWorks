@@ -27,13 +27,13 @@ const InstagramIcon = ({ size = 18, ...props }: { size?: number } & React.SVGPro
 
 const footerLinks = {
   Products: [
-    { label: "Business Cards", href: "/products?category=Business Cards" },
-    { label: "Corporate Identity", href: "/products?category=Corporate Identity" },
-    { label: "Marketing & Promotions", href: "/products?category=Marketing & Promotions" },
-    { label: "Corporate Gifting", href: "/products?category=Corporate Gifting" },
-    { label: "Apparel & Uniforms", href: "/products?category=Apparel & Uniforms" },
-    { label: "Stickers & Tags", href: "/products?category=Stickers & Tags" },
-    { label: "Office & Specialty Printing", href: "/products?category=Office & Speciality Printing" },
+    { label: "Business Cards", href: "/products?category=Business%20Cards" },
+    { label: "Corporate Identity", href: "/products?category=Corporate%20Identity" },
+    { label: "Marketing & Promotions", href: "/products?category=Marketing%20%26%20Promotions" },
+    { label: "Corporate Gifting", href: "/products?category=Corporate%20Gifting" },
+    { label: "Apparel & Uniforms", href: "/products?category=Apparel%20%26%20Uniforms" },
+    { label: "Stickers & Tags", href: "/products?category=Stickers%20%26%20Tags" },
+    { label: "Office & Specialty Printing", href: "/products?category=Office%20%26%20Speciality%20Printing" },
   ],
   Company: [
     { label: "About Us", href: "/about" },

@@ -48,12 +48,14 @@ export default function AccountDashboard() {
   // Orders States
   const [orders, setOrders] = useState<any[]>([]);
   const [loadingOrders, setLoadingOrders] = useState(true);
+  const [ordersError, setOrdersError] = useState<string | null>(null);
 
   // Load orders
   useEffect(() => {
     async function loadOrders() {
       if (!user || !user.email) return;
       setLoadingOrders(true);
+      setOrdersError(null);
       try {
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
         const res = await fetch(`${apiUrl}/orders/customer/${user.email}`);
@@ -62,9 +64,12 @@ export default function AccountDashboard() {
           if (data && data.orders) {
             setOrders(data.orders);
           }
+        } else {
+          setOrdersError("Failed to fetch order history from the server.");
         }
       } catch (err) {
         console.error("Failed to load customer orders:", err);
+        setOrdersError("Unable to connect to the server. Please check if the backend is running.");
       } finally {
         setLoadingOrders(false);
       }
@@ -429,6 +434,12 @@ export default function AccountDashboard() {
               {loadingOrders ? (
                 <div className="flex justify-center py-6">
                   <Loader2 className="animate-spin text-brand-muted" size={20} />
+                </div>
+              ) : ordersError ? (
+                <div className="text-center py-8 border border-dashed border-red-200 bg-red-50/50 rounded-2xl p-4 flex flex-col items-center">
+                  <AlertCircle className="text-red-500 mb-2" size={24} />
+                  <p className="text-sm text-red-900 font-semibold mb-1">Failed to load orders</p>
+                  <p className="text-xs text-red-600 mb-3">{ordersError}</p>
                 </div>
               ) : orders.length > 0 ? (
                 orders.slice(0, 3).map((order) => {

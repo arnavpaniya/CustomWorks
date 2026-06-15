@@ -13,6 +13,7 @@ import {
   ShoppingBag,
   X,
   Loader2,
+  AlertCircle,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -48,12 +49,14 @@ export default function OrdersPage() {
 
   const [orders, setOrders] = useState<any[]>([]);
   const [loadingOrders, setLoadingOrders] = useState(true);
+  const [ordersError, setOrdersError] = useState<string | null>(null);
 
   // Load orders
   useEffect(() => {
     async function loadOrders() {
       if (!user || !user.email) return;
       setLoadingOrders(true);
+      setOrdersError(null);
       try {
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
         const res = await fetch(`${apiUrl}/orders/customer/${user.email}`);
@@ -62,9 +65,12 @@ export default function OrdersPage() {
           if (data && data.orders) {
             setOrders(data.orders);
           }
+        } else {
+          setOrdersError("Failed to fetch order history from the server.");
         }
       } catch (err) {
         console.error("Failed to load customer orders:", err);
+        setOrdersError("Unable to connect to the server. Please check if the backend is running.");
       } finally {
         setLoadingOrders(false);
       }
@@ -165,7 +171,26 @@ export default function OrdersPage() {
 
       {/* Orders list */}
       <AnimatePresence mode="popLayout">
-        {filtered.length > 0 ? (
+        {ordersError ? (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-white rounded-2xl border border-brand-border p-12 text-center shadow-sm"
+          >
+            <div className="h-16 w-16 mx-auto rounded-2xl bg-red-50 flex items-center justify-center mb-4">
+              <AlertCircle size={28} className="text-red-500" />
+            </div>
+            <h3 className="font-bold text-red-950 mb-1">Failed to load orders</h3>
+            <p className="text-sm text-red-700 mb-6">
+              {ordersError}
+            </p>
+            <Link href="/dashboard">
+              <Button variant="outline" size="sm">
+                Back to Dashboard
+              </Button>
+            </Link>
+          </motion.div>
+        ) : filtered.length > 0 ? (
           <motion.div className="space-y-3" layout>
             {filtered.map((order, i) => {
               const status = statusConfig[order.status] ?? statusConfig.designing;
