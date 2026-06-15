@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCartStore } from "@/store/cart.store";
+import { useWishlistStore } from "@/store/wishlist.store";
 import { Button } from "@/components/ui/button";
 import Logo from "@/components/common/Logo";
 import { useAuth } from "@/lib/useAuth";
@@ -39,6 +40,8 @@ export default function Header() {
   const [searchQuery, setSearchQuery] = useState("");
   const pathname = usePathname();
   const itemCount = useCartStore((s) => s.itemCount());
+  const wishlistProductIds = useWishlistStore((s) => s.productIds);
+  const wishlistCount = wishlistProductIds.length;
   const searchRef = useRef<HTMLInputElement>(null);
   const { user } = useAuth();
 
@@ -153,10 +156,15 @@ export default function Header() {
               {/* Wishlist */}
               <Link
                 href="/wishlist"
-                className="h-10 w-10 hidden sm:flex items-center justify-center rounded-lg text-brand-muted hover:text-brand-black hover:bg-brand-surface transition-colors"
-                aria-label="Wishlist"
+                className="relative h-10 w-10 hidden sm:flex items-center justify-center rounded-lg text-brand-muted hover:text-brand-black hover:bg-brand-surface transition-colors"
+                aria-label={`Wishlist with ${wishlistCount} items`}
               >
                 <Heart size={18} />
+                {wishlistCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 h-4 w-4 flex items-center justify-center bg-brand-black text-white text-[10px] font-bold rounded-full shadow-sm">
+                    {wishlistCount}
+                  </span>
+                )}
               </Link>
  
               {/* Cart */}
@@ -323,9 +331,16 @@ export default function Header() {
                     </Link>
                     <Link
                       href="/wishlist"
-                      className="flex items-center gap-3 px-4 py-3 text-sm text-brand-muted hover:text-brand-black hover:bg-brand-surface transition-colors"
+                      className="flex items-center justify-between px-4 py-3 text-sm text-brand-muted hover:text-brand-black hover:bg-brand-surface transition-colors"
                     >
-                      <Heart size={16} /> Wishlist
+                      <span className="flex items-center gap-3">
+                        <Heart size={16} /> Wishlist
+                      </span>
+                      {wishlistCount > 0 && (
+                        <span className="h-5 px-2 flex items-center justify-center bg-brand-black text-white text-[10px] font-bold rounded-full">
+                          {wishlistCount}
+                        </span>
+                      )}
                     </Link>
                     <button
                       onClick={handleSignOut}

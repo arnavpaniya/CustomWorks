@@ -427,14 +427,14 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     ]
   },
   {
-    id: "flyers-a5-90gsm",
+    id: "bulk-flyers",
     gstRate: 5,
-    slug: "flyers-a5-90gsm",
-    name: "Bulk Double-Sided Flyers A5 (90 GSM)",
+    slug: "bulk-flyers",
+    name: "Bulk Double-Sided Flyers",
     category: "Marketing & Promotions",
     basePrice: 0,
     isQuoteOnly: true,
-    description: "Professionally printed marketing materials designed to enhance brand visibility. 90 GSM Maplitho / Art Paper (Matte Finish).\nDouble-Sided (4+4 CMYK).\nIdeal for mass promotions and retail offers.",
+    description: "Professionally printed marketing materials designed to enhance brand visibility. Double-Sided (4+4 CMYK) printing on premium paper. Ideal for mass promotions, retail offers, corporate brochures, and product launches.",
     moq: 2000,
     images: [
       "/products/flyers-a5-90gsm/flyer_a5_front.png",
@@ -442,54 +442,31 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       "/products/flyers-a5-90gsm/flyer_a5_stack.png",
       "/products/flyers-a5-90gsm/flyer_a5_size.png"
     ],
-    rating: 4.7,
-    reviewCount: 15,
-    customizerType: "email-quote-only"
-  },
-  {
-    id: "flyers-a5-130gsm",
-    gstRate: 5,
-    slug: "flyers-a5-130gsm",
-    name: "Bulk Double-Sided Flyers A5 (130 GSM)",
-    category: "Marketing & Promotions",
-    basePrice: 0,
-    isQuoteOnly: true,
-    description: "Premium promotional flyers printed on 130 GSM Art Paper (Glossy / Matte Finish). Double-Sided (4+4 CMYK).\nIdeal for premium promotional campaigns, product launches, exhibitions.",
-    moq: 2000,
-    images: ["/images/placeholder-product.jpg"],
     rating: 4.8,
-    reviewCount: 12,
-    customizerType: "email-quote-only"
-  },
-  {
-    id: "flyers-a4-90gsm",
-    gstRate: 5,
-    slug: "flyers-a4-90gsm",
-    name: "Bulk Double-Sided Flyers A4 (90 GSM)",
-    category: "Marketing & Promotions",
-    basePrice: 0,
-    isQuoteOnly: true,
-    description: "Large format A4 flyers printed on 90 GSM Maplitho / Art Paper. Double-Sided (4+4 CMYK).\nIdeal for corporate brochures, real estate marketing, and detailed infographics.",
-    moq: 2000,
-    images: ["/images/placeholder-product.jpg"],
-    rating: 4.8,
-    reviewCount: 10,
-    customizerType: "email-quote-only"
-  },
-  {
-    id: "flyers-a4-130gsm",
-    gstRate: 5,
-    slug: "flyers-a4-130gsm",
-    name: "Bulk Double-Sided Flyers A4 (130 GSM)",
-    category: "Marketing & Promotions",
-    basePrice: 0,
-    isQuoteOnly: true,
-    description: "Large format A4 flyers printed on 130 GSM Maplitho / Art Paper. Double-Sided (4+4 CMYK).\nPremium quality ideal for corporate brochures, real estate marketing, and detailed infographics.",
-    moq: 2000,
-    images: ["/images/placeholder-product.jpg"],
-    rating: 4.9,
-    reviewCount: 18,
-    customizerType: "email-quote-only"
+    reviewCount: 55,
+    customizerType: "email-quote-only",
+    options: [
+      {
+        name: "Paper Size",
+        key: "paperSize",
+        type: "select",
+        choices: [
+          { label: "A5 Size", value: "a5" },
+          { label: "A4 Size", value: "a4" }
+        ],
+        defaultValue: "a5"
+      },
+      {
+        name: "Paper Thickness (GSM)",
+        key: "gsm",
+        type: "select",
+        choices: [
+          { label: "90 GSM (Standard Maplitho / Art Paper)", value: "90gsm" },
+          { label: "130 GSM (Premium Art Paper)", value: "130gsm" }
+        ],
+        defaultValue: "90gsm"
+      }
+    ]
   },
   {
     id: "brochures-premium-multipage",
@@ -759,7 +736,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     basePrice: 240.00,
     description: "Premium-quality customised table calendars (Rectangular Layout) designed to provide year-round brand visibility and professional desk presentation.",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: ["/products/table-calendar-rectangle/ChatGPT Image Jun 15, 2026, 12_45_20 AM.png"],
     rating: 4.9,
     reviewCount: 38,
     customizerType: "standard-tiers",
@@ -783,7 +760,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     basePrice: 280.00,
     description: "Premium-quality customised table calendars (Square Layout) designed to provide year-round brand visibility and professional desk presentation.",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: ["/products/table-calendar-square/ChatGPT Image Jun 15, 2026, 12_45_15 AM.png"],
     rating: 4.9,
     reviewCount: 25,
     customizerType: "standard-tiers",
@@ -950,17 +927,17 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     ]
   },
   {
-    id: "diaries-a5",
+    id: "corporate-diaries",
     gstRate: 12,
-    slug: "diaries-a5",
-    name: "Custom Corporate Diaries (A5)",
+    slug: "corporate-diaries",
+    name: "Custom Corporate Diaries",
     category: "Corporate Gifting",
     basePrice: 310.00,
-    description: "Premium-quality customised A5 corporate diaries designed for professional use and brand visibility. PU Leather, Hardbound, or Soft Cover options available.",
+    description: "Premium-quality customised corporate diaries designed for professional use and brand visibility. PU Leather, Hardbound, or Soft Cover options available. Choose A5 or A4 size.",
     moq: 10,
     images: ["/images/placeholder-product.jpg"],
     rating: 4.9,
-    reviewCount: 115,
+    reviewCount: 193,
     customizerType: "standard-tiers",
     priceTiers: [
       { min: 10, max: 49, price: 310.00 },
@@ -972,47 +949,23 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     ],
     options: [
       {
-        name: "Cover Type",
-        key: "cover",
+        name: "Size",
+        key: "size",
         type: "select",
         choices: [
-          { label: "PU Leather", value: "pu-leather" },
-          { label: "Hardbound", value: "hardbound" },
-          { label: "Soft Cover", value: "softcover" }
+          { label: "A5 Size", value: "a5" },
+          { label: "A4 Size", value: "a4" }
         ],
-        defaultValue: "hardbound"
-      }
-    ]
-  },
-  {
-    id: "diaries-a4",
-    gstRate: 12,
-    slug: "diaries-a4",
-    name: "Custom Corporate Diaries (A4)",
-    category: "Corporate Gifting",
-    basePrice: 450.00,
-    description: "Premium-quality customised A4 corporate diaries for executives and managers. PU Leather or Hardbound options available.",
-    moq: 10,
-    images: ["/images/placeholder-product.jpg"],
-    rating: 5.0,
-    reviewCount: 78,
-    customizerType: "standard-tiers",
-    priceTiers: [
-      { min: 10, max: 49, price: 450.00 },
-      { min: 50, max: 99, price: 430.00 },
-      { min: 100, max: 299, price: 410.00 },
-      { min: 300, max: 499, price: 390.00 },
-      { min: 500, max: 999, price: 370.00 },
-      { min: 1000, max: 999999, price: 350.00 }
-    ],
-    options: [
+        defaultValue: "a5"
+      },
       {
         name: "Cover Type",
         key: "cover",
         type: "select",
         choices: [
+          { label: "Hardbound", value: "hardbound" },
           { label: "PU Leather", value: "pu-leather" },
-          { label: "Hardbound", value: "hardbound" }
+          { label: "Soft Cover (A5 only)", value: "softcover" }
         ],
         defaultValue: "hardbound"
       }
@@ -1027,7 +980,11 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     basePrice: 20.00,
     description: "Custom printed bookmarks designed for branding, promotions, educational use, and event giveaways. Premium Card Stock.",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/bookmarks/ChatGPT Image Jun 15, 2026, 12_30_39 AM.png",
+      "/products/bookmarks/ChatGPT Image Jun 15, 2026, 12_30_50 AM.png",
+      "/products/bookmarks/ChatGPT Image Jun 15, 2026, 12_38_18 AM.png"
+    ],
     rating: 4.6,
     reviewCount: 32,
     customizerType: "standard-tiers",
@@ -1145,7 +1102,11 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     basePrice: 200.00,
     description: "Custom printed ceramic mugs designed for gifting, corporate branding, promotional merchandise, and personal use.",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/custom-mugs/ChatGPT Image Jun 15, 2026, 12_07_23 AM.png",
+      "/products/custom-mugs/ChatGPT Image Jun 15, 2026, 12_07_27 AM.png",
+      "/products/custom-mugs/ChatGPT Image Jun 15, 2026, 12_07_30 AM.png"
+    ],
     rating: 4.9,
     reviewCount: 165,
     customizerType: "standard-tiers",
@@ -1197,7 +1158,11 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     basePrice: 33.00,
     description: "Custom printed badges designed for identification, event participation, promotional branding, and employee recognition.",
     moq: 25,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/custom-badges/ChatGPT Image Jun 14, 2026, 11_59_20 PM.png",
+      "/products/custom-badges/ChatGPT Image Jun 14, 2026, 11_59_24 PM.png",
+      "/products/custom-badges/ChatGPT Image Jun 14, 2026, 11_59_28 PM.png"
+    ],
     rating: 4.7,
     reviewCount: 74,
     customizerType: "standard-tiers",
@@ -1220,7 +1185,11 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     basePrice: 20.00,
     description: "Attractive ceiling danglers designed for retail advertising, store branding, and promotional campaigns. Premium Display Card.",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/ceiling-danglers/ChatGPT Image Jun 14, 2026, 11_53_18 PM.png",
+      "/products/ceiling-danglers/ChatGPT Image Jun 14, 2026, 11_55_22 PM.png",
+      "/products/ceiling-danglers/ChatGPT Image Jun 14, 2026, 11_55_27 PM.png"
+    ],
     rating: 4.8,
     reviewCount: 22,
     customizerType: "standard-tiers",
@@ -1239,12 +1208,15 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     id: "invoice-books",
     gstRate: 12,
     slug: "invoice-books",
-    name: "Invoice Books (A4, 50 Sets)",
+    name: "Invoice Books (A5, 50 Sets)",
     category: "Office & Speciality Printing",
     basePrice: 185.00,
-    description: "Professionally designed A4 invoice books created for structured billing and organised transaction recording. Each book contains 50 duplicate sets.",
+    description: "Professionally designed A5 invoice books created for structured billing and organised transaction recording. Each book contains 50 duplicate sets.",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/invoice-books/ChatGPT Image Jun 14, 2026, 11_43_30 PM.png",
+      "/products/invoice-books/ChatGPT Image Jun 14, 2026, 11_43_36 PM.png"
+    ],
     rating: 4.9,
     reviewCount: 110,
     customizerType: "standard-tiers",
@@ -1268,7 +1240,10 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     basePrice: 155.00,
     description: "High-quality duplicate receipt books designed for accurate payment acknowledgement and financial tracking.",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/receipt-books/ChatGPT Image Jun 14, 2026, 11_33_39 PM.png",
+      "/products/receipt-books/ChatGPT Image Jun 14, 2026, 11_38_02 PM.png"
+    ],
     rating: 4.8,
     reviewCount: 82,
     customizerType: "standard-tiers",
@@ -1287,14 +1262,18 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     id: "register-books",
     gstRate: 12,
     slug: "register-books",
-    name: "Register Books (A4 Hardbound, 100 Pages)",
+    name: "Register Books (Hardbound / Premium)",
     category: "Office & Speciality Printing",
     basePrice: 285.00,
-    description: "Durable and professionally manufactured A4 hardbound register books designed for long-term documentation. 100 Pages.",
+    description: "High-quality hardbound register books designed for records, logs, attendance, and general ledger tracking. Standard Ruled pages.",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/register-books/ChatGPT Image Jun 14, 2026, 11_29_40 PM.png",
+      "/products/register-books/ChatGPT Image Jun 14, 2026, 11_29_46 PM.png",
+      "/products/register-books/ChatGPT Image Jun 14, 2026, 11_29_51 PM.png"
+    ],
     rating: 4.9,
-    reviewCount: 61,
+    reviewCount: 95,
     customizerType: "standard-tiers",
     priceTiers: [
       { min: 10, max: 49, price: 285.00 },
@@ -1318,30 +1297,6 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
         ],
         defaultValue: "ruled"
       }
-    ]
-  },
-  {
-    id: "office-labels",
-    gstRate: 12,
-    slug: "office-labels",
-    name: "Custom Office Labels",
-    category: "Office & Speciality Printing",
-    basePrice: 25.00,
-    description: "Custom printed office labels designed to improve organisation, product identification, and professional branding.",
-    moq: 10,
-    images: ["/images/placeholder-product.jpg"],
-    rating: 4.7,
-    reviewCount: 39,
-    customizerType: "standard-tiers",
-    priceTiers: [
-      { min: 10, max: 49, price: 25.00 },
-      { min: 50, max: 99, price: 17.00 },
-      { min: 100, max: 299, price: 14.00 },
-      { min: 300, max: 499, price: 11.00 },
-      { min: 500, max: 999, price: 10.00 },
-      { min: 1000, max: 2999, price: 9.00 },
-      { min: 3000, max: 4999, price: 8.00 },
-      { min: 5000, max: 999999, price: 7.50 }
     ]
   },
   {

@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import QuoteSubmissionForm from "@/components/customizer/QuoteSubmissionForm";
 import { PRODUCTS_CATALOG } from "@/lib/products-catalog";
 import { useDesignStore } from "@/store/design.store";
+import { useWishlistStore } from "@/store/wishlist.store";
 import { toast } from "sonner";
 
 interface ProductDetailClientProps {
@@ -24,7 +25,7 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
   const [activeImage, setActiveImage] = useState(0);
   const [showWizard, setShowWizard] = useState(false);
   const [isPricingModalOpen, setIsPricingModalOpen] = useState(false);
-  const [isFavorite, setIsFavorite] = useState(false);
+  const { toggleItem, hasItem } = useWishlistStore();
 
   const handleShare = async () => {
     try {
@@ -43,6 +44,7 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
   };
 
   const product = PRODUCTS_CATALOG.find((p) => p.slug === slug || p.id === slug);
+  const isFavorite = hasItem(product?.id || "");
   
   const setProduct = useDesignStore((s) => s.setProduct);
   const selectedVariantId = useDesignStore((s) => s.variantId);
@@ -92,16 +94,16 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
 
       <div className="grid lg:grid-cols-2 gap-12">
         {/* Image gallery */}
-        <div className="flex gap-4">
+        <div className="flex flex-col sm:flex-row gap-4">
           {/* Thumbnails */}
           {product.images.length > 1 && (
-            <div className="hidden sm:flex flex-col gap-2">
+            <div className="flex sm:flex-col gap-2 overflow-x-auto sm:overflow-x-visible pb-2 sm:pb-0 order-2 sm:order-1">
               {product.images.map((img, i) => (
                 <button
                   key={i}
                   onClick={() => setActiveImage(i)}
                   className={cn(
-                    "w-16 h-16 rounded-lg overflow-hidden border-2 transition-all",
+                    "w-14 h-14 sm:w-16 sm:h-16 rounded-lg overflow-hidden border-2 transition-all flex-shrink-0",
                     activeImage === i ? "border-[#0A0A0A]" : "border-transparent hover:border-[#E5E5E5]",
                   )}
                   aria-label={`Product image ${i + 1}`}
@@ -119,7 +121,7 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
           )}
 
           {/* Main image */}
-          <div className="flex-1 relative aspect-[4/3] rounded-2xl overflow-hidden bg-[#F5F5F5] border border-brand-border">
+          <div className="flex-1 relative aspect-[4/3] rounded-2xl overflow-hidden bg-[#F5F5F5] border border-brand-border order-1 sm:order-2">
             <Image
               src={product.images[activeImage] ?? "/images/placeholder-product.jpg"}
               alt={product.name}
@@ -147,8 +149,6 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
             </h1>
           </div>
 
-
-
           {/* Price display */}
           <div className="mb-6 p-4 rounded-xl bg-brand-surface border border-brand-border">
             <p className="text-sm text-brand-muted mb-1">Price</p>
@@ -165,20 +165,6 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                 <div className="text-sm text-brand-black font-semibold mt-1">
                   Total: {formatPrice(totalPrice)} <span className="font-normal text-brand-muted text-xs">(exclusive of taxes)</span>
                 </div>
-                {product.priceTiers && product.priceTiers.length > 0 && !isEmailEnquiry && (
-                  <div className="mt-3 flex items-center gap-3 flex-wrap">
-                    <button 
-                      onClick={() => setIsPricingModalOpen(true)}
-                      className="text-xs text-brand-orange bg-brand-orange/10 hover:bg-brand-orange/20 px-3 py-2 rounded-md inline-flex items-center gap-1.5 font-medium transition-colors shrink-0"
-                    >
-                      <Tag className="w-3.5 h-3.5" />
-                      View Volume Pricing
-                    </button>
-                    <span className="text-xs text-brand-muted font-medium">
-                      buy more to unlock lower pricing
-                    </span>
-                  </div>
-                )}
               </div>
             )}
           </div>
@@ -189,6 +175,22 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
               <span className="text-sm font-semibold text-brand-black">Order Quantity</span>
             </div>
             <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  const newQty = quantity - 1;
+                  if (newQty >= product.moq) {
+                    setQuantity(newQty);
+                  } else {
+                    toast.error(`Minimum order quantity for this product is ${product.moq}`);
+                  }
+                }}
+                disabled={quantity <= product.moq}
+                className="h-10 w-10 flex items-center justify-center rounded-lg border border-brand-border bg-white text-brand-black hover:bg-brand-surface disabled:opacity-50 disabled:cursor-not-allowed font-bold transition-colors"
+                aria-label="Decrease quantity"
+              >
+                -
+              </button>
               <input
                 type="number"
                 min={product.moq}
@@ -200,14 +202,38 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                     toast.error(`Quantity adjusted to minimum order quantity (${product.moq})`);
                   }
                 }}
-                className="w-32 h-10 px-3 border border-brand-border rounded-lg bg-white text-brand-black font-semibold text-center focus:outline-none focus:ring-2 focus:ring-brand-black"
+                className="w-24 h-10 border border-brand-border rounded-lg bg-white text-brand-black font-semibold text-center focus:outline-none focus:ring-2 focus:ring-brand-black [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
+              <button
+                type="button"
+                onClick={() => {
+                  setQuantity(quantity + 1);
+                }}
+                className="h-10 w-10 flex items-center justify-center rounded-lg border border-brand-border bg-white text-brand-black hover:bg-brand-surface font-bold transition-colors"
+                aria-label="Increase quantity"
+              >
+                +
+              </button>
               {quantity < product.moq && (
-                <span className="text-xs text-red-500 flex items-center gap-1 font-medium">
+                <span className="text-xs text-red-500 flex items-center gap-1 font-medium ml-2">
                   <Info size={12} /> MOQ of {product.moq} required
                 </span>
               )}
             </div>
+
+            {product.priceTiers && product.priceTiers.length > 0 && !isEmailEnquiry && (
+              <div className="mt-4 flex items-center gap-3 flex-wrap">
+                <button 
+                  onClick={() => setIsPricingModalOpen(true)}
+                  className="text-sm font-bold underline text-brand-black hover:text-brand-orange transition-colors cursor-pointer"
+                >
+                  View Volume Pricing
+                </button>
+                <span className="text-xs bg-amber-50 text-brand-orange border border-amber-200 px-3 py-1 rounded-full font-bold inline-flex items-center gap-1">
+                  🔥 Buy more to unlock lower pricing!
+                </span>
+              </div>
+            )}
           </div>
 
 
@@ -266,8 +292,12 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
             )}
             <button
               onClick={() => {
-                setIsFavorite(!isFavorite);
-                if (!isFavorite) toast.success("Added to favorites!");
+                toggleItem(product.id);
+                if (!isFavorite) {
+                  toast.success(`Added ${product.name} to wishlist!`);
+                } else {
+                  toast.success(`Removed ${product.name} from wishlist.`);
+                }
               }}
               className={cn(
                 "h-12 w-12 flex-shrink-0 flex items-center justify-center rounded-lg border transition-colors",

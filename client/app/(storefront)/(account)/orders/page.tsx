@@ -168,7 +168,12 @@ export default function OrdersPage() {
         {filtered.length > 0 ? (
           <motion.div className="space-y-3" layout>
             {filtered.map((order, i) => {
-              const status = statusConfig[order.status] ?? statusConfig.DESIGNING;
+              const status = statusConfig[order.status] ?? statusConfig.designing;
+              const productsText = order.items?.map((item: any) => item.productName || item.name || "").join(", ") || "";
+              const itemsCount = order.items?.reduce((sum: number, item: any) => sum + (Number(item.quantity) || 1), 0) || 0;
+              const orderTotal = order.pricing?.totalAmount || order.total || 0;
+              const formattedDate = order.date ? new Date(order.date).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "—";
+
               return (
                 <motion.div
                   key={order.id}
@@ -200,15 +205,15 @@ export default function OrdersPage() {
                           <Badge variant={status.variant}>{status.label}</Badge>
                         </div>
                         <p className="text-xs text-brand-muted mt-0.5 truncate">
-                          {order.products}
+                          {productsText}
                         </p>
                         <div className="flex items-center gap-3 mt-1">
                           <span className="text-xs text-[#9A9A9A] flex items-center gap-1">
                             <Calendar size={11} />
-                            {order.date}
+                            {formattedDate}
                           </span>
                           <span className="text-xs text-[#9A9A9A]">
-                            {order.items} {order.items === 1 ? "item" : "items"}
+                            {itemsCount} {itemsCount === 1 ? "item" : "items"}
                           </span>
                         </div>
                       </div>
@@ -217,7 +222,7 @@ export default function OrdersPage() {
                     {/* Price + arrow */}
                     <div className="flex items-center gap-3 shrink-0 ml-4">
                       <p className="text-sm font-black text-brand-black">
-                        {formatPrice(order.total)}
+                        {formatPrice(orderTotal)}
                       </p>
                       <ChevronRight
                         size={16}

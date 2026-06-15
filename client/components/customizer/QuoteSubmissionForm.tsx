@@ -81,12 +81,26 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
   };
 
   const handleWhatsApp = () => {
+    if (!uploadedFile) {
+      toast.error(needDesignHelp 
+        ? "Please upload branding materials (e.g., company logo or inspiration)." 
+        : "Please upload your artwork before proceeding."
+      );
+      return;
+    }
     const text = generateQuoteText();
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, "_blank");
     onClose();
   };
 
   const handleAddToCart = () => {
+    if (!uploadedFile) {
+      toast.error(needDesignHelp 
+        ? "Please upload branding materials (e.g., company logo or inspiration)." 
+        : "Please upload your artwork before proceeding."
+      );
+      return;
+    }
     const serialized = getSerializedOptions();
     let summary = serialized;
     if (uploadedFile) summary += ` | Artwork: ${uploadedFile.name}`;
@@ -248,8 +262,12 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
                       <p className="text-sm font-semibold text-brand-black">{uploadedFile.name}</p>
                     ) : (
                       <>
-                        <p className="text-sm font-semibold text-zinc-700">Upload your artwork</p>
-                        <p className="text-xs text-zinc-500 mt-1">Accepts PDF, PNG, CDR, PSD, AI, EPS</p>
+                        <p className="text-sm font-semibold text-zinc-700">
+                          {needDesignHelp 
+                            ? "Upload branding materials (company logo, inspiration, etc.)" 
+                            : "Upload your artwork"}
+                        </p>
+                        <p className="text-xs text-zinc-500 mt-1">Accepts PDF, PNG, CDR, PSD, AI, EPS, JPG, JPEG</p>
                       </>
                     )}
                   </div>
@@ -287,19 +305,21 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
 
           {/* Footer Actions */}
           <div className="p-6 border-t border-zinc-100 bg-zinc-50 flex flex-col sm:flex-row gap-3">
+            {priceResult.isEmailEnquiry && (
+              <Button
+                variant="outline"
+                size="lg"
+                className="flex-1 flex items-center justify-center gap-2"
+                onClick={handleWhatsApp}
+              >
+                <MessageCircle size={18} className="text-green-600" />
+                WhatsApp
+              </Button>
+            )}
             <Button
               variant="outline"
               size="lg"
-              className="flex-1 flex items-center justify-center gap-2"
-              onClick={handleWhatsApp}
-            >
-              <MessageCircle size={18} className="text-green-600" />
-              WhatsApp
-            </Button>
-            <Button
-              variant="outline"
-              size="lg"
-              className="flex-1 flex items-center justify-center gap-2"
+              className={cn("flex-1 flex items-center justify-center gap-2", !priceResult.isEmailEnquiry && "sm:flex-none sm:w-48")}
               onClick={handleSaveDesign}
             >
               <Bookmark size={18} className="text-zinc-600" />
@@ -309,11 +329,11 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
               <Button
                 variant="accent"
                 size="lg"
-                className="flex-grow-[1.5] flex items-center justify-center gap-2"
+                className="flex-1 flex items-center justify-center gap-2"
                 onClick={handleAddToCart}
               >
                 <ShoppingCart size={18} />
-                Add to Cart (₹{unitPrice * quantity})
+                Add to Cart (₹{(unitPrice * quantity).toLocaleString("en-IN")})
               </Button>
             )}
           </div>

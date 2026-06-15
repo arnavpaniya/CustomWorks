@@ -49,7 +49,7 @@ export function calculatePricing(
   };
 
   // 1. Email-quote Categories (Custom Apparel & Embroidery)
-  if (product.customizerType === "email-quote-only" || product.id === "custom-apparel") {
+  if (product.isQuoteOnly || product.customizerType === "email-quote-only" || product.id === "custom-apparel") {
     result.isEmailEnquiry = true;
     result.unitPrice = 0;
     result.totalPrice = 0;
@@ -118,6 +118,38 @@ export function calculatePricing(
     const unitPrice = baseRate + cornersAdj + gsmAdj;
     result.unitPrice = Number(unitPrice.toFixed(2));
     result.totalPrice = Number((result.unitPrice * quantity).toFixed(2));
+    return result;
+  }
+
+  // Diaries Calculation
+  if (product.id === "corporate-diaries" || product.id === "diaries-a5") {
+    const size = options.size || "a5";
+    const isA4 = size === "a4";
+    const tiersToUse = isA4 
+      ? [
+          { min: 10, max: 49, price: 450.00 },
+          { min: 50, max: 99, price: 430.00 },
+          { min: 100, max: 299, price: 410.00 },
+          { min: 300, max: 499, price: 390.00 },
+          { min: 500, max: 999, price: 370.00 },
+          { min: 1000, max: 999999, price: 350.00 }
+        ]
+      : [
+          { min: 10, max: 49, price: 310.00 },
+          { min: 50, max: 99, price: 305.00 },
+          { min: 100, max: 299, price: 300.00 },
+          { min: 300, max: 499, price: 295.00 },
+          { min: 500, max: 999, price: 290.00 },
+          { min: 1000, max: 999999, price: 275.00 }
+        ];
+
+    const unitPrice = lookupTierPrice(tiersToUse, quantity);
+    result.unitPrice = unitPrice;
+    result.totalPrice = Number((unitPrice * quantity).toFixed(2));
+    
+    if (result.breakdown) {
+      result.breakdown.baseRate = unitPrice;
+    }
     return result;
   }
 

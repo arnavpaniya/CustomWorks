@@ -1,33 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { Heart, ShoppingBag, Star, ArrowRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { formatPrice } from "@/lib/utils";
 import { useAuth } from "@/lib/useAuth";
-
-interface WishlistItem {
-  id: string;
-  name: string;
-  slug: string;
-  category: string;
-  startingPrice: number;
-  rating: number;
-  reviewCount: number;
-  badge?: string;
-  gradient: string;
-}
-
-const INITIAL_WISHLIST: WishlistItem[] = [];
+import { useWishlistStore } from "@/store/wishlist.store";
+import { PRODUCTS_CATALOG } from "@/lib/products-catalog";
+import { toast } from "sonner";
 
 export default function WishlistPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
-  const [wishlist, setWishlist] = useState(INITIAL_WISHLIST);
+  
+  const productIds = useWishlistStore((s) => s.productIds);
+  const { removeItem } = useWishlistStore();
   const [addedToCart, setAddedToCart] = useState<string | null>(null);
 
   useEffect(() => {
@@ -36,8 +27,29 @@ export default function WishlistPage() {
     }
   }, [user, loading, router]);
 
+  const wishlist = useMemo(() => {
+    return productIds
+      .map((id) => {
+        const prod = PRODUCTS_CATALOG.find((p) => p.id === id || p.slug === id);
+        if (!prod) return null;
+        return {
+          id: prod.id,
+          name: prod.name,
+          slug: prod.slug,
+          category: prod.category,
+          startingPrice: prod.basePrice,
+          rating: prod.rating || 5,
+          reviewCount: prod.reviewCount || 0,
+          badge: prod.badge,
+          images: prod.images,
+        };
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null);
+  }, [productIds]);
+
   const handleRemove = (id: string) => {
-    setWishlist((prev) => prev.filter((item) => item.id !== id));
+    removeItem(id);
+    toast.success("Item removed from wishlist.");
   };
 
   const handleAddToCart = (id: string) => {
@@ -87,29 +99,32 @@ export default function WishlistPage() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.9 }}
                 transition={{ delay: i * 0.05, duration: 0.35 }}
-                className="bg-white rounded-2xl border border-brand-border shadow-md overflow-hidden group hover:shadow-xl hover:border-brand-black/10 transition-all duration-300"
+                className="bg-white rounded-2xl border border-brand-border shadow-md overflow-hidden group hover:shadow-xl hover:border-brand-black/10 transition-all duration-300 flex flex-col"
               >
-                {/* Image placeholder */}
-                <div
-                  className={`h-48 bg-gradient-to-br ${item.gradient} relative flex items-center justify-center`}
-                >
-                  <ShoppingBag
-                    size={36}
-                    className="text-brand-muted/30"
-                  />
+                {/* Product Image */}
+                <div className="h-48 bg-brand-surface relative flex items-center justify-center overflow-hidden border-b border-brand-border">
+                  <Link href={`/products/${item.slug}`} className="absolute inset-0 block z-0">
+                    <Image
+                      src={item.images?.[0] ?? "/images/placeholder-product.jpg"}
+                      alt={item.name}
+                      fill
+                      className="object-contain p-4 group-hover:scale-105 transition-transform duration-500"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    />
+                  </Link>
 
                   {/* Remove button */}
                   <button
                     onClick={() => handleRemove(item.id)}
-                    className="absolute top-3 right-3 h-9 w-9 rounded-full bg-white/90 backdrop-blur-sm border border-brand-border flex items-center justify-center text-red-400 hover:text-red-600 hover:bg-red-50 hover:border-red-200 transition-all shadow-sm"
+                    className="absolute top-3 right-3 z-10 h-9 w-9 rounded-full bg-white/90 backdrop-blur-sm border border-brand-border flex items-center justify-center text-red-500 hover:text-red-700 hover:bg-red-50 hover:border-red-200 transition-all shadow-sm"
                     aria-label="Remove from wishlist"
                   >
-                    <Heart size={16} fill="currentColor" />
+                    <Heart size={16} fill="currentColor" className="text-red-500" />
                   </button>
 
                   {/* Badge */}
                   {item.badge && (
-                    <div className="absolute top-3 left-3">
+                    <div className="absolute top-3 left-3 z-10">
                       <span className="text-[10px] font-black uppercase tracking-widest text-brand-black bg-white/90 backdrop-blur-sm px-2.5 py-1 rounded-full border border-brand-border shadow-sm">
                         {item.badge}
                       </span>
@@ -118,7 +133,7 @@ export default function WishlistPage() {
                 </div>
 
                 {/* Content */}
-                <div className="p-5">
+                <div className="p-5 flex-1 flex flex-col">
                   {/* Category */}
                   <span className="text-[10px] font-bold uppercase tracking-widest text-brand-muted">
                     {item.category}
@@ -126,16 +141,18 @@ export default function WishlistPage() {
 
                   {/* Name */}
                   <h3 className="font-bold text-brand-black text-sm mt-1.5 mb-2 line-clamp-2 leading-snug">
-                    {item.name}
+                    <Link href={`/products/${item.slug}`} className="hover:text-brand-orange transition-colors">
+                      {item.name}
+                    </Link>
                   </h3>
 
                   {/* Price */}
-                  <p className="text-sm text-brand-muted mb-3">
+                  <p className="text-sm text-brand-muted mb-3 mt-auto">
                     Starting from{" "}
                     <span className="font-black text-brand-black">
-                      {formatPrice(item.startingPrice)}
+                      {item.startingPrice > 0 ? formatPrice(item.startingPrice) : "Quote on Request"}
                     </span>
-                    <span className="text-xs">/unit</span>
+                    {item.startingPrice > 0 && <span className="text-xs">/unit</span>}
                   </p>
 
                   {/* Rating */}
@@ -163,7 +180,7 @@ export default function WishlistPage() {
                     <Button
                       variant="accent"
                       size="sm"
-                      className="w-full gap-1.5"
+                      className="w-full gap-1.5 mt-auto"
                       onClick={() => handleAddToCart(item.id)}
                     >
                       {addedToCart === item.id ? (

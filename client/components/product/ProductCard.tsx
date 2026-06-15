@@ -7,6 +7,8 @@ import { Heart, Star } from "lucide-react";
 import { cn, formatPrice } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { useWishlistStore } from "@/store/wishlist.store";
+import { toast } from "sonner";
 
 export interface Product {
   id: string;
@@ -27,6 +29,8 @@ interface ProductCardProps {
 }
 
 export default function ProductCard({ product, className }: ProductCardProps) {
+  const { toggleItem, hasItem } = useWishlistStore();
+  const isFavorite = hasItem(product.id);
   return (
     <motion.article
       whileHover={{ y: -4 }}
@@ -56,10 +60,23 @@ export default function ProductCard({ product, className }: ProductCardProps) {
 
         {/* Wishlist */}
         <button
-          className="absolute top-3 right-3 h-8 w-8 flex items-center justify-center rounded-full bg-white/90 backdrop-blur-sm text-brand-muted hover:text-red-500 hover:bg-white transition-all opacity-0 group-hover:opacity-100"
-          aria-label={`Add ${product.name} to wishlist`}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleItem(product.id);
+            if (!isFavorite) {
+              toast.success(`Added ${product.name} to wishlist!`);
+            } else {
+              toast.success(`Removed ${product.name} from wishlist.`);
+            }
+          }}
+          className={cn(
+            "absolute top-3 right-3 h-8 w-8 flex items-center justify-center rounded-full bg-white/90 backdrop-blur-sm transition-all opacity-0 group-hover:opacity-100 shadow-sm",
+            isFavorite ? "text-red-500 bg-white opacity-100" : "text-brand-muted hover:text-red-500 hover:bg-white"
+          )}
+          aria-label={isFavorite ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
         >
-          <Heart size={15} />
+          <Heart size={15} className={isFavorite ? "fill-red-500 text-red-500" : ""} />
         </button>
       </div>
 
