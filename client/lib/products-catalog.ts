@@ -490,7 +490,11 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     isQuoteOnly: true,
     description: "High-end multi-page saddle-stitched or perfect bound brochures. Ideal for extensive product catalogs, company profiles, and premium marketing collateral. Various paper thicknesses and premium finishes available.",
     moq: 100,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/brochures-premium-multipage/ChatGPT Image Jun 15, 2026, 11_18_05 PM.png",
+      "/products/brochures-premium-multipage/ChatGPT Image Jun 15, 2026, 11_19_27 PM.png",
+      "/products/brochures-premium-multipage/ChatGPT Image Jun 15, 2026, 11_21_32 PM.png"
+    ],
     rating: 5.0,
     reviewCount: 28,
     customizerType: "email-quote-only"
@@ -562,7 +566,11 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     basePrice: 45.00,
     description: "Premium Glossy Starflex banners designed for enhanced brightness, superior surface smoothness, and sharper image clarity.\n• Material: 300–340 GSM Premium Starflex (Glossy Finish)",
     moq: 1,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/starflex-banners/ChatGPT Image Jun 15, 2026, 11_46_51 PM.png",
+      "/products/starflex-banners/ChatGPT Image Jun 15, 2026, 11_47_42 PM.png",
+      "/products/starflex-banners/ChatGPT Image Jun 15, 2026, 11_51_33 PM.png"
+    ],
     rating: 4.9,
     reviewCount: 65,
     customizerType: "area-tiers",
@@ -583,7 +591,9 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     basePrice: 55.00,
     description: "Premium Starflex banners mounted on basic wooden support frames for stable and easy display. Suitable for temporary installations.\n• Material: 300–340 GSM Starflex\n• Frame Type: Basic Wooden Support Frame",
     moq: 1,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/starflex-wood-frame/ChatGPT Image Jun 15, 2026, 11_54_11 PM.png"
+    ],
     rating: 4.8,
     reviewCount: 22,
     customizerType: "area-tiers",
