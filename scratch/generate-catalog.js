@@ -22,6 +22,9 @@ export interface ProductCatalogItem {
   badge?: string;
   isNew?: boolean;
   isQuoteOnly?: boolean;
+  gstExempt?: boolean;
+  freeShipping?: boolean;
+  gstRate?: number;
   
   // Custom metadata for our pricing engine & UI options
   customizerType: "apparel" | "business-cards" | "envelopes" | "banners" | "lanyards" | "standard-tiers" | "area-tiers" | "email-quote-only" | "upload-only";
@@ -38,13 +41,20 @@ export interface ProductCatalogItem {
 export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   {
     id: "visiting-card-300gsm",
+    gstRate: 12,
     slug: "visiting-card-300gsm",
-    name: "Visiting Card 300 GSM",
+    name: "Premium Visiting Cards",
     category: "Business Cards",
     basePrice: 1.75,
-    description: "Premium-quality business cards printed on durable 300 GSM card stock, designed to leave a lasting professional impression. Perfect for entrepreneurs, corporate professionals, startups, students, and those looking to network at events. Customise your visiting cards with your logo, brand colours, contact details, and unique design elements to reflect your identity.\\n\\n• Material: Premium 300 GSM Card Stock\\n• Finish: Smooth Matte Finish\\n• Printing Technology: High-Quality Digital Printing\\n• Card Size: Standard Visiting Card Size",
+    description: "Premium-quality business cards printed on durable card stock, designed to leave a lasting professional impression. Customise your visiting cards with your logo, brand colours, contact details, and unique design elements to reflect your identity. Choose standard 300 GSM, thicker 350 GSM, or heavy-duty 400 GSM cardstock.\\n\\n• Material: Premium Card Stock (300 / 350 / 400 GSM)\\n• Finish: Smooth Matte Finish\\n• Printing Technology: High-Quality Digital Printing\\n• Card Size: Standard Visiting Card Size",
     moq: 200,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/visiting-cards/visiting-card-1.png",
+      "/products/visiting-cards/visiting-card-2.png",
+      "/products/visiting-cards/visiting-card-3.png",
+      "/products/visiting-cards/visiting-card-4.png",
+      "/products/visiting-cards/visiting-card-guide.png"
+    ],
     rating: 4.9,
     reviewCount: 154,
     customizerType: "business-cards",
@@ -68,120 +78,16 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     ],
     options: [
       {
-        name: "Print Sides",
-        key: "printSides",
+        name: "Paper GSM",
+        key: "gsm",
         type: "select",
         choices: [
-          { label: "Double Sided", value: "double-sided" },
-          { label: "Single Sided (50% off base rate)", value: "single-sided" }
+          { label: "300 GSM (Standard)", value: "300gsm" },
+          { label: "350 GSM (+₹0.75/card)", value: "350gsm", priceAdj: 0.75 },
+          { label: "400 GSM (+₹1.75/card)", value: "400gsm", priceAdj: 1.75 }
         ],
-        defaultValue: "double-sided"
+        defaultValue: "300gsm"
       },
-      {
-        name: "Corners Finish",
-        key: "corners",
-        type: "select",
-        choices: [
-          { label: "Sharp Standard Edges", value: "sharp" },
-          { label: "Rounded Edges (+₹0.95/card)", value: "rounded", priceAdj: 0.95 }
-        ],
-        defaultValue: "sharp"
-      }
-    ]
-  },
-  {
-    id: "visiting-card-350gsm",
-    slug: "visiting-card-350gsm",
-    name: "Visiting Card 350 GSM",
-    category: "Business Cards",
-    basePrice: 2.50,
-    description: "Premium 350 GSM matte business cards designed for a stronger, thicker, and more professional feel. The matte finish provides a smooth, elegant texture with a refined look.\\n\\n• Material: Premium 350 GSM Matte Card Stock\\n• Finish: Elegant Matte Finish (Non-Glossy)\\n• Card Size: Standard Visiting Card Size",
-    moq: 500,
-    images: ["/images/placeholder-product.jpg"],
-    rating: 4.8,
-    reviewCount: 92,
-    customizerType: "business-cards",
-    priceTiers: [
-      { min: 500, max: 599, price: 2.50 },
-      { min: 600, max: 699, price: 2.45 },
-      { min: 700, max: 799, price: 2.40 },
-      { min: 800, max: 899, price: 2.35 },
-      { min: 900, max: 999, price: 2.30 },
-      { min: 1000, max: 1499, price: 2.25 },
-      { min: 1500, max: 1999, price: 2.20 },
-      { min: 2000, max: 2999, price: 2.15 },
-      { min: 3000, max: 4999, price: 2.05 },
-      { min: 5000, max: 7499, price: 1.95 },
-      { min: 7500, max: 9999, price: 1.85 },
-      { min: 10000, max: 19999, price: 1.75 },
-      { min: 20000, max: 29999, price: 1.60 },
-      { min: 30000, max: 999999, price: 1.50 }
-    ],
-    options: [
-      {
-        name: "Print Sides",
-        key: "printSides",
-        type: "select",
-        choices: [
-          { label: "Double Sided", value: "double-sided" },
-          { label: "Single Sided (50% off base rate)", value: "single-sided" }
-        ],
-        defaultValue: "double-sided"
-      },
-      {
-        name: "Matte/Glossy Finish",
-        key: "finish",
-        type: "select",
-        choices: [
-          { label: "Matte Finish", value: "matte" },
-          { label: "Glossy Finish", value: "glossy" }
-        ],
-        defaultValue: "matte"
-      },
-      {
-        name: "Corners Finish",
-        key: "corners",
-        type: "select",
-        choices: [
-          { label: "Sharp Standard Edges", value: "sharp" },
-          { label: "Rounded Edges (+₹0.95/card)", value: "rounded", priceAdj: 0.95 }
-        ],
-        defaultValue: "sharp"
-      }
-    ]
-  },
-  {
-    id: "visiting-card-400gsm",
-    slug: "visiting-card-400gsm",
-    name: "Visiting Card 400 GSM",
-    category: "Business Cards",
-    basePrice: 3.50,
-    description: "High-quality 400 GSM business cards designed for enhanced durability and a strong professional presence. The thicker card stock offers a firm, refined feel.\\n\\n• Material: High-Quality 400 GSM Card Stock\\n• Finish: Smooth Professional Matte Finish\\n• Card Size: Standard Visiting Card Size",
-    moq: 200,
-    images: ["/images/placeholder-product.jpg"],
-    rating: 5.0,
-    reviewCount: 41,
-    customizerType: "business-cards",
-    priceTiers: [
-      { min: 200, max: 299, price: 3.50 },
-      { min: 300, max: 399, price: 3.45 },
-      { min: 400, max: 499, price: 3.40 },
-      { min: 500, max: 599, price: 3.35 },
-      { min: 600, max: 699, price: 3.30 },
-      { min: 700, max: 799, price: 3.25 },
-      { min: 800, max: 899, price: 3.20 },
-      { min: 900, max: 999, price: 3.15 },
-      { min: 1000, max: 1499, price: 3.05 },
-      { min: 1500, max: 1999, price: 2.95 },
-      { min: 2000, max: 2999, price: 2.85 },
-      { min: 3000, max: 4999, price: 2.75 },
-      { min: 5000, max: 7499, price: 2.65 },
-      { min: 7500, max: 9999, price: 2.55 },
-      { min: 10000, max: 19999, price: 2.45 },
-      { min: 20000, max: 29999, price: 2.30 },
-      { min: 30000, max: 999999, price: 2.25 }
-    ],
-    options: [
       {
         name: "Print Sides",
         key: "printSides",
@@ -206,13 +112,18 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "textured-visiting-cards",
+    gstRate: 12,
     slug: "textured-visiting-cards",
     name: "Textured Visiting Cards",
     category: "Business Cards",
     basePrice: 3.50,
     description: "Premium textured visiting cards crafted to deliver a distinctive and sophisticated impression.\\n\\n• Material: Premium Textured Card Stock\\n• Finish: Elegant Surface Texture",
     moq: 500,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/textured-visiting-cards/ChatGPT Image Jun 15, 2026, 07_35_02 PM.png",
+      "/products/textured-visiting-cards/ChatGPT Image Jun 15, 2026, 07_36_23 PM.png",
+      "/products/textured-visiting-cards/visiting-card-guide.png"
+    ],
     rating: 4.8,
     reviewCount: 65,
     customizerType: "business-cards",
@@ -260,13 +171,18 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "metallic-visiting-cards",
+    gstRate: 12,
     slug: "metallic-visiting-cards",
     name: "Metallic Finishing Visiting Card",
     category: "Business Cards",
     basePrice: 5.50,
     description: "Metallic finishing visiting cards designed to create a striking and premium visual impact. Featuring elegant metallic highlights.\\n\\n• Finish: Metallic Highlight Finish\\n• Printing: High-Resolution Digital Printing with Metallic Foil Effect",
     moq: 500,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/metallic-visiting-cards/ChatGPT Image Jun 15, 2026, 07_42_40 PM.png",
+      "/products/metallic-visiting-cards/ChatGPT Image Jun 15, 2026, 07_42_55 PM.png",
+      "/products/metallic-visiting-cards/visiting-card-guide.png"
+    ],
     rating: 4.9,
     reviewCount: 38,
     customizerType: "business-cards",
@@ -311,13 +227,18 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "square-cut-visiting-card",
+    gstRate: 12,
     slug: "square-cut-visiting-card",
     name: "Square Cut Visiting Card",
     category: "Business Cards",
     basePrice: 2.00,
     description: "Modern square cut visiting cards designed to offer a unique and contemporary alternative to traditional rectangular cards.\\n\\n• Material: Premium 300 GSM Card Stock\\n• Card Shape: Square Cut Format",
     moq: 400,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/square-cut-visiting-card/ChatGPT Image Jun 12, 2026, 11_16_37 PM.png",
+      "/products/square-cut-visiting-card/ChatGPT Image Jun 12, 2026, 11_18_44 PM.png",
+      "/products/square-cut-visiting-card/ChatGPT Image Jun 12, 2026, 11_18_52 PM.png"
+    ],
     rating: 4.7,
     reviewCount: 42,
     customizerType: "business-cards",
@@ -363,13 +284,18 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "mini-business-card",
+    gstRate: 12,
     slug: "mini-business-card",
     name: "Mini Business Card",
     category: "Business Cards",
     basePrice: 1.85,
     description: "Compact and stylish mini business cards designed for a modern and minimal presentation.\\n\\n• Material: Premium 300 GSM Card Stock\\n• Card Size: Mini Business Card Format",
     moq: 300,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/mini-business-card/ChatGPT Image Jun 14, 2026, 11_49_56 AM.png",
+      "/products/mini-business-card/ChatGPT Image Jun 14, 2026, 11_50_01 AM.png",
+      "/products/mini-business-card/ChatGPT Image Jun 14, 2026, 11_50_05 AM.png"
+    ],
     rating: 4.8,
     reviewCount: 31,
     customizerType: "business-cards",
@@ -416,13 +342,14 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "envelopes-dl",
+    gstRate: 12,
     slug: "envelopes-dl",
     name: "DL Printed Envelopes",
     category: "Corporate Identity",
     basePrice: 20.00,
     description: "Professionally printed DL size envelopes designed to enhance brand presentation and maintain a polished corporate identity.\\n\\n• Material: High-Quality Envelope Paper\\n• Size: DL Size Envelope\\n• Print: Single-Sided Printing",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: ["/products/envelopes-dl/dl.png", "/products/envelopes-dl/dl-1.png", "/products/envelopes-dl/dl-2.png"],
     rating: 4.8,
     reviewCount: 45,
     customizerType: "envelopes",
@@ -446,13 +373,19 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "envelopes-c5",
+    gstRate: 12,
     slug: "envelopes-c5",
     name: "C5 Printed Envelopes",
     category: "Corporate Identity",
     basePrice: 23.00,
     description: "Professionally printed C5 size envelopes designed to enhance brand presentation and maintain a polished corporate identity.\\n\\n• Material: High-Quality Envelope Paper\\n• Size: C5 Size Envelope\\n• Print: Single-Sided Printing",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/envelopes-c5/c5_front.png",
+      "/products/envelopes-c5/c5_back.png",
+      "/products/envelopes-c5/c5_stack.png",
+      "/products/envelopes-c5/c5_size.png"
+    ],
     rating: 4.8,
     reviewCount: 30,
     customizerType: "envelopes",
@@ -476,13 +409,18 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "envelopes-c4",
+    gstRate: 12,
     slug: "envelopes-c4",
     name: "C4 Printed Envelopes",
     category: "Corporate Identity",
     basePrice: 30.00,
     description: "Professionally printed C4 size envelopes designed to enhance brand presentation and maintain a polished corporate identity.\\n\\n• Material: High-Quality Envelope Paper\\n• Size: C4 Size Envelope\\n• Print: Single-Sided Printing",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/envelopes-c4/ChatGPT Image Jun 15, 2026, 08_08_50 PM.png",
+      "/products/envelopes-c4/ChatGPT Image Jun 15, 2026, 08_00_01 PM.png",
+      "/products/envelopes-c4/cl-1.png"
+    ],
     rating: 4.9,
     reviewCount: 22,
     customizerType: "envelopes",
@@ -505,70 +443,75 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     ]
   },
   {
-    id: "flyers-a5-90gsm",
-    slug: "flyers-a5-90gsm",
-    name: "Bulk Double-Sided Flyers A5 (90 GSM)",
+    id: "bulk-flyers",
+    gstRate: 5,
+    slug: "bulk-flyers",
+    name: "Bulk Double-Sided Flyers",
     category: "Marketing & Promotions",
     basePrice: 0,
     isQuoteOnly: true,
-    description: "Professionally printed marketing materials designed to enhance brand visibility. 90 GSM Maplitho / Art Paper (Matte Finish).\\nDouble-Sided (4+4 CMYK).\\nIdeal for mass promotions and retail offers.",
+    description: "Professionally printed marketing materials designed to enhance brand visibility. Double-Sided (4+4 CMYK) printing on premium paper. Ideal for mass promotions, retail offers, corporate brochures, and product launches.",
     moq: 2000,
-    images: ["/images/placeholder-product.jpg"],
-    rating: 4.7,
-    reviewCount: 15,
-    customizerType: "email-quote-only"
-  },
-  {
-    id: "flyers-a5-130gsm",
-    slug: "flyers-a5-130gsm",
-    name: "Bulk Double-Sided Flyers A5 (130 GSM)",
-    category: "Marketing & Promotions",
-    basePrice: 0,
-    isQuoteOnly: true,
-    description: "Premium promotional flyers printed on 130 GSM Art Paper (Glossy / Matte Finish). Double-Sided (4+4 CMYK).\\nIdeal for premium promotional campaigns, product launches, exhibitions.",
-    moq: 2000,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/flyers-a5-90gsm/flyer_a5_front.png",
+      "/products/flyers-a5-90gsm/flyer_a5_back.png",
+      "/products/flyers-a5-90gsm/flyer_a5_stack.png",
+      "/products/flyers-a5-90gsm/flyer_a5_size.png"
+    ],
     rating: 4.8,
-    reviewCount: 12,
-    customizerType: "email-quote-only"
+    reviewCount: 55,
+    customizerType: "email-quote-only",
+    options: [
+      {
+        name: "Paper Size",
+        key: "paperSize",
+        type: "select",
+        choices: [
+          { label: "A5 Size", value: "a5" },
+          { label: "A4 Size", value: "a4" }
+        ],
+        defaultValue: "a5"
+      },
+      {
+        name: "Paper Thickness (GSM)",
+        key: "gsm",
+        type: "select",
+        choices: [
+          { label: "90 GSM (Standard Maplitho / Art Paper)", value: "90gsm" },
+          { label: "130 GSM (Premium Art Paper)", value: "130gsm" }
+        ],
+        defaultValue: "90gsm"
+      }
+    ]
   },
   {
-    id: "flyers-a4-90gsm",
-    slug: "flyers-a4-90gsm",
-    name: "Bulk Double-Sided Flyers A4 (90 GSM)",
+    id: "brochures-premium-multipage",
+    gstRate: 5,
+    slug: "brochures-premium-multipage",
+    name: "Premium Multi-Page Brochures / Catalogs",
     category: "Marketing & Promotions",
     basePrice: 0,
     isQuoteOnly: true,
-    description: "Large format A4 flyers printed on 90 GSM Maplitho / Art Paper. Double-Sided (4+4 CMYK).\\nIdeal for corporate brochures, real estate marketing, and detailed infographics.",
-    moq: 2000,
+    description: "High-end multi-page saddle-stitched or perfect bound brochures. Ideal for extensive product catalogs, company profiles, and premium marketing collateral. Various paper thicknesses and premium finishes available.",
+    moq: 100,
     images: ["/images/placeholder-product.jpg"],
-    rating: 4.8,
-    reviewCount: 10,
-    customizerType: "email-quote-only"
-  },
-  {
-    id: "flyers-a4-130gsm",
-    slug: "flyers-a4-130gsm",
-    name: "Bulk Double-Sided Flyers A4 (130 GSM)",
-    category: "Marketing & Promotions",
-    basePrice: 0,
-    isQuoteOnly: true,
-    description: "Large format A4 flyers printed on 130 GSM Maplitho / Art Paper. Double-Sided (4+4 CMYK).\\nPremium quality ideal for corporate brochures, real estate marketing, and detailed infographics.",
-    moq: 2000,
-    images: ["/images/placeholder-product.jpg"],
-    rating: 4.9,
-    reviewCount: 18,
+    rating: 5.0,
+    reviewCount: 28,
     customizerType: "email-quote-only"
   },
   {
     id: "custom-letterheads",
+    gstRate: 12,
     slug: "custom-letterheads",
     name: "Custom Letterheads",
     category: "Corporate Identity",
     basePrice: 20.00,
     description: "Professionally printed letterheads designed to maintain brand identity and ensure formal communication consistency.\\n• Material: 80–100 GSM Bond Paper / Executive Bond\\n• Print: Single-Sided (1+0 or 4+0 CMYK)\\n• Sizes: A5 or A4",
     moq: 50,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/custom-letterheads/ChatGPT Image Jun 13, 2026, 12_11_04 AM.png",
+      "/products/custom-letterheads/ChatGPT Image Jun 13, 2026, 12_15_45 AM.png"
+    ],
     rating: 4.9,
     reviewCount: 56,
     customizerType: "standard-tiers",
@@ -595,6 +538,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "flex-banners",
+    gstRate: 18,
     slug: "flex-banners",
     name: "Normal Flex Banners (Frontlit)",
     category: "Marketing & Promotions",
@@ -615,6 +559,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "starflex-banners",
+    gstRate: 18,
     slug: "starflex-banners",
     name: "Premium Starflex Banners",
     category: "Marketing & Promotions",
@@ -635,6 +580,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "starflex-wood-frame",
+    gstRate: 18,
     slug: "starflex-wood-frame",
     name: "Starflex Banners (Wooden Frame)",
     category: "Marketing & Promotions",
@@ -654,6 +600,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "starflex-steel-frame",
+    gstRate: 18,
     slug: "starflex-steel-frame",
     name: "Starflex Banners (Steel Frame)",
     category: "Marketing & Promotions",
@@ -669,16 +616,17 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     ]
   },
   {
-    id: "lanyards-china-hook",
-    slug: "lanyards-china-hook",
-    name: "20mm Polyester Lanyards (China Hook)",
+    id: "lanyards-20mm",
+    gstRate: 18,
+    slug: "lanyards-20mm",
+    name: "20mm Polyester Lanyards",
     category: "Corporate Identity",
     basePrice: 55.00,
-    description: "Professionally printed ID lanyards with standard Metal China Hook. High-quality polyester material with vibrant sublimation printing.",
+    description: "Professionally printed ID lanyards with high-quality polyester material and vibrant sublimation printing. Choose from various hook attachments.",
     moq: 39,
     images: ["/images/placeholder-product.jpg"],
-    rating: 4.7,
-    reviewCount: 88,
+    rating: 4.8,
+    reviewCount: 154,
     customizerType: "standard-tiers",
     priceTiers: [
       { min: 39, max: 99, price: 55.00 },
@@ -689,79 +637,25 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       { min: 300, max: 399, price: 32.00 },
       { min: 400, max: 499, price: 28.00 },
       { min: 500, max: 999999, price: 25.00 }
-    ]
-  },
-  {
-    id: "lanyards-overlock-hook",
-    slug: "lanyards-overlock-hook",
-    name: "20mm Polyester Lanyards (Overlock Hook)",
-    category: "Corporate Identity",
-    basePrice: 58.00,
-    description: "Professionally printed ID lanyards with Overlock Hook (Stronger Reinforced Finish). Ideal for long-term daily wear.",
-    moq: 39,
-    images: ["/images/placeholder-product.jpg"],
-    rating: 4.8,
-    reviewCount: 52,
-    customizerType: "standard-tiers",
-    priceTiers: [
-      { min: 39, max: 99, price: 58.00 },
-      { min: 100, max: 149, price: 51.00 },
-      { min: 150, max: 199, price: 47.00 },
-      { min: 200, max: 249, price: 43.00 },
-      { min: 250, max: 299, price: 39.00 },
-      { min: 300, max: 399, price: 35.00 },
-      { min: 400, max: 499, price: 31.00 },
-      { min: 500, max: 999999, price: 28.00 }
-    ]
-  },
-  {
-    id: "lanyards-double-hook",
-    slug: "lanyards-double-hook",
-    name: "20mm Polyester Lanyards (Double China Hook)",
-    category: "Corporate Identity",
-    basePrice: 58.00,
-    description: "Professionally printed ID lanyards with Dual Metal China Hooks. Best for multi-card usage, access cards, and events.",
-    moq: 39,
-    images: ["/images/placeholder-product.jpg"],
-    rating: 4.8,
-    reviewCount: 30,
-    customizerType: "standard-tiers",
-    priceTiers: [
-      { min: 39, max: 99, price: 58.00 },
-      { min: 100, max: 149, price: 51.00 },
-      { min: 150, max: 199, price: 47.00 },
-      { min: 200, max: 249, price: 43.00 },
-      { min: 250, max: 299, price: 39.00 },
-      { min: 300, max: 399, price: 35.00 },
-      { min: 400, max: 499, price: 31.00 },
-      { min: 500, max: 999999, price: 28.00 }
-    ]
-  },
-  {
-    id: "lanyards-safety-breakaway",
-    slug: "lanyards-safety-breakaway",
-    name: "20mm Polyester Lanyards (Safety Breakaway)",
-    category: "Corporate Identity",
-    basePrice: 60.00,
-    description: "Professionally printed ID lanyards with China Hook + Plastic Safety Breakaway Clip. Prevents choking or pulling hazards.",
-    moq: 39,
-    images: ["/images/placeholder-product.jpg"],
-    rating: 4.9,
-    reviewCount: 45,
-    customizerType: "standard-tiers",
-    priceTiers: [
-      { min: 39, max: 99, price: 60.00 },
-      { min: 100, max: 149, price: 50.00 },
-      { min: 150, max: 199, price: 46.00 },
-      { min: 200, max: 249, price: 42.00 },
-      { min: 250, max: 299, price: 38.00 },
-      { min: 300, max: 399, price: 34.00 },
-      { min: 400, max: 499, price: 30.00 },
-      { min: 500, max: 999999, price: 27.00 }
+    ],
+    options: [
+      {
+        name: "Lanyard Hook Type",
+        key: "lanyardHook",
+        type: "select",
+        choices: [
+          { label: "Standard Metal China Hook", value: "china" },
+          { label: "Overlock Hook (Stronger reinforced) (+₹3/unit)", value: "overlock", priceAdj: 3.00 },
+          { label: "Double China Hook (For multi-card) (+₹3/unit)", value: "double-china", priceAdj: 3.00 },
+          { label: "Safety Breakaway Clip (+₹5/unit)", value: "safety-breakaway", priceAdj: 5.00 }
+        ],
+        defaultValue: "china"
+      }
     ]
   },
   {
     id: "keychain-lanyards",
+    gstRate: 18,
     slug: "keychain-lanyards",
     name: "Printed Keychain Lanyards",
     category: "Corporate Identity",
@@ -785,6 +679,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "id-card-xxl",
+    gstRate: 18,
     slug: "id-card-xxl",
     name: "XXL PVC ID Cards",
     category: "Corporate Identity",
@@ -806,6 +701,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "id-card-standard-pvc",
+    gstRate: 18,
     slug: "id-card-standard-pvc",
     name: "Standard PVC ID Card (With Cover)",
     category: "Corporate Identity",
@@ -827,6 +723,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "id-card-paper",
+    gstRate: 12,
     slug: "id-card-paper",
     name: "Paper ID Card (With Cover)",
     category: "Corporate Identity",
@@ -848,13 +745,14 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "table-calendar-rectangle",
+    gstRate: 12,
     slug: "table-calendar-rectangle",
     name: "Table Calendar (Rectangle)",
     category: "Corporate Gifting",
     basePrice: 240.00,
     description: "Premium-quality customised table calendars (Rectangular Layout) designed to provide year-round brand visibility and professional desk presentation.",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: ["/products/table-calendar-rectangle/ChatGPT Image Jun 15, 2026, 12_45_20 AM.png"],
     rating: 4.9,
     reviewCount: 38,
     customizerType: "standard-tiers",
@@ -871,13 +769,14 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "table-calendar-square",
+    gstRate: 12,
     slug: "table-calendar-square",
     name: "Table Calendar (Square)",
     category: "Corporate Gifting",
     basePrice: 280.00,
     description: "Premium-quality customised table calendars (Square Layout) designed to provide year-round brand visibility and professional desk presentation.",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: ["/products/table-calendar-square/ChatGPT Image Jun 15, 2026, 12_45_15 AM.png"],
     rating: 4.9,
     reviewCount: 25,
     customizerType: "standard-tiers",
@@ -893,17 +792,45 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     ]
   },
   {
-    id: "custom-apparel",
-    slug: "custom-apparel",
-    name: "Custom Apparel & Uniforms",
+    id: "custom-tshirts",
+    slug: "custom-tshirts",
+    name: "Custom Printed T-Shirts (Round Neck / Polo)",
     category: "Apparel & Uniforms",
     basePrice: 0,
     isQuoteOnly: true,
-    description: "Custom-designed apparel and uniforms including T-Shirts, Hoodies, Jackets & Jerseys. Multiple fabric options, Sublimation, Screen Printing, and Embroidery.",
+    description: "High-quality custom printed T-Shirts available in round neck and polo styles. Ideal for corporate events, promotional giveaways, and team building. Multiple fabric and printing options available.",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: ["/products/custom-tshirts/tshirt.png"],
     rating: 4.8,
-    reviewCount: 112,
+    reviewCount: 95,
+    customizerType: "email-quote-only"
+  },
+  {
+    id: "corporate-uniforms",
+    slug: "corporate-uniforms",
+    name: "Corporate Uniforms",
+    category: "Apparel & Uniforms",
+    basePrice: 0,
+    isQuoteOnly: true,
+    description: "Premium corporate uniforms, formal shirts, workwear, and promotional apparel customized with your brand logo. Available with high-quality embroidery or premium printing for a professional look.",
+    moq: 10,
+    images: ["/products/corporate-uniforms/corporate-uni.png"],
+    rating: 4.9,
+    reviewCount: 67,
+    customizerType: "email-quote-only"
+  },
+  {
+    id: "custom-hoodies",
+    slug: "custom-hoodies",
+    name: "Custom Hoodies & Jackets",
+    category: "Apparel & Uniforms",
+    basePrice: 0,
+    isQuoteOnly: true,
+    description: "Premium custom hoodies, jackets, and sweatshirts designed to keep your team warm and stylish. Fully customizable with your logo in high-quality print or embroidery.",
+    moq: 10,
+    images: ["/products/corporate-uniforms/jackets.png"],
+    rating: 4.9,
+    reviewCount: 52,
     customizerType: "email-quote-only"
   },
   {
@@ -915,20 +842,26 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     isQuoteOnly: true,
     description: "Professional embroidery and personalisation services designed to add premium detailing and durability to apparel, uniforms, and accessories.",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: ["/products/custom-embroidery/custom-apperal.png"],
     rating: 4.9,
     reviewCount: 45,
     customizerType: "email-quote-only"
   },
   {
     id: "brochures-bifold",
+    gstRate: 5,
     slug: "brochures-bifold",
     name: "Bifold Brochures",
     category: "Marketing & Promotions",
     basePrice: 20.00,
     description: "Professionally printed brochures (Single Fold - 2 Panels). Printed on high-quality art paper with precision folding.",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/brochures-bifold/ChatGPT Image Jun 14, 2026, 12_08_56 PM.png",
+      "/products/brochures-bifold/ChatGPT Image Jun 14, 2026, 12_09_06 PM.png",
+      "/products/brochures-bifold/ChatGPT Image Jun 14, 2026, 12_09_13 PM.png",
+      "/products/brochures-bifold/ChatGPT Image Jun 14, 2026, 12_09_17 PM.png"
+    ],
     rating: 4.7,
     reviewCount: 65,
     customizerType: "standard-tiers",
@@ -956,13 +889,18 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "brochures-trifold",
+    gstRate: 5,
     slug: "brochures-trifold",
     name: "Trifold Brochures",
     category: "Marketing & Promotions",
     basePrice: 25.00,
     description: "Professionally printed brochures (3 Panels - Letter Fold). Ideal for restaurant menus, event details, and corporate services.",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/brochures-trifold/ChatGPT Image Jun 14, 2026, 12_02_44 PM.png",
+      "/products/brochures-trifold/ChatGPT Image Jun 14, 2026, 12_02_49 PM.png",
+      "/products/brochures-trifold/ChatGPT Image Jun 14, 2026, 12_02_54 PM.png"
+    ],
     rating: 4.8,
     reviewCount: 88,
     customizerType: "standard-tiers",
@@ -978,13 +916,19 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "brochures-zfold",
+    gstRate: 5,
     slug: "brochures-zfold",
     name: "Z-Fold Brochures",
     category: "Marketing & Promotions",
     basePrice: 25.00,
     description: "Professionally printed brochures (Z-Fold Accordion Style). Ideal for product catalogues and technical information.",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/brochures-zfold/ChatGPT Image Jun 14, 2026, 12_03_33 PM.png",
+      "/products/brochures-zfold/ChatGPT Image Jun 14, 2026, 12_03_42 PM.png",
+      "/products/brochures-zfold/ChatGPT Image Jun 14, 2026, 12_03_51 PM.png",
+      "/products/brochures-zfold/ChatGPT Image Jun 14, 2026, 12_03_55 PM.png"
+    ],
     rating: 4.7,
     reviewCount: 42,
     customizerType: "standard-tiers",
@@ -999,16 +943,21 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     ]
   },
   {
-    id: "diaries-a5",
-    slug: "diaries-a5",
-    name: "Custom Corporate Diaries (A5)",
+    id: "corporate-diaries",
+    gstRate: 12,
+    slug: "corporate-diaries",
+    name: "Custom Corporate Diaries",
     category: "Corporate Gifting",
     basePrice: 310.00,
-    description: "Premium-quality customised A5 corporate diaries designed for professional use and brand visibility. PU Leather, Hardbound, or Soft Cover options available.",
+    description: "Premium-quality customised corporate diaries designed for professional use and brand visibility. PU Leather, Hardbound, or Soft Cover options available. Choose A5 or A4 size.",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/diaries-a5/ChatGPT Image Jun 15, 2026, 07_56_39 PM.png",
+      "/products/diaries-a5/ChatGPT Image Jun 15, 2026, 07_56_11 PM.png",
+      "/products/diaries-a5/ChatGPT Image Jun 15, 2026, 07_52_21 PM.png"
+    ],
     rating: 4.9,
-    reviewCount: 115,
+    reviewCount: 193,
     customizerType: "standard-tiers",
     priceTiers: [
       { min: 10, max: 49, price: 310.00 },
@@ -1020,46 +969,23 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     ],
     options: [
       {
-        name: "Cover Type",
-        key: "cover",
+        name: "Size",
+        key: "size",
         type: "select",
         choices: [
-          { label: "PU Leather", value: "pu-leather" },
-          { label: "Hardbound", value: "hardbound" },
-          { label: "Soft Cover", value: "softcover" }
+          { label: "A5 Size", value: "a5" },
+          { label: "A4 Size", value: "a4" }
         ],
-        defaultValue: "hardbound"
-      }
-    ]
-  },
-  {
-    id: "diaries-a4",
-    slug: "diaries-a4",
-    name: "Custom Corporate Diaries (A4)",
-    category: "Corporate Gifting",
-    basePrice: 450.00,
-    description: "Premium-quality customised A4 corporate diaries for executives and managers. PU Leather or Hardbound options available.",
-    moq: 10,
-    images: ["/images/placeholder-product.jpg"],
-    rating: 5.0,
-    reviewCount: 78,
-    customizerType: "standard-tiers",
-    priceTiers: [
-      { min: 10, max: 49, price: 450.00 },
-      { min: 50, max: 99, price: 430.00 },
-      { min: 100, max: 299, price: 410.00 },
-      { min: 300, max: 499, price: 390.00 },
-      { min: 500, max: 999, price: 370.00 },
-      { min: 1000, max: 999999, price: 350.00 }
-    ],
-    options: [
+        defaultValue: "a5"
+      },
       {
         name: "Cover Type",
         key: "cover",
         type: "select",
         choices: [
+          { label: "Hardbound", value: "hardbound" },
           { label: "PU Leather", value: "pu-leather" },
-          { label: "Hardbound", value: "hardbound" }
+          { label: "Soft Cover (A5 only)", value: "softcover" }
         ],
         defaultValue: "hardbound"
       }
@@ -1067,13 +993,18 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "bookmarks",
+    gstRate: 12,
     slug: "bookmarks",
     name: "Custom Printed Bookmarks",
     category: "Marketing & Promotions",
     basePrice: 20.00,
     description: "Custom printed bookmarks designed for branding, promotions, educational use, and event giveaways. Premium Card Stock.",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/bookmarks/ChatGPT Image Jun 15, 2026, 12_30_39 AM.png",
+      "/products/bookmarks/ChatGPT Image Jun 15, 2026, 12_30_50 AM.png",
+      "/products/bookmarks/ChatGPT Image Jun 15, 2026, 12_38_18 AM.png"
+    ],
     rating: 4.6,
     reviewCount: 32,
     customizerType: "standard-tiers",
@@ -1090,13 +1021,18 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "table-tent-cards",
+    gstRate: 12,
     slug: "table-tent-cards",
     name: "Table Top Tent Cards",
     category: "Marketing & Promotions",
     basePrice: 20.00,
     description: "Professionally printed table top tent cards designed for promotional displays, menu presentations, and event branding.",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/table-tent-cards/ChatGPT Image Jun 14, 2026, 12_29_10 PM.png",
+      "/products/table-tent-cards/ChatGPT Image Jun 14, 2026, 12_29_16 PM.png",
+      "/products/table-tent-cards/ChatGPT Image Jun 14, 2026, 12_29_20 PM.png"
+    ],
     rating: 4.8,
     reviewCount: 54,
     customizerType: "standard-tiers",
@@ -1113,13 +1049,19 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "custom-stickers",
+    gstRate: 12,
     slug: "custom-stickers",
     name: "Custom Stickers",
     category: "Stickers & Tags",
     basePrice: 25.00,
     description: "High-quality custom stickers designed for branding, promotional campaigns, packaging, and personalisation.",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/custom-stickers/ChatGPT Image Jun 15, 2026, 07_46_08 PM.png",
+      "/products/custom-stickers/ChatGPT Image Jun 15, 2026, 07_46_51 PM.png",
+      "/products/custom-stickers/ChatGPT Image Jun 15, 2026, 07_47_20 PM.png",
+      "/products/custom-stickers/ChatGPT Image Jun 15, 2026, 07_50_09 PM.png"
+    ],
     rating: 4.9,
     reviewCount: 231,
     customizerType: "standard-tiers",
@@ -1149,13 +1091,19 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "hang-tags",
+    gstRate: 12,
     slug: "hang-tags",
     name: "Hang Tags / Clothing Tags",
     category: "Stickers & Tags",
     basePrice: 12.00,
     description: "Premium hang tags designed to enhance clothing and product presentation while strengthening brand identity.",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/hang-tags/hangtag.png",
+      "/products/hang-tags/hangtag-1.png",
+      "/products/hang-tags/hangtag-2.png",
+      "/products/hang-tags/hangtag-3.png"
+    ],
     rating: 4.8,
     reviewCount: 95,
     customizerType: "standard-tiers",
@@ -1172,13 +1120,18 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "custom-mugs",
+    gstRate: 18,
     slug: "custom-mugs",
     name: "Custom Ceramic Mugs",
     category: "Corporate Gifting",
     basePrice: 200.00,
     description: "Custom printed ceramic mugs designed for gifting, corporate branding, promotional merchandise, and personal use.",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/custom-mugs/ChatGPT Image Jun 15, 2026, 12_07_23 AM.png",
+      "/products/custom-mugs/ChatGPT Image Jun 15, 2026, 12_07_27 AM.png",
+      "/products/custom-mugs/ChatGPT Image Jun 15, 2026, 12_07_30 AM.png"
+    ],
     rating: 4.9,
     reviewCount: 165,
     customizerType: "standard-tiers",
@@ -1195,13 +1148,19 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "standees",
+    gstRate: 18,
     slug: "standees",
     name: "Promotional Standees",
     category: "Marketing & Promotions",
     basePrice: 1800.00,
     description: "High-impact promotional standees designed for exhibitions, retail promotions, corporate displays, and marketing campaigns.",
     moq: 1,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/standees/standee1.png",
+      "/products/standees/standee2.png",
+      "/products/standees/standee3.png",
+      "/products/standees/standee4.png"
+    ],
     rating: 4.8,
     reviewCount: 45,
     customizerType: "standard-tiers",
@@ -1217,13 +1176,18 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "custom-badges",
+    gstRate: 18,
     slug: "custom-badges",
     name: "Custom Printed Badges",
     category: "Marketing & Promotions",
     basePrice: 33.00,
     description: "Custom printed badges designed for identification, event participation, promotional branding, and employee recognition.",
     moq: 25,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/custom-badges/ChatGPT Image Jun 14, 2026, 11_59_20 PM.png",
+      "/products/custom-badges/ChatGPT Image Jun 14, 2026, 11_59_24 PM.png",
+      "/products/custom-badges/ChatGPT Image Jun 14, 2026, 11_59_28 PM.png"
+    ],
     rating: 4.7,
     reviewCount: 74,
     customizerType: "standard-tiers",
@@ -1239,13 +1203,18 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "ceiling-danglers",
+    gstRate: 12,
     slug: "ceiling-danglers",
     name: "Ceiling Danglers",
     category: "Marketing & Promotions",
     basePrice: 20.00,
     description: "Attractive ceiling danglers designed for retail advertising, store branding, and promotional campaigns. Premium Display Card.",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/ceiling-danglers/ChatGPT Image Jun 14, 2026, 11_53_18 PM.png",
+      "/products/ceiling-danglers/ChatGPT Image Jun 14, 2026, 11_55_22 PM.png",
+      "/products/ceiling-danglers/ChatGPT Image Jun 14, 2026, 11_55_27 PM.png"
+    ],
     rating: 4.8,
     reviewCount: 22,
     customizerType: "standard-tiers",
@@ -1262,13 +1231,17 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "invoice-books",
+    gstRate: 12,
     slug: "invoice-books",
-    name: "Invoice Books (A4, 50 Sets)",
+    name: "Invoice Books (A5, 50 Sets)",
     category: "Office & Speciality Printing",
     basePrice: 185.00,
-    description: "Professionally designed A4 invoice books created for structured billing and organised transaction recording. Each book contains 50 duplicate sets.",
+    description: "Professionally designed A5 invoice books created for structured billing and organised transaction recording. Each book contains 50 duplicate sets.",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/invoice-books/ChatGPT Image Jun 14, 2026, 11_43_30 PM.png",
+      "/products/invoice-books/ChatGPT Image Jun 14, 2026, 11_43_36 PM.png"
+    ],
     rating: 4.9,
     reviewCount: 110,
     customizerType: "standard-tiers",
@@ -1285,13 +1258,17 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "receipt-books",
+    gstRate: 12,
     slug: "receipt-books",
     name: "Receipt Books (Duplicate)",
     category: "Office & Speciality Printing",
     basePrice: 155.00,
     description: "High-quality duplicate receipt books designed for accurate payment acknowledgement and financial tracking.",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/receipt-books/ChatGPT Image Jun 14, 2026, 11_33_39 PM.png",
+      "/products/receipt-books/ChatGPT Image Jun 14, 2026, 11_38_02 PM.png"
+    ],
     rating: 4.8,
     reviewCount: 82,
     customizerType: "standard-tiers",
@@ -1308,15 +1285,20 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
   },
   {
     id: "register-books",
+    gstRate: 12,
     slug: "register-books",
-    name: "Register Books (A4 Hardbound, 100 Pages)",
+    name: "Register Books (Hardbound / Premium)",
     category: "Office & Speciality Printing",
     basePrice: 285.00,
-    description: "Durable and professionally manufactured A4 hardbound register books designed for long-term documentation. 100 Pages.",
+    description: "High-quality hardbound register books designed for records, logs, attendance, and general ledger tracking. Standard Ruled pages.",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/register-books/ChatGPT Image Jun 14, 2026, 11_29_40 PM.png",
+      "/products/register-books/ChatGPT Image Jun 14, 2026, 11_29_46 PM.png",
+      "/products/register-books/ChatGPT Image Jun 14, 2026, 11_29_51 PM.png"
+    ],
     rating: 4.9,
-    reviewCount: 61,
+    reviewCount: 95,
     customizerType: "standard-tiers",
     priceTiers: [
       { min: 10, max: 49, price: 285.00 },
@@ -1343,37 +1325,15 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     ]
   },
   {
-    id: "office-labels",
-    slug: "office-labels",
-    name: "Custom Office Labels",
-    category: "Office & Speciality Printing",
-    basePrice: 25.00,
-    description: "Custom printed office labels designed to improve organisation, product identification, and professional branding.",
-    moq: 10,
-    images: ["/images/placeholder-product.jpg"],
-    rating: 4.7,
-    reviewCount: 39,
-    customizerType: "standard-tiers",
-    priceTiers: [
-      { min: 10, max: 49, price: 25.00 },
-      { min: 50, max: 99, price: 17.00 },
-      { min: 100, max: 299, price: 14.00 },
-      { min: 300, max: 499, price: 11.00 },
-      { min: 500, max: 999, price: 10.00 },
-      { min: 1000, max: 2999, price: 9.00 },
-      { min: 3000, max: 4999, price: 8.00 },
-      { min: 5000, max: 999999, price: 7.50 }
-    ]
-  },
-  {
     id: "certificates",
+    gstRate: 12,
     slug: "certificates",
     name: "Certificates (A4, 300 GSM)",
     category: "Office & Speciality Printing",
     basePrice: 25.00,
     description: "Premium A4 certificates printed on thick 300 GSM card stock to provide a prestigious and professional presentation.",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: ["/products/certificates/certificate-1.png", "/products/certificates/certificate-2.png", "/products/certificates/certificate_size.png"],
     rating: 4.9,
     reviewCount: 77,
     customizerType: "standard-tiers",
@@ -1388,9 +1348,8 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       { min: 300, max: 499, price: 14.00 },
       { min: 500, max: 999999, price: 12.00 }
     ]
-  }
-];
-`;
+  },
+];`;
 
 fs.writeFileSync(catalogPath, tsCode, 'utf8');
 console.log('Successfully generated products-catalog.ts');

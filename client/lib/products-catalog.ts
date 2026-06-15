@@ -115,7 +115,11 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     basePrice: 3.50,
     description: "Premium textured visiting cards crafted to deliver a distinctive and sophisticated impression.\n\n• Material: Premium Textured Card Stock\n• Finish: Elegant Surface Texture",
     moq: 500,
-    images: ["/products/textured-visiting-cards/card-1.png", "/products/textured-visiting-cards/card-2.png", "/products/textured-visiting-cards/visiting-card-guide.png"],
+    images: [
+      "/products/textured-visiting-cards/ChatGPT Image Jun 15, 2026, 07_35_02 PM.png",
+      "/products/textured-visiting-cards/ChatGPT Image Jun 15, 2026, 07_36_23 PM.png",
+      "/products/textured-visiting-cards/visiting-card-guide.png"
+    ],
     rating: 4.8,
     reviewCount: 65,
     customizerType: "business-cards",
@@ -170,7 +174,11 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     basePrice: 5.50,
     description: "Metallic finishing visiting cards designed to create a striking and premium visual impact. Featuring elegant metallic highlights.\n\n• Finish: Metallic Highlight Finish\n• Printing: High-Resolution Digital Printing with Metallic Foil Effect",
     moq: 500,
-    images: ["/products/metallic-visiting-cards/card-1.png", "/products/metallic-visiting-cards/card-2.png", "/products/metallic-visiting-cards/visiting-card-guide.png"],
+    images: [
+      "/products/metallic-visiting-cards/ChatGPT Image Jun 15, 2026, 07_42_40 PM.png",
+      "/products/metallic-visiting-cards/ChatGPT Image Jun 15, 2026, 07_42_55 PM.png",
+      "/products/metallic-visiting-cards/visiting-card-guide.png"
+    ],
     rating: 4.9,
     reviewCount: 38,
     customizerType: "business-cards",
@@ -404,7 +412,11 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     basePrice: 30.00,
     description: "Professionally printed C4 size envelopes designed to enhance brand presentation and maintain a polished corporate identity.\n\n• Material: High-Quality Envelope Paper\n• Size: C4 Size Envelope\n• Print: Single-Sided Printing",
     moq: 10,
-    images: ["/products/envelopes-c4/cl-1.png"],
+    images: [
+      "/products/envelopes-c4/ChatGPT Image Jun 15, 2026, 08_08_50 PM.png",
+      "/products/envelopes-c4/ChatGPT Image Jun 15, 2026, 08_00_01 PM.png",
+      "/products/envelopes-c4/cl-1.png"
+    ],
     rating: 4.9,
     reviewCount: 22,
     customizerType: "envelopes",
@@ -935,7 +947,11 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     basePrice: 310.00,
     description: "Premium-quality customised corporate diaries designed for professional use and brand visibility. PU Leather, Hardbound, or Soft Cover options available. Choose A5 or A4 size.",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/diaries-a5/ChatGPT Image Jun 15, 2026, 07_56_39 PM.png",
+      "/products/diaries-a5/ChatGPT Image Jun 15, 2026, 07_56_11 PM.png",
+      "/products/diaries-a5/ChatGPT Image Jun 15, 2026, 07_52_21 PM.png"
+    ],
     rating: 4.9,
     reviewCount: 193,
     customizerType: "standard-tiers",
@@ -1036,7 +1052,12 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     basePrice: 25.00,
     description: "High-quality custom stickers designed for branding, promotional campaigns, packaging, and personalisation.",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/custom-stickers/ChatGPT Image Jun 15, 2026, 07_46_08 PM.png",
+      "/products/custom-stickers/ChatGPT Image Jun 15, 2026, 07_46_51 PM.png",
+      "/products/custom-stickers/ChatGPT Image Jun 15, 2026, 07_47_20 PM.png",
+      "/products/custom-stickers/ChatGPT Image Jun 15, 2026, 07_50_09 PM.png"
+    ],
     rating: 4.9,
     reviewCount: 231,
     customizerType: "standard-tiers",
