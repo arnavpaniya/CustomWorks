@@ -8,7 +8,7 @@ const DEMO_PRODUCTS = PRODUCTS_CATALOG.slice(0, 8);
 
 export default function FeaturedProducts() {
   return (
-    <section className="py-20 bg-white" aria-labelledby="featured-heading">
+    <section id="featured-products" className="py-20 bg-white" aria-labelledby="featured-heading">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="flex items-end justify-between mb-10">

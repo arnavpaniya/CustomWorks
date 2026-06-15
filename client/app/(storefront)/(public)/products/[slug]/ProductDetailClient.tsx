@@ -186,7 +186,7 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                   }
                 }}
                 disabled={quantity <= product.moq}
-                className="h-10 w-10 flex items-center justify-center rounded-lg border border-brand-border bg-white text-brand-black hover:bg-brand-surface disabled:opacity-50 disabled:cursor-not-allowed font-bold transition-colors"
+                className="h-12 w-12 flex items-center justify-center rounded-xl border border-brand-border bg-white text-brand-black hover:bg-brand-surface disabled:opacity-50 disabled:cursor-not-allowed font-bold text-lg transition-colors cursor-pointer"
                 aria-label="Decrease quantity"
               >
                 -
@@ -202,14 +202,14 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                     toast.error(`Quantity adjusted to minimum order quantity (${product.moq})`);
                   }
                 }}
-                className="w-24 h-10 border border-brand-border rounded-lg bg-white text-brand-black font-semibold text-center focus:outline-none focus:ring-2 focus:ring-brand-black [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                className="w-24 h-12 border border-brand-border rounded-xl bg-white text-brand-black font-bold text-center focus:outline-none focus:ring-2 focus:ring-brand-black [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
               <button
                 type="button"
                 onClick={() => {
                   setQuantity(quantity + 1);
                 }}
-                className="h-10 w-10 flex items-center justify-center rounded-lg border border-brand-border bg-white text-brand-black hover:bg-brand-surface font-bold transition-colors"
+                className="h-12 w-12 flex items-center justify-center rounded-xl border border-brand-border bg-white text-brand-black hover:bg-brand-surface font-bold text-lg transition-colors cursor-pointer"
                 aria-label="Increase quantity"
               >
                 +
@@ -236,16 +236,44 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
             )}
           </div>
 
-
-
           {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row gap-3 mb-8">
-            {isEmailEnquiry ? (
-              <>
+          <div className="flex flex-col gap-3 mb-8">
+            <div className="flex flex-col sm:flex-row gap-3">
+              {isEmailEnquiry ? (
+                <>
+                  <Button
+                    variant="accent"
+                    className="flex-1 h-14 rounded-2xl text-xs sm:text-sm font-black uppercase tracking-wider shadow-md"
+                    onClick={() => {
+                      if (quantity < product.moq) {
+                        toast.error(`Minimum order quantity for this product is ${product.moq}`);
+                        setQuantity(product.moq);
+                        return;
+                      }
+                      setShowWizard(true);
+                    }}
+                  >
+                    Customise & Get Quote
+                  </Button>
+                  <a
+                    href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Quote request for ${product.name}`)}&body=${encodeURIComponent(
+                      `Hi CustomWorks,\n\nI want to enquire about "${product.name}", Quantity: ${quantity}.\n\nPlease share a quote.`
+                    )}`}
+                    className="flex-1"
+                  >
+                    <Button
+                      variant="outline"
+                      className="w-full h-14 flex items-center justify-center gap-2 border-[#E5E5E5] text-brand-black hover:bg-brand-surface hover:text-brand-black hover:border-brand-black/20 rounded-2xl text-xs sm:text-sm font-black uppercase tracking-wider"
+                    >
+                      <Mail size={16} />
+                      Enquire by Email
+                    </Button>
+                  </a>
+                </>
+              ) : (
                 <Button
                   variant="accent"
-                  size="lg"
-                  className="flex-1"
+                  className="flex-1 h-14 rounded-2xl text-xs sm:text-sm font-black uppercase tracking-wider shadow-md"
                   onClick={() => {
                     if (quantity < product.moq) {
                       toast.error(`Minimum order quantity for this product is ${product.moq}`);
@@ -255,67 +283,41 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                     setShowWizard(true);
                   }}
                 >
-                  Customise & Get Quote
+                  Customise and Add to Cart
                 </Button>
-                <a
-                  href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Quote request for ${product.name}`)}&body=${encodeURIComponent(
-                    `Hi CustomWorks,\n\nI want to enquire about "${product.name}", Quantity: ${quantity}.\n\nPlease share a quote.`
-                  )}`}
-                  className="flex-1"
-                >
-                  <Button
-                    variant="outline"
-                    size="lg"
-                    className="w-full flex items-center justify-center gap-2 border-brand-border text-brand-black hover:bg-brand-surface hover:text-brand-black hover:border-brand-black/20"
-                  >
-                    <Mail size={16} />
-                    Enquire by Email
-                  </Button>
-                </a>
-              </>
-            ) : (
-              <Button
-                variant="accent"
-                size="lg"
-                className="flex-1"
-                onClick={() => {
-                  if (quantity < product.moq) {
-                    toast.error(`Minimum order quantity for this product is ${product.moq}`);
-                    setQuantity(product.moq);
-                    return;
-                  }
-                  setShowWizard(true);
-                }}
-              >
-                Customise and Add to Cart
-              </Button>
-            )}
-            <button
-              onClick={() => {
-                toggleItem(product.id);
-                if (!isFavorite) {
-                  toast.success(`Added ${product.name} to wishlist!`);
-                } else {
-                  toast.success(`Removed ${product.name} from wishlist.`);
-                }
-              }}
-              className={cn(
-                "h-12 w-12 flex-shrink-0 flex items-center justify-center rounded-lg border transition-colors",
-                isFavorite 
-                  ? "border-red-500 bg-red-50 hover:border-red-600" 
-                  : "border-[#E5E5E5] hover:border-[#0A0A0A]"
               )}
-              aria-label="Add to wishlist"
-            >
-              <Heart size={18} className={isFavorite ? "fill-red-500 text-red-500" : "text-[#6B6B6B]"} />
-            </button>
-            <button
-              onClick={handleShare}
-              className="h-12 w-12 flex-shrink-0 flex items-center justify-center rounded-lg border border-[#E5E5E5] hover:border-[#0A0A0A] transition-colors"
-              aria-label="Share product"
-            >
-              <Share2 size={18} className="text-[#6B6B6B]" />
-            </button>
+            </div>
+            
+            <div className="flex gap-3">
+              <button
+                onClick={() => {
+                  toggleItem(product.id);
+                  if (!isFavorite) {
+                    toast.success(`Added ${product.name} to wishlist!`);
+                  } else {
+                    toast.success(`Removed ${product.name} from wishlist.`);
+                  }
+                }}
+                className={cn(
+                  "h-14 flex-1 sm:flex-none sm:w-14 flex items-center justify-center rounded-2xl border transition-colors cursor-pointer",
+                  isFavorite 
+                    ? "border-red-500 bg-red-50 hover:border-red-600" 
+                    : "border-[#E5E5E5] hover:border-[#0A0A0A]"
+                )}
+                aria-label="Add to wishlist"
+              >
+                <Heart size={18} className={isFavorite ? "fill-red-500 text-red-500" : "text-[#6B6B6B]"} />
+                <span className="sm:hidden ml-2 text-xs font-bold uppercase tracking-wider text-[#6B6B6B]">Wishlist</span>
+              </button>
+              <button
+                onClick={handleShare}
+                className="h-14 flex-1 sm:flex-none sm:w-14 flex items-center justify-center rounded-2xl border border-[#E5E5E5] hover:border-[#0A0A0A] transition-colors cursor-pointer"
+                aria-label="Share product"
+              >
+                <Share2 size={18} className="text-[#6B6B6B]" />
+                <span className="sm:hidden ml-2 text-xs font-bold uppercase tracking-wider text-[#6B6B6B]">Share</span>
+              </button>
+            </div>
           </div>
 
           {/* Description */}
@@ -347,34 +349,34 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
       {isPricingModalOpen && product.priceTiers && (
         <div 
           onClick={() => setIsPricingModalOpen(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
         >
           <motion.div 
             onClick={(e) => e.stopPropagation()}
             initial={{ opacity: 0, scale: 0.95, y: 15 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-zinc-100"
+            className="bg-[#0A0A0A] text-white rounded-3xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8)] w-full max-w-md overflow-hidden border border-zinc-800"
           >
             {/* Header */}
-            <div className="relative p-6 border-b border-zinc-100 bg-gradient-to-br from-zinc-50 to-white">
+            <div className="relative p-6 border-b border-zinc-800 bg-gradient-to-br from-zinc-900/50 to-[#0A0A0A]">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="p-2.5 bg-brand-orange/10 rounded-2xl">
+                <div className="flex items-center gap-3.5">
+                  <div className="p-2.5 bg-brand-orange/20 rounded-2xl border border-brand-orange/30">
                     <Tag className="w-5 h-5 text-brand-orange animate-pulse" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-lg text-brand-black leading-tight">
+                    <h3 className="font-bold text-lg text-white leading-tight">
                       Volume Discount Pricing
                     </h3>
-                    <p className="text-xs text-brand-muted mt-0.5">
+                    <p className="text-xs text-zinc-400 mt-0.5">
                       Buy in bulk to get wholesale rates
                     </p>
                   </div>
                 </div>
                 <button 
                   onClick={() => setIsPricingModalOpen(false)}
-                  className="p-1.5 text-zinc-400 hover:text-zinc-600 rounded-full hover:bg-zinc-100 transition-colors"
+                  className="p-2 text-zinc-400 hover:text-white rounded-full hover:bg-zinc-800 transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -383,89 +385,115 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
 
             {/* Content */}
             <div className="p-6">
-              <div className="mb-4 bg-zinc-50 rounded-xl p-3.5 flex items-center gap-3 border border-zinc-100">
-                <Info className="w-4.5 h-4.5 text-brand-orange shrink-0" />
-                <p className="text-xs text-zinc-600 leading-relaxed">
-                  Your selected quantity of <strong className="text-brand-orange">{quantity.toLocaleString()} pcs</strong> places you in the highlighted pricing tier below.
-                </p>
-              </div>
+              {/* Premium Summary Grid */}
+              {(() => {
+                const activeTier = product.priceTiers.find(t => quantity >= t.min && quantity <= t.max) || product.priceTiers[0];
+                const activeTierIdx = product.priceTiers.indexOf(activeTier);
+                const nextTier = activeTierIdx < product.priceTiers.length - 1 ? product.priceTiers[activeTierIdx + 1] : null;
+                
+                return (
+                  <div className="grid grid-cols-2 gap-3 mb-5">
+                    <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 flex flex-col justify-center">
+                      <p className="text-[10px] font-black text-zinc-500 uppercase tracking-wider">Your Unit Price</p>
+                      <p className="text-xl font-black text-brand-orange mt-1">
+                        {formatPrice(activeTier.price)}
+                      </p>
+                      <p className="text-[10px] text-zinc-400 mt-0.5">At current quantity</p>
+                    </div>
+                    <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 flex flex-col justify-center">
+                      {nextTier ? (
+                        <>
+                          <p className="text-[10px] font-black text-zinc-500 uppercase tracking-wider">Unlock Next Tier</p>
+                          <p className="text-xs font-bold text-white mt-1.5 leading-snug">
+                            Buy <span className="text-brand-orange font-black">{(nextTier.min - quantity).toLocaleString()}</span> more to get it at <span className="text-brand-orange font-black">{formatPrice(nextTier.price)}/pc</span>!
+                          </p>
+                        </>
+                      ) : (
+                        <>
+                          <p className="text-[10px] font-black text-zinc-500 uppercase tracking-wider">Best Rate Unlocked</p>
+                          <p className="text-xs font-bold text-green-400 mt-1.5 leading-snug">
+                            You are currently getting our best wholesale price!
+                          </p>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
 
-              <div className="space-y-1">
+              <div className="space-y-2">
                 {/* Table Header */}
-                <div className="grid grid-cols-3 text-[11px] font-bold text-zinc-400 uppercase tracking-wider pb-2 px-3">
+                <div className="grid grid-cols-3 text-[10px] font-black text-zinc-500 uppercase tracking-widest pb-2 px-4 border-b border-zinc-800">
                   <span>Quantity</span>
                   <span className="text-right">Price / Unit</span>
                   <span className="text-right">Discount</span>
                 </div>
 
-                {/* Table Rows */}
-                {(() => {
-                  const basePrice = product.priceTiers[0].price;
-                  return product.priceTiers.map((tier, idx) => {
-                    const isActive = quantity >= tier.min && quantity <= tier.max;
-                    const discount = basePrice > 0 ? Math.round(((basePrice - tier.price) / basePrice) * 100) : 0;
-                    
-                    return (
-                      <div 
-                        key={idx} 
-                        className={cn(
-                          "grid grid-cols-3 items-center py-2.5 px-3 rounded-xl transition-all duration-150 border",
-                          isActive 
-                            ? "bg-brand-orange/[0.04] border-brand-orange/30 shadow-xs" 
-                            : "border-transparent hover:bg-zinc-50/50"
-                        )}
-                      >
-                        {/* Quantity Column */}
-                        <div className="flex items-center gap-2">
-                          <span className={cn(
-                            "text-sm font-semibold",
-                            isActive ? "text-brand-orange font-bold" : "text-zinc-700"
-                          )}>
-                            {tier.min.toLocaleString()}
-                            {tier.max && tier.max !== Infinity ? ` - ${tier.max.toLocaleString()}` : '+'}
-                          </span>
-                          {isActive && (
-                            <span className="text-[10px] font-bold text-brand-orange bg-brand-orange/10 px-2 py-0.5 rounded-full shrink-0">
-                              Active
-                            </span>
+                {/* Scrollable Table Rows */}
+                <div className="max-h-[220px] overflow-y-auto pr-1 space-y-1 mt-2 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-zinc-800 [&::-webkit-scrollbar-thumb]:rounded-full">
+                  {(() => {
+                    const basePrice = product.priceTiers[0].price;
+                    return product.priceTiers.map((tier, idx) => {
+                      const isActive = quantity >= tier.min && quantity <= tier.max;
+                      const discount = basePrice > 0 ? Math.round(((basePrice - tier.price) / basePrice) * 100) : 0;
+                      
+                      return (
+                        <div 
+                          key={idx} 
+                          className={cn(
+                            "grid grid-cols-3 items-center py-2 px-3 rounded-xl transition-all duration-150 border",
+                            isActive 
+                              ? "bg-brand-orange/10 border-brand-orange/40 shadow-lg" 
+                              : "border-transparent hover:bg-zinc-900/50"
                           )}
-                        </div>
-
-                        {/* Price Column */}
-                        <span className={cn(
-                          "text-sm text-right",
-                          isActive ? "text-brand-orange font-bold" : "text-zinc-800 font-medium"
-                        )}>
-                          {formatPrice(tier.price)}
-                        </span>
-
-                        {/* Discount Column */}
-                        <div className="text-right">
-                          {discount > 0 ? (
+                        >
+                          {/* Quantity */}
+                          <div className="flex items-center gap-2">
                             <span className={cn(
-                              "text-xs font-semibold px-2 py-0.5 rounded-full inline-block",
-                              isActive 
-                                ? "bg-green-100 text-green-800" 
-                                : "bg-green-50 text-green-600"
+                              "text-xs font-semibold",
+                              isActive ? "text-brand-orange font-bold" : "text-zinc-300"
                             )}>
-                              Save {discount}%
+                              {tier.min.toLocaleString()}
+                              {tier.max && tier.max !== Infinity ? ` - ${tier.max.toLocaleString()}` : '+'}
                             </span>
-                          ) : (
-                            <span className="text-xs text-zinc-400 italic font-normal pr-1">-</span>
-                          )}
+                          </div>
+
+                          {/* Price */}
+                          <span className={cn(
+                            "text-xs text-right",
+                            isActive ? "text-brand-orange font-bold" : "text-zinc-100 font-semibold"
+                          )}>
+                            {formatPrice(tier.price)}
+                          </span>
+
+                          {/* Discount */}
+                          <div className="text-right">
+                            {discount > 0 ? (
+                              <span className={cn(
+                                "text-[9px] font-bold px-1.5 py-0.5 rounded-full inline-block border",
+                                isActive 
+                                  ? "bg-green-500/20 text-green-400 border-green-500/30" 
+                                  : "bg-green-500/5 text-green-500/80 border-green-500/10"
+                              )}>
+                                Save {discount}%
+                              </span>
+                            ) : (
+                              <span className="text-[10px] text-zinc-650 italic font-normal pr-1">-</span>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    );
-                  });
-                })()}
+                      );
+                    });
+                  })()}
+                </div>
               </div>
             </div>
 
             {/* Footer */}
-            <div className="p-4 border-t border-zinc-100 bg-zinc-50/50 flex justify-end gap-3">
+            <div className="p-5 border-t border-zinc-800 bg-[#121212] flex justify-end gap-3">
               <Button 
                 onClick={() => setIsPricingModalOpen(false)}
-                className="w-full sm:w-auto bg-brand-black hover:bg-brand-black/90 text-white rounded-xl py-2 px-6 font-semibold"
+                className="w-full bg-brand-orange hover:bg-brand-orange/90 text-white rounded-xl py-3 px-6 font-bold transition-all hover:scale-[1.02] active:scale-[0.98]"
               >
                 Done
               </Button>

@@ -149,11 +149,36 @@ export default function ProductsClientPage({
 
       {/* Products grid */}
       {filtered.length === 0 ? (
-        <div className="py-20 text-center">
-          <p className="text-brand-muted text-lg mb-4">No products found</p>
-          <Button variant="outline" onClick={() => { setSelectedCategory("All"); setPriceMax(3000); }}>
-            Clear filters
-          </Button>
+        <div className="space-y-12 py-6">
+          <div className="text-center py-10 bg-brand-surface rounded-3xl border border-brand-border px-6 max-w-xl mx-auto">
+            <p className="text-brand-muted text-base mb-5">
+              {searchQuery 
+                ? `We couldn't find any products matching "${searchQuery}".` 
+                : "No products found matching the selected filters."}
+            </p>
+            <Button 
+              variant="outline" 
+              onClick={() => { setSelectedCategory("All"); setPriceMax(3000); }}
+              className="border-brand-border text-brand-black hover:bg-brand-surface hover:border-brand-black/20"
+            >
+              Clear filters
+            </Button>
+          </div>
+          
+          <div className="space-y-6">
+            <h2 className="text-xl font-black text-brand-black text-center sm:text-left">
+              You might like these other products
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+              {[...PRODUCTS_CATALOG]
+                .sort((a, b) => (b.reviewCount ?? 0) - (a.reviewCount ?? 0))
+                .slice(0, 4)
+                .map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))
+              }
+            </div>
+          </div>
         </div>
       ) : (
         <motion.div
