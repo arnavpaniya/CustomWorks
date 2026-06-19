@@ -170,62 +170,6 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     ]
   },
   {
-    id: "metallic-visiting-cards",
-    gstRate: 12,
-    slug: "metallic-visiting-cards",
-    name: "Metallic Finishing Visiting Card",
-    category: "Business Cards",
-    basePrice: 5.50,
-    description: "Metallic finishing visiting cards designed to create a striking and premium visual impact. Featuring elegant metallic highlights.\\n\\n• Finish: Metallic Highlight Finish\\n• Printing: High-Resolution Digital Printing with Metallic Foil Effect",
-    moq: 500,
-    images: [
-      "/products/metallic-visiting-cards/ChatGPT Image Jun 15, 2026, 07_42_40 PM.png",
-      "/products/metallic-visiting-cards/ChatGPT Image Jun 15, 2026, 07_42_55 PM.png",
-      "/products/metallic-visiting-cards/visiting-card-guide.png"
-    ],
-    rating: 4.9,
-    reviewCount: 38,
-    customizerType: "business-cards",
-    priceTiers: [
-      { min: 500, max: 599, price: 5.50 },
-      { min: 600, max: 699, price: 5.35 },
-      { min: 700, max: 799, price: 5.20 },
-      { min: 800, max: 899, price: 5.05 },
-      { min: 900, max: 999, price: 4.90 },
-      { min: 1000, max: 1499, price: 4.75 },
-      { min: 1500, max: 1999, price: 4.55 },
-      { min: 2000, max: 2999, price: 4.35 },
-      { min: 3000, max: 4999, price: 4.05 },
-      { min: 5000, max: 7499, price: 3.75 },
-      { min: 7500, max: 9999, price: 3.45 },
-      { min: 10000, max: 19999, price: 3.15 },
-      { min: 20000, max: 29999, price: 2.50 },
-      { min: 30000, max: 999999, price: 2.25 }
-    ],
-    options: [
-      {
-        name: "Metallic Finish",
-        key: "foil",
-        type: "select",
-        choices: [
-          { label: "Gold Foil Highlight", value: "gold" },
-          { label: "Silver Foil Highlight", value: "silver" }
-        ],
-        defaultValue: "gold"
-      },
-      {
-        name: "Corners Finish",
-        key: "corners",
-        type: "select",
-        choices: [
-          { label: "Sharp Standard Edges", value: "sharp" },
-          { label: "Rounded Edges (+₹0.95/card)", value: "rounded", priceAdj: 0.95 }
-        ],
-        defaultValue: "sharp"
-      }
-    ]
-  },
-  {
     id: "square-cut-visiting-card",
     gstRate: 12,
     slug: "square-cut-visiting-card",
@@ -235,8 +179,8 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Modern square cut visiting cards designed to offer a unique and contemporary alternative to traditional rectangular cards.\\n\\n• Material: Premium 300 GSM Card Stock\\n• Card Shape: Square Cut Format",
     moq: 400,
     images: [
-      "/products/square-cut-visiting-card/ChatGPT Image Jun 12, 2026, 11_16_37 PM.png",
       "/products/square-cut-visiting-card/ChatGPT Image Jun 12, 2026, 11_18_44 PM.png",
+      "/products/square-cut-visiting-card/ChatGPT Image Jun 12, 2026, 11_16_37 PM.png",
       "/products/square-cut-visiting-card/ChatGPT Image Jun 12, 2026, 11_18_52 PM.png"
     ],
     rating: 4.7,
@@ -292,8 +236,8 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Compact and stylish mini business cards designed for a modern and minimal presentation.\\n\\n• Material: Premium 300 GSM Card Stock\\n• Card Size: Mini Business Card Format",
     moq: 300,
     images: [
-      "/products/mini-business-card/ChatGPT Image Jun 14, 2026, 11_49_56 AM.png",
       "/products/mini-business-card/ChatGPT Image Jun 14, 2026, 11_50_01 AM.png",
+      "/products/mini-business-card/ChatGPT Image Jun 14, 2026, 11_49_56 AM.png",
       "/products/mini-business-card/ChatGPT Image Jun 14, 2026, 11_50_05 AM.png"
     ],
     rating: 4.8,
@@ -867,8 +811,8 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Professionally printed brochures (Single Fold - 2 Panels). Printed on high-quality art paper with precision folding.",
     moq: 10,
     images: [
-      "/products/brochures-bifold/ChatGPT Image Jun 14, 2026, 12_08_56 PM.png",
       "/products/brochures-bifold/ChatGPT Image Jun 14, 2026, 12_09_06 PM.png",
+      "/products/brochures-bifold/ChatGPT Image Jun 14, 2026, 12_08_56 PM.png",
       "/products/brochures-bifold/ChatGPT Image Jun 14, 2026, 12_09_13 PM.png",
       "/products/brochures-bifold/ChatGPT Image Jun 14, 2026, 12_09_17 PM.png"
     ],
@@ -934,8 +878,8 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Professionally printed brochures (Z-Fold Accordion Style). Ideal for product catalogues and technical information.",
     moq: 10,
     images: [
-      "/products/brochures-zfold/ChatGPT Image Jun 14, 2026, 12_03_33 PM.png",
       "/products/brochures-zfold/ChatGPT Image Jun 14, 2026, 12_03_42 PM.png",
+      "/products/brochures-zfold/ChatGPT Image Jun 14, 2026, 12_03_33 PM.png",
       "/products/brochures-zfold/ChatGPT Image Jun 14, 2026, 12_03_51 PM.png",
       "/products/brochures-zfold/ChatGPT Image Jun 14, 2026, 12_03_55 PM.png"
     ],
