@@ -112,15 +112,26 @@ async function initDb() {
         username VARCHAR(50) UNIQUE NOT NULL,
         password VARCHAR(255) NOT NULL,
         email VARCHAR(100) UNIQUE NOT NULL,
-        reset_token VARCHAR(10) DEFAULT NULL,
-        reset_token_expires TIMESTAMP WITH TIME ZONE DEFAULT NULL
+        reset_token VARCHAR(255) DEFAULT NULL,
+        reset_token_expires TIMESTAMP WITH TIME ZONE DEFAULT NULL,
+        is_verified BOOLEAN NOT NULL DEFAULT FALSE,
+        verification_token VARCHAR(255) DEFAULT NULL,
+        verification_token_expires TIMESTAMP WITH TIME ZONE DEFAULT NULL,
+        refresh_token VARCHAR(255) DEFAULT NULL
       )
     `);
+
+    // Run table migrations for columns
+    await client.query("ALTER TABLE admins ALTER COLUMN reset_token TYPE VARCHAR(255);");
+    await client.query("ALTER TABLE admins ADD COLUMN IF NOT EXISTS is_verified BOOLEAN NOT NULL DEFAULT FALSE;");
+    await client.query("ALTER TABLE admins ADD COLUMN IF NOT EXISTS verification_token VARCHAR(255) DEFAULT NULL;");
+    await client.query("ALTER TABLE admins ADD COLUMN IF NOT EXISTS verification_token_expires TIMESTAMP WITH TIME ZONE DEFAULT NULL;");
+    await client.query("ALTER TABLE admins ADD COLUMN IF NOT EXISTS refresh_token VARCHAR(255) DEFAULT NULL;");
 
     // Seed/Update admin users: mohith, tanmay, vivek, arnav
     const bcrypt = require('bcryptjs');
     const commonPassword = 'customworks123';
-    const hashedPassword = await bcrypt.hash(commonPassword, 10);
+    const hashedPassword = await bcrypt.hash(commonPassword, 12);
 
     // Delete old 'mohit' admin if present
     await client.query("DELETE FROM admins WHERE username = 'mohit'");
@@ -136,10 +147,13 @@ async function initDb() {
       const check = await client.query("SELECT * FROM admins WHERE username = $1", [adminUser.username]);
       if (check.rows.length === 0) {
         await client.query(
-          "INSERT INTO admins (username, password, email) VALUES ($1, $2, $3)",
+          "INSERT INTO admins (username, password, email, is_verified) VALUES ($1, $2, $3, TRUE)",
           [adminUser.username, hashedPassword, adminUser.email]
         );
         console.log(`Seeded admin user "${adminUser.username}"`);
+      } else {
+        // Enforce verified status for seeded users even if they exist
+        await client.query("UPDATE admins SET is_verified = TRUE WHERE username = $1", [adminUser.username]);
       }
     }
 

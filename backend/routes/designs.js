@@ -5,6 +5,8 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 
+const crypto = require('crypto');
+
 // Configure multer for revised artwork and screenshots
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
@@ -17,19 +19,25 @@ const storage = multer.diskStorage({
   filename: (req, file, cb) => {
     const { orderId, itemId } = req.params;
     const prefix = file.fieldname === 'revisedArtwork' ? 'revised' : 'screenshot';
-    const ext = path.extname(file.originalname);
-    cb(null, `${prefix}-${orderId}-${itemId}-${Date.now()}${ext}`);
+    // Path traversal protection: sanitize extension and use random hex string instead of user-controlled name
+    const ext = path.extname(file.originalname).toLowerCase().replace(/[^a-z0-9.]/g, '');
+    const randomHash = crypto.randomBytes(16).toString('hex');
+    cb(null, `${prefix}-${orderId}-${itemId}-${randomHash}${ext}`);
   }
 });
 
 const upload = multer({
   storage,
+  limits: { fileSize: 10 * 1024 * 1024 }, // Enforce 10MB limit
   fileFilter: (req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
-    if (['.png', '.jpg', '.jpeg', '.pdf'].includes(ext)) {
+    const allowedExtensions = ['.png', '.jpg', '.jpeg', '.pdf'];
+    const allowedMimeTypes = ['image/png', 'image/jpeg', 'image/jpg', 'application/pdf'];
+    
+    if (allowedExtensions.includes(ext) && allowedMimeTypes.includes(file.mimetype)) {
       cb(null, true);
     } else {
-      cb(new Error('Only images (PNG/JPG) and PDFs are allowed.'));
+      cb(new Error('Format not supported. Only PNG, JPG, JPEG, and PDF files are allowed.'));
     }
   }
 });
@@ -44,17 +52,25 @@ const tempStorage = multer.diskStorage({
     cb(null, dir);
   },
   filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname);
-    cb(null, `temp-${Date.now()}-${Math.floor(Math.random() * 1e9)}${ext}`);
+    const ext = path.extname(file.originalname).toLowerCase().replace(/[^a-z0-9.]/g, '');
+    const randomHash = crypto.randomBytes(16).toString('hex');
+    cb(null, `temp-${randomHash}${ext}`);
   }
 });
 
 const uploadTemp = multer({
   storage: tempStorage,
+  limits: { fileSize: 50 * 1024 * 1024 }, // Enforce 50MB limit
   fileFilter: (req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
-    const allowed = ['.png', '.jpg', '.jpeg', '.pdf', '.svg', '.ai', '.psd', '.cdr', '.zip', '.eps'];
-    if (allowed.includes(ext)) {
+    const allowedExtensions = ['.png', '.jpg', '.jpeg', '.pdf', '.svg', '.ai', '.psd', '.cdr', '.zip', '.eps'];
+    const allowedMimeTypes = [
+      'image/png', 'image/jpeg', 'image/jpg', 'application/pdf', 'image/svg+xml',
+      'application/postscript', 'image/x-psd', 'image/vnd.adobe.photoshop', 'application/x-photoshop',
+      'application/zip', 'application/x-zip-compressed', 'application/octet-stream'
+    ];
+    
+    if (allowedExtensions.includes(ext) && (allowedMimeTypes.includes(file.mimetype) || file.mimetype === '')) {
       cb(null, true);
     } else {
       cb(new Error('Format not supported. Allowed formats: PNG, JPG, JPEG, PDF, SVG, AI, PSD, CDR, ZIP, EPS'));

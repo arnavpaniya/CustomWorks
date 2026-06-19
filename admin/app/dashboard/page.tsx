@@ -230,18 +230,46 @@ export default function AdminDashboard() {
   const overviewChartInstance = useRef<Chart | null>(null);
   const insightsChartInstance = useRef<Chart | null>(null);
 
+  // Globally wrap window.fetch to include credentials
+  useEffect(() => {
+    const originalFetch = window.fetch;
+    window.fetch = function (input: RequestInfo | URL, init?: RequestInit) {
+      const updatedInit = {
+        ...init,
+        credentials: "include" as const,
+      };
+      return originalFetch(input, updatedInit);
+    };
+    return () => {
+      window.fetch = originalFetch;
+    };
+  }, []);
+
   // Authenticate Admin and Poll Data
   useEffect(() => {
     if (typeof window !== "undefined") {
-      const token = localStorage.getItem("adminToken");
       const user = localStorage.getItem("adminUser");
-      if (!token) {
-        toast.error("Access Denied: Admin session missing");
-        router.push("/");
-      } else {
-        setAdminToken(token);
-        if (user) setOperatorName(user);
-      }
+      const checkSession = async () => {
+        try {
+          const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+          const response = await fetch(`${apiUrl}/auth/admin-me`, {
+            method: "GET",
+            headers: { "Content-Type": "application/json" }
+          });
+          if (response.ok) {
+            setAdminToken("cookies");
+            if (user) setOperatorName(user);
+          } else {
+            toast.error("Access Denied: Admin session missing or expired");
+            router.push("/");
+          }
+        } catch (err) {
+          console.error("Session verification failed:", err);
+          toast.error("Failed to verify session with security service.");
+          router.push("/");
+        }
+      };
+      checkSession();
     }
   }, [router]);
 
@@ -492,9 +520,17 @@ export default function AdminDashboard() {
   }, [activeTab, analytics]);
 
   // Session Termination handler
-  const handleSignOut = () => {
+  const handleSignOut = async () => {
     if (typeof window !== "undefined") {
-      localStorage.removeItem("adminToken");
+      try {
+        const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+        await fetch(`${apiUrl}/auth/admin-logout`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" }
+        });
+      } catch (err) {
+        console.error("Logout request failed:", err);
+      }
       localStorage.removeItem("adminUser");
       toast.success("Administrator session securely terminated");
       router.push("/");

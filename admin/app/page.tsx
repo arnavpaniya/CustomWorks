@@ -27,14 +27,26 @@ export default function AdminLoginPage() {
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
-  // Redirect if already logged in
+  // Redirect if already logged in via active session cookie
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const token = localStorage.getItem("adminToken");
-      if (token) {
-        router.push("/dashboard");
+    async function checkSession() {
+      if (typeof window !== "undefined") {
+        try {
+          const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+          const response = await fetch(`${apiUrl}/auth/admin-me`, {
+            method: "GET",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include"
+          });
+          if (response.ok) {
+            router.push("/dashboard");
+          }
+        } catch (err) {
+          console.error("Session verification failed:", err);
+        }
       }
     }
+    checkSession();
   }, [router]);
 
   // Reset errors/success messages on mode change
@@ -54,6 +66,7 @@ export default function AdminLoginPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
+        credentials: "include"
       });
 
       const data = await response.json();
@@ -62,8 +75,7 @@ export default function AdminLoginPage() {
         throw new Error(data.error || "Invalid username or password");
       }
 
-      // Store credentials
-      localStorage.setItem("adminToken", data.token);
+      // Store username (non-sensitive info)
       localStorage.setItem("adminUser", data.username);
 
       // Redirect to dashboard

@@ -70,11 +70,43 @@ router.post('/checkout', async (req, res) => {
   }
 });
 
+// Middleware to authenticate either admin or verified customer
+async function verifyCustomerOrAdmin(req, res, next) {
+  // 1. Try Admin verification first
+  let isAdmin = false;
+  try {
+    const adminAuth = require('../middleware/auth');
+    await new Promise((resolve, reject) => {
+      adminAuth(req, res, (err) => {
+        if (err || res.statusCode >= 400) reject(err);
+        else resolve();
+      });
+    });
+    isAdmin = true;
+  } catch (adminErr) {
+    // Not an admin
+  }
+
+  if (isAdmin) {
+    return next();
+  }
+
+  // 2. Try Customer verification
+  const customerAuth = require('../middleware/customerAuth');
+  customerAuth(req, res, next);
+}
+
 // GET /api/orders/customer/:email
-router.get('/customer/:email', async (req, res) => {
+router.get('/customer/:email', verifyCustomerOrAdmin, async (req, res) => {
   try {
     const email = req.params.email;
     if (!email) return res.status(400).json({ error: 'Email is required' });
+
+    // IDOR ownership check
+    if (req.user && req.user.email.toLowerCase() !== email.toLowerCase()) {
+      return res.status(403).json({ error: 'Access Denied: Cannot access resource belonging to another customer' });
+    }
+
     const orders = await store.getOrdersByCustomerEmail(email);
     res.json({ orders });
   } catch (err) {
@@ -84,10 +116,19 @@ router.get('/customer/:email', async (req, res) => {
 });
 
 // GET /api/orders/public/:id
-router.get('/public/:id', async (req, res) => {
+router.get('/public/:id', verifyCustomerOrAdmin, async (req, res) => {
   try {
     const order = await store.getOrderById(req.params.id);
     if (!order) return res.status(404).json({ error: 'Order not found' });
+
+    // IDOR ownership check
+    if (req.user) {
+      const customerEmail = order.customerSnapshot?.email || '';
+      if (customerEmail.toLowerCase() !== req.user.email.toLowerCase()) {
+        return res.status(403).json({ error: 'Access Denied: Cannot access resource belonging to another customer' });
+      }
+    }
+
     res.json(order);
   } catch (err) {
     console.error(err);
@@ -182,12 +223,20 @@ router.post('/:id/payments', authMiddleware, async (req, res) => {
 });
 
 // GET /api/orders/:id/verify-payment
-router.get('/:id/verify-payment', async (req, res) => {
+router.get('/:id/verify-payment', verifyCustomerOrAdmin, async (req, res) => {
   try {
     const orderId = req.params.id;
     const order = await store.getOrderById(orderId);
     if (!order) {
       return res.status(404).json({ error: 'Order not found' });
+    }
+
+    // IDOR ownership check
+    if (req.user) {
+      const customerEmail = order.customerSnapshot?.email || '';
+      if (customerEmail.toLowerCase() !== req.user.email.toLowerCase()) {
+        return res.status(403).json({ error: 'Access Denied: Cannot access resource belonging to another customer' });
+      }
     }
 
     // If order is already paid, return success directly
@@ -235,6 +284,15 @@ router.post('/webhook', async (req, res) => {
   try {
     const signature = req.headers['x-webhook-signature'];
     const timestamp = req.headers['x-webhook-timestamp'];
+    
+    // Replay attack prevention: verify timestamp is within 5 minutes of current server time
+    const now = Date.now();
+    const webhookTime = parseInt(timestamp);
+    if (isNaN(webhookTime) || Math.abs(now - webhookTime) > 5 * 60 * 1000) {
+      console.warn("Webhook timestamp validation failed (potential replay attack)");
+      return res.status(400).json({ error: 'Webhook timestamp expired or invalid' });
+    }
+
     const rawBody = JSON.stringify(req.body);
 
     const isValid = cashfreeService.verifyWebhookSignature(signature, rawBody, timestamp);
