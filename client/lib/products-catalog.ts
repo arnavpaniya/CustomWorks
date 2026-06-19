@@ -571,7 +571,10 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     basePrice: 45.00,
     description: "Compact and durable lanyard keychains designed for branding and promotional giveaways. Made from high-quality polyester.",
     moq: 39,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/keychain-lanyards/ChatGPT Image Jun 19, 2026, 10_52_12 PM.png",
+      "/products/keychain-lanyards/ChatGPT Image Jun 19, 2026, 10_52_31 PM.png"
+    ],
     rating: 4.8,
     reviewCount: 65,
     customizerType: "standard-tiers",
@@ -621,7 +624,10 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     basePrice: 40.00,
     description: "Durable PVC ID cards printed using high-resolution digital card printing technology and supplied with a protective transparent plastic card cover.",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/id-card-standard-pvc/ChatGPT Image Jun 19, 2026, 09_16_47 PM.png",
+      "/products/id-card-standard-pvc/ChatGPT Image Jun 19, 2026, 09_16_54 PM.png"
+    ],
     rating: 4.8,
     reviewCount: 150,
     customizerType: "standard-tiers",
@@ -644,8 +650,8 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Cost-effective identification cards printed on high-quality art paper and inserted into protective transparent covers. Ideal for short-term events.",
     moq: 10,
     images: [
-      "/products/id-card-paper/ChatGPT Image Jun 19, 2026, 09_16_47 PM.png",
-      "/products/id-card-paper/ChatGPT Image Jun 19, 2026, 09_16_54 PM.png"
+      "/products/id-card-paper/ChatGPT Image Jun 19, 2026, 09_35_43 PM.png",
+      "/products/id-card-paper/ChatGPT Image Jun 19, 2026, 09_35_48 PM.png"
     ],
     rating: 4.6,
     reviewCount: 42,

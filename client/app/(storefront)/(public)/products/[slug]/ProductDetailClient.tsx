@@ -11,6 +11,7 @@ import { formatPrice } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import QuoteSubmissionForm from "@/components/customizer/QuoteSubmissionForm";
 import { PRODUCTS_CATALOG } from "@/lib/products-catalog";
+import { calculatePricing } from "@/lib/pricing-engine";
 import { useDesignStore } from "@/store/design.store";
 import { useWishlistStore } from "@/store/wishlist.store";
 import { toast } from "sonner";
@@ -53,6 +54,20 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
   const setQuantity = useDesignStore((s) => s.setQuantity);
   const getUnitPrice = useDesignStore((s) => s.getUnitPrice);
   const getPricingResult = useDesignStore((s) => s.getPricingResult);
+  const options = useDesignStore((s) => s.options);
+  const setOption = useDesignStore((s) => s.setOption);
+
+  // Filter options: only show select-type options on the product page (not bannerDimensions)
+  const selectableOptions = (product?.options || []).filter(
+    (opt) => opt.type === "select" && opt.key !== "bannerDimensions"
+  );
+
+  // Helper: compute the adjusted unit price for a given quantity using current options
+  const getAdjustedTierPrice = (qty: number) => {
+    if (!product) return 0;
+    const result = calculatePricing(product, selectedVariantId, qty, options);
+    return result.unitPrice;
+  };
 
   // Initialize the design store with this product on mount
   useEffect(() => {
@@ -175,6 +190,37 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
               </div>
             )}
           </div>
+
+          {/* Product Configuration Options */}
+          {selectableOptions.length > 0 && (
+            <div className="mb-6 space-y-4">
+              {selectableOptions.map((opt) => (
+                <div key={opt.key}>
+                  <p className="text-sm font-semibold text-brand-black mb-2">{opt.name}</p>
+                  <div className="flex flex-wrap gap-2">
+                    {opt.choices?.map((choice) => {
+                      const isSelected = (options[opt.key] || opt.defaultValue) === choice.value;
+                      return (
+                        <button
+                          key={choice.value}
+                          type="button"
+                          onClick={() => setOption(opt.key, choice.value)}
+                          className={cn(
+                            "px-4 py-2 rounded-full text-sm font-semibold border transition-all cursor-pointer",
+                            isSelected
+                              ? "bg-[#0A0A0A] text-white border-[#0A0A0A] shadow-md"
+                              : "bg-white text-[#6B6B6B] border-[#E5E5E5] hover:border-[#0A0A0A] hover:text-[#0A0A0A]"
+                          )}
+                        >
+                          {choice.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
 
           {/* MOQs & Quantity */}
           <div className="mb-6">
@@ -391,16 +437,18 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
             <div className="p-6">
               {/* Premium Summary Grid */}
               {(() => {
+                const currentAdjustedPrice = getAdjustedTierPrice(quantity);
                 const activeTier = product.priceTiers.find(t => quantity >= t.min && quantity <= t.max) || product.priceTiers[0];
                 const activeTierIdx = product.priceTiers.indexOf(activeTier);
                 const nextTier = activeTierIdx < product.priceTiers.length - 1 ? product.priceTiers[activeTierIdx + 1] : null;
+                const nextTierAdjustedPrice = nextTier ? getAdjustedTierPrice(nextTier.min) : 0;
                 
                 return (
                   <div className="grid grid-cols-2 gap-3 mb-5">
                     <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 flex flex-col justify-center">
                       <p className="text-[10px] font-black text-zinc-500 uppercase tracking-wider">Your Unit Price</p>
                       <p className="text-xl font-black text-brand-orange mt-1">
-                        {formatPrice(activeTier.price)}
+                        {formatPrice(currentAdjustedPrice)}
                       </p>
                       <p className="text-[10px] text-zinc-400 mt-0.5">At current quantity</p>
                     </div>
@@ -409,7 +457,7 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                         <>
                           <p className="text-[10px] font-black text-zinc-500 uppercase tracking-wider">Unlock Next Tier</p>
                           <p className="text-xs font-bold text-white mt-1.5 leading-snug">
-                            Buy <span className="text-brand-orange font-black">{(nextTier.min - quantity).toLocaleString()}</span> more to get it at <span className="text-brand-orange font-black">{formatPrice(nextTier.price)}/pc</span>!
+                            Buy <span className="text-brand-orange font-black">{(nextTier.min - quantity).toLocaleString()}</span> more to get it at <span className="text-brand-orange font-black">{formatPrice(nextTierAdjustedPrice)}/pc</span>!
                           </p>
                         </>
                       ) : (
@@ -433,13 +481,14 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                   <span className="text-right">Discount</span>
                 </div>
 
-                {/* Scrollable Table Rows */}
+                {/* Scrollable Table Rows — prices adjusted for selected options */}
                 <div className="max-h-[220px] overflow-y-auto pr-1 space-y-1 mt-2 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-zinc-800 [&::-webkit-scrollbar-thumb]:rounded-full">
                   {(() => {
-                    const basePrice = product.priceTiers[0].price;
+                    const firstTierAdjusted = getAdjustedTierPrice(product.priceTiers[0].min);
                     return product.priceTiers.map((tier, idx) => {
                       const isActive = quantity >= tier.min && quantity <= tier.max;
-                      const discount = basePrice > 0 ? Math.round(((basePrice - tier.price) / basePrice) * 100) : 0;
+                      const tierAdjustedPrice = getAdjustedTierPrice(tier.min);
+                      const discount = firstTierAdjusted > 0 ? Math.round(((firstTierAdjusted - tierAdjustedPrice) / firstTierAdjusted) * 100) : 0;
                       
                       return (
                         <div 
@@ -462,12 +511,12 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                             </span>
                           </div>
 
-                          {/* Price */}
+                          {/* Price — option-adjusted */}
                           <span className={cn(
                             "text-xs text-right",
                             isActive ? "text-brand-orange font-bold" : "text-zinc-100 font-semibold"
                           )}>
-                            {formatPrice(tier.price)}
+                            {formatPrice(tierAdjustedPrice)}
                           </span>
 
                           {/* Discount */}
