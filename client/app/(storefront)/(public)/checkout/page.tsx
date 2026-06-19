@@ -68,6 +68,72 @@ export default function CheckoutPage() {
     setShippingCharge(null);
   }, [setShippingCharge]);
 
+  const validateAddress = () => {
+    const nameTrimmed = address.name.trim();
+    if (!nameTrimmed) {
+      toast.error("Full name is required.");
+      return false;
+    }
+    if (nameTrimmed.length < 2) {
+      toast.error("Name must be at least 2 characters.");
+      return false;
+    }
+    if (!/^[a-zA-Z\s]+$/.test(nameTrimmed)) {
+      toast.error("Name can only contain letters and spaces.");
+      return false;
+    }
+
+    let phoneDigits = address.phone.trim().replace(/\D/g, "");
+    if (phoneDigits.length === 12 && phoneDigits.startsWith("91")) {
+      phoneDigits = phoneDigits.slice(2);
+    }
+    if (!address.phone.trim()) {
+      toast.error("Phone number is required.");
+      return false;
+    }
+    if (phoneDigits.length !== 10) {
+      toast.error("Please enter a valid 10-digit phone number.");
+      return false;
+    }
+
+    if (!address.line1.trim() || address.line1.trim().length < 5) {
+      toast.error("Please enter a valid address (minimum 5 characters).");
+      return false;
+    }
+
+    const cityTrimmed = address.city.trim();
+    if (!cityTrimmed) {
+      toast.error("City is required.");
+      return false;
+    }
+    if (cityTrimmed.length < 2 || !/^[a-zA-Z\s]+$/.test(cityTrimmed)) {
+      toast.error("Please enter a valid city name.");
+      return false;
+    }
+
+    const stateTrimmed = address.state.trim();
+    if (!stateTrimmed) {
+      toast.error("State is required.");
+      return false;
+    }
+    if (stateTrimmed.length < 2 || !/^[a-zA-Z\s]+$/.test(stateTrimmed)) {
+      toast.error("Please enter a valid state name.");
+      return false;
+    }
+
+    const pincodeDigits = address.pincode.trim().replace(/\D/g, "");
+    if (!address.pincode.trim()) {
+      toast.error("Pincode is required.");
+      return false;
+    }
+    if (pincodeDigits.length !== 6) {
+      toast.error("Pincode must be exactly 6 digits.");
+      return false;
+    }
+
+    return true;
+  };
+
   const handleCheckout = async () => {
     try {
       setIsProcessing(true);
@@ -154,19 +220,20 @@ export default function CheckoutPage() {
                   <h2 className="font-bold text-lg text-[#0A0A0A] mb-5">Shipping Address</h2>
                   <div className="grid sm:grid-cols-2 gap-4">
                     {[
-                      { key: "name", label: "Full Name", type: "text", span: false },
-                      { key: "phone", label: "Phone Number", type: "tel", span: false },
-                      { key: "line1", label: "Address Line 1", type: "text", span: true },
-                      { key: "line2", label: "Address Line 2 (Optional)", type: "text", span: true },
-                      { key: "city", label: "City", type: "text", span: false },
-                      { key: "state", label: "State", type: "text", span: false },
-                      { key: "pincode", label: "Pincode", type: "text", span: false },
-                    ].map(({ key, label, type, span }) => (
+                      { key: "name", label: "Full Name", type: "text", span: false, placeholder: "John Doe" },
+                      { key: "phone", label: "Phone Number", type: "tel", span: false, placeholder: "9876543210" },
+                      { key: "line1", label: "Address Line 1", type: "text", span: true, placeholder: "Flat/House No., Building, Street" },
+                      { key: "line2", label: "Address Line 2 (Optional)", type: "text", span: true, placeholder: "Landmark, Area, Colony" },
+                      { key: "city", label: "City", type: "text", span: false, placeholder: "Bengaluru" },
+                      { key: "state", label: "State", type: "text", span: false, placeholder: "Karnataka" },
+                      { key: "pincode", label: "Pincode", type: "text", span: false, placeholder: "560001" },
+                    ].map(({ key, label, type, span, placeholder }) => (
                       <div key={key} className={cn("flex flex-col gap-1.5", span && "sm:col-span-2")}>
                         <label htmlFor={`addr-${key}`} className="text-sm font-medium text-[#0A0A0A]">{label}</label>
                         <input
                           id={`addr-${key}`}
                           type={type}
+                          placeholder={placeholder}
                           value={address[key as keyof typeof address]}
                           onChange={(e) => setAddress((a) => ({ ...a, [key]: e.target.value }))}
                           className="h-10 px-3 rounded-lg border border-[#E5E5E5] text-sm focus:outline-none focus:ring-2 focus:ring-[#0A0A0A]"
@@ -230,7 +297,11 @@ export default function CheckoutPage() {
                     </div>
                   </div>
 
-                  <Button variant="accent" size="lg" className="mt-6 w-full" onClick={() => setStep(2)}>
+                  <Button variant="accent" size="lg" className="mt-6 w-full" onClick={() => {
+                    if (validateAddress()) {
+                      setStep(2);
+                    }
+                  }}>
                     Continue to Payment
                   </Button>
                 </div>

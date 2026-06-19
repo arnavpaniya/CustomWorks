@@ -22,20 +22,26 @@ import { useAuth } from "@/lib/useAuth";
 
 const statusConfig: Record<string, { label: string; variant: "default" | "success" | "warning" | "error" | "muted" }> = {
   pending_payment: { label: "Pending Payment", variant: "warning" },
-  designing: { label: "Designing", variant: "muted" },
+  order_received: { label: "Order Received", variant: "default" },
   processing: { label: "Processing", variant: "warning" },
-  ready_to_ship: { label: "Ready to Ship", variant: "warning" },
+  artwork_review: { label: "Artwork Review", variant: "warning" },
+  approved_for_printing: { label: "Approved for Printing", variant: "success" },
+  printing_in_progress: { label: "Printing in Progress", variant: "warning" },
+  packed: { label: "Packed", variant: "warning" },
   dispatched: { label: "Dispatched", variant: "success" },
   delivered: { label: "Delivered", variant: "success" },
   cancelled: { label: "Cancelled", variant: "error" },
+  processing_order: { label: "Processing Order", variant: "warning" }
 };
 
 const STATUS_OPTIONS = [
   { value: "all", label: "All Statuses" },
-  { value: "pending_payment", label: "Pending Payment" },
-  { value: "designing", label: "Designing" },
+  { value: "order_received", label: "Order Received" },
   { value: "processing", label: "Processing" },
-  { value: "ready_to_ship", label: "Ready to Ship" },
+  { value: "artwork_review", label: "Artwork Review" },
+  { value: "approved_for_printing", label: "Approved for Printing" },
+  { value: "printing_in_progress", label: "Printing in Progress" },
+  { value: "packed", label: "Packed" },
   { value: "dispatched", label: "Dispatched" },
   { value: "delivered", label: "Delivered" },
   { value: "cancelled", label: "Cancelled" },
@@ -193,7 +199,9 @@ export default function OrdersPage() {
         ) : filtered.length > 0 ? (
           <motion.div className="space-y-3" layout>
             {filtered.map((order, i) => {
-              const status = statusConfig[order.status] ?? statusConfig.designing;
+              const hasInvoice = !!(order.swipeInvoiceUrl || order.invoiceUrl);
+              const currentStatusKey = hasInvoice ? order.status : 'processing_order';
+              const status = statusConfig[currentStatusKey] ?? statusConfig.processing_order;
               const productsText = order.items?.map((item: any) => item.productName || item.name || "").join(", ") || "";
               const itemsCount = order.items?.reduce((sum: number, item: any) => sum + (Number(item.quantity) || 1), 0) || 0;
               const orderTotal = order.pricing?.totalAmount || order.total || 0;

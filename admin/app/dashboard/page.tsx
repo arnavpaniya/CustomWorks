@@ -30,6 +30,8 @@ import {
   ArrowUpRight,
   Lock,
   Upload,
+  MessageSquare,
+  MessageCircle,
 } from "lucide-react";
 import { Chart, registerables } from "chart.js";
 import { toast, Toaster } from "sonner";
@@ -104,7 +106,7 @@ interface Order {
     status: "paid" | "partial" | "pending" | "cod";
     amountPaid: number;
   };
-  status: "designing" | "processing" | "ready_to_ship" | "dispatched" | "delivered" | "returned";
+  status: "order_received" | "processing" | "artwork_review" | "approved_for_printing" | "printing_in_progress" | "packed" | "dispatched" | "delivered" | "returned" | "cancelled" | "ready_to_ship" | "designing";
   items: OrderItem[];
   statusHistory: StatusHistory[];
   adminNotes: AdminNote[];
@@ -127,6 +129,7 @@ interface PendingDesign {
   customerName: string;
   quantity: number;
   customization: Customization;
+  designStatus: string;
 }
 
 interface ReturnClaim {
@@ -170,7 +173,7 @@ export default function AdminDashboard() {
   
   // Navigation & Auth States
   const [adminToken, setAdminToken] = useState<string | null>(null);
-  const [operatorName, setOperatorName] = useState("Mohit Malhotra");
+  const [operatorName, setOperatorName] = useState("Admin");
   const [activeTab, setActiveTab] = useState("overview");
   
   // Core Data States
@@ -179,6 +182,8 @@ export default function AdminDashboard() {
   const [analytics, setAnalytics] = useState<AnalyticsData>({});
   const [returns, setReturns] = useState<ReturnClaim[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
+  const [leads, setLeads] = useState<any[]>([]);
+  const [whatsappLogs, setWhatsappLogs] = useState<any[]>([]);
   
   // Interactive UI States
   const [loading, setLoading] = useState(true);
@@ -188,6 +193,13 @@ export default function AdminDashboard() {
   
   // Inspected Order Drawer State
   const [inspectedOrderId, setInspectedOrderId] = useState<string | null>(null);
+  const [showChangePassword, setShowChangePassword] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPasswordState, setNewPasswordState] = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
+  const [changePasswordLoading, setChangePasswordLoading] = useState(false);
+  const [changePasswordError, setChangePasswordError] = useState("");
+  const [changePasswordSuccess, setChangePasswordSuccess] = useState("");
   const [inspectedOrder, setInspectedOrder] = useState<Order | null>(null);
   const [drawerLoading, setDrawerLoading] = useState(false);
   const [newNote, setNewNote] = useState("");
@@ -195,6 +207,11 @@ export default function AdminDashboard() {
   // Revision Request Modal State
   const [revisionTarget, setRevisionTarget] = useState<{ orderId: string; itemId: string } | null>(null);
   const [revisionReason, setRevisionReason] = useState("");
+
+  // Designer Review Workflow States
+  const [revisedFiles, setRevisedFiles] = useState<Record<string, File>>({});
+  const [revisionNotes, setRevisionNotes] = useState<Record<string, string>>({});
+  const [waScreenshotFiles, setWaScreenshotFiles] = useState<Record<string, File>>({});
   
   // Product CRUD Modal State
   const [productModalOpen, setProductModalOpen] = useState(false);
@@ -228,6 +245,54 @@ export default function AdminDashboard() {
     }
   }, [router]);
 
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setChangePasswordError("");
+    setChangePasswordSuccess("");
+
+    if (newPasswordState.length < 8) {
+      setChangePasswordError("New password must be at least 8 characters.");
+      return;
+    }
+
+    if (newPasswordState !== confirmNewPassword) {
+      setChangePasswordError("New passwords do not match.");
+      return;
+    }
+
+    setChangePasswordLoading(true);
+    try {
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+      const response = await fetch(`${apiUrl}/auth/admin-change-password`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${adminToken}`
+        },
+        body: JSON.stringify({ currentPassword, newPassword: newPasswordState })
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to change password.");
+      }
+
+      setChangePasswordSuccess("Password changed successfully!");
+      setCurrentPassword("");
+      setNewPasswordState("");
+      setConfirmNewPassword("");
+      setTimeout(() => {
+        setShowChangePassword(false);
+        setChangePasswordSuccess("");
+      }, 1500);
+    } catch (err: any) {
+      console.error(err);
+      setChangePasswordError(err.message || "An error occurred.");
+    } finally {
+      setChangePasswordLoading(false);
+    }
+  };
+
   const fetchData = async (tokenOverride?: string) => {
     const token = tokenOverride || adminToken;
     if (!token) return;
@@ -237,21 +302,25 @@ export default function AdminDashboard() {
       const headers = { Authorization: `Bearer ${token}` };
 
       // Parallel data fetching for instant response
-      const [ordersRes, designsRes, analyticsRes, returnsRes, productsRes] = await Promise.all([
+      const [ordersRes, designsRes, analyticsRes, returnsRes, productsRes, leadsRes, waLogsRes] = await Promise.all([
         fetch(`${API_URL}/orders`, { headers }),
         fetch(`${API_URL}/designs/pending`, { headers }),
         fetch(`${API_URL}/analytics/summary`, { headers }),
         fetch(`${API_URL}/returns`, { headers }),
         fetch(`${API_URL}/products`, { headers }),
+        fetch(`${API_URL}/leads`, { headers }),
+        fetch(`${API_URL}/orders/notifications`, { headers }),
       ]);
 
-      const [ordersPayload, designsPayload, analyticsPayload, returnsPayload, productsPayload] =
+      const [ordersPayload, designsPayload, analyticsPayload, returnsPayload, productsPayload, leadsPayload, waLogsPayload] =
         await Promise.all([
           ordersRes.json(),
           designsRes.json(),
           analyticsRes.json(),
           returnsRes.json(),
           productsRes.json(),
+          leadsRes.json(),
+          waLogsRes.json(),
         ]);
 
       setOrders(ordersPayload.orders || []);
@@ -259,6 +328,8 @@ export default function AdminDashboard() {
       setAnalytics(analyticsPayload || {});
       setReturns(returnsPayload.returns || []);
       setProducts(productsPayload.products || []);
+      setLeads(leadsPayload.leads || []);
+      setWhatsappLogs(waLogsPayload.logs || []);
       
       toast.success("Operational metrics synchronized!");
     } catch (err) {
@@ -431,8 +502,25 @@ export default function AdminDashboard() {
   };
 
   // Status progression workflow trigger
-  const handleAdvanceStatus = async (orderId: string, currentStatus: string) => {
+  const handleAdvanceStatus = async (orderId: string, nextStatus: string) => {
     if (!adminToken) return;
+
+    let trackingNumber = "";
+    let trackingUrl = "";
+    if (nextStatus === "dispatched") {
+      const num = prompt("Enter Tracking Number for dispatch:");
+      if (num === null) return; // user cancelled
+      trackingNumber = num.trim();
+      if (!trackingNumber) {
+        toast.error("Tracking number is required for dispatch.");
+        return;
+      }
+      const url = prompt("Enter Tracking URL (Optional):");
+      if (url !== null) {
+        trackingUrl = url.trim();
+      }
+    }
+
     try {
       const response = await fetch(`${API_URL}/orders/${orderId}/status`, {
         method: "PATCH",
@@ -440,7 +528,11 @@ export default function AdminDashboard() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${adminToken}`,
         },
-        body: JSON.stringify({ status: currentStatus }),
+        body: JSON.stringify({ 
+          status: nextStatus,
+          trackingNumber,
+          trackingUrl
+        }),
       });
 
       if (!response.ok) throw new Error("Fulfillment advancement failed");
@@ -615,6 +707,122 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleMarkPrintReady = async (orderId: string, itemId: string) => {
+    if (!adminToken) return;
+    try {
+      const response = await fetch(`${API_URL}/designs/${orderId}/${itemId}/print-ready`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({ designerName: operatorName }),
+      });
+
+      if (!response.ok) {
+        const errData = await response.json();
+        throw new Error(errData.error || "Failed to mark as print ready");
+      }
+
+      toast.success("Design approved and marked as Print Ready!");
+      fetchData();
+    } catch (err: any) {
+      console.error(err);
+      toast.error(err.message || "Failed to approve design.");
+    }
+  };
+
+  const handleUploadRevisedArtwork = async (orderId: string, itemId: string) => {
+    if (!adminToken) return;
+    const file = revisedFiles[itemId];
+    const notes = revisionNotes[itemId] || "";
+    if (!file) {
+      toast.error("Please select a revised design file first.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("revisedArtwork", file);
+    formData.append("designerName", operatorName);
+    formData.append("notes", notes);
+
+    try {
+      const response = await fetch(`${API_URL}/designs/${orderId}/${itemId}/submit-revision`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const errData = await response.json();
+        throw new Error(errData.error || "Failed to upload revised design");
+      }
+
+      toast.success("Revised design uploaded & client notified!");
+      
+      // Clear local item state
+      setRevisedFiles(prev => {
+        const copy = { ...prev };
+        delete copy[itemId];
+        return copy;
+      });
+      setRevisionNotes(prev => {
+        const copy = { ...prev };
+        delete copy[itemId];
+        return copy;
+      });
+
+      fetchData();
+    } catch (err: any) {
+      console.error(err);
+      toast.error(err.message || "Failed to submit revised design.");
+    }
+  };
+
+  const handleUploadWhatsappScreenshot = async (orderId: string, itemId: string) => {
+    if (!adminToken) return;
+    const file = waScreenshotFiles[itemId];
+    if (!file) {
+      toast.error("Please select a WhatsApp approval screenshot file first.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("whatsappScreenshot", file);
+    formData.append("designerName", operatorName);
+
+    try {
+      const response = await fetch(`${API_URL}/designs/${orderId}/${itemId}/submit-whatsapp-approval`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const errData = await response.json();
+        throw new Error(errData.error || "Failed to upload WhatsApp approval screenshot");
+      }
+
+      toast.success("WhatsApp screenshot approved & layout confirmed!");
+      
+      // Clear local file state
+      setWaScreenshotFiles(prev => {
+        const copy = { ...prev };
+        delete copy[itemId];
+        return copy;
+      });
+
+      fetchData();
+    } catch (err: any) {
+      console.error(err);
+      toast.error(err.message || "Failed to approve via WhatsApp screenshot.");
+    }
+  };
+
   // Returns Resolving handler
   const handleResolveReturn = async (returnId: string, status: "approved" | "rejected") => {
     if (!adminToken) return;
@@ -634,6 +842,27 @@ export default function AdminDashboard() {
     } catch (err) {
       console.error(err);
       toast.error("Return claim ledger update failure.");
+    }
+  };
+
+  const handleUpdateLeadStatus = async (leadId: string, status: string) => {
+    if (!adminToken) return;
+    try {
+      const response = await fetch(`${API_URL}/leads/${leadId}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({ status }),
+      });
+
+      if (!response.ok) throw new Error("Lead status update failed");
+      toast.success("Lead status updated successfully!");
+      fetchData();
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to update lead status.");
     }
   };
 
@@ -830,6 +1059,8 @@ export default function AdminDashboard() {
               { id: "overview", label: "Overview Console", icon: Activity, badge: 0 },
               { id: "orders", label: "Orders Ledger", icon: ShoppingBag, badge: orders.length },
               { id: "designs", label: "Design Approvals", icon: Clock, badge: designs.length, highlight: true },
+              { id: "leads", label: "Leads Desk", icon: MessageSquare, badge: leads.filter((l) => l.status === "New Lead").length, highlight: true },
+              { id: "whatsapp_logs", label: "WhatsApp Logs", icon: MessageCircle, badge: 0 },
               { id: "payments", label: "Payments Hub", icon: CreditCard, badge: 0 },
               { id: "invoices", label: "Invoice Desk", icon: FileText, badge: 0 },
               { id: "analytics", label: "Insights & Charts", icon: TrendingUp, badge: 0 },
@@ -881,7 +1112,14 @@ export default function AdminDashboard() {
         </div>
 
         {/* Sidebar Terminate Session Panel */}
-        <div className="p-4 border-t border-white/5">
+        <div className="p-4 border-t border-white/5 space-y-2">
+          <button
+            onClick={() => setShowChangePassword(true)}
+            className="w-full bg-[#111827]/40 hover:bg-indigo-500/10 hover:text-indigo-400 border border-white/5 hover:border-indigo-500/20 text-[10px] font-bold uppercase tracking-widest py-3 px-4 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer font-mono"
+          >
+            <Lock className="w-3.5 h-3.5 text-gray-500 group-hover:text-gray-300" />
+            <span>Change Password</span>
+          </button>
           <button
             onClick={handleSignOut}
             className="w-full bg-[#111827]/40 hover:bg-rose-500/10 hover:text-rose-400 border border-white/5 hover:border-rose-500/20 text-[10px] font-bold uppercase tracking-widest py-3 px-4 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer font-mono"
@@ -1227,17 +1465,23 @@ export default function AdminDashboard() {
                             filteredOrders.map((o) => {
                               // Status color badges
                               let statusClass = "glow-badge-zinc";
-                              if (o.status === "designing")
-                                statusClass = "glow-badge-amber";
+                              if (o.status === "order_received")
+                                statusClass = "glow-badge-zinc";
                               else if (o.status === "processing")
                                 statusClass = "glow-badge-blue";
-                              else if (o.status === "ready_to_ship")
+                              else if (o.status === "artwork_review")
+                                statusClass = "glow-badge-amber";
+                              else if (o.status === "approved_for_printing")
                                 statusClass = "glow-badge-purple";
+                              else if (o.status === "printing_in_progress")
+                                statusClass = "glow-badge-purple animate-pulse";
+                              else if (o.status === "packed")
+                                statusClass = "glow-badge-indigo";
                               else if (o.status === "dispatched")
                                 statusClass = "glow-badge-indigo";
                               else if (o.status === "delivered")
                                 statusClass = "glow-badge-emerald";
-                              else if (o.status === "returned")
+                              else if (o.status === "cancelled")
                                 statusClass = "glow-badge-rose";
 
                               // Payment billing state badges
@@ -1356,9 +1600,9 @@ export default function AdminDashboard() {
                                     <span className="text-[10px] font-mono font-bold text-indigo-400 uppercase">
                                       {d.orderId}
                                     </span>
-                                    <div className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse"></div>
-                                    <span className="text-[9px] text-amber-400 font-bold uppercase tracking-wider font-mono">
-                                      Awaiting approval
+                                    <div className={`h-1.5 w-1.5 rounded-full animate-pulse ${d.designStatus === 'change_requested' ? 'bg-indigo-500' : 'bg-amber-500'}`}></div>
+                                    <span className={`text-[9px] font-bold uppercase tracking-wider font-mono ${d.designStatus === 'change_requested' ? 'text-indigo-400' : 'text-amber-400'}`}>
+                                      {d.designStatus === 'change_requested' ? 'Revision Sent' : 'Awaiting Review'}
                                     </span>
                                   </div>
                                   <h4 className="text-sm font-bold text-white">{d.productName}</h4>
@@ -1406,21 +1650,97 @@ export default function AdminDashboard() {
                                 </p>
                               </div>
 
-                              <div className="flex gap-3 justify-end">
-                                <button
-                                  onClick={() => setRevisionTarget({ orderId: d.orderId, itemId: d.itemId })}
-                                  className="px-4 py-2 rounded-xl border border-rose-500/20 text-rose-400 hover:bg-rose-500/10 text-xs font-bold transition-all duration-300 flex items-center gap-1.5 cursor-pointer"
-                                >
-                                  <X className="w-3.5 h-3.5" />
-                                  <span>Request Revision</span>
-                                </button>
-                                <button
-                                  onClick={() => handleApproveDesign(d.orderId, d.itemId)}
-                                  className="glow-button px-5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-                                >
-                                  <Check className="w-3.5 h-3.5" />
-                                  <span>Approve design</span>
-                                </button>
+                              {/* Designer Review Workflow Controls */}
+                              <div className="space-y-3 pt-2">
+                                {d.designStatus === "change_requested" ? (
+                                  <div className="bg-amber-950/20 border border-amber-900/30 rounded-xl p-3 space-y-2">
+                                    <p className="text-[10px] text-amber-400 font-bold uppercase tracking-wider font-mono">
+                                      Option B: WhatsApp Approval Required
+                                    </p>
+                                    <p className="text-[10px] text-gray-400">
+                                      A revised artwork file has been submitted. Confirm with customer via WhatsApp, then upload screenshot.
+                                    </p>
+                                    <div className="space-y-1.5">
+                                      <label className="text-[9px] font-mono font-bold text-gray-500 block">
+                                        UPLOAD WHATSAPP SCREENSHOT
+                                      </label>
+                                      <input
+                                        type="file"
+                                        accept="image/*"
+                                        onChange={(e) => {
+                                          const file = e.target.files?.[0];
+                                          if (file) {
+                                            setWaScreenshotFiles(prev => ({ ...prev, [d.itemId]: file }));
+                                          }
+                                        }}
+                                        className="w-full text-xs text-gray-400 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-indigo-500/10 file:text-indigo-400 hover:file:bg-indigo-500/20"
+                                      />
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleUploadWhatsappScreenshot(d.orderId, d.itemId)}
+                                      disabled={!waScreenshotFiles[d.itemId]}
+                                      className="w-full py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 text-[10px] text-white font-bold transition-all cursor-pointer inline-flex items-center justify-center gap-1"
+                                    >
+                                      <Check className="w-3 h-3" /> Approve with WhatsApp Screenshot
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <div className="space-y-3">
+                                    <div className="flex gap-2">
+                                      <button
+                                        type="button"
+                                        onClick={() => handleMarkPrintReady(d.orderId, d.itemId)}
+                                        className="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-xs font-bold transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer"
+                                      >
+                                        <Check className="w-3.5 h-3.5" />
+                                        <span>Option A: Print Ready</span>
+                                      </button>
+                                    </div>
+
+                                    <div className="border border-white/5 bg-white/[0.01] rounded-xl p-3 space-y-2">
+                                      <p className="text-[10px] text-indigo-400 font-bold uppercase tracking-wider font-mono">
+                                        Option B: Upload Revised Artwork
+                                      </p>
+                                      <div className="space-y-1.5">
+                                        <label className="text-[9px] font-mono font-bold text-gray-500 block">
+                                          REVISED DESIGN FILE
+                                        </label>
+                                        <input
+                                          type="file"
+                                          accept=".jpg,.jpeg,.png,.pdf,.ai,.cdr,.psd"
+                                          onChange={(e) => {
+                                            const file = e.target.files?.[0];
+                                            if (file) {
+                                              setRevisedFiles(prev => ({ ...prev, [d.itemId]: file }));
+                                            }
+                                          }}
+                                          className="w-full text-xs text-gray-400 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-indigo-500/10 file:text-indigo-400 hover:file:bg-indigo-500/20"
+                                        />
+                                      </div>
+                                      <div className="space-y-1.5">
+                                        <label className="text-[9px] font-mono font-bold text-gray-500 block">
+                                          REVISION NOTES / CHANGES
+                                        </label>
+                                        <textarea
+                                          value={revisionNotes[d.itemId] || ""}
+                                          onChange={(e) => setRevisionNotes(prev => ({ ...prev, [d.itemId]: e.target.value }))}
+                                          rows={2}
+                                          placeholder="Explain changes made to the design..."
+                                          className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white placeholder:text-gray-600 focus:outline-none focus:border-indigo-500"
+                                        />
+                                      </div>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleUploadRevisedArtwork(d.orderId, d.itemId)}
+                                        disabled={!revisedFiles[d.itemId]}
+                                        className="w-full py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 text-[10px] text-white font-bold transition-all cursor-pointer inline-flex items-center justify-center gap-1"
+                                      >
+                                        <Upload className="w-3 h-3" /> Upload & Submit Revision
+                                      </button>
+                                    </div>
+                                  </div>
+                                )}
                               </div>
                             </div>
                           </div>
@@ -1952,6 +2272,156 @@ export default function AdminDashboard() {
                   </div>
                 </div>
               )}
+              {/* Tab: Leads Desk */}
+              {activeTab === "leads" && (
+                <div className="space-y-6">
+                  <div className="glass-panel rounded-2xl p-5 flex justify-between items-center">
+                    <div>
+                      <h4 className="text-sm font-bold text-white">Leads Desk / Quote Requests</h4>
+                      <p className="text-[10px] text-gray-400 font-medium">
+                        View and update status of inbound client quote requests
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="glass-panel rounded-2xl overflow-hidden">
+                    {leads.length === 0 ? (
+                      <div className="p-12 text-center flex flex-col items-center justify-center gap-3">
+                        <MessageSquare className="w-10 h-10 text-indigo-400 bg-indigo-500/10 p-2.5 rounded-full border border-indigo-500/20" />
+                        <h4 className="text-sm font-bold text-white">No Leads Found</h4>
+                        <p className="text-xs text-gray-400">
+                          Quote request submission records are currently empty.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse">
+                          <thead>
+                            <tr className="border-b border-white/5 text-[9px] text-gray-400 font-bold uppercase tracking-wider bg-white/[0.01] font-mono">
+                              <th className="py-4 px-6">Date</th>
+                              <th className="py-4 px-6">Customer Details</th>
+                              <th className="py-4 px-6">Product Requirement</th>
+                              <th className="py-4 px-6">Est. Qty</th>
+                              <th className="py-4 px-6">Additional Notes</th>
+                              <th className="py-4 px-6">Status</th>
+                              <th className="py-4 px-6 text-right">Update Status</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-white/5 text-xs font-semibold">
+                            {leads.map((l) => {
+                              let statusClass = "glow-badge-zinc";
+                              if (l.status === "New Lead") statusClass = "glow-badge-blue";
+                              else if (l.status === "Contacted") statusClass = "glow-badge-amber";
+                              else if (l.status === "Converted") statusClass = "glow-badge-emerald";
+                              else if (l.status === "Lost") statusClass = "glow-badge-zinc";
+
+                              const leadDate = l.createdAt ? new Date(l.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
+
+                              return (
+                                <tr key={l.id} className="hover:bg-white/[0.01] border-b border-white/5 transition-colors">
+                                  <td className="py-4 px-6 text-gray-400 font-mono font-medium">{leadDate}</td>
+                                  <td className="py-4 px-6">
+                                    <p className="text-xs font-bold text-white">{l.name}</p>
+                                    <p className="text-[10px] text-gray-500 font-semibold font-mono">{l.phone}</p>
+                                  </td>
+                                  <td className="py-4 px-6 font-bold text-indigo-400">{l.productRequirement}</td>
+                                  <td className="py-4 px-6 font-bold text-gray-200 font-mono">{l.quantity} units</td>
+                                  <td className="py-4 px-6 text-gray-400 max-w-xs truncate" title={l.additionalNotes}>{l.additionalNotes || "—"}</td>
+                                  <td className="py-4 px-6">
+                                    <span className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded-full tracking-wider font-mono ${statusClass}`}>
+                                      {l.status}
+                                    </span>
+                                  </td>
+                                  <td className="py-4 px-6 text-right">
+                                    <select
+                                      value={l.status}
+                                      onChange={(e) => handleUpdateLeadStatus(l.id, e.target.value)}
+                                      className="bg-[#030712] border border-white/5 text-[10px] font-bold text-gray-300 py-1.5 px-2.5 rounded-lg focus:outline-none focus:border-indigo-500 cursor-pointer font-mono"
+                                    >
+                                      <option value="New Lead">New Lead</option>
+                                      <option value="Contacted">Contacted</option>
+                                      <option value="Converted">Converted</option>
+                                      <option value="Lost">Lost</option>
+                                    </select>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Tab: WhatsApp Logs */}
+              {activeTab === "whatsapp_logs" && (
+                <div className="space-y-6">
+                  <div className="glass-panel rounded-2xl p-5 flex justify-between items-center">
+                    <div>
+                      <h4 className="text-sm font-bold text-white">WhatsApp Notifications Audit Log</h4>
+                      <p className="text-[10px] text-gray-400 font-medium">
+                        Auditing logs of automated message dispatches sent to customers
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="glass-panel rounded-2xl overflow-hidden">
+                    {whatsappLogs.length === 0 ? (
+                      <div className="p-12 text-center flex flex-col items-center justify-center gap-3">
+                        <MessageCircle className="w-10 h-10 text-indigo-400 bg-indigo-500/10 p-2.5 rounded-full border border-indigo-500/20" />
+                        <h4 className="text-sm font-bold text-white">No Dispatches Logged</h4>
+                        <p className="text-xs text-gray-400">
+                          Automated customer messages log history is currently empty.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse">
+                          <thead>
+                            <tr className="border-b border-white/5 text-[9px] text-gray-400 font-bold uppercase tracking-wider bg-white/[0.01] font-mono">
+                              <th className="py-4 px-6">Timestamp</th>
+                              <th className="py-4 px-6">Order ID</th>
+                              <th className="py-4 px-6">Client Number</th>
+                              <th className="py-4 px-6">Event Trigger</th>
+                              <th className="py-4 px-6">Dispatched Notification Body</th>
+                              <th className="py-4 px-6">Delivery Status</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-white/5 text-xs font-semibold">
+                            {whatsappLogs.map((log) => {
+                              const logDate = log.sent_at || log.sentAt ? new Date(log.sent_at || log.sentAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
+                              return (
+                                <tr key={log.id} className="hover:bg-white/[0.01] border-b border-white/5 transition-colors">
+                                  <td className="py-4 px-6 text-gray-400 font-mono font-medium">{logDate}</td>
+                                  <td className="py-4 px-6 font-bold text-indigo-400 font-mono">#{log.order_id || log.orderId}</td>
+                                  <td className="py-4 px-6 text-gray-300 font-mono">{log.phone}</td>
+                                  <td className="py-4 px-6">
+                                    <span className="glow-badge-purple text-[9px] font-bold font-mono tracking-wider uppercase px-2 py-0.5 rounded-full">
+                                      {log.event}
+                                    </span>
+                                  </td>
+                                  <td className="py-4 px-6">
+                                    <span className="text-gray-400 font-mono whitespace-pre-wrap leading-relaxed text-[11px] bg-black/20 p-3 rounded-lg my-1 block border border-white/5">
+                                      {log.message}
+                                    </span>
+                                  </td>
+                                  <td className="py-4 px-6">
+                                    <span className="glow-badge-emerald text-[9px] font-bold font-mono tracking-wider uppercase px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+                                      <Check className="w-2.5 h-2.5" /> SENT
+                                    </span>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
             </motion.div>
           </AnimatePresence>
         </div>
@@ -2007,13 +2477,22 @@ export default function AdminDashboard() {
                     {/* Status Advance Action bar */}
                     <div className="flex gap-3 bg-[#111827]/40 p-4 border border-white/5 rounded-2xl">
                       {(() => {
-                        const workflow = ["designing", "processing", "ready_to_ship", "dispatched", "delivered"];
+                        const workflow = [
+                          "order_received",
+                          "processing",
+                          "artwork_review",
+                          "approved_for_printing",
+                          "printing_in_progress",
+                          "packed",
+                          "dispatched",
+                          "delivered"
+                        ];
                         const curIdx = workflow.indexOf(inspectedOrder.status);
                         const canAdvance = curIdx !== -1 && curIdx < workflow.length - 1;
 
                         return canAdvance ? (
                           <button
-                            onClick={() => handleAdvanceStatus(inspectedOrder.id, inspectedOrder.status)}
+                            onClick={() => handleAdvanceStatus(inspectedOrder.id, workflow[curIdx + 1])}
                             className="flex-1 glow-button text-white font-bold text-xs uppercase tracking-wider py-3.5 px-4 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer font-mono"
                           >
                             <Truck className="w-4 h-4" />
@@ -2461,6 +2940,112 @@ export default function AdminDashboard() {
                     className="glow-button px-5 py-2 rounded-xl text-xs font-bold cursor-pointer font-mono"
                   >
                     Save product profile
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </div>
+        )}
+        {/* Change Password Modal */}
+        {showChangePassword && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 15 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 15 }}
+              className="bg-[#0b0f19] border border-white/10 rounded-3xl w-full max-w-md overflow-hidden shadow-2xl relative"
+            >
+              <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-indigo-500 to-transparent"></div>
+              
+              <div className="p-6 border-b border-white/5 flex items-center justify-between">
+                <h3 className="text-sm font-bold text-white uppercase tracking-wider font-mono">Change Password</h3>
+                <button
+                  onClick={() => {
+                    setShowChangePassword(false);
+                    setChangePasswordError("");
+                    setChangePasswordSuccess("");
+                    setCurrentPassword("");
+                    setNewPasswordState("");
+                    setConfirmNewPassword("");
+                  }}
+                  className="p-1 rounded-full text-gray-500 hover:text-white hover:bg-white/5 transition-all"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+
+              <form onSubmit={handleChangePassword} className="p-6 space-y-4">
+                {changePasswordError && (
+                  <div className="bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs font-semibold rounded-xl p-3 flex items-center gap-2">
+                    <AlertCircle size={14} className="shrink-0" />
+                    <span>{changePasswordError}</span>
+                  </div>
+                )}
+
+                {changePasswordSuccess && (
+                  <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold rounded-xl p-3 flex items-center gap-2">
+                    <Check size={14} className="shrink-0" />
+                    <span>{changePasswordSuccess}</span>
+                  </div>
+                )}
+
+                <div className="space-y-1.5">
+                  <label className="block text-[10px] font-black uppercase tracking-wider text-gray-400">Current Password</label>
+                  <input
+                    type="password"
+                    required
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-650 focus:outline-none focus:border-indigo-500/50"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="block text-[10px] font-black uppercase tracking-wider text-gray-400">New Password</label>
+                  <input
+                    type="password"
+                    required
+                    value={newPasswordState}
+                    onChange={(e) => setNewPasswordState(e.target.value)}
+                    placeholder="Min. 8 characters"
+                    className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-650 focus:outline-none focus:border-indigo-500/50"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="block text-[10px] font-black uppercase tracking-wider text-gray-400">Confirm New Password</label>
+                  <input
+                    type="password"
+                    required
+                    value={confirmNewPassword}
+                    onChange={(e) => setConfirmNewPassword(e.target.value)}
+                    placeholder="Re-enter new password"
+                    className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-650 focus:outline-none focus:border-indigo-500/50"
+                  />
+                </div>
+
+                <div className="flex justify-end gap-3 pt-4 border-t border-white/5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowChangePassword(false);
+                      setChangePasswordError("");
+                      setChangePasswordSuccess("");
+                      setCurrentPassword("");
+                      setNewPasswordState("");
+                      setConfirmNewPassword("");
+                    }}
+                    className="px-4 py-2 bg-transparent hover:bg-white/[0.04] text-gray-300 border border-white/5 text-xs font-bold rounded-xl transition-all duration-300 cursor-pointer font-mono"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={changePasswordLoading}
+                    className="glow-button px-5 py-2 rounded-xl text-xs font-bold cursor-pointer font-mono disabled:opacity-55"
+                  >
+                    {changePasswordLoading ? "Saving..." : "Change Password"}
                   </button>
                 </div>
               </form>

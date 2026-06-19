@@ -1,6 +1,67 @@
 const router = require('express').Router();
 const authMiddleware = require('../middleware/auth');
 const store = require('../store');
+const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
+
+// Configure multer for revised artwork and screenshots
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    const dir = path.join(__dirname, '../uploads/artwork_reviews');
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+    cb(null, dir);
+  },
+  filename: (req, file, cb) => {
+    const { orderId, itemId } = req.params;
+    const prefix = file.fieldname === 'revisedArtwork' ? 'revised' : 'screenshot';
+    const ext = path.extname(file.originalname);
+    cb(null, `${prefix}-${orderId}-${itemId}-${Date.now()}${ext}`);
+  }
+});
+
+const upload = multer({
+  storage,
+  fileFilter: (req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (['.png', '.jpg', '.jpeg', '.pdf'].includes(ext)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only images (PNG/JPG) and PDFs are allowed.'));
+    }
+  }
+});
+
+// Configure multer for guest temporary quote file uploads
+const tempStorage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    const dir = path.join(__dirname, '../uploads/temp_designs');
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+    cb(null, dir);
+  },
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname);
+    cb(null, `temp-${Date.now()}-${Math.floor(Math.random() * 1e9)}${ext}`);
+  }
+});
+
+const uploadTemp = multer({
+  storage: tempStorage,
+  fileFilter: (req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    const allowed = ['.png', '.jpg', '.jpeg', '.pdf', '.svg', '.ai', '.psd', '.cdr', '.zip', '.eps'];
+    if (allowed.includes(ext)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Format not supported. Allowed formats: PNG, JPG, JPEG, PDF, SVG, AI, PSD, CDR, ZIP, EPS'));
+    }
+  }
+});
+
 
 // GET /api/designs/pending
 router.get('/pending', authMiddleware, async (req, res) => {
@@ -17,7 +78,7 @@ router.get('/pending', authMiddleware, async (req, res) => {
 router.patch('/:orderId/:itemId/approve', authMiddleware, async (req, res) => {
   try {
     const { orderId, itemId } = req.params;
-    const order = await store.approveDesignItem(orderId, itemId, req.admin ? req.admin.username : 'Mohit (Admin)');
+    const order = await store.approveDesignItem(orderId, itemId, req.admin ? req.admin.username : 'Mohith (Admin)');
     if (!order) return res.status(404).json({ error: 'Order or item not found' });
     res.json(order);
   } catch (err) {
@@ -32,12 +93,211 @@ router.patch('/:orderId/:itemId/reject', authMiddleware, async (req, res) => {
     const { orderId, itemId } = req.params;
     const { reason } = req.body;
     if (!reason || !reason.trim()) return res.status(400).json({ error: 'Rejection reason is required' });
-    const order = await store.rejectDesignItem(orderId, itemId, reason.trim(), req.admin ? req.admin.username : 'Mohit (Admin)');
+    const order = await store.rejectDesignItem(orderId, itemId, reason.trim(), req.admin ? req.admin.username : 'Mohith (Admin)');
     if (!order) return res.status(404).json({ error: 'Order or item not found' });
     res.json(order);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+// POST /api/designs/:orderId/:itemId/print-ready (Option A: Mark as print ready)
+router.post('/:orderId/:itemId/print-ready', authMiddleware, async (req, res) => {
+  try {
+    const { orderId, itemId } = req.params;
+    const { designerName } = req.body;
+    if (!designerName) return res.status(400).json({ error: 'Designer name is required.' });
+
+    const order = await store.getOrderById(orderId);
+    if (!order) return res.status(404).json({ error: 'Order not found.' });
+
+    const item = order.items.find(i => i.id === itemId || i.productId === itemId);
+    if (!item) return res.status(404).json({ error: 'Item not found in order.' });
+
+    // Mark item design status as approved
+    item.designStatus = 'approved';
+
+    // Update artwork review details in order
+    const reviewDetails = order.artworkReview || [];
+    const existingIndex = reviewDetails.findIndex(r => r.itemId === itemId);
+    const reviewEntry = {
+      itemId,
+      productName: item.productName || item.name,
+      type: 'print_ready',
+      designerName,
+      approvedAt: new Date().toISOString(),
+      originalArtworkUrl: item.customization?.uploadedImageUrl || item.customization?.designPreviewUrl || null
+    };
+
+    if (existingIndex !== -1) {
+      reviewDetails[existingIndex] = reviewEntry;
+    } else {
+      reviewDetails.push(reviewEntry);
+    }
+
+    // Save changes to DB
+    await store.pool.query(
+      'UPDATE orders SET items = $1, artwork_review = $2 WHERE id = $3',
+      [JSON.stringify(order.items), JSON.stringify(reviewDetails), orderId]
+    );
+
+    // Update order status to approved_for_printing
+    const updatedOrder = await store.updateOrderStatus(orderId, 'approved_for_printing', `Marked as Print Ready by ${designerName}.`, designerName);
+
+    // Trigger WhatsApp notification
+    try {
+      const whatsappService = require('../services/whatsappService');
+      await whatsappService.sendNotification(orderId, 'Approved for Printing');
+    } catch (waErr) {
+      console.error('WhatsApp notification error:', waErr);
+    }
+
+    res.json(updatedOrder);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+// POST /api/designs/:orderId/:itemId/submit-revision (Option B: Upload revised artwork)
+router.post('/:orderId/:itemId/submit-revision', authMiddleware, upload.single('revisedArtwork'), async (req, res) => {
+  try {
+    const { orderId, itemId } = req.params;
+    const { designerName, notes } = req.body;
+
+    if (!req.file) return res.status(400).json({ error: 'No revised artwork file uploaded.' });
+    if (!designerName) return res.status(400).json({ error: 'Designer name is required.' });
+
+    const order = await store.getOrderById(orderId);
+    if (!order) return res.status(404).json({ error: 'Order not found.' });
+
+    const item = order.items.find(i => i.id === itemId || i.productId === itemId);
+    if (!item) return res.status(404).json({ error: 'Item not found in order.' });
+
+    // Mark item design status as change_requested (or revised)
+    item.designStatus = 'change_requested';
+
+    const revisedArtworkUrl = `/uploads/artwork_reviews/${req.file.filename}`;
+
+    // Update artwork review details in order
+    const reviewDetails = order.artworkReview || [];
+    const existingIndex = reviewDetails.findIndex(r => r.itemId === itemId);
+    const reviewEntry = {
+      itemId,
+      productName: item.productName || item.name,
+      type: 'designer_revised',
+      designerName,
+      notes: notes || '',
+      revisedArtworkUrl,
+      uploadedAt: new Date().toISOString(),
+      originalArtworkUrl: item.customization?.uploadedImageUrl || item.customization?.designPreviewUrl || null
+    };
+
+    if (existingIndex !== -1) {
+      // Merge properties
+      reviewDetails[existingIndex] = { ...reviewDetails[existingIndex], ...reviewEntry };
+    } else {
+      reviewDetails.push(reviewEntry);
+    }
+
+    // Save changes to DB
+    await store.pool.query(
+      'UPDATE orders SET items = $1, artwork_review = $2 WHERE id = $3',
+      [JSON.stringify(order.items), JSON.stringify(reviewDetails), orderId]
+    );
+
+    // Update order status to artwork_review
+    const updatedOrder = await store.updateOrderStatus(orderId, 'artwork_review', `Revised artwork uploaded by ${designerName}.`, designerName);
+
+    // Trigger WhatsApp notification
+    try {
+      const whatsappService = require('../services/whatsappService');
+      await whatsappService.sendNotification(orderId, 'Artwork Uploaded', { notes });
+    } catch (waErr) {
+      console.error('WhatsApp notification error:', waErr);
+    }
+
+    res.json(updatedOrder);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+// POST /api/designs/:orderId/:itemId/submit-whatsapp-approval (Option B: Upload WhatsApp approval screenshot)
+router.post('/:orderId/:itemId/submit-whatsapp-approval', authMiddleware, upload.single('whatsappScreenshot'), async (req, res) => {
+  try {
+    const { orderId, itemId } = req.params;
+    const { designerName } = req.body;
+
+    if (!req.file) return res.status(400).json({ error: 'No WhatsApp screenshot file uploaded.' });
+    if (!designerName) return res.status(400).json({ error: 'Designer name is required.' });
+
+    const order = await store.getOrderById(orderId);
+    if (!order) return res.status(404).json({ error: 'Order not found.' });
+
+    const item = order.items.find(i => i.id === itemId || i.productId === itemId);
+    if (!item) return res.status(404).json({ error: 'Item not found in order.' });
+
+    // Mark item design status as approved
+    item.designStatus = 'approved';
+
+    const whatsappScreenshotUrl = `/uploads/artwork_reviews/${req.file.filename}`;
+
+    // Update artwork review details in order
+    const reviewDetails = order.artworkReview || [];
+    const existingIndex = reviewDetails.findIndex(r => r.itemId === itemId);
+    const reviewEntry = {
+      itemId,
+      productName: item.productName || item.name,
+      designerName,
+      whatsappScreenshotUrl,
+      approvedAt: new Date().toISOString()
+    };
+
+    if (existingIndex !== -1) {
+      // Merge properties
+      reviewDetails[existingIndex] = { ...reviewDetails[existingIndex], ...reviewEntry };
+    } else {
+      reviewDetails.push(reviewEntry);
+    }
+
+    // Save changes to DB
+    await store.pool.query(
+      'UPDATE orders SET items = $1, artwork_review = $2 WHERE id = $3',
+      [JSON.stringify(order.items), JSON.stringify(reviewDetails), orderId]
+    );
+
+    // Update order status to approved_for_printing
+    const updatedOrder = await store.updateOrderStatus(orderId, 'approved_for_printing', `WhatsApp approval screenshot uploaded by ${designerName}.`, designerName);
+
+    // Trigger WhatsApp notification
+    try {
+      const whatsappService = require('../services/whatsappService');
+      await whatsappService.sendNotification(orderId, 'Approved for Printing');
+    } catch (waErr) {
+      console.error('WhatsApp notification error:', waErr);
+    }
+
+    res.json(updatedOrder);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+// POST /api/designs/upload-temp
+router.post('/upload-temp', uploadTemp.single('designFile'), (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: 'No file uploaded.' });
+    }
+    const fileUrl = `/uploads/temp_designs/${req.file.filename}`;
+    res.json({ fileUrl });
+  } catch (err) {
+    console.error('Temp file upload error:', err);
+    res.status(500).json({ error: err.message || 'Internal Server Error' });
   }
 });
 

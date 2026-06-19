@@ -20,7 +20,7 @@ const GoogleIcon = () => (
 const features = [
   { icon: Sparkles,   text: "Live design customizer" },
   { icon: ShieldCheck, text: "100% premium quality" },
-  { icon: Truck,      text: "Bengaluru-wide shipping" },
+  { icon: Truck,      text: "India-wide shipping" },
 ];
 
 export default function LoginPage() {
@@ -108,7 +108,7 @@ export default function LoginPage() {
             transition={{ duration: 0.8, delay: 0.3 }}
             className="text-base xl:text-lg text-white/70 leading-relaxed max-w-md font-light"
           >
-            Create bespoke custom designed products, made to order and shipped across Bengaluru.
+            Create bespoke custom designed products, made to order and shipped across India.
           </motion.p>
 
           {/* Feature Pills */}

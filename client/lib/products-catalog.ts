@@ -636,7 +636,11 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     basePrice: 100.00,
     description: "Premium-quality large-format PVC ID cards designed for enhanced visibility and durability.",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/id-card-xxl/ChatGPT Image Jun 19, 2026, 09_06_13 PM (1).png",
+      "/products/id-card-xxl/ChatGPT Image Jun 19, 2026, 09_06_13 PM (2).png",
+      "/products/id-card-xxl/ChatGPT Image Jun 19, 2026, 09_14_46 PM.png"
+    ],
     rating: 4.9,
     reviewCount: 20,
     customizerType: "standard-tiers",
@@ -680,7 +684,10 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     basePrice: 25.00,
     description: "Cost-effective identification cards printed on high-quality art paper and inserted into protective transparent covers. Ideal for short-term events.",
     moq: 10,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/id-card-paper/ChatGPT Image Jun 19, 2026, 09_16_47 PM.png",
+      "/products/id-card-paper/ChatGPT Image Jun 19, 2026, 09_16_54 PM.png"
+    ],
     rating: 4.6,
     reviewCount: 42,
     customizerType: "standard-tiers",

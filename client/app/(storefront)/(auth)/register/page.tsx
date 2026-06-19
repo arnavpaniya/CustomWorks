@@ -20,7 +20,7 @@ const GoogleIcon = () => (
 const features = [
   { icon: Sparkles,    text: "Live design customizer" },
   { icon: ShieldCheck, text: "100% premium quality" },
-  { icon: Truck,       text: "Bengaluru-wide shipping" },
+  { icon: Truck,       text: "India-wide shipping" },
 ];
 
 export default function RegisterPage() {
@@ -35,10 +35,33 @@ export default function RegisterPage() {
 
   const validate = () => {
     const e: Record<string, string> = {};
-    if (!form.name.trim())  e.name  = "Full name is required.";
-    if (!form.email.trim()) e.email = "Email is required.";
-    else if (!/\S+@\S+\.\S+/.test(form.email)) e.email = "Invalid email address.";
-    if (!form.phone.trim()) e.phone = "Phone number is required.";
+    const nameTrimmed = form.name.trim();
+    if (!nameTrimmed) {
+      e.name = "Full name is required.";
+    } else if (nameTrimmed.length < 2) {
+      e.name = "Name must be at least 2 characters.";
+    } else if (!/^[a-zA-Z\s]+$/.test(nameTrimmed)) {
+      e.name = "Name can only contain letters and spaces.";
+    }
+
+    const emailTrimmed = form.email.trim();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailTrimmed) {
+      e.email = "Email is required.";
+    } else if (!emailRegex.test(emailTrimmed)) {
+      e.email = "Please enter a valid email address.";
+    }
+
+    let phoneDigits = form.phone.trim().replace(/\D/g, "");
+    if (phoneDigits.length === 12 && phoneDigits.startsWith("91")) {
+      phoneDigits = phoneDigits.slice(2);
+    }
+    if (!form.phone.trim()) {
+      e.phone = "Phone number is required.";
+    } else if (phoneDigits.length !== 10) {
+      e.phone = "Please enter a valid 10-digit phone number.";
+    }
+
     if (form.password.length < 8) e.password = "Minimum 8 characters required.";
     if (form.password !== form.confirmPassword) e.confirmPassword = "Passwords do not match.";
     if (!agreedToTerms) e.terms = "Please agree to the Terms & Conditions.";
@@ -150,7 +173,7 @@ export default function RegisterPage() {
             transition={{ duration: 0.8, delay: 0.3 }}
             className="text-base xl:text-lg text-white/70 leading-relaxed max-w-md font-light"
           >
-            Create bespoke custom designed products, made to order and shipped across Bengaluru.
+            Create bespoke custom designed products, made to order and shipped across India.
           </motion.p>
 
           {/* Feature Pills */}
@@ -231,12 +254,12 @@ export default function RegisterPage() {
             <div className="grid grid-cols-2 gap-3">
               <Field
                 label="Full name" id="name" value={form.name}
-                onChange={(v) => update("name", v)} placeholder="Mohith K"
+                onChange={(v) => update("name", v)} placeholder="John Doe"
                 autoComplete="name" error={errors.name}
               />
               <Field
                 label="Phone" id="phone" type="tel" value={form.phone}
-                onChange={(v) => update("phone", v)} placeholder="+91 96320..."
+                onChange={(v) => update("phone", v)} placeholder="9876543210"
                 autoComplete="tel" error={errors.phone}
               />
             </div>

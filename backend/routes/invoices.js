@@ -45,19 +45,29 @@ router.post('/:orderId', authMiddleware, async (req, res) => {
     // Generate Custom Local invoice
     const invoiceResult = await invoiceService.createInvoice(order);
     
+    let finalInvoiceUrl = '';
+    let updatedOrder = null;
     if (invoiceResult) {
       // Update DB with local info
-      const updatedOrder = await store.updateSwipeInvoice(orderId, invoiceResult.invoiceId, invoiceResult.invoiceUrl);
+      updatedOrder = await store.updateSwipeInvoice(orderId, invoiceResult.invoiceId, invoiceResult.invoiceUrl);
       // Also update regular invoiceUrl to point to local invoice
       await store.updateOrderInvoiceUrl(orderId, invoiceResult.invoiceUrl);
-      
-      res.json({ orderId, invoiceUrl: invoiceResult.invoiceUrl, swipeInvoiceId: invoiceResult.invoiceId, order: updatedOrder });
+      finalInvoiceUrl = invoiceResult.invoiceUrl;
     } else {
       // Fallback
-      const path = `/uploads/invoices/${orderId}.html`;
-      const updatedOrder = await store.updateOrderInvoiceUrl(orderId, path);
-      res.json({ orderId, invoiceUrl: path, order: updatedOrder });
+      finalInvoiceUrl = `/uploads/invoices/${orderId}.html`;
+      updatedOrder = await store.updateOrderInvoiceUrl(orderId, finalInvoiceUrl);
     }
+    
+    // Trigger WhatsApp notification
+    try {
+      const whatsappService = require('../services/whatsappService');
+      await whatsappService.sendNotification(orderId, 'Invoice Uploaded', { invoiceUrl: finalInvoiceUrl });
+    } catch (waErr) {
+      console.error('WhatsApp notification error:', waErr);
+    }
+    
+    res.json({ orderId, invoiceUrl: finalInvoiceUrl, order: updatedOrder });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Internal Server Error' });
@@ -80,6 +90,14 @@ router.post('/upload/:orderId', authMiddleware, upload.single('invoice'), async 
     // Update DB with info
     const updatedOrder = await store.updateSwipeInvoice(orderId, `UPLOADED-${orderId}`, invoiceUrl);
     await store.updateOrderInvoiceUrl(orderId, invoiceUrl);
+
+    // Trigger WhatsApp notification
+    try {
+      const whatsappService = require('../services/whatsappService');
+      await whatsappService.sendNotification(orderId, 'Invoice Uploaded', { invoiceUrl });
+    } catch (waErr) {
+      console.error('WhatsApp notification error:', waErr);
+    }
     
     res.json({ orderId, invoiceUrl, order: updatedOrder });
   } catch (err) {

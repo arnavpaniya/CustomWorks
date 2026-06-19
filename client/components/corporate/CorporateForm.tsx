@@ -16,9 +16,33 @@ export default function CorporateForm() {
   const [requirements, setRequirements] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [nameError, setNameError] = useState("");
+  const [phoneError, setPhoneError] = useState("");
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setNameError("");
+    setPhoneError("");
+
+    const nameTrimmed = name.trim();
+    if (nameTrimmed.length < 2) {
+      setNameError("Name must be at least 2 characters.");
+      return;
+    }
+    if (!/^[a-zA-Z\s]+$/.test(nameTrimmed)) {
+      setNameError("Name can only contain letters and spaces.");
+      return;
+    }
+
+    let phoneDigits = phone.trim().replace(/\D/g, "");
+    if (phoneDigits.length === 12 && phoneDigits.startsWith("91")) {
+      phoneDigits = phoneDigits.slice(2);
+    }
+    if (phoneDigits.length !== 10) {
+      setPhoneError("Please enter a valid 10-digit phone number.");
+      return;
+    }
+
     setIsSubmitting(true);
 
     const emailBody = [
@@ -88,10 +112,14 @@ export default function CorporateForm() {
                   type="text"
                   required
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Mohith Kumar"
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    if (nameError) setNameError("");
+                  }}
+                  placeholder="John Doe"
                   className="h-10 px-3.5 rounded-xl border border-zinc-200/60 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-narrative-clay/20 focus:border-narrative-clay transition-all"
                 />
+                {nameError && <p className="text-[10px] text-red-500 font-medium">{nameError}</p>}
               </div>
 
               <div className="flex flex-col gap-1.5">
@@ -129,10 +157,14 @@ export default function CorporateForm() {
                   type="tel"
                   required
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+91 96320 22529"
+                  onChange={(e) => {
+                    setPhone(e.target.value);
+                    if (phoneError) setPhoneError("");
+                  }}
+                  placeholder="9876543210"
                   className="h-10 px-3.5 rounded-xl border border-zinc-200/60 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-narrative-clay/20 focus:border-narrative-clay transition-all"
                 />
+                {phoneError && <p className="text-[10px] text-red-500 font-medium">{phoneError}</p>}
               </div>
             </div>
 

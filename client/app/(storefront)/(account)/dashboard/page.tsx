@@ -23,12 +23,16 @@ interface MockOrder {
 
 const statusConfig = {
   pending_payment: { label: "Pending Payment", variant: "warning" as const },
-  designing:       { label: "Designing",       variant: "muted"   as const },
-  processing:      { label: "Processing",      variant: "warning" as const },
-  ready_to_ship:   { label: "Ready to Ship",   variant: "warning" as const },
-  dispatched:      { label: "Dispatched",      variant: "success" as const },
-  delivered:       { label: "Delivered",       variant: "success" as const },
-  cancelled:       { label: "Cancelled",       variant: "error"   as const },
+  order_received: { label: "Order Received", variant: "default" as const },
+  processing: { label: "Processing", variant: "warning" as const },
+  artwork_review: { label: "Artwork Review", variant: "warning" as const },
+  approved_for_printing: { label: "Approved for Printing", variant: "success" as const },
+  printing_in_progress: { label: "Printing in Progress", variant: "warning" as const },
+  packed: { label: "Packed", variant: "warning" as const },
+  dispatched: { label: "Dispatched", variant: "success" as const },
+  delivered: { label: "Delivered", variant: "success" as const },
+  cancelled: { label: "Cancelled", variant: "error" as const },
+  processing_order: { label: "Processing Order", variant: "warning" as const }
 };
 
 export default function AccountDashboard() {
@@ -131,6 +135,64 @@ export default function AccountDashboard() {
 
   const handleSaveProfile = async (formData: UserProfile) => {
     if (!user) return;
+
+    // Validate fields
+    const nameTrimmed = formData.name?.trim() || "";
+    if (!nameTrimmed) {
+      toast.error("Full name is required.");
+      return;
+    }
+    if (nameTrimmed.length < 2) {
+      toast.error("Name must be at least 2 characters.");
+      return;
+    }
+    if (!/^[a-zA-Z\s]+$/.test(nameTrimmed)) {
+      toast.error("Name can only contain letters and spaces.");
+      return;
+    }
+
+    let phoneDigits = formData.phone?.trim().replace(/\D/g, "") || "";
+    if (phoneDigits.length === 12 && phoneDigits.startsWith("91")) {
+      phoneDigits = phoneDigits.slice(2);
+    }
+    if (!formData.phone?.trim()) {
+      toast.error("Phone number is required.");
+      return;
+    }
+    if (phoneDigits.length !== 10) {
+      toast.error("Please enter a valid 10-digit phone number.");
+      return;
+    }
+
+    if (formData.line1 && formData.line1.trim().length < 5) {
+      toast.error("Address line 1 must be at least 5 characters.");
+      return;
+    }
+
+    if (formData.city) {
+      const cityTrimmed = formData.city.trim();
+      if (cityTrimmed.length < 2 || !/^[a-zA-Z\s]+$/.test(cityTrimmed)) {
+        toast.error("Please enter a valid city name.");
+        return;
+      }
+    }
+
+    if (formData.state) {
+      const stateTrimmed = formData.state.trim();
+      if (stateTrimmed.length < 2 || !/^[a-zA-Z\s]+$/.test(stateTrimmed)) {
+        toast.error("Please enter a valid state name.");
+        return;
+      }
+    }
+
+    if (formData.pincode) {
+      const pincodeDigits = formData.pincode.trim().replace(/\D/g, "");
+      if (pincodeDigits.length !== 6) {
+        toast.error("Pincode must be exactly 6 digits.");
+        return;
+      }
+    }
+
     setSaving(true);
     try {
       // If name changed, update Firebase Auth profile too
@@ -284,6 +346,7 @@ export default function AccountDashboard() {
                     <input
                       type="text"
                       required
+                      placeholder="John Doe"
                       value={editForm.name || ""}
                       onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
                       className="h-10 px-3 rounded-lg border border-brand-border text-sm focus:outline-none focus:ring-2 focus:ring-brand-black/20"
@@ -294,6 +357,7 @@ export default function AccountDashboard() {
                     <input
                       type="tel"
                       required
+                      placeholder="9876543210"
                       value={editForm.phone || ""}
                       onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
                       className="h-10 px-3 rounded-lg border border-brand-border text-sm focus:outline-none focus:ring-2 focus:ring-brand-black/20"
@@ -304,6 +368,7 @@ export default function AccountDashboard() {
                     <input
                       type="text"
                       required
+                      placeholder="Flat/House No., Building, Street"
                       value={editForm.line1 || ""}
                       onChange={(e) => setEditForm({ ...editForm, line1: e.target.value })}
                       className="h-10 px-3 rounded-lg border border-brand-border text-sm focus:outline-none focus:ring-2 focus:ring-brand-black/20"
@@ -313,6 +378,7 @@ export default function AccountDashboard() {
                     <label className="text-xs font-semibold text-brand-black">Address Line 2 (Optional)</label>
                     <input
                       type="text"
+                      placeholder="Landmark, Area, Colony"
                       value={editForm.line2 || ""}
                       onChange={(e) => setEditForm({ ...editForm, line2: e.target.value })}
                       className="h-10 px-3 rounded-lg border border-brand-border text-sm focus:outline-none focus:ring-2 focus:ring-brand-black/20"
@@ -323,6 +389,7 @@ export default function AccountDashboard() {
                     <input
                       type="text"
                       required
+                      placeholder="Bengaluru"
                       value={editForm.city || ""}
                       onChange={(e) => setEditForm({ ...editForm, city: e.target.value })}
                       className="h-10 px-3 rounded-lg border border-brand-border text-sm focus:outline-none focus:ring-2 focus:ring-brand-black/20"
@@ -333,6 +400,7 @@ export default function AccountDashboard() {
                     <input
                       type="text"
                       required
+                      placeholder="Karnataka"
                       value={editForm.state || ""}
                       onChange={(e) => setEditForm({ ...editForm, state: e.target.value })}
                       className="h-10 px-3 rounded-lg border border-brand-border text-sm focus:outline-none focus:ring-2 focus:ring-brand-black/20"
@@ -443,7 +511,9 @@ export default function AccountDashboard() {
                 </div>
               ) : orders.length > 0 ? (
                 orders.slice(0, 3).map((order) => {
-                  const status = statusConfig[order.status as keyof typeof statusConfig] || { label: order.status, variant: "muted" as const };
+                  const hasInvoice = !!(order.swipeInvoiceUrl || order.invoiceUrl);
+                  const currentStatusKey = hasInvoice ? order.status : 'processing_order';
+                  const status = statusConfig[currentStatusKey as keyof typeof statusConfig] || { label: "Processing Order", variant: "warning" as const };
                   const itemsCount = order.items?.reduce((sum: number, item: any) => sum + (Number(item.quantity) || 1), 0) || 0;
                   const orderDate = order.date ? new Date(order.date).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "—";
                   const orderTotal = order.pricing?.totalAmount || order.total || 0;
@@ -510,6 +580,7 @@ export default function AccountDashboard() {
                   <input
                     type="text"
                     required
+                    placeholder="John Doe"
                     value={editForm.name || ""}
                     onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
                     className="h-10 px-3 rounded-lg border border-brand-border text-sm focus:outline-none focus:ring-2 focus:ring-brand-black/20"
@@ -520,6 +591,7 @@ export default function AccountDashboard() {
                   <input
                     type="tel"
                     required
+                    placeholder="9876543210"
                     value={editForm.phone || ""}
                     onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
                     className="h-10 px-3 rounded-lg border border-brand-border text-sm focus:outline-none focus:ring-2 focus:ring-brand-black/20"
@@ -530,6 +602,7 @@ export default function AccountDashboard() {
                   <input
                     type="text"
                     required
+                    placeholder="Flat/House No., Building, Street"
                     value={editForm.line1 || ""}
                     onChange={(e) => setEditForm({ ...editForm, line1: e.target.value })}
                     className="h-10 px-3 rounded-lg border border-brand-border text-sm focus:outline-none focus:ring-2 focus:ring-brand-black/20"
@@ -539,6 +612,7 @@ export default function AccountDashboard() {
                   <label className="text-xs font-semibold text-brand-black">Address Line 2 (Optional)</label>
                   <input
                     type="text"
+                    placeholder="Landmark, Area, Colony"
                     value={editForm.line2 || ""}
                     onChange={(e) => setEditForm({ ...editForm, line2: e.target.value })}
                     className="h-10 px-3 rounded-lg border border-brand-border text-sm focus:outline-none focus:ring-2 focus:ring-brand-black/20"
@@ -549,6 +623,7 @@ export default function AccountDashboard() {
                   <input
                     type="text"
                     required
+                    placeholder="Bengaluru"
                     value={editForm.city || ""}
                     onChange={(e) => setEditForm({ ...editForm, city: e.target.value })}
                     className="h-10 px-3 rounded-lg border border-brand-border text-sm focus:outline-none focus:ring-2 focus:ring-brand-black/20"
@@ -559,6 +634,7 @@ export default function AccountDashboard() {
                   <input
                     type="text"
                     required
+                    placeholder="Karnataka"
                     value={editForm.state || ""}
                     onChange={(e) => setEditForm({ ...editForm, state: e.target.value })}
                     className="h-10 px-3 rounded-lg border border-brand-border text-sm focus:outline-none focus:ring-2 focus:ring-brand-black/20"
@@ -569,6 +645,7 @@ export default function AccountDashboard() {
                   <input
                     type="text"
                     required
+                    placeholder="560001"
                     value={editForm.pincode || ""}
                     onChange={(e) => setEditForm({ ...editForm, pincode: e.target.value })}
                     className="h-10 px-3 rounded-lg border border-brand-border text-sm focus:outline-none focus:ring-2 focus:ring-brand-black/20"

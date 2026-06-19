@@ -95,6 +95,17 @@ router.get('/public/:id', async (req, res) => {
   }
 });
 
+// GET /api/orders/notifications (Admin only)
+router.get('/notifications', authMiddleware, async (req, res) => {
+  try {
+    const logs = await store.getWhatsappNotifications();
+    res.json({ logs });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
 // GET /api/orders/:id
 router.get('/:id', authMiddleware, async (req, res) => {
   try {
@@ -110,9 +121,33 @@ router.get('/:id', authMiddleware, async (req, res) => {
 // PATCH /api/orders/:id/status
 router.patch('/:id/status', authMiddleware, async (req, res) => {
   try {
-    const { status, note } = req.body;
+    const { status, note, trackingNumber, trackingUrl } = req.body;
+    
+    // Update tracking info if provided
+    if (trackingNumber !== undefined || trackingUrl !== undefined) {
+      await store.pool.query(
+        'UPDATE orders SET tracking_number = $1, tracking_url = $2 WHERE id = $3',
+        [trackingNumber || null, trackingUrl || null, req.params.id]
+      );
+    }
+
     const order = await store.updateOrderStatus(req.params.id, status, note, req.admin ? req.admin.username : undefined);
     if (!order) return res.status(404).json({ error: 'Order not found or invalid transition' });
+
+    // Send WhatsApp notification
+    try {
+      const whatsappService = require('../services/whatsappService');
+      if (status === 'dispatched') {
+        await whatsappService.sendNotification(order.id, 'Dispatched', { trackingNumber, trackingUrl });
+      } else if (status === 'delivered') {
+        await whatsappService.sendNotification(order.id, 'Delivered');
+      } else if (status === 'approved_for_printing') {
+        await whatsappService.sendNotification(order.id, 'Approved for Printing');
+      }
+    } catch (waErr) {
+      console.error('WhatsApp notification error:', waErr);
+    }
+
     res.json(order);
   } catch (err) {
     console.error(err);
@@ -172,6 +207,15 @@ router.get('/:id/verify-payment', async (req, res) => {
     if (cashfreeDetails.payment_status === 'PAID') {
       // Mark order as paid in DB
       const updatedOrder = await store.completeOrderPayment(orderId, cashfreeDetails);
+      
+      // Trigger WhatsApp notification
+      try {
+        const whatsappService = require('../services/whatsappService');
+        await whatsappService.sendNotification(orderId, 'Order Received');
+      } catch (waErr) {
+        console.error('WhatsApp notification error:', waErr);
+      }
+      
       return res.json({ success: true, status: 'PAID', order: updatedOrder });
     }
 
@@ -217,6 +261,14 @@ router.post('/webhook', async (req, res) => {
         };
         await store.completeOrderPayment(orderId, cashfreeDetails);
         console.log(`Order ${orderId} successfully marked as PAID via webhook`);
+        
+        // Trigger WhatsApp notification
+        try {
+          const whatsappService = require('../services/whatsappService');
+          await whatsappService.sendNotification(orderId, 'Order Received');
+        } catch (waErr) {
+          console.error('WhatsApp notification error:', waErr);
+        }
       }
     }
 

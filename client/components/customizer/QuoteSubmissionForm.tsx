@@ -25,6 +25,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [needDesignHelp, setNeedDesignHelp] = useState(false);
   const [designSpecs, setDesignSpecs] = useState("");
+  const [whatsappLoading, setWhatsappLoading] = useState(false);
 
   const product = useMemo(() => {
     return PRODUCTS_CATALOG.find(p => p.id === productId || p.slug === productId);
@@ -55,7 +56,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
       .join(", ");
   };
 
-  const generateQuoteText = () => {
+  const generateQuoteText = (uploadedFileUrl?: string) => {
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://customworks.in';
     const productImage = product?.images?.[0] ? `${origin}${product.images[0]}` : '';
 
@@ -70,7 +71,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
 
     const specs = [
       optionsStr,
-      uploadedFile ? `- Artwork provided: Yes (${uploadedFile.name})` : "- Artwork provided: No",
+      uploadedFileUrl ? `- Design File Link: ${uploadedFileUrl}` : (uploadedFile ? `- Artwork provided: Yes (${uploadedFile.name})` : "- Artwork provided: No"),
       needDesignHelp ? "- Requires design assistance: Yes" : "",
       designSpecs ? `- Design Specs: ${designSpecs}` : "",
       productImage ? `*Product Image:* ${productImage}` : "",
@@ -80,7 +81,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
     return encodeURIComponent(message);
   };
 
-  const handleWhatsApp = () => {
+  const handleWhatsApp = async () => {
     if (!uploadedFile) {
       toast.error(needDesignHelp 
         ? "Please upload branding materials (e.g., company logo or inspiration)." 
@@ -88,9 +89,39 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
       );
       return;
     }
-    const text = generateQuoteText();
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, "_blank");
-    onClose();
+
+    setWhatsappLoading(true);
+    try {
+      const formData = new FormData();
+      formData.append("designFile", uploadedFile);
+
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+      const response = await fetch(`${apiUrl}/designs/upload-temp`, {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to upload design file.");
+      }
+
+      const resData = await response.json();
+      
+      const originUrl = process.env.NEXT_PUBLIC_API_URL 
+        ? process.env.NEXT_PUBLIC_API_URL.replace(/\/api\/?$/, "") 
+        : "https://customworks.onrender.com";
+      const fullFileUrl = `${originUrl}${resData.fileUrl}`;
+
+      const text = generateQuoteText(fullFileUrl);
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, "_blank");
+      onClose();
+    } catch (err: any) {
+      console.error("WhatsApp quote error:", err);
+      toast.error(err.message || "An error occurred while preparing your WhatsApp quote.");
+    } finally {
+      setWhatsappLoading(false);
+    }
   };
 
   const handleAddToCart = () => {
@@ -311,9 +342,10 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
                 size="lg"
                 className="flex-1 flex items-center justify-center gap-2"
                 onClick={handleWhatsApp}
+                disabled={whatsappLoading}
               >
-                <MessageCircle size={18} className="text-green-600" />
-                WhatsApp
+                <MessageCircle size={18} className={cn("text-green-600", whatsappLoading && "animate-pulse")} />
+                {whatsappLoading ? "Uploading..." : "WhatsApp"}
               </Button>
             )}
             <Button
@@ -321,6 +353,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
               size="lg"
               className={cn("flex-1 flex items-center justify-center gap-2", !priceResult.isEmailEnquiry && "sm:flex-none sm:w-48")}
               onClick={handleSaveDesign}
+              disabled={whatsappLoading}
             >
               <Bookmark size={18} className="text-zinc-600" />
               Save Draft
@@ -331,6 +364,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
                 size="lg"
                 className="flex-1 flex items-center justify-center gap-2"
                 onClick={handleAddToCart}
+                disabled={whatsappLoading}
               >
                 <ShoppingCart size={18} />
                 Add to Cart (₹{(unitPrice * quantity).toLocaleString("en-IN")})

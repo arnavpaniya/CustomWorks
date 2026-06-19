@@ -1,29 +1,36 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, Download, MessageSquare, Package, Truck, CheckCircle, Clock, Factory, AlertCircle } from "lucide-react";
+import { ChevronRight, Download, MessageSquare, Package, Truck, CheckCircle, Clock, Factory, AlertCircle, RefreshCw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/utils";
+import ReorderButton from "@/components/common/ReorderButton";
 
 export const metadata: Metadata = { title: "Order Details" };
 
 const ORDER_STATUSES = [
-  { key: "pending_payment", label: "Pending Payment", icon: Clock, desc: "Awaiting payment verification" },
-  { key: "designing", label: "Design Review", icon: Clock, desc: "Admin reviewing your design" },
-  { key: "processing", label: "Processing", icon: Factory, desc: "In production" },
-  { key: "ready_to_ship", label: "Ready to Ship", icon: Package, desc: "Packaged & ready" },
-  { key: "dispatched", label: "Dispatched", icon: Truck, desc: "Out for delivery" },
-  { key: "delivered", label: "Delivered", icon: CheckCircle, desc: "Order delivered" },
+  { key: "order_received", label: "Order Received", icon: Clock, desc: "Payment completed successfully" },
+  { key: "processing", label: "Processing", icon: Factory, desc: "Order confirmed & processing" },
+  { key: "artwork_review", label: "Artwork Review", icon: RefreshCw, desc: "Design files under review" },
+  { key: "approved_for_printing", label: "Approved for Printing", icon: CheckCircle, desc: "Ready for printing production" },
+  { key: "printing_in_progress", label: "Printing in Progress", icon: Factory, desc: "Production queue" },
+  { key: "packed", label: "Packed", icon: Package, desc: "Packaged & sealed" },
+  { key: "dispatched", label: "Dispatched", icon: Truck, desc: "Shipped & out for delivery" },
+  { key: "delivered", label: "Delivered", icon: CheckCircle, desc: "Order delivered safely" },
 ];
 
 const statusConfig: Record<string, { label: string; variant: "default" | "success" | "warning" | "error" | "muted" }> = {
   pending_payment: { label: "Pending Payment", variant: "warning" },
-  designing: { label: "Designing", variant: "muted" },
+  order_received: { label: "Order Received", variant: "default" },
   processing: { label: "Processing", variant: "warning" },
-  ready_to_ship: { label: "Ready to Ship", variant: "warning" },
+  artwork_review: { label: "Artwork Review", variant: "warning" },
+  approved_for_printing: { label: "Approved for Printing", variant: "success" },
+  printing_in_progress: { label: "Printing in Progress", variant: "warning" },
+  packed: { label: "Packed", variant: "warning" },
   dispatched: { label: "Dispatched", variant: "success" },
   delivered: { label: "Delivered", variant: "success" },
   cancelled: { label: "Cancelled", variant: "error" },
+  processing_order: { label: "Processing Order", variant: "warning" }
 };
 
 const CONTACT_EMAIL = "orders.customworks@gmail.com";
@@ -51,7 +58,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
     return (
       <div className="max-w-4xl mx-auto px-4 py-16 text-center">
         <AlertCircle size={48} className="text-red-500 mx-auto mb-4" />
-        <h1 className="text-2xl font-black text-brand-black mb-2 font-display">Order Not Found</h1>
+        <h1 className="text-2xl font-black text-brand-black mb-2 font-display font-bold">Order Not Found</h1>
         <p className="text-brand-muted mb-6">{error || "This order details page is not available."}</p>
         <Link href="/dashboard">
           <Button variant="primary">Back to Account</Button>
@@ -69,8 +76,50 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
       })
     : "N/A";
 
-  const currentStatusIndex = ORDER_STATUSES.findIndex((s) => s.key === order.status);
-  const orderStatus = statusConfig[order.status] ?? { label: order.status ?? "Designing", variant: "muted" };
+  const hasInvoice = !!(order.swipeInvoiceUrl || order.invoiceUrl);
+  
+  // Invoice Lock: Until an invoice is uploaded, status displayed to customer is "Processing Order"
+  const currentStatusKey = hasInvoice ? order.status : 'processing_order';
+  const orderStatus = statusConfig[currentStatusKey] ?? { label: "Processing Order", variant: "warning" };
+
+  // Calculate timeline events dynamically
+  const timelineEvents = [
+    { 
+      label: "Order Placed", 
+      date: order.date, 
+      completed: true 
+    },
+    { 
+      label: "Invoice Uploaded", 
+      date: order.statusHistory?.find((h: any) => h.note?.toLowerCase().includes("invoice") || h.status === 'invoice_uploaded')?.changedAt || null, 
+      completed: hasInvoice 
+    },
+    { 
+      label: "Artwork Uploaded", 
+      date: order.artworkReview?.find((r: any) => r.type === 'designer_revised')?.uploadedAt || null,
+      completed: !!order.artworkReview?.some((r: any) => r.type === 'designer_revised' || r.revisedArtworkUrl) 
+    },
+    { 
+      label: "Artwork Approved", 
+      date: order.artworkReview?.find((r: any) => r.approvedAt)?.approvedAt || null,
+      completed: !!order.artworkReview?.some((r: any) => r.approvedAt || r.whatsappScreenshotUrl) || ['approved_for_printing', 'printing_in_progress', 'packed', 'dispatched', 'delivered'].includes(order.status)
+    },
+    { 
+      label: "Printing Started", 
+      date: order.statusHistory?.find((h: any) => h.status === 'printing_in_progress')?.changedAt || null,
+      completed: ['printing_in_progress', 'packed', 'dispatched', 'delivered'].includes(order.status)
+    },
+    { 
+      label: "Dispatched", 
+      date: order.statusHistory?.find((h: any) => h.status === 'dispatched')?.changedAt || null,
+      completed: ['dispatched', 'delivered'].includes(order.status)
+    },
+    { 
+      label: "Delivered", 
+      date: order.statusHistory?.find((h: any) => h.status === 'delivered')?.changedAt || null,
+      completed: order.status === 'delivered'
+    }
+  ];
 
   const orderItems = order.items || [];
   const subtotal = order.pricing?.subtotal ?? 0;
@@ -104,23 +153,26 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
       <div className="flex items-start justify-between flex-wrap gap-4 mb-8">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-black text-brand-black">Order #{order.id}</h1>
+            <h1 className="text-2xl font-black text-brand-black font-bold">Order #{order.id}</h1>
             <Badge variant={orderStatus.variant}>{orderStatus.label}</Badge>
           </div>
           <p className="text-sm text-brand-muted mt-1">Placed on {dateStr}</p>
         </div>
-        <div className="flex items-center gap-3">
-          {order.swipeInvoiceUrl || order.invoiceUrl ? (
+        <div className="flex items-center gap-3 flex-wrap">
+          {/* Reorder Button */}
+          <ReorderButton items={orderItems} variant="outline" size="sm" />
+          
+          {hasInvoice && (
             <Link href={`${apiUrl}/invoices/${order.id}`} target="_blank">
-              <Button variant="outline" size="sm" className="gap-1.5 bg-white">
+              <Button variant="outline" size="sm" className="gap-1.5 bg-white font-bold">
                 <Download size={14} /> Invoice
               </Button>
             </Link>
-          ) : null}
+          )}
           <Link
             href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Modify request for Order #${order.id}`)}&body=${encodeURIComponent(`Hi CustomWorks,\n\nI need to modify Order #${order.id}.`)}`}
           >
-            <Button variant="primary" size="sm" className="gap-1.5">
+            <Button variant="primary" size="sm" className="gap-1.5 font-bold">
               <MessageSquare size={14} /> Modify Request
             </Button>
           </Link>
@@ -128,58 +180,93 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
       </div>
 
       {/* Invoice pending team confirmation alert */}
-      {!(order.swipeInvoiceUrl || order.invoiceUrl) && (
+      {!hasInvoice && (
         <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex gap-3 text-sm text-amber-800 mb-6">
           <Clock className="shrink-0 text-amber-500 mt-0.5" size={18} />
           <div>
-            <p className="font-semibold">Order Awaiting Verification</p>
-            <p className="text-xs text-amber-700 mt-0.5">Your order will be verified and confirmed by our team shortly. The official invoice will be available for download once confirmed.</p>
+            <p className="font-semibold">Processing Order</p>
+            <p className="text-xs text-amber-700 mt-0.5">Your order is being reviewed by our team. The official invoice will be available for download once confirmed.</p>
           </div>
         </div>
       )}
 
-      {/* Status tracker */}
-      {currentStatusIndex !== -1 && (
-        <div className="bg-white rounded-2xl border border-brand-border p-6 mb-6">
-          <h2 className="font-bold text-brand-black mb-6">Order Status</h2>
-          <div className="flex items-start gap-0">
-            {ORDER_STATUSES.map((status, i) => {
-              const completed = i <= currentStatusIndex;
-              const active = i === currentStatusIndex;
-              const Icon = status.icon;
-              return (
-                <div key={status.key} className="flex-1 flex flex-col items-center relative">
-                  {i < ORDER_STATUSES.length - 1 && (
-                    <div className={`absolute top-4 left-1/2 right-0 h-0.5 -translate-y-1/2 ${completed && i < currentStatusIndex ? "bg-[#22C55E]" : "bg-brand-border"}`} />
+      {/* Order Activity Timeline */}
+      <div className="bg-white rounded-2xl border border-brand-border p-6 mb-6 shadow-sm">
+        <h2 className="font-bold text-brand-black mb-6 text-lg font-display">Order Timeline</h2>
+        <div className="relative border-l-2 border-brand-border ml-3 pl-6 space-y-6">
+          {timelineEvents.map((event, i) => (
+            <div key={i} className="relative">
+              <div className={`absolute -left-[31px] top-1.5 h-4 w-4 rounded-full border-2 bg-white flex items-center justify-center ${
+                event.completed ? "border-green-500 bg-green-500" : "border-brand-border"
+              }`}>
+                {event.completed && <CheckCircle size={10} className="text-white bg-green-500 rounded-full" />}
+              </div>
+              <div>
+                <p className={`text-sm font-semibold ${event.completed ? "text-brand-black" : "text-brand-muted"}`}>
+                  {event.label}
+                </p>
+                {event.completed && event.date && (
+                  <p className="text-[10px] text-brand-muted mt-0.5">
+                    {new Date(event.date).toLocaleString("en-IN")}
+                  </p>
+                )}
+                {!event.completed && (
+                  <p className="text-[10px] text-zinc-400 mt-0.5">Pending</p>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Artwork Reviews & Revisions Details */}
+      {order.artworkReview && order.artworkReview.length > 0 && (
+        <div className="bg-white rounded-2xl border border-brand-border p-6 mb-6 shadow-sm">
+          <h2 className="font-bold text-brand-black mb-4 text-lg font-display">Artwork Revisions & Approval</h2>
+          <div className="space-y-4">
+            {order.artworkReview.map((rev: any, idx: number) => (
+              <div key={idx} className="border-b border-brand-border last:border-b-0 pb-4 last:pb-0">
+                <h4 className="text-sm font-bold text-brand-black mb-2">{rev.productName}</h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                  {rev.revisedArtworkUrl && (
+                    <div className="bg-brand-surface p-3 rounded-xl border border-brand-border">
+                      <span className="text-brand-muted block font-semibold mb-1">Revised Artwork File:</span>
+                      <a href={`${apiUrl}${rev.revisedArtworkUrl}`} target="_blank" className="text-brand-orange font-bold hover:underline flex items-center gap-1">
+                        <Download size={12} /> Download Revised File
+                      </a>
+                      {rev.notes && <p className="text-[11px] text-gray-500 mt-2 font-mono">Designer Notes: {rev.notes}</p>}
+                    </div>
                   )}
-                  <div className={`relative h-8 w-8 rounded-full flex items-center justify-center shrink-0 z-10 ${
-                    completed ? (active ? "bg-brand-black" : "bg-[#22C55E]") : "bg-brand-border"
-                  }`}>
-                    <Icon size={14} className={completed ? "text-white" : "text-[#9A9A9A]"} />
-                  </div>
-                  <div className="text-center mt-2 px-1">
-                    <p className={`text-[10px] sm:text-xs font-semibold ${active ? "text-brand-black font-extrabold" : completed ? "text-[#22C55E]" : "text-[#9A9A9A]"}`}>
-                      {status.label}
-                    </p>
-                    <p className="text-[9px] text-[#9A9A9A] hidden sm:block mt-0.5 max-w-[120px] mx-auto leading-normal">{status.desc}</p>
-                  </div>
+                  {rev.whatsappScreenshotUrl && (
+                    <div className="bg-brand-surface p-3 rounded-xl border border-brand-border">
+                      <span className="text-brand-muted block font-semibold mb-1">WhatsApp Approval Screenshot:</span>
+                      <a href={`${apiUrl}${rev.whatsappScreenshotUrl}`} target="_blank" className="text-brand-orange font-bold hover:underline flex items-center gap-1">
+                        <Download size={12} /> View Screenshot
+                      </a>
+                      {rev.approvedAt && (
+                        <p className="text-[11px] text-gray-500 mt-2">
+                          Approved on: {new Date(rev.approvedAt).toLocaleString("en-IN")}
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
-              );
-            })}
+              </div>
+            ))}
           </div>
         </div>
       )}
 
       {/* Shipment Tracking details */}
       {order.trackingNumber && (
-        <div className="bg-white rounded-2xl border border-brand-border p-6 mb-6">
-          <h2 className="font-bold text-brand-black mb-3">Shipment Tracking</h2>
+        <div className="bg-white rounded-2xl border border-brand-border p-6 mb-6 shadow-sm">
+          <h2 className="font-bold text-brand-black mb-3 text-lg font-display">Shipment Tracking</h2>
           <p className="text-sm text-brand-muted mb-4">
             Your order has been dispatched! Tracking Number: <span className="font-semibold text-brand-black">{order.trackingNumber}</span>
           </p>
           {order.trackingUrl && (
             <Link href={order.trackingUrl} target="_blank">
-              <Button variant="outline" size="sm" className="gap-1.5">
+              <Button variant="outline" size="sm" className="gap-1.5 font-bold">
                 <Truck size={14} className="text-brand-orange" /> Track Shipment
               </Button>
             </Link>
@@ -189,17 +276,18 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
 
       <div className="grid md:grid-cols-2 gap-6">
         {/* Items */}
-        <div className="bg-white rounded-2xl border border-brand-border p-6">
-          <h2 className="font-bold text-brand-black mb-4">Items Ordered</h2>
+        <div className="bg-white rounded-2xl border border-brand-border p-6 shadow-sm">
+          <h2 className="font-bold text-brand-black mb-4 text-lg font-display">Items Ordered</h2>
           <div className="space-y-4">
             {orderItems.map((item: any, i: number) => {
               const qty = item.quantity ?? item.qty ?? 1;
-              const price = item.price ?? 0;
+              const price = item.price ?? item.unitPrice ?? 0;
               const itemTotal = price * qty;
               const variant = item.variant ?? "";
               const customization = item.customSummary ?? item.customization ?? item.custom ?? "";
+
               return (
-                <div key={i} className="flex gap-4 items-start">
+                <div key={i} className="flex gap-4 items-start border-b border-brand-border last:border-b-0 pb-3 last:pb-0">
                   {item.image ? (
                     <div className="w-14 h-14 rounded-xl bg-brand-surface shrink-0 overflow-hidden relative border border-brand-border">
                       <img src={item.image} alt={item.name} className="object-cover w-full h-full" />
@@ -210,7 +298,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                     </div>
                   )}
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-brand-black truncate">{item.name}</p>
+                    <p className="text-sm font-semibold text-brand-black truncate">{item.name || item.productName}</p>
                     <p className="text-xs text-brand-muted mt-0.5">
                       {variant ? `${variant} · ` : ""}Qty: {qty}
                     </p>
@@ -248,14 +336,14 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
 
         {/* Delivery info */}
         <div className="space-y-4">
-          <div className="bg-white rounded-2xl border border-brand-border p-6">
-            <h2 className="font-bold text-brand-black mb-3">Delivery Address</h2>
+          <div className="bg-white rounded-2xl border border-brand-border p-6 shadow-sm">
+            <h2 className="font-bold text-brand-black mb-3 text-lg font-display">Delivery Address</h2>
             <p className="text-sm text-brand-muted leading-relaxed whitespace-pre-line">{formattedAddress}</p>
           </div>
-          <div className="bg-white rounded-2xl border border-brand-border p-6">
-            <h2 className="font-bold text-brand-black mb-3">Need Help?</h2>
+          <div className="bg-white rounded-2xl border border-brand-border p-6 shadow-sm">
+            <h2 className="font-bold text-brand-black mb-3 text-lg font-display">Need Help?</h2>
             <Link href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Help with Order #${order.id}`)}&body=${encodeURIComponent(`Hi CustomWorks,\n\nI need help with Order #${order.id}.`)}`}>
-              <Button variant="outline" size="md" className="w-full gap-2">
+              <Button variant="outline" size="md" className="w-full gap-2 font-bold bg-white">
                 <MessageSquare size={14} className="text-brand-orange" />
                 Email Support
               </Button>
