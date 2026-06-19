@@ -40,6 +40,10 @@ yarn-error.log*
 .env.production.local
 backend/.env
 
+# scratch scripts
+scratch/
+**/scratch/
+
 # uploads and dynamic content
 uploads/
 **/uploads/

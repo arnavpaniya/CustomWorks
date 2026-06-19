@@ -76,8 +76,7 @@ NODE_ENV=development
 # MongoDB
 MONGO_URI=mongodb://localhost:27017/customworks
 
-# Neon Serverless PostgreSQL Database URL
-DATABASE_URL=postgresql://neondb_owner:npg_gtM5svV6NyqX@ep-calm-dawn-aqw1ocfk-pooler.c-8.us-east-1.aws.neon.tech/neondb?sslmode=require
+DATABASE_URL=postgresql://<username>:<password>@<host>/<dbname>?sslmode=require
 
 # Admin Registration Key (for creating new admins via API if needed)
 ADMIN_REGISTRATION_KEY=customworks_admin_secret_key_2026
