@@ -12,14 +12,22 @@ const firebaseConfig = {
   measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID
 };
 
-// Initialize Firebase with SSR safety
-const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
-const auth = getAuth(app);
+let app: any = null;
+let auth: any = null;
 let db: any = null;
-try {
-  db = getFirestore(app);
-} catch (error) {
-  console.error("Firebase Firestore initialization failed:", error);
+
+if (firebaseConfig.apiKey) {
+  try {
+    app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
+    auth = getAuth(app);
+    db = getFirestore(app);
+  } catch (error) {
+    console.error("Firebase initialization failed:", error);
+  }
+} else {
+  if (typeof window !== "undefined") {
+    console.warn("Firebase API key is missing. Authentication services will not be functional.");
+  }
 }
 
 export { app, auth, db };
