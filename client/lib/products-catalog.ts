@@ -483,14 +483,19 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     id: "flex-banners",
     gstRate: 18,
     slug: "flex-banners",
-    name: "Normal Flex Banners (Frontlit)",
+    name: "Custom Banners & Signage",
     category: "Marketing & Promotions",
     basePrice: 35.00,
-    description: "High-quality flex banners designed for indoor and outdoor promotional visibility.\n• Material: 280–300 GSM Frontlit Flex\n• Finishing Options: Eyelets, Folding, Hemming",
+    description: "High-quality custom banners designed for indoor and outdoor promotional visibility. Choose from normal frontlit flex, premium high-gloss starflex, or mount them on sturdy wooden or steel frames for a complete branding display.\n\n• Material Options: 280-300 GSM Frontlit Flex or 300-340 GSM Premium Glossy Starflex\n• Display Types: Standalone (with Eyelets/Hemming), Wooden Frame Support, or Heavy-Duty Welded Steel Frame",
     moq: 1,
-    images: ["/images/placeholder-product.jpg"],
-    rating: 4.7,
-    reviewCount: 89,
+    images: [
+      "/products/starflex-banners/ChatGPT Image Jun 15, 2026, 11_46_51 PM.png",
+      "/products/starflex-banners/ChatGPT Image Jun 15, 2026, 11_47_42 PM.png",
+      "/products/starflex-banners/ChatGPT Image Jun 15, 2026, 11_51_33 PM.png",
+      "/products/starflex-wood-frame/ChatGPT Image Jun 15, 2026, 11_54_11 PM.png"
+    ],
+    rating: 4.8,
+    reviewCount: 191,
     customizerType: "area-tiers",
     priceTiers: [
       { min: 1, max: 49, price: 35.00 },
@@ -498,70 +503,25 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       { min: 250, max: 499, price: 27.00 },
       { min: 500, max: 750, price: 22.00 },
       { min: 751, max: 999999, price: 22.00 }
-    ]
-  },
-  {
-    id: "starflex-banners",
-    gstRate: 18,
-    slug: "starflex-banners",
-    name: "Premium Starflex Banners",
-    category: "Marketing & Promotions",
-    basePrice: 45.00,
-    description: "Premium Glossy Starflex banners designed for enhanced brightness, superior surface smoothness, and sharper image clarity.\n• Material: 300–340 GSM Premium Starflex (Glossy Finish)",
-    moq: 1,
-    images: [
-      "/products/starflex-banners/ChatGPT Image Jun 15, 2026, 11_46_51 PM.png",
-      "/products/starflex-banners/ChatGPT Image Jun 15, 2026, 11_47_42 PM.png",
-      "/products/starflex-banners/ChatGPT Image Jun 15, 2026, 11_51_33 PM.png"
     ],
-    rating: 4.9,
-    reviewCount: 65,
-    customizerType: "area-tiers",
-    priceTiers: [
-      { min: 1, max: 49, price: 45.00 },
-      { min: 50, max: 249, price: 41.00 },
-      { min: 250, max: 499, price: 37.00 },
-      { min: 500, max: 750, price: 32.00 },
-      { min: 751, max: 999999, price: 32.00 }
-    ]
-  },
-  {
-    id: "starflex-wood-frame",
-    gstRate: 18,
-    slug: "starflex-wood-frame",
-    name: "Starflex Banners (Wooden Frame)",
-    category: "Marketing & Promotions",
-    basePrice: 55.00,
-    description: "Premium Starflex banners mounted on basic wooden support frames for stable and easy display. Suitable for temporary installations.\n• Material: 300–340 GSM Starflex\n• Frame Type: Basic Wooden Support Frame",
-    moq: 1,
-    images: [
-      "/products/starflex-wood-frame/ChatGPT Image Jun 15, 2026, 11_54_11 PM.png"
-    ],
-    rating: 4.8,
-    reviewCount: 22,
-    customizerType: "area-tiers",
-    priceTiers: [
-      { min: 1, max: 49, price: 55.00 },
-      { min: 50, max: 249, price: 52.00 },
-      { min: 250, max: 499, price: 50.00 },
-      { min: 500, max: 999999, price: 50.00 }
-    ]
-  },
-  {
-    id: "starflex-steel-frame",
-    gstRate: 18,
-    slug: "starflex-steel-frame",
-    name: "Starflex Banners (Steel Frame)",
-    category: "Marketing & Promotions",
-    basePrice: 95.00,
-    description: "Heavy-duty Starflex banners mounted on welded mild steel frame structures designed for long-term outdoor installations and permanent branding displays.\n• Material: Premium Starflex\n• Frame Type: Welded Mild Steel Structure",
-    moq: 1,
-    images: ["/images/placeholder-product.jpg"],
-    rating: 5.0,
-    reviewCount: 15,
-    customizerType: "area-tiers",
-    priceTiers: [
-      { min: 1, max: 999999, price: 95.00 }
+    options: [
+      {
+        name: "Banner & Frame Type",
+        key: "bannerType",
+        type: "select",
+        choices: [
+          { label: "Normal Flex Banner (Frontlit)", value: "normal" },
+          { label: "Premium Starflex Banner", value: "starflex" },
+          { label: "Starflex Banner (Wooden Frame)", value: "starflex-wood" },
+          { label: "Starflex Banner (Steel Frame)", value: "starflex-steel" }
+        ],
+        defaultValue: "normal"
+      },
+      {
+        name: "Banner Dimensions",
+        key: "bannerDimensions",
+        type: "dimensions"
+      }
     ]
   },
   {

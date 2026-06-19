@@ -155,30 +155,68 @@ export function calculatePricing(
 
   // 4. Banners Calculation
   if (product.customizerType === "banners" || product.customizerType === "area-tiers") {
-    const tiersToUse = product.priceTiers || [];
-    if (tiersToUse.length === 0 && product.id !== "starflex-steel-frame") {
-      return result;
-    }
     const dimensions = options.bannerDimensions || { width: 6, height: 4 };
     const width = Number(dimensions.width) || 6;
     const height = Number(dimensions.height) || 4;
     const area = width * height;
 
+    const bannerType = options.bannerType || "normal";
     let sqftPrice = 0;
+    let typeName = "Normal Flex Banner (Frontlit)";
 
-    // Custom tier logic based on Banner Area, not quantity!
-    if (product.id === "starflex-steel-frame") {
-      sqftPrice = 95; // Flat rate
+    // Define tiers for each banner option
+    const flexTiers = [
+      { min: 1, max: 49, price: 35.00 },
+      { min: 50, max: 249, price: 31.00 },
+      { min: 250, max: 499, price: 27.00 },
+      { min: 500, max: 750, price: 22.00 },
+      { min: 751, max: 999999, price: 22.00 }
+    ];
+
+    const starflexTiers = [
+      { min: 1, max: 49, price: 45.00 },
+      { min: 50, max: 249, price: 41.00 },
+      { min: 250, max: 499, price: 37.00 },
+      { min: 500, max: 750, price: 32.00 },
+      { min: 751, max: 999999, price: 32.00 }
+    ];
+
+    const starflexWoodTiers = [
+      { min: 1, max: 49, price: 55.00 },
+      { min: 50, max: 249, price: 52.00 },
+      { min: 250, max: 499, price: 50.00 },
+      { min: 500, max: 999999, price: 50.00 }
+    ];
+
+    const starflexSteelTiers = [
+      { min: 1, max: 999999, price: 95.00 }
+    ];
+
+    if (bannerType === "starflex") {
+      sqftPrice = lookupTierPrice(starflexTiers, area);
+      typeName = "Premium Starflex Banner";
+    } else if (bannerType === "starflex-wood") {
+      sqftPrice = lookupTierPrice(starflexWoodTiers, area);
+      typeName = "Starflex Banner (Wooden Frame)";
+    } else if (bannerType === "starflex-steel") {
+      sqftPrice = lookupTierPrice(starflexSteelTiers, area);
+      typeName = "Starflex Banner (Steel Frame)";
     } else {
-      sqftPrice = lookupTierPrice(product.priceTiers || [], area);
+      sqftPrice = lookupTierPrice(flexTiers, area);
     }
 
     result.unitPrice = sqftPrice; // Price per sqft
     result.totalPrice = Number((sqftPrice * area * quantity).toFixed(2));
     
     if (result.breakdown) {
-      result.breakdown.baseRate = sqftPrice;
+      result.breakdown.baseRate = lookupTierPrice(flexTiers, area);
       result.breakdown.area = area;
+      if (bannerType !== "normal") {
+        result.breakdown.adjustments.push({
+          name: `${typeName} Upgrade`,
+          amount: sqftPrice - lookupTierPrice(flexTiers, area)
+        });
+      }
       result.breakdown.adjustments.push({
         name: `Banner Area (${width}ft x ${height}ft = ${area} sqft)`,
         amount: 0
