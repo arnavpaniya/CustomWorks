@@ -47,7 +47,12 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
     if (!product?.options) return "";
     return Object.entries(design.options)
       .map(([key, val]) => {
-        if (key === "bannerDimensions") return `Size: ${val.width}x${val.height}ft`;
+        if (key === "bannerDimensions") {
+          const w = Number(val.width) || 0;
+          const h = Number(val.height) || 0;
+          const sqft = w * h;
+          return `Size: ${w}x${h}ft (${sqft} sqft) × ${quantity} pcs`;
+        }
         const optDef = product.options?.find(o => o.key === key);
         const choiceLabel = optDef?.choices?.find(c => c.value === val)?.label || val;
         return `${optDef?.name || key}: ${choiceLabel}`;
@@ -62,7 +67,13 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
 
     const optionsStr = Object.entries(design.options)
       .map(([key, val]) => {
-        if (key === "bannerDimensions") return `- Dimensions: ${val.width}ft x ${val.height}ft`;
+        if (key === "bannerDimensions") {
+          const w = Number(val.width) || 0;
+          const h = Number(val.height) || 0;
+          const perPieceSqft = w * h;
+          const totalSqft = perPieceSqft * quantity;
+          return `- Dimensions: ${w}ft x ${h}ft (${perPieceSqft} sqft/piece)\n- No. of Pieces: ${quantity}\n- Total Area: ${totalSqft} sqft`;
+        }
         const optDef = product?.options?.find(o => o.key === key);
         const choiceLabel = optDef?.choices?.find(c => c.value === val)?.label || val;
         return `- ${optDef?.name || key}: ${choiceLabel}`;
@@ -249,23 +260,79 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
                           </select>
                         )}
                         {opt.key === "bannerDimensions" && (
-                          <div className="flex gap-2">
-                            <input
-                              type="number"
-                              placeholder="Width (ft)"
-                              value={design.options.bannerDimensions?.width || ""}
-                              onChange={(e) => design.setOption("bannerDimensions", { ...design.options.bannerDimensions, width: e.target.value })}
-                              className="w-full h-10 px-3 rounded-lg border border-zinc-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-black"
-                            />
-                            <span className="self-center text-zinc-400">x</span>
-                            <input
-                              type="number"
-                              placeholder="Height (ft)"
-                              value={design.options.bannerDimensions?.height || ""}
-                              onChange={(e) => design.setOption("bannerDimensions", { ...design.options.bannerDimensions, height: e.target.value })}
-                              className="w-full h-10 px-3 rounded-lg border border-zinc-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-black"
-                            />
-                          </div>
+                          <>
+                            <div className="flex gap-2">
+                              <input
+                                type="number"
+                                placeholder="Width (ft)"
+                                value={design.options.bannerDimensions?.width || ""}
+                                onChange={(e) => design.setOption("bannerDimensions", { ...design.options.bannerDimensions, width: e.target.value })}
+                                className="w-full h-10 px-3 rounded-lg border border-zinc-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-black"
+                              />
+                              <span className="self-center text-zinc-400">x</span>
+                              <input
+                                type="number"
+                                placeholder="Height (ft)"
+                                value={design.options.bannerDimensions?.height || ""}
+                                onChange={(e) => design.setOption("bannerDimensions", { ...design.options.bannerDimensions, height: e.target.value })}
+                                className="w-full h-10 px-3 rounded-lg border border-zinc-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-black"
+                              />
+                            </div>
+
+                            {/* Number of Pieces */}
+                            <div className="mt-3 space-y-1.5">
+                              <label className="text-sm font-medium text-zinc-700">Number of Pieces (Pcs)</label>
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => { if (design.quantity > (product?.moq || 1)) design.setQuantity(design.quantity - 1); }}
+                                  disabled={design.quantity <= (product?.moq || 1)}
+                                  className="h-10 w-10 flex items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-800 hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed font-bold text-lg transition-colors cursor-pointer"
+                                  aria-label="Decrease pieces"
+                                >−</button>
+                                <input
+                                  type="number"
+                                  min={product?.moq || 1}
+                                  value={design.quantity || ""}
+                                  onChange={(e) => {
+                                    const val = Number(e.target.value);
+                                    if (val >= (product?.moq || 1)) design.setQuantity(val);
+                                  }}
+                                  onBlur={() => {
+                                    if (design.quantity < (product?.moq || 1)) design.setQuantity(product?.moq || 1);
+                                  }}
+                                  className="w-20 h-10 border border-zinc-200 rounded-lg bg-white text-zinc-800 font-bold text-center text-sm focus:outline-none focus:ring-2 focus:ring-brand-black [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => design.setQuantity(design.quantity + 1)}
+                                  className="h-10 w-10 flex items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-800 hover:bg-zinc-100 font-bold text-lg transition-colors cursor-pointer"
+                                  aria-label="Increase pieces"
+                                >+</button>
+                                <span className="text-xs text-zinc-500 ml-1">pcs</span>
+                              </div>
+                            </div>
+
+                            {/* Total Sqft (auto-calculated) */}
+                            {(() => {
+                              const w = Number(design.options.bannerDimensions?.width) || 0;
+                              const h = Number(design.options.bannerDimensions?.height) || 0;
+                              const pcs = design.quantity || 1;
+                              const perPieceSqft = w * h;
+                              const totalSqft = perPieceSqft * pcs;
+                              return (w > 0 && h > 0) ? (
+                                <div className="mt-3 p-3 rounded-lg bg-amber-50 border border-amber-200">
+                                  <div className="flex items-center justify-between">
+                                    <span className="text-sm font-medium text-zinc-700">Total Area</span>
+                                    <span className="text-sm font-black text-zinc-900">{totalSqft.toFixed(1)} sqft</span>
+                                  </div>
+                                  <p className="text-xs text-zinc-500 mt-1">
+                                    {w}ft × {h}ft = {perPieceSqft.toFixed(1)} sqft/piece × {pcs} {pcs === 1 ? "piece" : "pieces"}
+                                  </p>
+                                </div>
+                              ) : null;
+                            })()}
+                          </>
                         )}
                       </div>
                     ))}
