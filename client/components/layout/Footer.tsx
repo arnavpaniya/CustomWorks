@@ -73,7 +73,7 @@ export default function Footer() {
               <Logo className="h-full w-full" light />
             </Link>
             <p className="text-zinc-400 text-sm leading-relaxed max-w-sm">
-              Design customized premium apparel and accessories. Crafted with rich premium elements, manufactured with high organic care, and delivered to your doorstep.
+              Design customized premium print, signage, apparel, and corporate accessories. Crafted with rich premium elements, manufactured with high care, and delivered to your doorstep.
             </p>
 
             {/* Email contact link */}

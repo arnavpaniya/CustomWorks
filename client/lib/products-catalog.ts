@@ -175,7 +175,6 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Modern square cut visiting cards designed to offer a unique and contemporary alternative to traditional rectangular cards.\n\n• Material: Premium 300 GSM Card Stock\n• Card Shape: Square Cut Format",
     moq: 400,
     images: [
-      "/products/square-cut-visiting-card/ChatGPT Image Jun 12, 2026, 11_18_44 PM.png",
       "/products/square-cut-visiting-card/ChatGPT Image Jun 12, 2026, 11_16_37 PM.png",
       "/products/square-cut-visiting-card/ChatGPT Image Jun 12, 2026, 11_18_52 PM.png"
     ],
