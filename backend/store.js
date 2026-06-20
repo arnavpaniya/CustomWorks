@@ -232,7 +232,10 @@ module.exports = {
       date: new Date().toISOString(),
       customerSnapshot: orderData.customerSnapshot || {},
       shippingAddress: orderData.shippingAddress || {},
-      items: orderData.items || [],
+      items: (orderData.items || []).map(item => ({
+        ...item,
+        designStatus: item.designStatus || (item.customSummary || item.customization || item.designPreviewUrl ? 'pending_approval' : 'not_required')
+      })),
       pricing: orderData.pricing || {},
       payment: {
         status: "pending",
