@@ -55,7 +55,8 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
           const w = Number(val.width) || 0;
           const h = Number(val.height) || 0;
           const sqft = w * h;
-          return `Size: ${w}x${h}ft (${sqft} sqft) × ${quantity} pcs`;
+          const effectiveSqft = Math.max(9, sqft);
+          return `Size: ${w}x${h}ft (${effectiveSqft.toFixed(1)} sqft billed${sqft < 9 ? " - min 9 sqft applied" : ""}) × ${quantity} pcs`;
         }
         const optDef = product.options?.find(o => o.key === key);
         const choiceLabel = optDef?.choices?.find(c => c.value === val)?.label || val;
@@ -64,19 +65,20 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
       .filter(Boolean)
       .join(", ");
   };
-
+ 
   const generateQuoteText = (uploadedFileUrl?: string) => {
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://customworks.in';
     const productImage = product?.images?.[0] ? `${origin}${product.images[0]}` : '';
-
+ 
     const optionsStr = Object.entries(design.options)
       .map(([key, val]) => {
         if (key === "bannerDimensions") {
           const w = Number(val.width) || 0;
           const h = Number(val.height) || 0;
           const perPieceSqft = w * h;
-          const totalSqft = perPieceSqft * quantity;
-          return `- Dimensions: ${w}ft x ${h}ft (${perPieceSqft} sqft/piece)\n- No. of Pieces: ${quantity}\n- Total Area: ${totalSqft} sqft`;
+          const effectivePerPieceSqft = Math.max(9, perPieceSqft);
+          const totalSqft = effectivePerPieceSqft * quantity;
+          return `- Dimensions: ${w}ft x ${h}ft (${perPieceSqft < 9 ? `${perPieceSqft.toFixed(1)} sqft, adjusted to min 9.0 sqft/piece` : `${perPieceSqft.toFixed(1)} sqft/piece`})\n- No. of Pieces: ${quantity}\n- Total Billed Area: ${totalSqft.toFixed(1)} sqft`;
         }
         const optDef = product?.options?.find(o => o.key === key);
         const choiceLabel = optDef?.choices?.find(c => c.value === val)?.label || val;
@@ -320,22 +322,32 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
                             />
                           </div>
 
-                          {/* Total Sqft (auto-calculated using quantity from main page) */}
+                           {/* Total Sqft (auto-calculated using quantity from main page) */}
                           {(() => {
                             const w = Number(design.options.bannerDimensions?.width) || 0;
                             const h = Number(design.options.bannerDimensions?.height) || 0;
                             const pcs = design.quantity || 1;
                             const perPieceSqft = w * h;
-                            const totalSqft = perPieceSqft * pcs;
+                            const isBelowMin = perPieceSqft > 0 && perPieceSqft < 9;
+                            const effectivePerPieceSqft = isBelowMin ? 9 : perPieceSqft;
+                            const totalSqft = effectivePerPieceSqft * pcs;
                             return (w > 0 && h > 0) ? (
-                              <div className="mt-3 p-3 rounded-lg bg-amber-50 border border-amber-200">
+                              <div className={cn(
+                                "mt-3 p-3 rounded-lg border",
+                                isBelowMin ? "bg-amber-50 border-amber-200" : "bg-zinc-50 border-zinc-200"
+                              )}>
                                 <div className="flex items-center justify-between">
-                                  <span className="text-sm font-medium text-zinc-700">Total Area</span>
+                                  <span className="text-sm font-medium text-zinc-700">Billed Area</span>
                                   <span className="text-sm font-black text-zinc-900">{totalSqft.toFixed(1)} sqft</span>
                                 </div>
                                 <p className="text-xs text-zinc-500 mt-1">
-                                  {w}ft × {h}ft = {perPieceSqft.toFixed(1)} sqft/piece × {pcs} {pcs === 1 ? "piece" : "pieces"}
+                                  {w}ft × {h}ft = {perPieceSqft.toFixed(1)} sqft/piece {isBelowMin && " (adjusted to min 9.0 sqft)"} × {pcs} {pcs === 1 ? "piece" : "pieces"}
                                 </p>
+                                {isBelowMin && (
+                                  <p className="text-[11px] text-amber-700 font-medium mt-1">
+                                    ⚠️ Minimum billing area of 9.0 sqft per banner applies.
+                                  </p>
+                                )}
                               </div>
                             ) : null;
                           })()}

@@ -158,7 +158,8 @@ export function calculatePricing(
     const dimensions = options.bannerDimensions || { width: 6, height: 4 };
     const width = Number(dimensions.width) || 6;
     const height = Number(dimensions.height) || 4;
-    const area = width * height;
+    const calculatedArea = width * height;
+    const area = Math.max(9, calculatedArea);
 
     const bannerType = options.bannerType || "normal";
     let sqftPrice = 0;
@@ -219,7 +220,7 @@ export function calculatePricing(
         });
       }
       result.breakdown.adjustments.push({
-        name: `Banner Area (${width}ft x ${height}ft = ${area} sqft)`,
+        name: `Banner Area (${width}ft x ${height}ft = ${calculatedArea.toFixed(1)} sqft${calculatedArea < 9 ? " - adjusted to min 9 sqft" : ""})`,
         amount: 0
       });
     }

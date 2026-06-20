@@ -271,6 +271,8 @@ Compact pocket-friendly size.
 
 ## 4. Banners
 
+*Note: A minimum billing area of **9 sqft** applies per piece for all banner options.*
+
 ### 4.1 — Normal Frontlit Flex
 
 | Area | ₹/sqft |
