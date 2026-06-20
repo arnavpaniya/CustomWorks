@@ -1107,6 +1107,26 @@ export default function AdminDashboard() {
     return `${baseUrl}${path.startsWith("/") ? "" : "/"}${path}`;
   };
 
+  const downloadFile = async (url: string, filename: string) => {
+    try {
+      const fullUrl = resolveImageUrl(url);
+      const response = await fetch(fullUrl);
+      if (!response.ok) throw new Error("Download failed");
+      const blob = await response.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(blobUrl);
+    } catch (err) {
+      // Fallback: open in new tab
+      window.open(resolveImageUrl(url), "_blank");
+    }
+  };
+
   const parseCustomOptions = (item: any) => {
     const quantity = item.quantity || 1;
     let designDescription = "No special requirements logged.";
@@ -1940,31 +1960,50 @@ export default function AdminDashboard() {
                                     <span className="text-gray-500 shrink-0">TYPE:</span>
                                     <span className="text-gray-200 font-semibold text-right max-w-[70%] break-words">{parsed.type}</span>
                                   </div>
-                                  <div className="flex justify-between items-start">
-                                    <span className="text-gray-500 shrink-0">DESIGN FILE:</span>
+                                  <div className="flex flex-col items-start gap-2">
+                                    <span className="text-gray-500 shrink-0">DESIGN FILES:</span>
                                     {parsed.designFileUrl ? (
-                                      <div className="flex flex-col items-end gap-1 max-w-[70%] text-right">
+                                      <div className="flex flex-col gap-1.5 w-full">
                                         {(() => {
                                           const urls = parsed.designFileUrl.split(",").map(u => u.trim());
                                           const filenames = parsed.designFileUploaded.split(",").map(f => f.trim());
                                           return urls.map((url, idx) => {
                                             const filename = filenames[idx] || url.split("/").pop() || "Design File";
                                             return (
-                                              <a
+                                              <button
                                                 key={idx}
-                                                href={resolveImageUrl(url)}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="text-indigo-400 font-bold hover:underline hover:text-indigo-300 break-all"
+                                                type="button"
+                                                onClick={() => downloadFile(url, filename)}
+                                                className="flex items-center gap-2 text-indigo-400 font-bold hover:text-indigo-300 hover:bg-indigo-500/10 px-2 py-1.5 rounded-lg transition-colors break-all text-left"
                                               >
-                                                {filename}
-                                              </a>
+                                                <FileDown size={12} className="shrink-0" />
+                                                <span className="break-all">{filename}</span>
+                                              </button>
                                             );
                                           });
                                         })()}
+                                        {/* Download All button */}
+                                        {parsed.designFileUrl.includes(",") && (
+                                          <button
+                                            type="button"
+                                            onClick={async () => {
+                                              const urls = parsed.designFileUrl.split(",").map(u => u.trim());
+                                              const filenames = parsed.designFileUploaded.split(",").map(f => f.trim());
+                                              for (let idx = 0; idx < urls.length; idx++) {
+                                                const filename = filenames[idx] || urls[idx].split("/").pop() || "design-file";
+                                                await downloadFile(urls[idx], filename);
+                                                if (idx < urls.length - 1) await new Promise(r => setTimeout(r, 500));
+                                              }
+                                            }}
+                                            className="flex items-center gap-1.5 mt-1 text-[9px] font-bold uppercase tracking-wider text-emerald-400 hover:text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 px-2.5 py-1.5 rounded-lg transition-colors border border-emerald-500/20 w-fit"
+                                          >
+                                            <FileDown size={10} />
+                                            Download All ({parsed.designFileUrl.split(",").length} files)
+                                          </button>
+                                        )}
                                       </div>
                                     ) : (
-                                      <span className="text-gray-400 font-semibold text-right max-w-[70%] break-all">{parsed.designFileUploaded}</span>
+                                      <span className="text-gray-400 font-semibold break-all">{parsed.designFileUploaded}</span>
                                     )}
                                   </div>
                                 </div>
@@ -2923,31 +2962,49 @@ export default function AdminDashboard() {
                                   <span className="text-gray-500 font-bold shrink-0">TYPE:</span>
                                   <span className="text-gray-200 font-semibold text-right max-w-[70%] break-words">{parsedItem.type}</span>
                                 </div>
-                                <div className="flex justify-between items-start border-b border-white/5 pb-1">
-                                  <span className="text-gray-500 font-bold shrink-0">DESIGN FILE:</span>
+                                <div className="flex flex-col items-start gap-2 border-b border-white/5 pb-1">
+                                  <span className="text-gray-500 font-bold shrink-0">DESIGN FILES:</span>
                                   {parsedItem.designFileUrl ? (
-                                    <div className="flex flex-col items-end gap-1 max-w-[70%] text-right">
+                                    <div className="flex flex-col gap-1.5 w-full">
                                       {(() => {
                                         const urls = parsedItem.designFileUrl.split(",").map(u => u.trim());
                                         const filenames = parsedItem.designFileUploaded.split(",").map(f => f.trim());
                                         return urls.map((url, idx) => {
                                           const filename = filenames[idx] || url.split("/").pop() || "Design File";
                                           return (
-                                            <a
+                                            <button
                                               key={idx}
-                                              href={resolveImageUrl(url)}
-                                              target="_blank"
-                                              rel="noopener noreferrer"
-                                              className="text-indigo-400 font-bold hover:underline hover:text-indigo-300 break-all"
+                                              type="button"
+                                              onClick={() => downloadFile(url, filename)}
+                                              className="flex items-center gap-2 text-indigo-400 font-bold hover:text-indigo-300 hover:bg-indigo-500/10 px-2 py-1.5 rounded-lg transition-colors break-all text-left"
                                             >
-                                              {filename}
-                                            </a>
+                                              <FileDown size={12} className="shrink-0" />
+                                              <span className="break-all">{filename}</span>
+                                            </button>
                                           );
                                         });
                                       })()}
+                                      {parsedItem.designFileUrl.includes(",") && (
+                                        <button
+                                          type="button"
+                                          onClick={async () => {
+                                            const urls = parsedItem.designFileUrl.split(",").map(u => u.trim());
+                                            const filenames = parsedItem.designFileUploaded.split(",").map(f => f.trim());
+                                            for (let idx = 0; idx < urls.length; idx++) {
+                                              const filename = filenames[idx] || urls[idx].split("/").pop() || "design-file";
+                                              await downloadFile(urls[idx], filename);
+                                              if (idx < urls.length - 1) await new Promise(r => setTimeout(r, 500));
+                                            }
+                                          }}
+                                          className="flex items-center gap-1.5 mt-1 text-[9px] font-bold uppercase tracking-wider text-emerald-400 hover:text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 px-2.5 py-1.5 rounded-lg transition-colors border border-emerald-500/20 w-fit"
+                                        >
+                                          <FileDown size={10} />
+                                          Download All ({parsedItem.designFileUrl.split(",").length} files)
+                                        </button>
+                                      )}
                                     </div>
                                   ) : (
-                                    <span className="text-gray-400 font-semibold text-right max-w-[70%] break-all">{parsedItem.designFileUploaded}</span>
+                                    <span className="text-gray-400 font-semibold break-all">{parsedItem.designFileUploaded}</span>
                                   )}
                                 </div>
                                 <div className="border-b border-white/5 pb-1.5">

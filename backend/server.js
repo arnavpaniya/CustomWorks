@@ -69,6 +69,16 @@ app.use(cors((req, callback) => {
 }));
 
 app.use(express.json());
+
+// Allow cross-origin downloads from whitelisted admin domains
+app.use('/uploads', (req, res, next) => {
+  const origin = req.header('Origin');
+  if (origin && whitelist.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+  }
+  res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+  next();
+});
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Enforce Rate Limiters (Sliding Window / Token Bucket equivalent via express-rate-limit)
