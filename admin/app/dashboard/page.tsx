@@ -2594,7 +2594,7 @@ export default function AdminDashboard() {
                       </span>
                       {inspectedOrder.items.map((item, index) => {
                         const mockImage =
-                          item.customization.uploadedImageUrl || "/uploads/designs/design-tee-front.jpg";
+                          item.customization?.uploadedImageUrl || "/uploads/designs/design-tee-front.jpg";
                         return (
                           <div
                             key={index}
@@ -2614,26 +2614,28 @@ export default function AdminDashboard() {
                             <div className="flex-1 space-y-1.5">
                               <h4 className="text-xs font-bold text-white">{item.productName}</h4>
                               <p className="text-[10px] text-gray-400 font-semibold uppercase tracking-wider font-mono">
-                                Qty: {item.quantity} × {formatINR(item.unitPrice)} • size:{" "}
-                                {item.variant.size} • color: {item.variant.color}
+                                Qty: {item.quantity} × {formatINR(item.unitPrice)} • variant:{" "}
+                                {typeof item.variant === "string" 
+                                  ? item.variant 
+                                  : `${item.variant?.size || "N/A"} / ${item.variant?.color || "N/A"}`}
                               </p>
                               <div className="text-[10px] bg-black/45 p-2.5 rounded-xl border border-white/5 text-gray-300 mt-2 space-y-1 font-mono">
                                 <p>
                                   <span className="text-gray-500 font-bold">CUSTOM text:</span> "
-                                  {item.customization.text || "N/A"}"
+                                  {item.customization?.text || "N/A"}"
                                 </p>
                                 <p>
                                   <span className="text-gray-500 font-bold">PLACEMENT:</span>{" "}
-                                  {item.customization.placement}
+                                  {item.customization?.placement || "N/A"}
                                 </p>
                                 <p>
                                   <span className="text-gray-500 font-bold">STYLE:</span>{" "}
-                                  {item.customization.fontStyle}
+                                  {item.customization?.fontStyle || "N/A"}
                                 </p>
                                 <p>
                                   <span className="text-gray-500 font-bold">DESIGN STATUS:</span>{" "}
                                   <span className="text-[#6366f1] uppercase font-bold">
-                                    {item.designStatus.replace(/_/g, " ")}
+                                    {(item.designStatus || "pending_approval").replace(/_/g, " ")}
                                   </span>
                                 </p>
                               </div>
