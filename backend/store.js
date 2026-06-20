@@ -51,6 +51,11 @@ async function initDb() {
       )
     `);
 
+    // Create order ID sequence
+    await client.query(`
+      CREATE SEQUENCE IF NOT EXISTS order_id_seq START WITH 1;
+    `);
+
     // Create orders table with robust jsonb structures
     await client.query(`
       CREATE TABLE IF NOT EXISTS orders (
@@ -221,8 +226,10 @@ module.exports = {
   },
 
   createOrder: async (orderData) => {
-    const nextNum = Math.floor(100000 + Math.random() * 900000);
-    const id = `CW-${nextNum}`;
+    const seqRes = await pool.query("SELECT nextval('order_id_seq')");
+    const nextVal = seqRes.rows[0].nextval;
+    const formattedNum = String(nextVal).padStart(6, '0');
+    const id = `CW-${formattedNum}`;
     const paymentMethod = "cashfree";
     const status = "pending_payment";
     const statusNote = "Order created. Awaiting payment.";
