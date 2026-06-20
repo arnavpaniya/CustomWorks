@@ -629,7 +629,7 @@ module.exports = {
     // Sum only PAID or PARTIAL paid amounts for actual revenue
     const paidOrders = orders.filter(o => o.payment.status === 'paid' || o.payment.status === 'partial');
     const actualRevenue = paidOrders.reduce((sum, o) => sum + Number(o.payment.amountPaid), 0);
-    const totalRevenue = actualRevenue + 590000;
+    const totalRevenue = actualRevenue;
 
     const returnRequestsCount = returns.filter(r => r.status === 'pending').length;
     const partialPaymentOrders = orders.filter(o => o.payment.status === 'partial').length;
@@ -642,29 +642,24 @@ module.exports = {
     const currentYearStr = new Date().toISOString().slice(0, 4); // "YYYY"
 
     // Today metrics
-    const ordersTodayCount = orders.filter(o => o.date && o.date.startsWith(today)).length;
-    const ordersToday = ordersTodayCount + 24;
-    const todayRevenue = paidOrders
+    const ordersToday = orders.filter(o => o.date && o.date.startsWith(today)).length;
+    const revenueToday = paidOrders
       .filter(o => o.date && o.date.startsWith(today))
       .reduce((sum, o) => sum + Number(o.payment.amountPaid), 0);
-    const revenueToday = todayRevenue + 8500;
 
     // This Month metrics
-    const ordersThisMonthCount = orders.filter(o => o.date && o.date.startsWith(currentMonthStr)).length;
-    const ordersThisMonth = ordersThisMonthCount + 312;
-    const thisMonthRevenue = paidOrders
+    const ordersThisMonth = orders.filter(o => o.date && o.date.startsWith(currentMonthStr)).length;
+    const revenueThisMonth = paidOrders
       .filter(o => o.date && o.date.startsWith(currentMonthStr))
       .reduce((sum, o) => sum + Number(o.payment.amountPaid), 0);
-    const revenueThisMonth = thisMonthRevenue + 184320;
 
     // This Year metrics
-    const thisYearRevenue = paidOrders
+    const revenueThisYear = paidOrders
       .filter(o => o.date && o.date.startsWith(currentYearStr))
       .reduce((sum, o) => sum + Number(o.payment.amountPaid), 0);
-    const revenueThisYear = thisYearRevenue + 1254320;
 
     // Average Order Value
-    const averageOrderValue = orders.length > 0 ? (totalRevenue / (orders.length + 637)) : 0;
+    const averageOrderValue = orders.length > 0 ? (totalRevenue / orders.length) : 0;
 
     // Product/Category Analytics
     const salesMap = {};
@@ -689,39 +684,12 @@ module.exports = {
       }
     }
 
-    const baselineBestsellers = [
-      { product: "Organic Cotton Tee", orders: 284, quantity: 512, revenue: 383488 },
-      { product: "Heavyweight Boxy Hoodie", orders: 142, quantity: 189, revenue: 472311 },
-      { product: "Minimalist Ceramic Mug", orders: 110, quantity: 240, revenue: 143760 },
-      { product: "Vintage Trucker Cap", orders: 82, quantity: 105, revenue: 94395 }
-    ];
-
-    const bestsellersMerged = [...baselineBestsellers];
-    for (const name in salesMap) {
-      const idx = bestsellersMerged.findIndex(b => b.product === name);
-      if (idx !== -1) {
-        bestsellersMerged[idx].orders += salesMap[name].orders;
-        bestsellersMerged[idx].quantity += salesMap[name].quantity;
-        bestsellersMerged[idx].revenue += salesMap[name].revenue;
-      } else {
-        bestsellersMerged.push(salesMap[name]);
-      }
-    }
-    const bestsellers = bestsellersMerged.sort((a, b) => b.revenue - a.revenue).slice(0, 10);
-    const bestSellingProduct = bestsellers[0]?.product || "Organic Cotton Tee";
+    const bestsellers = Object.values(salesMap).sort((a, b) => b.revenue - a.revenue).slice(0, 10);
+    const bestSellingProduct = bestsellers[0]?.product || "None";
 
     // Most ordered category
-    const baselineCategories = {
-      "Apparel & Uniforms": 701,
-      "Corporate Gifting": 405,
-      "Business Cards": 380,
-      "Marketing & Promotions": 290
-    };
-    for (const cat in categoryMap) {
-      baselineCategories[cat] = (baselineCategories[cat] || 0) + categoryMap[cat];
-    }
-    const sortedCategories = Object.entries(baselineCategories).sort((a, b) => b[1] - a[1]);
-    const mostOrderedCategory = sortedCategories[0]?.[0] || "Apparel & Uniforms";
+    const sortedCategories = Object.entries(categoryMap).sort((a, b) => b[1] - a[1]);
+    const mostOrderedCategory = sortedCategories[0]?.[0] || "None";
 
     // Customer Analytics
     const uniqueCustomers = new Set(orders.map(o => o.customerSnapshot?.email).filter(Boolean));
@@ -733,15 +701,59 @@ module.exports = {
       }
     });
     const returningEmails = Object.entries(customerOrderCounts).filter(([_, count]) => count > 1);
-    const newCustomers = Math.max(12, uniqueCustomers.size);
-    const returningCustomers = returningEmails.length + 84;
-    const repeatPurchasePercentage = ((returningCustomers) / (newCustomers + returningCustomers)) * 100;
+    const totalUnique = uniqueCustomers.size;
+    const returningCustomers = returningEmails.length;
+    const newCustomers = totalUnique - returningCustomers;
+    const repeatPurchasePercentage = totalUnique > 0 ? ((returningCustomers / totalUnique) * 100) : 0;
 
     // Operations Analytics
     const ordersPendingReview = orders.filter(o => o.status === 'artwork_review' || o.status === 'designing').length;
     const ordersWaitingForPrint = orders.filter(o => o.status === 'approved_for_printing').length;
     const ordersInProduction = orders.filter(o => o.status === 'printing_in_progress').length;
     const ordersDispatchedCount = orders.filter(o => o.status === 'dispatched').length;
+
+    // Dynamic placement and color counting
+    const placementMap = {};
+    const colorMap = {};
+    for (const o of orders) {
+      if (!o.items) continue;
+      for (const item of o.items) {
+        if (item.customization && item.customization.placement) {
+          const pl = item.customization.placement;
+          placementMap[pl] = (placementMap[pl] || 0) + 1;
+        }
+        if (item.variant && item.variant.color) {
+          const col = item.variant.color;
+          colorMap[col] = (colorMap[col] || 0) + 1;
+        }
+      }
+    }
+    const placements = Object.entries(placementMap).map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count);
+    const colors = Object.entries(colorMap).map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count);
+
+    // Dynamic 7-day revenue history
+    const revenueHistoryMap = {};
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const dateStr = d.toISOString().split('T')[0];
+      const formattedDate = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      revenueHistoryMap[dateStr] = { dateStr, label: formattedDate, amount: 0 };
+    }
+
+    for (const o of paidOrders) {
+      if (o.date) {
+        const orderDateStr = o.date.split('T')[0];
+        if (revenueHistoryMap[orderDateStr]) {
+          revenueHistoryMap[orderDateStr].amount += Number(o.payment.amountPaid || 0);
+        }
+      }
+    }
+
+    const revenueHistory = Object.values(revenueHistoryMap).map(item => ({
+      date: item.label,
+      amount: item.amount
+    }));
 
     return {
       summary: {
@@ -755,22 +767,17 @@ module.exports = {
         partialPaymentOrders,
         returnRequests: returnRequestsCount,
         totalRevenue,
-        totalOrders: orders.length + 637,
+        totalOrders: orders.length,
         pendingDesignApprovals,
         bestSellingProduct,
         mostOrderedCategory,
         newCustomers,
         returningCustomers,
         repeatPurchasePercentage,
-        dailyVisitors: 384,
-        monthlyVisitors: 11450,
-        conversionRate: 3.4,
-        trafficSources: [
-          { name: "Direct", value: 40 },
-          { name: "Search Engines", value: 35 },
-          { name: "Social Media", value: 15 },
-          { name: "Referrals", value: 10 }
-        ],
+        dailyVisitors: 0,
+        monthlyVisitors: 0,
+        conversionRate: 0,
+        trafficSources: [],
         operations: {
           pendingReview: ordersPendingReview,
           waitingForPrint: ordersWaitingForPrint,
@@ -778,34 +785,11 @@ module.exports = {
           dispatched: ordersDispatchedCount
         }
       },
-      revenueHistory: [
-        { date: "May 15", amount: 12400 },
-        { date: "May 16", amount: 18900 },
-        { date: "May 17", amount: 9800 },
-        { date: "May 18", amount: 15400 },
-        { date: "May 19", amount: 22400 },
-        { date: "May 20", amount: 18432 },
-        { date: "May 21", amount: 28400 }
-      ],
+      revenueHistory,
       bestsellers,
       customizations: {
-        placements: [
-          { name: "Front Center", count: 320 },
-          { name: "Back Panel", count: 184 },
-          { name: "Left Chest Pocket", count: 98 },
-          { name: "Sleeves", count: 40 }
-        ],
-        colors: [
-          { name: "Obsidian Black", count: 280 },
-          { name: "Cream Shell", count: 160 },
-          { name: "Heather Grey", count: 122 },
-          { name: "Emerald & Tan", count: 80 }
-        ],
-        coupons: [
-          { code: "LAUNCH10", count: 184 },
-          { code: "WELCOME", count: 120 },
-          { code: "BULK20", count: 42 }
-        ]
+        placements,
+        colors
       }
     };
   },

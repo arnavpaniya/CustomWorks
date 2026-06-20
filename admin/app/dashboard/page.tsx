@@ -508,67 +508,10 @@ export default function AdminDashboard() {
       }
     }
 
-    if (activeTab === "overview" && trafficChartRef.current) {
-      if (trafficChartInstance.current) {
-        trafficChartInstance.current.destroy();
-      }
-
-      const trafficData = analytics.summary?.trafficSources || [
-        { name: "Direct", value: 40 },
-        { name: "Search", value: 35 },
-        { name: "Social", value: 15 },
-        { name: "Referrals", value: 10 }
-      ];
-      const trafficLabels = trafficData.map((t) => t.name);
-      const trafficValues = trafficData.map((t) => t.value);
-
-      const ctx = trafficChartRef.current.getContext("2d");
-      if (ctx) {
-        trafficChartInstance.current = new Chart(ctx, {
-          type: "doughnut",
-          data: {
-            labels: trafficLabels,
-            datasets: [
-              {
-                data: trafficValues,
-                backgroundColor: [
-                  "rgba(99, 102, 241, 0.7)",
-                  "rgba(59, 130, 246, 0.7)",
-                  "rgba(16, 185, 129, 0.7)",
-                  "rgba(245, 158, 11, 0.7)",
-                ],
-                borderColor: "#0a0a0a",
-                borderWidth: 2,
-              },
-            ],
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: {
-                position: "right",
-                labels: {
-                  color: "#9ca3af",
-                  font: { size: 9, family: "JetBrains Mono" },
-                  padding: 8,
-                },
-              },
-            },
-            cutout: "70%",
-          },
-        });
-      }
-    }
-
     return () => {
       if (overviewChartInstance.current) {
         overviewChartInstance.current.destroy();
         overviewChartInstance.current = null;
-      }
-      if (trafficChartInstance.current) {
-        trafficChartInstance.current.destroy();
-        trafficChartInstance.current = null;
       }
     };
   }, [activeTab, analytics]);
@@ -1604,10 +1547,10 @@ export default function AdminDashboard() {
                     </div>
                   </div>
 
-                  {/* Weekly Graph + Traffic Donut Chart */}
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                  {/* Weekly Graph */}
+                  <div className="grid grid-cols-1 gap-6">
                     {/* Graph Column */}
-                    <div className="lg:col-span-2 glass-panel rounded-2xl p-6 flex flex-col justify-between h-[360px]">
+                    <div className="glass-panel rounded-2xl p-6 flex flex-col justify-between h-[360px]">
                       <div className="flex justify-between items-center mb-4">
                         <div>
                           <h4 className="text-sm font-bold text-white">Revenue Collections Trend</h4>
@@ -1621,23 +1564,6 @@ export default function AdminDashboard() {
                       </div>
                       <div className="flex-1 relative">
                         <canvas ref={overviewChartRef} id="revenueChart"></canvas>
-                      </div>
-                    </div>
-
-                    {/* Traffic Sources Donut */}
-                    <div className="glass-panel rounded-2xl p-6 flex flex-col justify-between h-[360px]">
-                      <div>
-                        <h4 className="text-sm font-bold text-white mb-0.5">Traffic Sources</h4>
-                        <p className="text-[10px] text-gray-400 font-medium mb-4">
-                          Acquisition channels distribution
-                        </p>
-                      </div>
-                      <div className="flex-1 relative max-h-[220px]">
-                        <canvas ref={trafficChartRef} id="trafficChart"></canvas>
-                      </div>
-                      <div className="text-[10px] font-mono text-gray-400 border-t border-white/5 pt-3 mt-2 flex justify-between">
-                        <span>Visitors (Today): <strong className="text-white font-bold">{analytics.summary?.dailyVisitors || 0}</strong></span>
-                        <span>Visitors (Month): <strong className="text-white font-bold">{analytics.summary?.monthlyVisitors || 0}</strong></span>
                       </div>
                     </div>
                   </div>
@@ -2314,39 +2240,6 @@ export default function AdminDashboard() {
                       </div>
                       <div className="flex-1 relative">
                         <canvas ref={insightsChartRef} id="placementsPieChart"></canvas>
-                      </div>
-                    </div>
-
-                    {/* Coupons code utilization progress bars */}
-                    <div className="glass-panel rounded-2xl p-6 flex flex-col justify-between">
-                      <div>
-                        <h4 className="text-sm font-bold text-white mb-0.5">Coupon Utilization Ratio</h4>
-                        <p className="text-[10px] text-gray-400 font-medium mb-4">
-                          Promo code conversions analytics
-                        </p>
-                      </div>
-
-                      <div className="space-y-3.5 overflow-y-auto max-h-[240px] pr-1 custom-scrollbar">
-                        {analytics.customizations?.coupons?.map((cp, idx) => (
-                          <div
-                            key={idx}
-                            className="bg-[#111827]/40 border border-white/5 rounded-xl p-3 flex items-center justify-between hover:border-indigo-500/20 transition-all duration-300"
-                          >
-                            <div>
-                              <span className="text-[9px] font-bold uppercase bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-2 py-0.5 rounded font-mono">
-                                {cp.code}
-                              </span>
-                              <p className="text-[10px] text-gray-500 font-bold mt-1">
-                                PROMO DISCOUNT APPLIED
-                              </p>
-                            </div>
-                            <div className="text-right">
-                              <span className="text-xs font-black text-white font-mono">
-                                {cp.count} conversions
-                              </span>
-                            </div>
-                          </div>
-                        ))}
                       </div>
                     </div>
 
