@@ -1272,4 +1272,52 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       { min: 500, max: 999999, price: 12.00 }
     ]
   },
+  {
+    id: "dummy-test-product",
+    gstRate: 0,
+    gstExempt: true,
+    freeShipping: true,
+    slug: "dummy-test-product",
+    name: "₹1 Dummy Test Product",
+    category: "Marketing & Promotions",
+    basePrice: 1.00,
+    description: "Use this product to test the complete design, customization, checkout, payment, approval, printing, and delivery workflow. Priced at exactly ₹1.",
+    moq: 1,
+    images: ["/products/custom-mugs/custom_mugs_1.png"],
+    rating: 5.0,
+    reviewCount: 99,
+    customizerType: "business-cards",
+    priceTiers: [
+      { min: 1, max: 999999, price: 1.00 }
+    ],
+    options: [
+      {
+        name: "Paper GSM",
+        key: "gsm",
+        type: "select",
+        choices: [
+          { label: "300 GSM (Standard)", value: "300gsm" }
+        ],
+        defaultValue: "300gsm"
+      },
+      {
+        name: "Print Sides",
+        key: "printSides",
+        type: "select",
+        choices: [
+          { label: "Double Sided", value: "double-sided" }
+        ],
+        defaultValue: "double-sided"
+      },
+      {
+        name: "Corners Finish",
+        key: "corners",
+        type: "select",
+        choices: [
+          { label: "Sharp Standard Edges", value: "sharp" }
+        ],
+        defaultValue: "sharp"
+      }
+    ]
+  },
 ];
