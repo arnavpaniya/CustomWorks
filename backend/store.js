@@ -15,7 +15,7 @@ function mapOrderToClient(row) {
   if (!row) return null;
   return {
     id: row.id,
-    date: row.date,
+    date: row.date ? (row.date instanceof Date ? row.date.toISOString() : String(row.date)) : null,
     customerSnapshot: row.customer_snapshot,
     shippingAddress: row.shipping_address,
     items: row.items,
@@ -381,12 +381,12 @@ module.exports = {
       let status = order.status;
       let statusHistory = [...order.statusHistory];
       if (order.status === 'pending_payment') {
-        status = 'designing';
+        status = 'order_received';
         statusHistory.push({
-          status: 'designing',
+          status: 'order_received',
           changedAt: new Date().toISOString(),
           changedBy: 'System Gateway',
-          note: 'Payment received. Order transitioned to Designing.'
+          note: 'Payment received. Order transitioned to Invoicing.'
         });
       }
 
@@ -490,13 +490,15 @@ module.exports = {
             orderId: o.id,
             date: o.date,
             customerName: o.customerSnapshot.name,
+            customerPhone: o.customerSnapshot.phone,
             itemId: item.id,
             productName: item.productName,
             variant: item.variant,
             quantity: item.quantity,
             customization: item.customization,
             designStatus: item.designStatus,
-            customSummary: item.customSummary || ""
+            customSummary: item.customSummary || "",
+            artworkReview: o.artworkReview || []
           });
         }
       });
@@ -633,7 +635,9 @@ module.exports = {
 
     const returnRequestsCount = returns.filter(r => r.status === 'pending').length;
     const partialPaymentOrders = orders.filter(o => o.payment.status === 'partial').length;
-    const ordersAwaitingDispatch = orders.filter(o => ['processing', 'ready_to_ship', 'packed'].includes(o.status)).length;
+    
+    // Active fulfillment stages: everything except dispatched, delivered, returned, cancelled
+    const fulfillmentLoad = orders.filter(o => !['dispatched', 'delivered', 'returned', 'cancelled'].includes(o.status)).length;
     const pendingDesignApprovals = orders.reduce((sum, o) => sum + o.items.filter(i => i.designStatus === 'pending_approval').length, 0);
 
     // Calculate dynamic dates
@@ -706,11 +710,12 @@ module.exports = {
     const newCustomers = totalUnique - returningCustomers;
     const repeatPurchasePercentage = totalUnique > 0 ? ((returningCustomers / totalUnique) * 100) : 0;
 
-    // Operations Analytics
-    const ordersPendingReview = orders.filter(o => o.status === 'artwork_review' || o.status === 'designing').length;
-    const ordersWaitingForPrint = orders.filter(o => o.status === 'approved_for_printing').length;
-    const ordersInProduction = orders.filter(o => o.status === 'printing_in_progress').length;
-    const ordersDispatchedCount = orders.filter(o => o.status === 'dispatched').length;
+    // Funnel Pipeline: 5 stages
+    const invoicingCount = orders.filter(o => o.status === 'order_received').length;
+    const designReviewCount = orders.filter(o => ['designing', 'artwork_review'].includes(o.status)).length;
+    const awaitingPrintCount = orders.filter(o => ['approved_for_printing', 'ready_to_ship'].includes(o.status)).length;
+    const inProductionCount = orders.filter(o => ['printing_in_progress', 'packed', 'processing'].includes(o.status)).length;
+    const dispatchedCount = orders.filter(o => ['dispatched', 'delivered'].includes(o.status)).length;
 
     // Dynamic placement and color counting
     const placementMap = {};
@@ -731,29 +736,140 @@ module.exports = {
     const placements = Object.entries(placementMap).map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count);
     const colors = Object.entries(colorMap).map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count);
 
-    // Dynamic 7-day revenue history
-    const revenueHistoryMap = {};
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
+    // Helpers for calculating sums for arbitrary intervals
+    const getStatsForRange = (startDate, endDate) => {
+      const filtered = paidOrders.filter(o => {
+        if (!o.date) return false;
+        const d = new Date(o.date);
+        return d >= startDate && d <= endDate;
+      });
+      const allFilteredOrders = orders.filter(o => {
+        if (!o.date) return false;
+        const d = new Date(o.date);
+        return d >= startDate && d <= endDate;
+      });
+      const revenue = filtered.reduce((sum, o) => sum + Number(o.payment.amountPaid || 0), 0);
+      const orderCount = allFilteredOrders.length;
+      return { revenue, orderCount };
+    };
+
+    const now = new Date();
+    
+    // Day comparison: Today vs Yesterday
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const startOfYesterday = new Date(startOfToday.getTime() - 24 * 60 * 60 * 1000);
+    const endOfYesterday = new Date(startOfToday.getTime() - 1);
+    
+    const todayStats = getStatsForRange(startOfToday, now);
+    const yesterdayStats = getStatsForRange(startOfYesterday, endOfYesterday);
+    
+    // Week comparison: Last 7 Days vs Previous 7 Days
+    const startOfLast7Days = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    const startOfPrev7Days = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000);
+    
+    const last7DaysStats = getStatsForRange(startOfLast7Days, now);
+    const prev7DaysStats = getStatsForRange(startOfPrev7Days, startOfLast7Days);
+    
+    // Month comparison: Last 30 Days vs Previous 30 Days
+    const startOfLast30Days = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+    const startOfPrev30Days = new Date(now.getTime() - 60 * 24 * 60 * 60 * 1000);
+    
+    const last30DaysStats = getStatsForRange(startOfLast30Days, now);
+    const prev30DaysStats = getStatsForRange(startOfPrev30Days, startOfLast30Days);
+
+    // Year comparison: Current Year vs Previous Year
+    const startOfThisYear = new Date(now.getFullYear(), 0, 1);
+    const startOfLastYear = new Date(now.getFullYear() - 1, 0, 1);
+    const endOfLastYear = new Date(now.getFullYear() - 1, 11, 31, 23, 59, 59);
+    
+    const thisYearStats = getStatsForRange(startOfThisYear, now);
+    const lastYearStats = getStatsForRange(startOfLastYear, endOfLastYear);
+
+    // Growth calculator helper
+    const calculateGrowth = (current, previous) => {
+      if (previous === 0) return current > 0 ? 100 : 0;
+      return Math.round(((current - previous) / previous) * 100 * 100) / 100;
+    };
+
+    const periodComparisons = {
+      day: {
+        currentRevenue: todayStats.revenue,
+        previousRevenue: yesterdayStats.revenue,
+        currentOrders: todayStats.orderCount,
+        previousOrders: yesterdayStats.orderCount,
+        revenueGrowth: calculateGrowth(todayStats.revenue, yesterdayStats.revenue),
+        ordersGrowth: calculateGrowth(todayStats.orderCount, yesterdayStats.orderCount)
+      },
+      week: {
+        currentRevenue: last7DaysStats.revenue,
+        previousRevenue: prev7DaysStats.revenue,
+        currentOrders: last7DaysStats.orderCount,
+        previousOrders: prev7DaysStats.orderCount,
+        revenueGrowth: calculateGrowth(last7DaysStats.revenue, prev7DaysStats.revenue),
+        ordersGrowth: calculateGrowth(last7DaysStats.orderCount, prev7DaysStats.orderCount)
+      },
+      month: {
+        currentRevenue: last30DaysStats.revenue,
+        previousRevenue: prev30DaysStats.revenue,
+        currentOrders: last30DaysStats.orderCount,
+        previousOrders: prev30DaysStats.orderCount,
+        revenueGrowth: calculateGrowth(last30DaysStats.revenue, prev30DaysStats.revenue),
+        ordersGrowth: calculateGrowth(last30DaysStats.orderCount, prev30DaysStats.orderCount)
+      },
+      year: {
+        currentRevenue: thisYearStats.revenue,
+        previousRevenue: lastYearStats.revenue,
+        currentOrders: thisYearStats.orderCount,
+        previousOrders: lastYearStats.orderCount,
+        revenueGrowth: calculateGrowth(thisYearStats.revenue, lastYearStats.revenue),
+        ordersGrowth: calculateGrowth(thisYearStats.orderCount, lastYearStats.orderCount)
+      }
+    };
+
+    // Generate daily trends map (last 30 days)
+    const dailySalesTrendMap = {};
+    for (let i = 29; i >= 0; i--) {
+      const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
       const dateStr = d.toISOString().split('T')[0];
-      const formattedDate = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-      revenueHistoryMap[dateStr] = { dateStr, label: formattedDate, amount: 0 };
+      const label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      dailySalesTrendMap[dateStr] = { dateStr, label, revenue: 0, orders: 0 };
     }
 
-    for (const o of paidOrders) {
-      if (o.date) {
-        const orderDateStr = o.date.split('T')[0];
-        if (revenueHistoryMap[orderDateStr]) {
-          revenueHistoryMap[orderDateStr].amount += Number(o.payment.amountPaid || 0);
+    // Generate monthly trends map (last 12 months)
+    const monthlySalesTrendMap = {};
+    for (let i = 11; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const monthStr = d.toISOString().slice(0, 7); // "YYYY-MM"
+      const label = d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+      monthlySalesTrendMap[monthStr] = { monthStr, label, revenue: 0, orders: 0 };
+    }
+
+    // Populate daily and monthly maps
+    for (const o of orders) {
+      if (!o.date) continue;
+      const orderDateStr = o.date.split('T')[0];
+      const orderMonthStr = o.date.slice(0, 7);
+
+      const isPaidOrPartial = o.payment.status === 'paid' || o.payment.status === 'partial';
+      const amountPaid = Number(o.payment.amountPaid || 0);
+
+      if (dailySalesTrendMap[orderDateStr]) {
+        dailySalesTrendMap[orderDateStr].orders += 1;
+        if (isPaidOrPartial) {
+          dailySalesTrendMap[orderDateStr].revenue += amountPaid;
+        }
+      }
+
+      if (monthlySalesTrendMap[orderMonthStr]) {
+        monthlySalesTrendMap[orderMonthStr].orders += 1;
+        if (isPaidOrPartial) {
+          monthlySalesTrendMap[orderMonthStr].revenue += amountPaid;
         }
       }
     }
 
-    const revenueHistory = Object.values(revenueHistoryMap).map(item => ({
-      date: item.label,
-      amount: item.amount
-    }));
+    const dailySalesTrend = Object.values(dailySalesTrendMap);
+    const monthlySalesTrend = Object.values(monthlySalesTrendMap);
 
     return {
       summary: {
@@ -763,7 +879,7 @@ module.exports = {
         revenueThisYear,
         ordersThisMonth,
         averageOrderValue,
-        ordersAwaitingDispatch,
+        fulfillmentLoad,
         partialPaymentOrders,
         returnRequests: returnRequestsCount,
         totalRevenue,
@@ -779,13 +895,16 @@ module.exports = {
         conversionRate: 0,
         trafficSources: [],
         operations: {
-          pendingReview: ordersPendingReview,
-          waitingForPrint: ordersWaitingForPrint,
-          inProduction: ordersInProduction,
-          dispatched: ordersDispatchedCount
+          invoicing: invoicingCount,
+          designReview: designReviewCount,
+          awaitingPrint: awaitingPrintCount,
+          inProduction: inProductionCount,
+          dispatched: dispatchedCount
         }
       },
-      revenueHistory,
+      dailySalesTrend,
+      monthlySalesTrend,
+      periodComparisons,
       bestsellers,
       customizations: {
         placements,

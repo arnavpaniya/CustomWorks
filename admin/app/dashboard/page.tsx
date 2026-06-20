@@ -28,6 +28,8 @@ import {
   AlertCircle,
   Filter,
   ArrowUpRight,
+  ArrowDownRight,
+  ArrowRight,
   Lock,
   Upload,
   MessageSquare,
@@ -109,6 +111,7 @@ interface Order {
   statusHistory: StatusHistory[];
   adminNotes: AdminNote[];
   invoiceUrl?: string;
+  artworkReview?: any[];
 }
 
 interface Product {
@@ -125,11 +128,13 @@ interface PendingDesign {
   itemId: string;
   productName: string;
   customerName: string;
+  customerPhone?: string;
   quantity: number;
   customization?: Customization;
   designStatus: string;
   customSummary?: string;
   variant?: any;
+  artworkReview?: any[];
 }
 
 interface ReturnClaim {
@@ -162,9 +167,11 @@ interface AnalyticsData {
     monthlyVisitors?: number;
     conversionRate?: number;
     trafficSources?: Array<{ name: string; value: number }>;
+    fulfillmentLoad?: number;
     operations?: {
-      pendingReview: number;
-      waitingForPrint: number;
+      invoicing: number;
+      designReview: number;
+      awaitingPrint: number;
       inProduction: number;
       dispatched: number;
     };
@@ -184,6 +191,9 @@ interface AnalyticsData {
     date: string;
     amount: number;
   }>;
+  dailySalesTrend?: Array<{ label: string; revenue: number; count: number }>;
+  monthlySalesTrend?: Array<{ label: string; revenue: number; count: number }>;
+  periodComparisons?: Record<string, { currentRevenue: number; previousRevenue: number; revenueGrowth: number; currentOrders: number; previousOrders: number; ordersGrowth: number; }>;
 }
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
@@ -250,6 +260,18 @@ export default function AdminDashboard() {
   const insightsChartRef = useRef<HTMLCanvasElement | null>(null);
   const overviewChartInstance = useRef<Chart | null>(null);
   const insightsChartInstance = useRef<Chart | null>(null);
+
+  const dailyTrendChartRef = useRef<HTMLCanvasElement | null>(null);
+  const monthlyTrendChartRef = useRef<HTMLCanvasElement | null>(null);
+  const revenueGrowthChartRef = useRef<HTMLCanvasElement | null>(null);
+  const orderVolumeChartRef = useRef<HTMLCanvasElement | null>(null);
+
+  const dailyTrendChartInstance = useRef<Chart | null>(null);
+  const monthlyTrendChartInstance = useRef<Chart | null>(null);
+  const revenueGrowthChartInstance = useRef<Chart | null>(null);
+  const orderVolumeChartInstance = useRef<Chart | null>(null);
+
+  const [comparisonPeriod, setComparisonPeriod] = useState<"day" | "week" | "month" | "year">("week");
 
   // Globally wrap window.fetch to include credentials
   useEffect(() => {
@@ -571,6 +593,153 @@ export default function AdminDashboard() {
     };
   }, [activeTab, analytics]);
 
+  // Analytics Trends Charts Mount
+  useEffect(() => {
+    if (activeTab === "analytics" && analytics.dailySalesTrend && analytics.monthlySalesTrend) {
+      // 1. Daily Sales Trend
+      if (dailyTrendChartInstance.current) dailyTrendChartInstance.current.destroy();
+      if (dailyTrendChartRef.current) {
+        const ctx = dailyTrendChartRef.current.getContext("2d");
+        if (ctx) {
+          dailyTrendChartInstance.current = new Chart(ctx, {
+            type: "line",
+            data: {
+              labels: analytics.dailySalesTrend.map((d: any) => d.label),
+              datasets: [{
+                label: "Daily Revenue (INR)",
+                data: analytics.dailySalesTrend.map((d: any) => d.revenue),
+                borderColor: "#3b82f6",
+                backgroundColor: "rgba(59, 130, 246, 0.04)",
+                borderWidth: 2,
+                pointBackgroundColor: "#3b82f6",
+                tension: 0.3,
+                fill: true
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                y: { grid: { color: "rgba(255, 255, 255, 0.05)" }, ticks: { color: "#9ca3af", font: { size: 9, family: "JetBrains Mono" } } },
+                x: { grid: { display: false }, ticks: { color: "#9ca3af", font: { size: 9, family: "JetBrains Mono" } } }
+              }
+            }
+          });
+        }
+      }
+
+      // 2. Monthly Sales Trend
+      if (monthlyTrendChartInstance.current) monthlyTrendChartInstance.current.destroy();
+      if (monthlyTrendChartRef.current) {
+        const ctx = monthlyTrendChartRef.current.getContext("2d");
+        if (ctx) {
+          monthlyTrendChartInstance.current = new Chart(ctx, {
+            type: "bar",
+            data: {
+              labels: analytics.monthlySalesTrend.map((d: any) => d.label),
+              datasets: [{
+                label: "Monthly Revenue (INR)",
+                data: analytics.monthlySalesTrend.map((d: any) => d.revenue),
+                backgroundColor: "rgba(99, 102, 241, 0.8)",
+                borderColor: "#6366f1",
+                borderWidth: 1
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                y: { grid: { color: "rgba(255, 255, 255, 0.05)" }, ticks: { color: "#9ca3af", font: { size: 9, family: "JetBrains Mono" } } },
+                x: { grid: { display: false }, ticks: { color: "#9ca3af", font: { size: 9, family: "JetBrains Mono" } } }
+              }
+            }
+          });
+        }
+      }
+
+      // 3. Cumulative Revenue Growth
+      if (revenueGrowthChartInstance.current) revenueGrowthChartInstance.current.destroy();
+      if (revenueGrowthChartRef.current) {
+        const ctx = revenueGrowthChartRef.current.getContext("2d");
+        if (ctx) {
+          let cumSum = 0;
+          const cumData = analytics.monthlySalesTrend.map((d: any) => {
+            cumSum += d.revenue;
+            return cumSum;
+          });
+          revenueGrowthChartInstance.current = new Chart(ctx, {
+            type: "line",
+            data: {
+              labels: analytics.monthlySalesTrend.map((d: any) => d.label),
+              datasets: [{
+                label: "Cumulative Revenue (INR)",
+                data: cumData,
+                borderColor: "#10b981",
+                backgroundColor: "rgba(16, 185, 129, 0.04)",
+                borderWidth: 2.5,
+                pointBackgroundColor: "#10b981",
+                tension: 0.2,
+                fill: true
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                y: { grid: { color: "rgba(255, 255, 255, 0.05)" }, ticks: { color: "#9ca3af", font: { size: 9, family: "JetBrains Mono" } } },
+                x: { grid: { display: false }, ticks: { color: "#9ca3af", font: { size: 9, family: "JetBrains Mono" } } }
+              }
+            }
+          });
+        }
+      }
+
+      // 4. Order Volume Trend
+      if (orderVolumeChartInstance.current) orderVolumeChartInstance.current.destroy();
+      if (orderVolumeChartRef.current) {
+        const ctx = orderVolumeChartRef.current.getContext("2d");
+        if (ctx) {
+          orderVolumeChartInstance.current = new Chart(ctx, {
+            type: "line",
+            data: {
+              labels: analytics.dailySalesTrend.map((d: any) => d.label),
+              datasets: [{
+                label: "Daily Orders",
+                data: analytics.dailySalesTrend.map((d: any) => d.orders),
+                borderColor: "#f59e0b",
+                backgroundColor: "rgba(245, 158, 11, 0.04)",
+                borderWidth: 2,
+                pointBackgroundColor: "#f59e0b",
+                tension: 0.35,
+                fill: true
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                y: { grid: { color: "rgba(255, 255, 255, 0.05)" }, ticks: { color: "#9ca3af", font: { size: 9, family: "JetBrains Mono" } } },
+                x: { grid: { display: false }, ticks: { color: "#9ca3af", font: { size: 9, family: "JetBrains Mono" } } }
+              }
+            }
+          });
+        }
+      }
+    }
+
+    return () => {
+      if (dailyTrendChartInstance.current) { dailyTrendChartInstance.current.destroy(); dailyTrendChartInstance.current = null; }
+      if (monthlyTrendChartInstance.current) { monthlyTrendChartInstance.current.destroy(); monthlyTrendChartInstance.current = null; }
+      if (revenueGrowthChartInstance.current) { revenueGrowthChartInstance.current.destroy(); revenueGrowthChartInstance.current = null; }
+      if (orderVolumeChartInstance.current) { orderVolumeChartInstance.current.destroy(); orderVolumeChartInstance.current = null; }
+    };
+  }, [activeTab, analytics]);
+
+
   // Session Termination handler
   const handleSignOut = async () => {
     if (typeof window !== "undefined") {
@@ -714,10 +883,14 @@ export default function AdminDashboard() {
   const triggerUploadInvoice = (orderId: string) => {
     const input = document.createElement("input");
     input.type = "file";
-    input.accept = ".pdf,.html";
+    input.accept = ".pdf";
     input.onchange = (e) => {
       const file = (e.target as HTMLInputElement).files?.[0];
       if (file) {
+        if (!file.name.toLowerCase().endsWith(".pdf") && file.type !== "application/pdf") {
+          toast.error("Only PDF invoices are allowed.");
+          return;
+        }
         handleUploadInvoice(orderId, file);
       }
     };
@@ -1255,13 +1428,14 @@ export default function AdminDashboard() {
           <nav className="flex-1 px-3 space-y-1 overflow-y-auto custom-scrollbar">
             {[
               { id: "overview", label: "Overview Console", icon: Activity, badge: 0 },
-              { id: "orders", label: "Orders Ledger", icon: ShoppingBag, badge: orders.length },
-              { id: "designs", label: "Design Approvals", icon: Clock, badge: designs.length, highlight: true },
+              { id: "invoices", label: "Invoicing Queue", icon: FileText, badge: orders.filter((o) => o.status === "order_received").length, highlight: true },
+              { id: "designs", label: "Design Review", icon: Clock, badge: designs.length, highlight: true },
+              { id: "printing", label: "Printing Queue", icon: Sliders, badge: orders.filter((o) => ["approved_for_printing", "printing_in_progress"].includes(o.status)).length, highlight: true },
+              { id: "orders", label: "Orders Ledger", icon: ShoppingBag, badge: orders.filter((o) => ["ready_to_ship", "dispatched", "delivered"].includes(o.status)).length },
               { id: "leads", label: "Leads Desk", icon: MessageSquare, badge: leads.filter((l) => l.status === "New Lead").length, highlight: true },
               { id: "whatsapp_logs", label: "WhatsApp Logs", icon: MessageCircle, badge: 0 },
               { id: "payments", label: "Payments Hub", icon: CreditCard, badge: 0 },
-              { id: "invoices", label: "Invoice Desk", icon: FileText, badge: 0 },
-              { id: "analytics", label: "Insights & Charts", icon: TrendingUp, badge: 0 },
+              { id: "analytics", label: "Sales Analytics", icon: TrendingUp, badge: 0 },
               { id: "customers", label: "Customer CRM", icon: Users, badge: 0 },
               { id: "returns", label: "Returns Board", icon: RefreshCw, badge: returns.filter((r) => r.status === "pending").length, highlight: true },
               { id: "products", label: "Products Registry", icon: Package, badge: 0 },
@@ -1386,7 +1560,7 @@ export default function AdminDashboard() {
               {activeTab === "overview" && (
                 <div className="space-y-6">
                   {/* Summary Metric Counters */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-6">
                     {[
                       {
                         title: "Revenue Ledger",
@@ -1395,34 +1569,38 @@ export default function AdminDashboard() {
                         subdesc: `Month: ${formatINR(analytics.summary?.revenueThisMonth || 0)}`,
                         icon: CreditCard,
                         color: "text-indigo-400",
-                        badge: "glow-badge-indigo"
+                        badge: "glow-badge-indigo",
+                        onClick: () => setActiveTab("analytics")
                       },
                       {
                         title: "Orders Logged",
                         value: analytics.summary?.totalOrders || 0,
                         desc: `AOV: ${formatINR(analytics.summary?.averageOrderValue || 0)}`,
-                        subdesc: `Today: ${analytics.summary?.ordersToday || 0} orders`,
+                        subdesc: "Total orders received since launch",
                         icon: ShoppingBag,
                         color: "text-blue-400",
-                        badge: "glow-badge-blue"
+                        badge: "glow-badge-blue",
+                        onClick: () => setActiveTab("orders")
                       },
                       {
-                        title: "Pending Customizers",
-                        value: analytics.summary?.pendingDesignApprovals || 0,
-                        desc: "Custom designs in queue",
-                        subdesc: `${designs.length} awaiting review`,
+                        title: "Orders Today",
+                        value: analytics.summary?.ordersToday || 0,
+                        desc: "Received on current day",
+                        subdesc: `Month: ${analytics.summary?.ordersThisMonth || 0} orders`,
                         icon: Clock,
                         color: "text-amber-400",
-                        badge: "glow-badge-amber"
+                        badge: "glow-badge-amber",
+                        onClick: () => setActiveTab("orders")
                       },
                       {
                         title: "Fulfillment Load",
-                        value: analytics.summary?.ordersAwaitingDispatch || 0,
+                        value: analytics.summary?.fulfillmentLoad || 0,
                         desc: "Active processing queue",
-                        subdesc: `${analytics.summary?.partialPaymentOrders || 0} partial payments`,
+                        subdesc: `${analytics.summary?.operations?.inProduction || 0} in production`,
                         icon: Sliders,
                         color: "text-emerald-400",
-                        badge: "glow-badge-emerald"
+                        badge: "glow-badge-emerald",
+                        onClick: () => setActiveTab("printing")
                       },
                       {
                         title: "Customer Cohort",
@@ -1431,24 +1609,16 @@ export default function AdminDashboard() {
                         subdesc: `${analytics.summary?.returningCustomers || 0} loyal returning`,
                         icon: Users,
                         color: "text-cyan-400",
-                        badge: "glow-badge-cyan"
+                        badge: "glow-badge-cyan",
+                        onClick: () => setActiveTab("customers")
                       },
-                      {
-                        title: "Returns Board",
-                        value: analytics.summary?.returnRequests || 0,
-                        desc: "Customer claims in queue",
-                        subdesc: (analytics.summary?.returnRequests || 0) > 0 ? "Needs Review" : "Queue clear",
-                        icon: RefreshCw,
-                        color: (analytics.summary?.returnRequests || 0) > 0 ? "text-rose-400" : "text-gray-500",
-                        alert: (analytics.summary?.returnRequests || 0) > 0,
-                        badge: (analytics.summary?.returnRequests || 0) > 0 ? "glow-badge-rose" : "glow-badge-zinc"
-                      },
-                    ].map((metric, i) => {
+                    ].map((metric: any, i) => {
                       const Icon = metric.icon;
                       return (
                         <div
                           key={i}
-                          className="glass-card glass-card-hover rounded-2xl p-5 relative overflow-hidden flex flex-col justify-between"
+                          onClick={metric.onClick}
+                          className={`glass-card glass-card-hover rounded-2xl p-5 relative overflow-hidden flex flex-col justify-between ${metric.onClick ? "cursor-pointer select-none" : ""}`}
                         >
                           <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-indigo-500/20 to-transparent"></div>
                           <div className="flex items-start justify-between mb-2">
@@ -1490,11 +1660,19 @@ export default function AdminDashboard() {
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 relative">
+                    <div className="grid grid-cols-1 md:grid-cols-5 gap-4 relative">
                       {[
                         {
+                          step: "Invoicing",
+                          count: analytics.summary?.operations?.invoicing || 0,
+                          desc: "Awaiting invoice upload",
+                          color: "from-purple-500/20 to-purple-500/5",
+                          textColor: "text-purple-400",
+                          borderColor: "border-purple-500/20"
+                        },
+                        {
                           step: "Design Review",
-                          count: analytics.summary?.operations?.pendingReview || 0,
+                          count: analytics.summary?.operations?.designReview || 0,
                           desc: "Awaiting client design audit",
                           color: "from-amber-500/20 to-amber-500/5",
                           textColor: "text-amber-400",
@@ -1502,7 +1680,7 @@ export default function AdminDashboard() {
                         },
                         {
                           step: "Awaiting Print",
-                          count: analytics.summary?.operations?.waitingForPrint || 0,
+                          count: analytics.summary?.operations?.awaitingPrint || 0,
                           desc: "Approved & prepared layouts",
                           color: "from-blue-500/20 to-blue-500/5",
                           textColor: "text-blue-400",
@@ -1519,7 +1697,7 @@ export default function AdminDashboard() {
                         {
                           step: "Dispatched",
                           count: analytics.summary?.operations?.dispatched || 0,
-                          desc: "Delivered or in transit",
+                          desc: "Shipped & fulfilled orders",
                           color: "from-emerald-500/20 to-emerald-500/5",
                           textColor: "text-emerald-400",
                           borderColor: "border-emerald-500/20"
@@ -1673,13 +1851,10 @@ export default function AdminDashboard() {
                         onChange={(e) => setStatusFilter(e.target.value)}
                         className="glass-input rounded-xl px-3 py-2 text-[10px] font-bold uppercase text-gray-300 font-mono cursor-pointer"
                       >
-                        <option value="all">ALL STATUSES</option>
-                        <option value="designing">DESIGNING</option>
-                        <option value="processing">PROCESSING</option>
+                        <option value="all">ALL LEDGER STATUSES</option>
                         <option value="ready_to_ship">READY TO SHIP</option>
                         <option value="dispatched">DISPATCHED</option>
                         <option value="delivered">DELIVERED</option>
-                        <option value="returned">RETURNED</option>
                       </select>
 
                       <select
@@ -1711,34 +1886,35 @@ export default function AdminDashboard() {
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-white/5 text-xs font-semibold">
-                          {filteredOrders.length === 0 ? (
-                            <tr>
-                              <td colSpan={7} className="py-12 text-center text-gray-500 italic">
-                                No registered orders match query coordinates.
-                              </td>
-                            </tr>
-                          ) : (
-                            filteredOrders.map((o) => {
+                          {(() => {
+                            const ledgerOrders = filteredOrders.filter((o) =>
+                              ["ready_to_ship", "dispatched", "delivered"].includes(o.status)
+                            );
+
+                            if (ledgerOrders.length === 0) {
+                              return (
+                                <tr>
+                                  <td colSpan={7} className="py-12 text-center text-gray-500 italic">
+                                    No completed production jobs match query coordinates.
+                                  </td>
+                                </tr>
+                              );
+                            }
+
+                            return ledgerOrders.map((o) => {
                               // Status color badges
                               let statusClass = "glow-badge-zinc";
-                              if (o.status === "order_received")
-                                statusClass = "glow-badge-zinc";
-                              else if (o.status === "processing")
-                                statusClass = "glow-badge-blue";
-                              else if (o.status === "artwork_review")
+                              let statusLabel: string = o.status;
+                              if (o.status === "ready_to_ship") {
                                 statusClass = "glow-badge-amber";
-                              else if (o.status === "approved_for_printing")
-                                statusClass = "glow-badge-purple";
-                              else if (o.status === "printing_in_progress")
-                                statusClass = "glow-badge-purple animate-pulse";
-                              else if (o.status === "packed")
+                                statusLabel = "Printed / Ready to Ship";
+                              } else if (o.status === "dispatched") {
                                 statusClass = "glow-badge-indigo";
-                              else if (o.status === "dispatched")
-                                statusClass = "glow-badge-indigo";
-                              else if (o.status === "delivered")
+                                statusLabel = "Dispatched (Shipped)";
+                              } else if (o.status === "delivered") {
                                 statusClass = "glow-badge-emerald";
-                              else if (o.status === "cancelled")
-                                statusClass = "glow-badge-rose";
+                                statusLabel = "Delivered";
+                              }
 
                               // Payment billing state badges
                               let payClass = "glow-badge-zinc";
@@ -1784,10 +1960,19 @@ export default function AdminDashboard() {
                                   </td>
                                   <td className="py-4 px-6">
                                     <span className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded-full tracking-wider font-mono ${statusClass}`}>
-                                      {o.status.replace(/_/g, " ")}
+                                      {statusLabel}
                                     </span>
                                   </td>
                                   <td className="py-4 px-6 text-right">
+                                    {o.status === "ready_to_ship" && (
+                                      <button
+                                        onClick={() => handleAdvanceStatus(o.id, "dispatched")}
+                                        className="glow-button text-[10px] font-bold uppercase tracking-wider py-1.5 px-3 rounded-lg inline-flex items-center gap-1.5 cursor-pointer font-mono mr-2"
+                                      >
+                                        <Truck className="w-3.5 h-3.5" />
+                                        <span>Dispatch</span>
+                                      </button>
+                                    )}
                                     <button
                                       onClick={() => setInspectedOrderId(o.id)}
                                       className="glow-button-secondary text-[10px] font-bold uppercase tracking-wider py-1.5 px-3 rounded-lg inline-flex items-center gap-1.5 cursor-pointer font-mono"
@@ -1798,8 +1983,8 @@ export default function AdminDashboard() {
                                   </td>
                                 </tr>
                               );
-                            })
-                          )}
+                            });
+                          })()}
                         </tbody>
                       </table>
                     </div>
@@ -1810,241 +1995,383 @@ export default function AdminDashboard() {
               {/* Tab: Design Approvals */}
               {activeTab === "designs" && (
                 <div className="space-y-6">
-                  {designs.length === 0 ? (
-                    <div className="glass-panel rounded-2xl p-12 text-center flex flex-col items-center justify-center gap-3">
-                      <Check className="w-10 h-10 text-emerald-400 bg-emerald-500/10 p-2.5 rounded-full border border-emerald-500/20" />
-                      <h4 className="text-sm font-bold text-white">All Clear!</h4>
-                      <p className="text-xs text-gray-400">
-                        No customized layout alignments are currently awaiting design approvals audit.
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6" id="designApprovalsGrid">
-                      {designs.map((d, index) => {
-                        const parsed = parseCustomOptions(d);
-                        const firstUrl = parsed.designFileUrl ? parsed.designFileUrl.split(",")[0].trim() : "";
-                        const mockImage = resolveImageUrl(firstUrl) || "/uploads/designs/design-tee-front.jpg";
-                        return (
-                          <div
-                            key={index}
-                            className="glass-card rounded-2xl p-6 relative overflow-hidden flex flex-col justify-between hover:border-indigo-500/20 transition-all duration-300"
-                          >
-                            <div className="absolute top-0 left-0 w-full h-[3px] bg-amber-500/50"></div>
+                  {(() => {
+                    const activeDesigns = designs.filter((d) => {
+                      const o = orders.find((ord) => ord.id === d.orderId);
+                      return o && ["designing", "artwork_review"].includes(o.status);
+                    });
 
-                            <div className="flex flex-col md:flex-row gap-6 mb-6">
-                              {/* Layout Canvas preview */}
-                              <div className="w-full md:w-36 h-36 bg-[#030712] border border-white/5 rounded-xl overflow-hidden shrink-0 flex items-center justify-center relative group shadow-inner">
-                                <img
-                                  src={mockImage}
-                                  alt="Custom design preview"
-                                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                                  onError={(e) => {
-                                    (e.target as HTMLImageElement).src =
-                                      "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&q=80&w=300";
-                                  }}
-                                />
-                                {firstUrl && (
-                                  <a
-                                    href={resolveImageUrl(firstUrl)}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                                  >
-                                    <span className="text-[9px] font-bold uppercase text-white bg-black/60 px-2 py-1 rounded font-mono">
-                                      View File
-                                    </span>
-                                  </a>
-                                )}
+                    if (activeDesigns.length === 0) {
+                      return (
+                        <div className="glass-panel rounded-2xl p-12 text-center flex flex-col items-center justify-center gap-3">
+                          <Check className="w-10 h-10 text-emerald-400 bg-emerald-500/10 p-2.5 rounded-full border border-emerald-500/20" />
+                          <h4 className="text-sm font-bold text-white">All Clear!</h4>
+                          <p className="text-xs text-gray-400">
+                            No customized layout alignments are currently awaiting design approvals audit.
+                          </p>
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6" id="designApprovalsGrid">
+                        {activeDesigns.map((d, index) => {
+                          const parsed = parseCustomOptions(d);
+                          const firstUrl = parsed.designFileUrl ? parsed.designFileUrl.split(",")[0].trim() : "";
+                          const mockImage = resolveImageUrl(firstUrl) || "/uploads/designs/design-tee-front.jpg";
+                          const hasRevisedDesign = d.designStatus === "change_requested";
+                          
+                          // Look for revised design URL
+                          const revisionEntry = d.artworkReview?.find((r: any) => r.itemId === d.itemId && r.type === "designer_revised");
+                          const revisedUrl = revisionEntry?.revisedArtworkUrl || "";
+
+                          return (
+                            <div
+                              key={index}
+                              className="glass-card rounded-2xl p-6 relative overflow-hidden flex flex-col justify-between hover:border-indigo-500/20 transition-all duration-300"
+                            >
+                              <div className="absolute top-0 left-0 w-full h-[3px] bg-amber-500/50"></div>
+
+                              <div className="flex flex-col md:flex-row gap-6 mb-6">
+                                {/* Layout Canvas preview */}
+                                <div className="w-full md:w-36 h-36 bg-[#030712] border border-white/5 rounded-xl overflow-hidden shrink-0 flex items-center justify-center relative group shadow-inner">
+                                  <img
+                                    src={mockImage}
+                                    alt="Custom design preview"
+                                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                                    onError={(e) => {
+                                      (e.target as HTMLImageElement).src =
+                                        "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&q=80&w=300";
+                                    }}
+                                  />
+                                  {firstUrl && (
+                                    <a
+                                      href={resolveImageUrl(firstUrl)}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                                    >
+                                      <span className="text-[9px] font-bold uppercase text-white bg-black/60 px-2 py-1 rounded font-mono">
+                                        View File
+                                      </span>
+                                    </a>
+                                  )}
+                                </div>
+
+                                {/* Product Specifications */}
+                                <div className="flex-1 space-y-3">
+                                  <div>
+                                    <div className="flex items-center gap-2 mb-1">
+                                      <span className="text-[10px] font-mono font-bold text-indigo-400 uppercase">
+                                        {d.orderId}
+                                      </span>
+                                      <div className={`h-1.5 w-1.5 rounded-full animate-pulse ${hasRevisedDesign ? 'bg-indigo-500' : 'bg-amber-500'}`}></div>
+                                      <span className={`text-[9px] font-bold uppercase tracking-wider font-mono ${hasRevisedDesign ? 'text-indigo-400' : 'text-amber-400'}`}>
+                                        {hasRevisedDesign ? 'Revision Prepared' : 'Awaiting Review'}
+                                      </span>
+                                    </div>
+                                    <h4 className="text-sm font-bold text-white">{d.productName}</h4>
+                                    <p className="text-[10px] text-gray-400 font-semibold mt-0.5">
+                                      Client: {d.customerName}
+                                    </p>
+                                  </div>
+
+                                  <div className="grid grid-cols-1 gap-2 text-[10px] bg-black/40 p-2.5 rounded-xl border border-white/5 font-mono">
+                                    <div className="flex justify-between items-center border-b border-white/5 pb-1">
+                                      <span className="text-gray-500">QUANTITY:</span>
+                                      <span className="text-gray-200 font-bold">{parsed.quantity} pcs</span>
+                                    </div>
+                                    <div className="flex justify-between items-start border-b border-white/5 pb-1">
+                                      <span className="text-gray-500 shrink-0">TYPE:</span>
+                                      <span className="text-gray-200 font-semibold text-right max-w-[70%] break-words">{parsed.type}</span>
+                                    </div>
+                                    <div className="flex flex-col items-start gap-2">
+                                      <span className="text-gray-500 shrink-0">ORIGINAL FILES:</span>
+                                      {parsed.designFileUrl ? (
+                                        <div className="flex flex-col gap-1.5 w-full">
+                                          {(() => {
+                                            const urls = parsed.designFileUrl.split(",").map(u => u.trim());
+                                            const filenames = parsed.designFileUploaded.split(",").map(f => f.trim());
+                                            return urls.map((url, idx) => {
+                                              const filename = filenames[idx] || url.split("/").pop() || "Design File";
+                                              return (
+                                                <button
+                                                  key={idx}
+                                                  type="button"
+                                                  onClick={() => downloadFile(url, filename)}
+                                                  className="flex items-center gap-2 text-indigo-400 font-bold hover:text-indigo-300 hover:bg-indigo-500/10 px-2 py-1.5 rounded-lg transition-colors break-all text-left w-full"
+                                                >
+                                                  <FileDown size={12} className="shrink-0" />
+                                                  <span className="break-all">{filename}</span>
+                                                </button>
+                                              );
+                                            });
+                                          })()}
+                                        </div>
+                                      ) : (
+                                        <span className="text-gray-400 font-semibold break-all">{parsed.designFileUploaded}</span>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
                               </div>
 
-                              {/* Product Specifications */}
-                              <div className="flex-1 space-y-3">
+                              {/* Revision Decision triggers */}
+                              <div className="space-y-4 pt-4 border-t border-white/5">
                                 <div>
-                                  <div className="flex items-center gap-2 mb-1">
-                                    <span className="text-[10px] font-mono font-bold text-indigo-400 uppercase">
-                                      {d.orderId}
-                                    </span>
-                                    <div className={`h-1.5 w-1.5 rounded-full animate-pulse ${d.designStatus === 'change_requested' ? 'bg-indigo-500' : 'bg-amber-500'}`}></div>
-                                    <span className={`text-[9px] font-bold uppercase tracking-wider font-mono ${d.designStatus === 'change_requested' ? 'text-indigo-400' : 'text-amber-400'}`}>
-                                      {d.designStatus === 'change_requested' ? 'Revision Sent' : 'Awaiting Review'}
-                                    </span>
-                                  </div>
-                                  <h4 className="text-sm font-bold text-white">{d.productName}</h4>
-                                  <p className="text-[10px] text-gray-400 font-semibold mt-0.5">
-                                    Client: {d.customerName}
+                                  <span className="text-[9px] font-bold uppercase text-gray-500 block mb-1 font-mono">
+                                    Design Description:
+                                  </span>
+                                  <p className="text-xs text-gray-400 bg-black/20 p-3 rounded-xl border border-white/5 italic">
+                                    "{parsed.designDescription}"
                                   </p>
                                 </div>
 
-                                <div className="grid grid-cols-1 gap-2 text-[10px] bg-black/40 p-2.5 rounded-xl border border-white/5 font-mono">
-                                  <div className="flex justify-between items-center border-b border-white/5 pb-1">
-                                    <span className="text-gray-500">QUANTITY:</span>
-                                    <span className="text-gray-200 font-bold">{parsed.quantity} pcs</span>
-                                  </div>
-                                  <div className="flex justify-between items-start border-b border-white/5 pb-1">
-                                    <span className="text-gray-500 shrink-0">TYPE:</span>
-                                    <span className="text-gray-200 font-semibold text-right max-w-[70%] break-words">{parsed.type}</span>
-                                  </div>
-                                  <div className="flex flex-col items-start gap-2">
-                                    <span className="text-gray-500 shrink-0">DESIGN FILES:</span>
-                                    {parsed.designFileUrl ? (
-                                      <div className="flex flex-col gap-1.5 w-full">
-                                        {(() => {
-                                          const urls = parsed.designFileUrl.split(",").map(u => u.trim());
-                                          const filenames = parsed.designFileUploaded.split(",").map(f => f.trim());
-                                          return urls.map((url, idx) => {
-                                            const filename = filenames[idx] || url.split("/").pop() || "Design File";
-                                            return (
-                                              <button
-                                                key={idx}
-                                                type="button"
-                                                onClick={() => downloadFile(url, filename)}
-                                                className="flex items-center gap-2 text-indigo-400 font-bold hover:text-indigo-300 hover:bg-indigo-500/10 px-2 py-1.5 rounded-lg transition-colors break-all text-left"
-                                              >
-                                                <FileDown size={12} className="shrink-0" />
-                                                <span className="break-all">{filename}</span>
-                                              </button>
-                                            );
-                                          });
-                                        })()}
-                                        {/* Download All button */}
-                                        {parsed.designFileUrl.includes(",") && (
-                                          <button
-                                            type="button"
-                                            onClick={async () => {
-                                              const urls = parsed.designFileUrl.split(",").map(u => u.trim());
-                                              const filenames = parsed.designFileUploaded.split(",").map(f => f.trim());
-                                              for (let idx = 0; idx < urls.length; idx++) {
-                                                const filename = filenames[idx] || urls[idx].split("/").pop() || "design-file";
-                                                await downloadFile(urls[idx], filename);
-                                                if (idx < urls.length - 1) await new Promise(r => setTimeout(r, 500));
-                                              }
-                                            }}
-                                            className="flex items-center gap-1.5 mt-1 text-[9px] font-bold uppercase tracking-wider text-emerald-400 hover:text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 px-2.5 py-1.5 rounded-lg transition-colors border border-emerald-500/20 w-fit"
-                                          >
-                                            <FileDown size={10} />
-                                            Download All ({parsed.designFileUrl.split(",").length} files)
-                                          </button>
-                                        )}
-                                      </div>
-                                    ) : (
-                                      <span className="text-gray-400 font-semibold break-all">{parsed.designFileUploaded}</span>
+                                {revisedUrl && (
+                                  <div className="bg-[#111827]/40 border border-white/5 p-3 rounded-xl space-y-2">
+                                    <p className="text-[10px] text-indigo-400 font-bold uppercase tracking-wider font-mono">
+                                      Uploaded Approval/Final Design:
+                                    </p>
+                                    <div className="flex items-center justify-between">
+                                      <a
+                                        href={resolveImageUrl(revisedUrl)}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-xs text-indigo-300 font-bold hover:underline flex items-center gap-1.5 break-all"
+                                      >
+                                        <FileDown size={12} className="shrink-0 text-indigo-400" />
+                                        <span className="break-all">{revisedUrl.split('/').pop()}</span>
+                                      </a>
+                                    </div>
+                                    {revisionEntry?.notes && (
+                                      <p className="text-[10px] text-gray-400 italic font-medium">
+                                        Notes: "{revisionEntry.notes}"
+                                      </p>
                                     )}
                                   </div>
-                                </div>
-                              </div>
-                            </div>
+                                )}
 
-                            {/* Revision Decision triggers */}
-                            <div className="space-y-4 pt-4 border-t border-white/5">
-                              <div>
-                                <span className="text-[9px] font-bold uppercase text-gray-500 block mb-1 font-mono">
-                                  Design Description:
-                                </span>
-                                <p className="text-xs text-gray-400 bg-black/20 p-3 rounded-xl border border-white/5 italic">
-                                  "{parsed.designDescription}"
-                                </p>
-                              </div>
+                                {/* Designer Review Workflow Controls */}
+                                <div className="space-y-3 pt-2">
+                                  {/* Option A: Direct mark ready */}
+                                  <button
+                                    type="button"
+                                    onClick={() => handleMarkPrintReady(d.orderId, d.itemId)}
+                                    className="w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-xs font-bold transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer text-white"
+                                  >
+                                    <Check className="w-3.5 h-3.5" />
+                                    <span>Option A: Print Ready</span>
+                                  </button>
 
-                              {/* Designer Review Workflow Controls */}
-                              <div className="space-y-3 pt-2">
-                                {d.designStatus === "change_requested" ? (
-                                  <div className="bg-amber-950/20 border border-amber-900/30 rounded-xl p-3 space-y-2">
-                                    <p className="text-[10px] text-amber-400 font-bold uppercase tracking-wider font-mono">
-                                      Option B: WhatsApp Approval Required
+                                  {/* Option B: Requires Changes Workflow */}
+                                  <div className="border border-white/5 bg-white/[0.01] rounded-xl p-4 space-y-3">
+                                    <p className="text-[10px] text-indigo-400 font-bold uppercase tracking-wider font-mono">
+                                      Option B: Requires Changes
                                     </p>
-                                    <p className="text-[10px] text-gray-400">
-                                      A revised artwork file has been submitted. Confirm with customer via WhatsApp, then upload screenshot.
-                                    </p>
-                                    <div className="space-y-1.5">
+                                    
+                                    {/* WhatsApp Link */}
+                                    {d.customerPhone && (
+                                      <a
+                                        href={`https://wa.me/${d.customerPhone.replace(/[^0-9]/g, "")}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="w-full py-2 rounded-xl bg-emerald-600/10 hover:bg-emerald-600/20 text-xs font-bold text-emerald-400 hover:text-emerald-300 border border-emerald-500/20 transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer"
+                                      >
+                                        <MessageCircle className="w-3.5 h-3.5" />
+                                        <span>Contact Customer (WhatsApp)</span>
+                                      </a>
+                                    )}
+
+                                    <div className="space-y-1.5 pt-1">
                                       <label className="text-[9px] font-mono font-bold text-gray-500 block">
-                                        UPLOAD WHATSAPP SCREENSHOT
+                                        UPLOAD APPROVAL/FINAL DESIGN
                                       </label>
                                       <input
                                         type="file"
-                                        accept="image/*"
+                                        accept=".jpg,.jpeg,.png,.pdf,.ai,.cdr,.psd"
                                         onChange={(e) => {
                                           const file = e.target.files?.[0];
                                           if (file) {
-                                            setWaScreenshotFiles(prev => ({ ...prev, [d.itemId]: file }));
+                                            setRevisedFiles(prev => ({ ...prev, [d.itemId]: file }));
                                           }
                                         }}
                                         className="w-full text-xs text-gray-400 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-indigo-500/10 file:text-indigo-400 hover:file:bg-indigo-500/20"
                                       />
                                     </div>
+                                    <div className="space-y-1.5">
+                                      <textarea
+                                        value={revisionNotes[d.itemId] || ""}
+                                        onChange={(e) => setRevisionNotes(prev => ({ ...prev, [d.itemId]: e.target.value }))}
+                                        rows={1}
+                                        placeholder="Approval details / revision notes..."
+                                        className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white placeholder:text-gray-600 focus:outline-none focus:border-indigo-500 font-medium"
+                                      />
+                                    </div>
                                     <button
                                       type="button"
-                                      onClick={() => handleUploadWhatsappScreenshot(d.orderId, d.itemId)}
-                                      disabled={!waScreenshotFiles[d.itemId]}
-                                      className="w-full py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 text-[10px] text-white font-bold transition-all cursor-pointer inline-flex items-center justify-center gap-1"
+                                      onClick={() => handleUploadRevisedArtwork(d.orderId, d.itemId)}
+                                      disabled={!revisedFiles[d.itemId]}
+                                      className="w-full py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 text-[10px] text-white font-bold transition-all cursor-pointer inline-flex items-center justify-center gap-1"
                                     >
-                                      <Check className="w-3 h-3" /> Approve with WhatsApp Screenshot
+                                      <Upload className="w-3.5 h-3.5" /> Upload Approval/Final Design
                                     </button>
-                                  </div>
-                                ) : (
-                                  <div className="space-y-3">
-                                    <div className="flex gap-2">
+
+                                    {hasRevisedDesign && (
                                       <button
                                         type="button"
                                         onClick={() => handleMarkPrintReady(d.orderId, d.itemId)}
-                                        className="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-xs font-bold transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer"
+                                        className="w-full py-2.5 mt-2 rounded-xl bg-indigo-600 hover:bg-indigo-750 text-xs font-bold text-white transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer border border-indigo-500/30 shadow-lg shadow-indigo-500/10"
                                       >
-                                        <Check className="w-3.5 h-3.5" />
-                                        <span>Option A: Print Ready</span>
+                                        <ArrowRight className="w-3.5 h-3.5" />
+                                        <span>Continue to Printing Queue</span>
                                       </button>
-                                    </div>
-
-                                    <div className="border border-white/5 bg-white/[0.01] rounded-xl p-3 space-y-2">
-                                      <p className="text-[10px] text-indigo-400 font-bold uppercase tracking-wider font-mono">
-                                        Option B: Upload Revised Artwork
-                                      </p>
-                                      <div className="space-y-1.5">
-                                        <label className="text-[9px] font-mono font-bold text-gray-500 block">
-                                          REVISED DESIGN FILE
-                                        </label>
-                                        <input
-                                          type="file"
-                                          accept=".jpg,.jpeg,.png,.pdf,.ai,.cdr,.psd"
-                                          onChange={(e) => {
-                                            const file = e.target.files?.[0];
-                                            if (file) {
-                                              setRevisedFiles(prev => ({ ...prev, [d.itemId]: file }));
-                                            }
-                                          }}
-                                          className="w-full text-xs text-gray-400 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-indigo-500/10 file:text-indigo-400 hover:file:bg-indigo-500/20"
-                                        />
-                                      </div>
-                                      <div className="space-y-1.5">
-                                        <label className="text-[9px] font-mono font-bold text-gray-500 block">
-                                          REVISION NOTES / CHANGES
-                                        </label>
-                                        <textarea
-                                          value={revisionNotes[d.itemId] || ""}
-                                          onChange={(e) => setRevisionNotes(prev => ({ ...prev, [d.itemId]: e.target.value }))}
-                                          rows={2}
-                                          placeholder="Explain changes made to the design..."
-                                          className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white placeholder:text-gray-600 focus:outline-none focus:border-indigo-500"
-                                        />
-                                      </div>
-                                      <button
-                                        type="button"
-                                        onClick={() => handleUploadRevisedArtwork(d.orderId, d.itemId)}
-                                        disabled={!revisedFiles[d.itemId]}
-                                        className="w-full py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 text-[10px] text-white font-bold transition-all cursor-pointer inline-flex items-center justify-center gap-1"
-                                      >
-                                        <Upload className="w-3 h-3" /> Upload & Submit Revision
-                                      </button>
-                                    </div>
+                                    )}
                                   </div>
-                                )}
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
+                          );
+                        })}
+                      </div>
+                    );
+                  })()}
                 </div>
               )}
+              {/* Tab: Printing Queue */}
+              {activeTab === "printing" && (
+                <div className="space-y-6">
+                  {(() => {
+                    const printingOrders = orders.filter((o) =>
+                      ["approved_for_printing", "printing_in_progress"].includes(o.status)
+                    );
+
+                    if (printingOrders.length === 0) {
+                      return (
+                        <div className="glass-panel rounded-2xl p-12 text-center flex flex-col items-center justify-center gap-3">
+                          <Check className="w-10 h-10 text-emerald-400 bg-emerald-500/10 p-2.5 rounded-full border border-emerald-500/20" />
+                          <h4 className="text-sm font-bold text-white">Queue Clear!</h4>
+                          <p className="text-xs text-gray-400">
+                            No orders are currently waiting in the printing queue.
+                          </p>
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {printingOrders.map((o) => {
+                          const d = new Date(o.date);
+                          const dStr = `${d.getDate()} ${monthsShort[d.getMonth()]} ${d.getHours().toString().padStart(2, "0")}:${d.getMinutes().toString().padStart(2, "0")}`;
+
+                          return (
+                            <div
+                              key={o.id}
+                              className="glass-card rounded-2xl p-6 relative overflow-hidden flex flex-col justify-between hover:border-indigo-500/20 transition-all duration-300"
+                            >
+                              <div className="absolute top-0 left-0 w-full h-[3px] bg-purple-500/50"></div>
+
+                              <div className="space-y-4">
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-2">
+                                    <span className="text-[10px] font-mono font-bold text-indigo-400 uppercase">
+                                      {o.id}
+                                    </span>
+                                    <span className="text-[10px] text-gray-500 font-mono">{dStr}</span>
+                                  </div>
+                                  <span
+                                    className={`text-[9px] font-bold uppercase px-2.5 py-0.5 rounded-full tracking-wider font-mono ${
+                                      o.status === "printing_in_progress"
+                                        ? "bg-purple-500/10 text-purple-400 border border-purple-500/25 animate-pulse"
+                                        : "bg-indigo-500/10 text-indigo-400 border border-indigo-500/25"
+                                    }`}
+                                  >
+                                    {o.status === "printing_in_progress" ? "Printing" : "Awaiting Print"}
+                                  </span>
+                                </div>
+
+                                <div className="bg-[#111827]/25 border border-white/5 p-4 rounded-xl space-y-1">
+                                  <p className="text-xs font-bold text-white">Client: {o.customerSnapshot.name}</p>
+                                  <p className="text-[10px] text-gray-400 font-mono">{o.customerSnapshot.phone}</p>
+                                </div>
+
+                                <div className="space-y-3">
+                                  <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider font-mono">
+                                    Items to Print
+                                  </p>
+                                  {o.items.map((item: any, idx: number) => {
+                                    const parsed = parseCustomOptions({
+                                      customization: item.customization,
+                                      customSummary: item.customSummary || ""
+                                    });
+
+                                    // Look for revised design URL
+                                    const review = o.artworkReview?.find(
+                                      (r: any) => r.itemId === item.id || r.itemId === item.productId
+                                    );
+                                    const finalArtworkUrl = review?.revisedArtworkUrl || item.customization?.uploadedImageUrl || item.customization?.designPreviewUrl || null;
+                                    const designFilename = review?.revisedArtworkUrl
+                                      ? review.revisedArtworkUrl.split("/").pop()
+                                      : item.customization?.designFileUploaded || "artwork";
+
+                                    return (
+                                      <div
+                                        key={idx}
+                                        className="bg-black/25 border border-white/5 rounded-xl p-3.5 space-y-2.5"
+                                      >
+                                        <div className="flex justify-between items-start">
+                                          <div>
+                                            <h5 className="text-xs font-bold text-white">{item.productName}</h5>
+                                            <p className="text-[10px] text-gray-400 font-mono mt-0.5">
+                                              Qty: {item.quantity} | Type: {parsed.type}
+                                            </p>
+                                          </div>
+                                        </div>
+
+                                        {finalArtworkUrl ? (
+                                          <button
+                                            type="button"
+                                            onClick={() => downloadFile(finalArtworkUrl, designFilename)}
+                                            className="w-full py-2 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-xs font-bold text-indigo-400 hover:text-indigo-300 border border-indigo-500/25 transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer font-mono"
+                                          >
+                                            <FileDown size={14} />
+                                            <span>Download Final Approved Design</span>
+                                          </button>
+                                        ) : (
+                                          <p className="text-[10px] text-gray-500 italic">No artwork files attached.</p>
+                                        )}
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+
+                              <div className="pt-4 border-t border-white/5 mt-4 flex gap-2">
+                                {o.status === "approved_for_printing" && (
+                                  <button
+                                    onClick={() => handleAdvanceStatus(o.id, "printing_in_progress")}
+                                    className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-bold text-white transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer border border-indigo-500/20"
+                                  >
+                                    <Sliders className="w-3.5 h-3.5" />
+                                    <span>Start Printing</span>
+                                  </button>
+                                )}
+                                <button
+                                  onClick={() => handleAdvanceStatus(o.id, "ready_to_ship")}
+                                  className="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-xs font-bold text-white transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer border border-emerald-500/20"
+                                >
+                                  <Check className="w-3.5 h-3.5" />
+                                  <span>Printing Done</span>
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
+
 
               {/* Tab: Payments Hub */}
               {activeTab === "payments" && (
@@ -2140,140 +2467,341 @@ export default function AdminDashboard() {
                 </div>
               )}
 
-              {/* Tab: Invoice Desk */}
+              {/* Tab: Invoicing Queue */}
               {activeTab === "invoices" && (
-                <div className="glass-panel rounded-2xl overflow-hidden">
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
-                      <thead>
-                        <tr className="border-b border-white/5 text-[9px] text-gray-400 font-bold uppercase tracking-wider bg-white/[0.01] font-mono">
-                          <th className="py-4 px-6">ID</th>
-                          <th className="py-4 px-6">Recipient Name</th>
-                          <th className="py-4 px-6">Compiled date</th>
-                          <th className="py-4 px-6">Order Total</th>
-                          <th className="py-4 px-6">Status</th>
-                          <th className="py-4 px-6 text-right"></th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-white/5 text-xs font-semibold">
-                        {orders.map((o) => {
-                          const d = new Date(o.date);
-                          const dStr = `${d.getDate()} ${monthsShort[d.getMonth()]} ${d.getFullYear()}`;
-                          const hasInvoice = !!o.invoiceUrl;
-
-                          return (
-                            <tr
-                              key={o.id}
-                              className="hover:bg-white/[0.01] border-b border-white/5 transition-colors"
-                            >
-                              <td className="py-4 px-6 font-bold font-mono text-gray-200 text-xs">
-                                {o.id}
-                              </td>
-                              <td className="py-4 px-6 font-bold text-white">
-                                {o.customerSnapshot.name}
-                              </td>
-                              <td className="py-4 px-6 text-gray-500 font-semibold font-mono">{dStr}</td>
-                              <td className="py-4 px-6 font-bold text-gray-200 font-mono">
-                                {formatINR(o.pricing.totalAmount)}
-                              </td>
-                              <td className="py-4 px-6">
-                                {hasInvoice ? (
-                                  <span className="text-[9px] font-bold uppercase text-emerald-400 bg-emerald-500/5 border border-emerald-500/15 px-2.5 py-0.5 rounded-full tracking-wider font-mono">
-                                    Generated
-                                  </span>
-                                ) : (
-                                  <span className="text-[9px] font-bold uppercase text-amber-500 bg-amber-500/5 border border-amber-500/15 px-2.5 py-0.5 rounded-full tracking-wider font-mono animate-pulse">
-                                    Awaiting Generation
-                                  </span>
-                                )}
-                              </td>
-                              <td className="py-4 px-6 text-right">
-                                {hasInvoice && (
-                                  <a
-                                    href={`${API_URL}/invoices/${o.id}`}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="glow-button-secondary text-[10px] font-bold uppercase tracking-wider py-1.5 px-3 rounded-lg transition-all inline-flex items-center gap-1 text-gray-300 hover:text-white mr-2 font-mono"
-                                  >
-                                    <FileDown className="w-3 h-3 text-[#6366f1]" />
-                                    <span>Download Bill</span>
-                                  </a>
-                                )}
-                                <button
-                                  onClick={() => triggerUploadInvoice(o.id)}
-                                  className="glow-button-secondary text-[10px] font-bold uppercase tracking-wider py-1.5 px-3 rounded-lg inline-flex items-center gap-1.5 cursor-pointer font-mono mr-2"
-                                >
-                                  <Upload className="w-3 h-3 text-emerald-400" />
-                                  <span>Upload Invoice</span>
-                                </button>
-                                <button
-                                  onClick={() => handleCompileInvoice(o.id)}
-                                  className="glow-button text-[10px] font-bold uppercase tracking-wider py-1.5 px-3 rounded-lg inline-flex items-center gap-1.5 cursor-pointer font-mono"
-                                >
-                                  <RefreshCw className="w-3 h-3" />
-                                  <span>{hasInvoice ? "Re-generate" : "Generate Bill"}</span>
-                                </button>
-                              </td>
+                <div className="space-y-6">
+                  {orders.filter((o) => o.status === "order_received").length === 0 ? (
+                    <div className="glass-panel rounded-2xl p-12 text-center flex flex-col items-center justify-center gap-3">
+                      <Check className="w-10 h-10 text-emerald-400 bg-emerald-500/10 p-2.5 rounded-full border border-emerald-500/20" />
+                      <h4 className="text-sm font-bold text-white">Queue Clear!</h4>
+                      <p className="text-xs text-gray-400">
+                        No orders are currently waiting for invoice upload.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="glass-panel rounded-2xl overflow-hidden">
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse">
+                          <thead>
+                            <tr className="border-b border-white/5 text-[9px] text-gray-400 font-bold uppercase tracking-wider bg-white/[0.01] font-mono">
+                              <th className="py-4 px-6">ID</th>
+                              <th className="py-4 px-6">Recipient Name</th>
+                              <th className="py-4 px-6">Compiled date</th>
+                              <th className="py-4 px-6">Order Total</th>
+                              <th className="py-4 px-6">Status</th>
+                              <th className="py-4 px-6 text-right"></th>
                             </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
+                          </thead>
+                          <tbody className="divide-y divide-white/5 text-xs font-semibold">
+                            {orders
+                              .filter((o) => o.status === "order_received")
+                              .map((o) => {
+                                const d = new Date(o.date);
+                                const dStr = `${d.getDate()} ${monthsShort[d.getMonth()]} ${d.getFullYear()}`;
+                                const hasInvoice = !!o.invoiceUrl;
+
+                                return (
+                                  <tr
+                                    key={o.id}
+                                    className="hover:bg-white/[0.01] border-b border-white/5 transition-colors"
+                                  >
+                                    <td className="py-4 px-6 font-bold font-mono text-gray-200 text-xs">
+                                      {o.id}
+                                    </td>
+                                    <td className="py-4 px-6 font-bold text-white">
+                                      {o.customerSnapshot.name}
+                                    </td>
+                                    <td className="py-4 px-6 text-gray-500 font-semibold font-mono">{dStr}</td>
+                                    <td className="py-4 px-6 font-bold text-gray-200 font-mono">
+                                      {formatINR(o.pricing.totalAmount)}
+                                    </td>
+                                    <td className="py-4 px-6">
+                                      {hasInvoice ? (
+                                        <span className="text-[9px] font-bold uppercase text-emerald-400 bg-emerald-500/5 border border-emerald-500/15 px-2.5 py-0.5 rounded-full tracking-wider font-mono">
+                                          Generated
+                                        </span>
+                                      ) : (
+                                        <span className="text-[9px] font-bold uppercase text-amber-500 bg-amber-500/5 border border-amber-500/15 px-2.5 py-0.5 rounded-full tracking-wider font-mono animate-pulse">
+                                          Awaiting Generation
+                                        </span>
+                                      )}
+                                    </td>
+                                    <td className="py-4 px-6 text-right">
+                                      {hasInvoice && (
+                                        <a
+                                          href={`${API_URL}/invoices/${o.id}`}
+                                          target="_blank"
+                                          rel="noreferrer"
+                                          className="glow-button-secondary text-[10px] font-bold uppercase tracking-wider py-1.5 px-3 rounded-lg transition-all inline-flex items-center gap-1 text-gray-300 hover:text-white mr-2 font-mono"
+                                        >
+                                          <FileDown className="w-3 h-3 text-[#6366f1]" />
+                                          <span>Download Bill</span>
+                                        </a>
+                                      )}
+                                      <button
+                                        onClick={() => triggerUploadInvoice(o.id)}
+                                        className="glow-button-secondary text-[10px] font-bold uppercase tracking-wider py-1.5 px-3 rounded-lg inline-flex items-center gap-1.5 cursor-pointer font-mono mr-2"
+                                      >
+                                        <Upload className="w-3 h-3 text-emerald-400" />
+                                        <span>Upload Invoice</span>
+                                      </button>
+                                      <button
+                                        onClick={() => handleCompileInvoice(o.id)}
+                                        className="glow-button text-[10px] font-bold uppercase tracking-wider py-1.5 px-3 rounded-lg inline-flex items-center gap-1.5 cursor-pointer font-mono"
+                                      >
+                                        <RefreshCw className="w-3 h-3" />
+                                        <span>{hasInvoice ? "Re-generate" : "Generate Bill"}</span>
+                                      </button>
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
-              {/* Tab: Insights & Charts */}
+              {/* Tab: Detailed Sales Analytics */}
               {activeTab === "analytics" && (
                 <div className="space-y-6">
-                  {/* Summary progress metric columns */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    {/* Placements layout distribution doughnut */}
+                  {/* Top Analytics Metrics Grid */}
+                  <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+                    <div className="glass-panel rounded-2xl p-4 space-y-1">
+                      <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider font-mono">Today's Sales</p>
+                      <h4 className="text-lg font-black text-emerald-400 font-mono">
+                        {formatINR(analytics.summary?.revenueToday || 0)}
+                      </h4>
+                      <p className="text-[9px] text-gray-400 font-medium">
+                        {analytics.summary?.ordersToday || 0} orders today
+                      </p>
+                    </div>
+                    <div className="glass-panel rounded-2xl p-4 space-y-1">
+                      <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider font-mono">This Month</p>
+                      <h4 className="text-lg font-black text-indigo-400 font-mono">
+                        {formatINR(analytics.summary?.revenueThisMonth || 0)}
+                      </h4>
+                      <p className="text-[9px] text-gray-400 font-medium">
+                        {analytics.summary?.ordersThisMonth || 0} orders this month
+                      </p>
+                    </div>
+                    <div className="glass-panel rounded-2xl p-4 space-y-1">
+                      <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider font-mono">This Year</p>
+                      <h4 className="text-lg font-black text-white font-mono">
+                        {formatINR(analytics.summary?.revenueThisYear || 0)}
+                      </h4>
+                      <p className="text-[9px] text-gray-400 font-medium">Gross annual sales</p>
+                    </div>
+                    <div className="glass-panel rounded-2xl p-4 space-y-1">
+                      <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider font-mono">Total Revenue</p>
+                      <h4 className="text-lg font-black text-[#6366f1] font-mono">
+                        {formatINR(analytics.summary?.totalRevenue || 0)}
+                      </h4>
+                      <p className="text-[9px] text-gray-400 font-medium">Lifetime collections</p>
+                    </div>
+                    <div className="glass-panel rounded-2xl p-4 space-y-1 col-span-2 lg:col-span-1">
+                      <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider font-mono">Total Orders</p>
+                      <h4 className="text-lg font-black text-white font-mono">
+                        {analytics.summary?.totalOrders || 0}
+                      </h4>
+                      <p className="text-[9px] text-gray-400 font-medium">Orders logged since launch</p>
+                    </div>
+                  </div>
+
+                  {/* Sales Performance Comparison Toolbar & Widgets */}
+                  <div className="glass-panel rounded-2xl p-5 space-y-4">
+                    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-b border-white/5 pb-3">
+                      <div>
+                        <h4 className="text-xs font-bold uppercase tracking-wider text-white font-mono">Sales Performance Comparison</h4>
+                        <p className="text-[10px] text-gray-400 font-medium">Compare sales metrics across different time periods</p>
+                      </div>
+                      <select
+                        value={comparisonPeriod}
+                        onChange={(e) => setComparisonPeriod(e.target.value as any)}
+                        className="glass-input rounded-xl px-3 py-2 text-[10px] font-bold uppercase text-gray-300 font-mono cursor-pointer"
+                      >
+                        <option value="day">Today vs Yesterday</option>
+                        <option value="week">This Week vs Last Week</option>
+                        <option value="month">This Month vs Last Month</option>
+                        <option value="year">This Year vs Last Year</option>
+                      </select>
+                    </div>
+
+                    {(() => {
+                      const comparison = analytics.periodComparisons?.[comparisonPeriod];
+                      const revGrowth = comparison?.revenueGrowth || 0;
+                      const ordGrowth = comparison?.ordersGrowth || 0;
+
+                      return (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="bg-[#111827]/40 border border-white/5 p-4 rounded-xl flex items-center justify-between">
+                            <div>
+                              <p className="text-[9px] font-bold text-gray-500 uppercase tracking-wider font-mono">Revenue</p>
+                              <div className="flex items-baseline gap-2 mt-1">
+                                <span className="text-sm font-black text-white font-mono">
+                                  {formatINR(comparison?.currentRevenue || 0)}
+                                </span>
+                                <span className="text-[10px] text-gray-500 font-mono font-medium">
+                                  vs {formatINR(comparison?.previousRevenue || 0)}
+                                </span>
+                              </div>
+                            </div>
+                            <span
+                              className={`text-[10px] font-bold px-2.5 py-1 rounded-full font-mono flex items-center gap-1 ${
+                                revGrowth >= 0
+                                  ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                                  : "bg-rose-500/10 text-rose-400 border border-rose-500/20"
+                              }`}
+                            >
+                              {revGrowth >= 0 ? <ArrowUpRight size={10} /> : <ArrowDownRight size={10} />}
+                              {Math.abs(revGrowth)}%
+                            </span>
+                          </div>
+
+                          <div className="bg-[#111827]/40 border border-white/5 p-4 rounded-xl flex items-center justify-between">
+                            <div>
+                              <p className="text-[9px] font-bold text-gray-500 uppercase tracking-wider font-mono">Orders Volume</p>
+                              <div className="flex items-baseline gap-2 mt-1">
+                                <span className="text-sm font-black text-white font-mono">
+                                  {comparison?.currentOrders || 0}
+                                </span>
+                                <span className="text-[10px] text-gray-500 font-mono font-medium">
+                                  vs {comparison?.previousOrders || 0}
+                                </span>
+                              </div>
+                            </div>
+                            <span
+                              className={`text-[10px] font-bold px-2.5 py-1 rounded-full font-mono flex items-center gap-1 ${
+                                ordGrowth >= 0
+                                  ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                                  : "bg-rose-500/10 text-rose-400 border border-rose-500/20"
+                              }`}
+                            >
+                              {ordGrowth >= 0 ? <ArrowUpRight size={10} /> : <ArrowDownRight size={10} />}
+                              {Math.abs(ordGrowth)}%
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })()}
+                  </div>
+
+                  {/* Primary Trends Charts Grid */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* Daily Sales Trend Chart */}
                     <div className="glass-panel rounded-2xl p-6 h-[340px] flex flex-col justify-between">
                       <div>
-                        <h4 className="text-sm font-bold text-white">Visual Customization Distribution</h4>
-                        <p className="text-[10px] text-gray-400 font-medium mb-4">
-                          Popular design coordinates and canvas layouts
-                        </p>
+                        <h4 className="text-xs font-bold uppercase tracking-wider text-white font-mono">Daily Sales Trend</h4>
+                        <p className="text-[10px] text-gray-400 mb-4 font-medium">Daily revenue breakdown (last 30 days)</p>
+                      </div>
+                      <div className="flex-1 relative">
+                        <canvas ref={dailyTrendChartRef} id="dailyTrendChart"></canvas>
+                      </div>
+                    </div>
+
+                    {/* Order Volume Trend Chart */}
+                    <div className="glass-panel rounded-2xl p-6 h-[340px] flex flex-col justify-between">
+                      <div>
+                        <h4 className="text-xs font-bold uppercase tracking-wider text-white font-mono">Order Volume Trends</h4>
+                        <p className="text-[10px] text-gray-400 mb-4 font-medium">Daily order intake frequency (last 30 days)</p>
+                      </div>
+                      <div className="flex-1 relative">
+                        <canvas ref={orderVolumeChartRef} id="orderVolumeChart"></canvas>
+                      </div>
+                    </div>
+
+                    {/* Monthly Sales Trend Chart */}
+                    <div className="glass-panel rounded-2xl p-6 h-[340px] flex flex-col justify-between">
+                      <div>
+                        <h4 className="text-xs font-bold uppercase tracking-wider text-white font-mono">Monthly Revenue</h4>
+                        <p className="text-[10px] text-gray-400 mb-4 font-medium">Monthly revenue breakdown (last 12 months)</p>
+                      </div>
+                      <div className="flex-1 relative">
+                        <canvas ref={monthlyTrendChartRef} id="monthlyTrendChart"></canvas>
+                      </div>
+                    </div>
+
+                    {/* Cumulative Revenue Growth Chart */}
+                    <div className="glass-panel rounded-2xl p-6 h-[340px] flex flex-col justify-between">
+                      <div>
+                        <h4 className="text-xs font-bold uppercase tracking-wider text-white font-mono">Cumulative Revenue Growth</h4>
+                        <p className="text-[10px] text-gray-400 mb-4 font-medium">Cumulative revenue path over the last 12 months</p>
+                      </div>
+                      <div className="flex-1 relative">
+                        <canvas ref={revenueGrowthChartRef} id="revenueGrowthChart"></canvas>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Secondary Insights & Customization metrics */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {/* Visual Customization Doughnut */}
+                    <div className="glass-panel rounded-2xl p-6 h-[340px] flex flex-col justify-between">
+                      <div>
+                        <h4 className="text-xs font-bold uppercase tracking-wider text-white font-mono">Visual Distribution</h4>
+                        <p className="text-[10px] text-gray-400 mb-4 font-medium">Popular design coordinates & placement counts</p>
                       </div>
                       <div className="flex-1 relative">
                         <canvas ref={insightsChartRef} id="placementsPieChart"></canvas>
                       </div>
                     </div>
 
-                    {/* General Customization Stats summary */}
-                    <div className="glass-panel rounded-2xl p-6 flex flex-col justify-between">
+                    {/* Customer Cohort Retention Card */}
+                    <div className="glass-panel rounded-2xl p-6 flex flex-col justify-between h-[340px]">
                       <div>
-                        <h4 className="text-sm font-bold text-white mb-0.5">Customizer Performance</h4>
-                        <p className="text-[10px] text-gray-400 font-medium mb-4">
-                          Overall customized options stats
-                        </p>
+                        <h4 className="text-xs font-bold uppercase tracking-wider text-white font-mono">Customer Cohort Analysis</h4>
+                        <p className="text-[10px] text-gray-400 mb-4 font-medium">Analysis of customer acquisition & retention</p>
                       </div>
+                      <div className="space-y-4 font-semibold text-xs text-gray-300">
+                        <div className="bg-[#111827]/40 border border-white/5 p-4 rounded-xl flex items-center justify-between">
+                          <span>New Customer Accounts</span>
+                          <span className="text-white font-bold font-mono">
+                            {analytics.summary?.newCustomers || 0}
+                          </span>
+                        </div>
+                        <div className="bg-[#111827]/40 border border-white/5 p-4 rounded-xl flex items-center justify-between">
+                          <span>Returning Customer Accounts</span>
+                          <span className="text-indigo-400 font-bold font-mono">
+                            {analytics.summary?.returningCustomers || 0}
+                          </span>
+                        </div>
+                        <div className="bg-[#111827]/40 border border-white/5 p-4 rounded-xl flex items-center justify-between">
+                          <span>Repeat Purchase Rate</span>
+                          <span className="text-emerald-400 font-bold font-mono text-sm">
+                            {(analytics.summary?.repeatPurchasePercentage || 0).toFixed(1)}%
+                          </span>
+                        </div>
+                      </div>
+                    </div>
 
-                      <div className="space-y-3.5 font-semibold text-xs text-gray-400">
-                        <div className="bg-[#111827]/40 border border-white/5 p-4 rounded-xl flex items-center justify-between">
-                          <span>Awaiting Approvals</span>
-                          <span className="text-amber-400 font-bold font-mono">
-                            {analytics.summary?.pendingDesignApprovals || 0} layouts
-                          </span>
+                    {/* Operational Funnel Loading */}
+                    <div className="glass-panel rounded-2xl p-6 flex flex-col justify-between h-[340px]">
+                      <div>
+                        <h4 className="text-xs font-bold uppercase tracking-wider text-white font-mono">Operations Funnel Counts</h4>
+                        <p className="text-[10px] text-gray-400 mb-4 font-medium font-medium">Total active orders processing load</p>
+                      </div>
+                      <div className="space-y-3 font-semibold text-[11px] text-gray-300">
+                        <div className="flex justify-between items-center bg-[#111827]/40 border border-white/5 px-4 py-2.5 rounded-xl">
+                          <span>1. Invoicing Queue</span>
+                          <span className="text-white font-bold font-mono">{analytics.summary?.operations?.invoicing || 0}</span>
                         </div>
-                        <div className="bg-[#111827]/40 border border-white/5 p-4 rounded-xl flex items-center justify-between">
-                          <span>Return claims ratio</span>
-                          <span
-                            className={`font-bold font-mono ${
-                              (analytics.summary?.returnRequests || 0) > 0
-                                ? "text-rose-400"
-                                : "text-emerald-400"
-                            }`}
-                          >
-                            {analytics.summary?.returnRequests || 0} claims pending
-                          </span>
+                        <div className="flex justify-between items-center bg-[#111827]/40 border border-white/5 px-4 py-2.5 rounded-xl">
+                          <span>2. Design Review</span>
+                          <span className="text-amber-400 font-bold font-mono">{analytics.summary?.operations?.designReview || 0}</span>
                         </div>
-                        <div className="bg-[#111827]/40 border border-white/5 p-4 rounded-xl flex items-center justify-between">
-                          <span>Total conversions value</span>
-                          <span className="text-white font-black text-sm font-mono">
-                            {formatINR(analytics.summary?.totalRevenue || 0)}
-                          </span>
+                        <div className="flex justify-between items-center bg-[#111827]/40 border border-white/5 px-4 py-2.5 rounded-xl">
+                          <span>3. Printing Queue</span>
+                          <span className="text-purple-400 font-bold font-mono">{analytics.summary?.operations?.awaitingPrint || 0}</span>
+                        </div>
+                        <div className="flex justify-between items-center bg-[#111827]/40 border border-white/5 px-4 py-2.5 rounded-xl">
+                          <span>4. In Production</span>
+                          <span className="text-indigo-400 font-bold font-mono">{analytics.summary?.operations?.inProduction || 0}</span>
+                        </div>
+                        <div className="flex justify-between items-center bg-[#111827]/40 border border-white/5 px-4 py-2.5 rounded-xl">
+                          <span>5. Dispatched Ledger</span>
+                          <span className="text-emerald-400 font-bold font-mono">{analytics.summary?.operations?.dispatched || 0}</span>
                         </div>
                       </div>
                     </div>

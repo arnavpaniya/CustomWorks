@@ -25,10 +25,10 @@ const upload = multer({
   storage,
   fileFilter: (req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
-    if (ext === '.pdf' || ext === '.html') {
+    if (ext === '.pdf') {
       cb(null, true);
     } else {
-      cb(new Error('Only PDF and HTML invoices are allowed'));
+      cb(new Error('Only PDF invoices are allowed'));
     }
   }
 });
@@ -53,6 +53,7 @@ router.post('/:orderId', authMiddleware, async (req, res) => {
       // Also update regular invoiceUrl to point to local invoice
       await store.updateOrderInvoiceUrl(orderId, invoiceResult.invoiceUrl);
       finalInvoiceUrl = invoiceResult.invoiceUrl;
+      await store.updateOrderStatus(orderId, 'artwork_review', 'Invoice compiled. Order moved to Design Review.', req.admin ? req.admin.username : 'Admin');
     } else {
       // Fallback
       finalInvoiceUrl = `/uploads/invoices/${orderId}.html`;
@@ -75,7 +76,14 @@ router.post('/:orderId', authMiddleware, async (req, res) => {
 });
 
 // POST /api/invoices/upload/:orderId (Upload manual invoice)
-router.post('/upload/:orderId', authMiddleware, upload.single('invoice'), async (req, res) => {
+router.post('/upload/:orderId', authMiddleware, (req, res, next) => {
+  upload.single('invoice')(req, res, (err) => {
+    if (err) {
+      return res.status(400).json({ error: err.message });
+    }
+    next();
+  });
+}, async (req, res) => {
   try {
     const { orderId } = req.params;
     if (!req.file) {
@@ -90,6 +98,7 @@ router.post('/upload/:orderId', authMiddleware, upload.single('invoice'), async 
     // Update DB with info
     const updatedOrder = await store.updateSwipeInvoice(orderId, `UPLOADED-${orderId}`, invoiceUrl);
     await store.updateOrderInvoiceUrl(orderId, invoiceUrl);
+    await store.updateOrderStatus(orderId, 'artwork_review', 'Invoice uploaded. Order moved to Design Review.', req.admin ? req.admin.username : 'Admin');
 
     // Trigger WhatsApp notification
     try {
