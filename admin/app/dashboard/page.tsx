@@ -1602,7 +1602,7 @@ export default function AdminDashboard() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6" id="designApprovalsGrid">
                       {designs.map((d, index) => {
                         const mockImage =
-                          d.customization.uploadedImageUrl || "/uploads/designs/design-tee-front.jpg";
+                          d.customization?.uploadedImageUrl || "/uploads/designs/design-tee-front.jpg";
                         return (
                           <div
                             key={index}
@@ -1650,21 +1650,21 @@ export default function AdminDashboard() {
                                 <div className="grid grid-cols-2 gap-2 text-[10px] bg-black/40 p-2.5 rounded-xl border border-white/5 font-mono">
                                   <div>
                                     <span className="text-gray-500 block">PLACEMENT:</span>
-                                    <span className="text-gray-200 font-semibold">{d.customization.placement}</span>
+                                    <span className="text-gray-200 font-semibold">{d.customization?.placement || "N/A"}</span>
                                   </div>
                                   <div>
                                     <span className="text-gray-500 block">TEXT COLOR:</span>
                                     <span
                                       className="text-gray-200 font-semibold"
-                                      style={{ color: d.customization.textColor || "#FFF" }}
+                                      style={{ color: d.customization?.textColor || "#FFF" }}
                                     >
-                                      {d.customization.textColor || "Standard"}
+                                      {d.customization?.textColor || "Standard"}
                                     </span>
                                   </div>
                                   <div>
                                     <span className="text-gray-500 block">FONT STYLE:</span>
                                     <span className="text-gray-200 font-semibold">
-                                      {d.customization.fontStyle}
+                                      {d.customization?.fontStyle || "N/A"}
                                     </span>
                                   </div>
                                   <div>
@@ -1682,7 +1682,7 @@ export default function AdminDashboard() {
                                   Customization Notes:
                                 </span>
                                 <p className="text-xs text-gray-400 bg-black/20 p-3 rounded-xl border border-white/5 italic">
-                                  "{d.customization.additionalNotes || "No special requirements logged."}"
+                                  "{d.customization?.additionalNotes || "No special requirements logged."}"
                                 </p>
                               </div>
 
