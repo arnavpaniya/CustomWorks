@@ -1,0 +1,225 @@
+const nodemailer = require("nodemailer");
+
+// Initialize Gmail SMTP Transporter
+const transporter = nodemailer.createTransport({
+  service: "gmail",
+  auth: {
+    user: "orders.customworks@gmail.com",
+    pass: process.env.GMAIL_APP_PASSWORD,
+  },
+});
+
+// Retrieve settings helper (lazy load pool to avoid circular imports)
+async function isEmailEnabled(event) {
+  const { pool } = require("../store");
+  try {
+    const globalRes = await pool.query(
+      "SELECT value FROM settings WHERE key = 'email_notifications_enabled'"
+    );
+    if (globalRes.rows.length > 0 && globalRes.rows[0].value === "false") {
+      return false;
+    }
+
+    const eventRes = await pool.query(
+      "SELECT value FROM settings WHERE key = $1",
+      [`email_toggle_${event}`]
+    );
+    if (eventRes.rows.length > 0 && eventRes.rows[0].value === "false") {
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error("Mailer failed to query settings:", err);
+    return true; // fallback to enabled
+  }
+}
+
+// Generate premium brand HTML envelope template
+function getBrandedTemplate(clientFirstName, orderId, title, bodyHtml, ctaText = null, ctaUrl = null) {
+  return `
+    <div style="background-color: #f9fafb; padding: 40px 20px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #111827;">
+      <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); border: 1px solid #e5e7eb;">
+        <!-- Header -->
+        <div style="background-color: #0A0A0A; padding: 24px; text-align: center; border-bottom: 2px solid #6366f1;">
+          <h1 style="color: #ffffff; margin: 0; font-size: 20px; letter-spacing: 2px; font-weight: 800; font-family: monospace;">CUSTOMWORKS</h1>
+        </div>
+        <!-- Body -->
+        <div style="padding: 32px 24px;">
+          <h2 style="font-size: 16px; font-weight: 700; margin-top: 0; margin-bottom: 16px; color: #111827;">Hello ${clientFirstName},</h2>
+          <div style="font-size: 14px; line-height: 1.6; color: #4b5563; margin-bottom: 24px;">
+            ${bodyHtml}
+          </div>
+          ${
+            ctaText && ctaUrl
+              ? `
+            <div style="text-align: center; margin: 32px 0 16px 0;">
+              <a href="${ctaUrl}" style="background-color: #6366f1; color: #ffffff; padding: 12px 24px; font-size: 13px; font-weight: 600; text-decoration: none; border-radius: 8px; box-shadow: 0 4px 6px rgba(99, 102, 241, 0.2); display: inline-block;">
+                ${ctaText}
+              </a>
+            </div>
+          `
+              : ""
+          }
+        </div>
+        <!-- Footer -->
+        <div style="background-color: #f3f4f6; padding: 24px; text-align: center; font-size: 11px; color: #9ca3af; border-top: 1px solid #e5e7eb;">
+          <p style="margin: 0 0 8px 0;">Questions? Reply directly to <a href="mailto:orders.customworks@gmail.com" style="color: #6366f1; text-decoration: none; font-weight: 500;">orders.customworks@gmail.com</a></p>
+          <p style="margin: 0;">&copy; 2026 CustomWorks. All rights reserved.</p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// Map event types to subjects and body content templates
+const emailTemplates = {
+  payment_verified: {
+    subject: "✅ Payment Confirmed — Order #{{orderId}}",
+    title: "Payment Received",
+    body: "We have verified your payment for order <strong>#{{orderId}}</strong>. Your order is now active and has entered our design verification pipeline.",
+    ctaText: "View Order Details",
+    ctaUrl: "https://customworks.in/dashboard",
+  },
+  payment_rejected: {
+    subject: "⚠️ Payment Issue — Order #{{orderId}}",
+    title: "Payment Unverified",
+    body: "We encountered an issue verifying the payment for order <strong>#{{orderId}}</strong>. Please check your transaction details or contact support to resolve this.",
+    ctaText: "Check Dashboard",
+    ctaUrl: "https://customworks.in/dashboard",
+  },
+  design_submitted: {
+    subject: "🎨 Your Design is Ready for Review — Order #{{orderId}}",
+    title: "Artwork Review Ready",
+    body: "A custom artwork/mockup preview has been prepared for order <strong>#{{orderId}}</strong>. Please review it at your earliest convenience to approve it for printing.",
+    ctaText: "Review & Approve Design",
+    ctaUrl: "https://customworks.in/dashboard",
+  },
+  design_approved: {
+    subject: "✅ Design Approved — Order #{{orderId}}",
+    title: "Design Confirmed",
+    body: "Thank you for confirming your design for order <strong>#{{orderId}}</strong>. We have updated your status and started production on your custom products.",
+    ctaText: "Track Production",
+    ctaUrl: "https://customworks.in/dashboard",
+  },
+  design_revision: {
+    subject: "🔄 Design Revision Requested — Order #{{orderId}}",
+    title: "Revision Request Acknowledged",
+    body: "We have logged your request for design revisions on order <strong>#{{orderId}}</strong>. Our designer will update the artwork according to your notes and upload the revision shortly.",
+    ctaText: "Track Request",
+    ctaUrl: "https://customworks.in/dashboard",
+  },
+  revised_ready: {
+    subject: "🎨 Updated Design Ready — Order #{{orderId}}",
+    title: "Revised Mockup Prepared",
+    body: "An updated custom design preview has been uploaded for order <strong>#{{orderId}}</strong>. Please inspect the revision and approve it so we can proceed.",
+    ctaText: "Review Revision",
+    ctaUrl: "https://customworks.in/dashboard",
+  },
+  status_changed: {
+    subject: "📦 Order Update — Order #{{orderId}}",
+    title: "Production Status Update",
+    body: "The status of your order <strong>#{{orderId}}</strong> has changed. Current processing status: <strong>{{status}}</strong>.",
+    ctaText: "Track Progress",
+    ctaUrl: "https://customworks.in/dashboard",
+  },
+  completed: {
+    subject: "🎉 Your Order is Complete — Order #{{orderId}}",
+    title: "Order Delivered!",
+    body: "Your order <strong>#{{orderId}}</strong> has been marked as completed/delivered. Thank you for choosing CustomWorks! We hope you love your custom designed products.",
+    ctaText: "Leave Feedback",
+    ctaUrl: "https://customworks.in/dashboard",
+  },
+};
+
+/**
+ * Triggers transactional email notification
+ * @param {string} orderId - Target order code (e.g. CW-000080)
+ * @param {string} eventKey - template mapping key
+ * @param {Object} [meta] - extra fields (e.g. status)
+ */
+async function triggerEmailNotification(orderId, eventKey, meta = {}) {
+  const template = emailTemplates[eventKey];
+  if (!template) {
+    console.warn(`No email template found mapping to event key: ${eventKey}`);
+    return;
+  }
+
+  const enabled = await isEmailEnabled(eventKey);
+  if (!enabled) {
+    console.log(`Notification for event '${eventKey}' is currently disabled in settings.`);
+    return;
+  }
+
+  const { pool } = require("../store");
+  try {
+    // Retrieve client phone, email, and name details
+    const orderRes = await pool.query("SELECT * FROM orders WHERE id = $1", [orderId]);
+    const order = orderRes.rows[0];
+    if (!order) {
+      console.warn(`mailer could not fetch order metadata for order: ${orderId}`);
+      return;
+    }
+
+    const customer = order.customer_snapshot || {};
+    const recipientEmail = customer.email;
+    const phone = customer.phone || "Unknown";
+    const fullName = customer.name || "Customer";
+    const firstName = fullName.split(" ")[0];
+
+    if (!recipientEmail) {
+      console.warn(`Order ${orderId} does not have a customer email address. Skipping email.`);
+      return;
+    }
+
+    // Format strings
+    let subject = template.subject.replace(/\{\{orderId\}\}/g, orderId);
+    let body = template.body.replace(/\{\{orderId\}\}/g, orderId);
+    if (meta.status) {
+      body = body.replace(/\{\{status\}\}/g, meta.status.toUpperCase().replace(/_/g, " "));
+    }
+
+    const htmlContent = getBrandedTemplate(
+      firstName,
+      orderId,
+      template.title,
+      body,
+      template.ctaText,
+      template.ctaUrl
+    );
+
+    // Send the email message via transporter
+    await transporter.sendMail({
+      from: '"CustomWorks Orders" <orders.customworks@gmail.com>',
+      to: recipientEmail,
+      subject,
+      html: htmlContent,
+    });
+
+    console.log(`Successfully dispatched transactional email to ${recipientEmail} for order ${orderId}`);
+
+    // Log this dispatch in whatsapp_notifications so it displays in unified customer chat CRM
+    const plainTextBody = `Subject: ${subject}\n\n${body.replace(/<[^>]*>/g, "")}`;
+    await pool.query(
+      `INSERT INTO whatsapp_notifications (order_id, phone, event, message)
+       VALUES ($1, $2, $3, $4)`,
+      [orderId, phone, `Email: ${eventKey.toUpperCase()}`, plainTextBody]
+    );
+
+  } catch (err) {
+    console.error(`Failed to send email alert for order ${orderId}:`, err);
+    // Log the error in DB to maintain integrity
+    try {
+      await pool.query(
+        `INSERT INTO whatsapp_notifications (order_id, phone, event, message)
+         VALUES ($1, $2, $3, $4)`,
+        [orderId, "Failed", `Email Error: ${eventKey.toUpperCase()}`, `SMTP Error: ${err.message}`]
+      );
+    } catch (dbErr) {
+      console.error("Could not write mail error log to db:", dbErr);
+    }
+  }
+}
+
+module.exports = {
+  triggerEmailNotification,
+};

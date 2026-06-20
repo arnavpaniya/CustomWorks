@@ -34,8 +34,15 @@ import {
   Upload,
   MessageSquare,
   MessageCircle,
+  Download,
+  Settings,
+  Mail,
+  ToggleLeft,
+  ToggleRight,
 } from "lucide-react";
 import { Chart, registerables } from "chart.js";
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import { toast, Toaster } from "sonner";
 
 Chart.register(...registerables);
@@ -215,6 +222,7 @@ export default function AdminDashboard() {
   const [products, setProducts] = useState<Product[]>([]);
   const [leads, setLeads] = useState<any[]>([]);
   const [whatsappLogs, setWhatsappLogs] = useState<any[]>([]);
+  const [selectedCrmContact, setSelectedCrmContact] = useState<string | null>(null);
   
   // Interactive UI States
   const [loading, setLoading] = useState(true);
@@ -283,6 +291,17 @@ export default function AdminDashboard() {
   const trafficSourcesChartInstance = useRef<Chart | null>(null);
 
   const [comparisonPeriod, setComparisonPeriod] = useState<"day" | "week" | "month" | "year">("week");
+
+  // Reports & Exports State
+  const [reportType, setReportType] = useState<'orders' | 'payments' | 'products' | 'designs' | 'summary'>('orders');
+  const [reportDateFrom, setReportDateFrom] = useState('');
+  const [reportDateTo, setReportDateTo] = useState('');
+  const [reportStatusFilter, setReportStatusFilter] = useState('all');
+  const [reportClientSearch, setReportClientSearch] = useState('');
+
+  // Email Notification Settings State
+  const [emailSettings, setEmailSettings] = useState<Record<string, string>>({});
+  const [settingsLoading, setSettingsLoading] = useState(false);
 
   // Globally wrap window.fetch to include credentials
   useEffect(() => {
@@ -409,6 +428,17 @@ export default function AdminDashboard() {
       setProducts(productsPayload.products || []);
       setLeads(leadsPayload.leads || []);
       setWhatsappLogs(waLogsPayload.logs || []);
+
+      // Fetch email notification settings
+      try {
+        const settingsRes = await fetch(`${API_URL}/settings`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (settingsRes.ok) {
+          const settingsData = await settingsRes.json();
+          setEmailSettings(settingsData.settings || {});
+        }
+      } catch (e) { console.error('Settings fetch error:', e); }
       
       if (!silent) {
         toast.success("Operational metrics synchronized!");
@@ -1454,6 +1484,147 @@ export default function AdminDashboard() {
     return Object.entries(map).map(([email, data]) => ({ email, ...data }));
   })();
 
+  // --- Reports & Exports: PDF Generation ---
+  const generatePDF = () => {
+    const doc = new jsPDF();
+    
+    // Header
+    doc.setFillColor(10, 10, 10);
+    doc.rect(0, 0, 210, 35, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(18);
+    doc.setFont('helvetica', 'bold');
+    doc.text('CUSTOMWORKS', 14, 18);
+    doc.setFontSize(8);
+    doc.setFont('helvetica', 'normal');
+    doc.text(`${reportType.toUpperCase()} REPORT`, 14, 27);
+    doc.text(`Generated: ${new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`, 130, 27);
+    
+    doc.setTextColor(0, 0, 0);
+    
+    let filteredOrders = [...orders];
+    if (reportDateFrom) filteredOrders = filteredOrders.filter(o => new Date(o.date) >= new Date(reportDateFrom));
+    if (reportDateTo) filteredOrders = filteredOrders.filter(o => new Date(o.date) <= new Date(reportDateTo + 'T23:59:59'));
+    if (reportStatusFilter !== 'all') filteredOrders = filteredOrders.filter(o => o.status === reportStatusFilter);
+    if (reportClientSearch.trim()) filteredOrders = filteredOrders.filter(o => o.customerSnapshot?.name?.toLowerCase().includes(reportClientSearch.toLowerCase()));
+    
+    if (reportType === 'orders') {
+      autoTable(doc, {
+        startY: 42,
+        head: [['Order ID', 'Client', 'Date', 'Items', 'Total (₹)', 'Payment', 'Status']],
+        body: filteredOrders.map(o => [
+          o.id,
+          o.customerSnapshot?.name || '—',
+          new Date(o.date).toLocaleDateString('en-IN'),
+          o.items?.length || 0,
+          `₹${o.pricing?.totalAmount?.toLocaleString('en-IN') || '0'}`,
+          o.payment?.status?.toUpperCase() || '—',
+          o.status?.replace(/_/g, ' ').toUpperCase() || '—',
+        ]),
+        theme: 'grid',
+        headStyles: { fillColor: [99, 102, 241], textColor: 255, fontSize: 7, fontStyle: 'bold' },
+        bodyStyles: { fontSize: 7 },
+        alternateRowStyles: { fillColor: [245, 245, 255] },
+      });
+    } else if (reportType === 'products') {
+      autoTable(doc, {
+        startY: 42,
+        head: [['Product ID', 'Name', 'Price (₹)', 'Stock', 'Status']],
+        body: products.map(p => [
+          p.id, p.name, `₹${p.price}`, p.stock, p.status,
+        ]),
+        theme: 'grid',
+        headStyles: { fillColor: [99, 102, 241], textColor: 255, fontSize: 7, fontStyle: 'bold' },
+        bodyStyles: { fontSize: 7 },
+        alternateRowStyles: { fillColor: [245, 245, 255] },
+      });
+    } else if (reportType === 'payments') {
+      const paidOrders = filteredOrders.filter(o => o.payment?.status === 'paid');
+      autoTable(doc, {
+        startY: 42,
+        head: [['Order ID', 'Client', 'Amount (₹)', 'Payment Status', 'Date']],
+        body: paidOrders.map(o => [
+          o.id,
+          o.customerSnapshot?.name || '—',
+          `₹${o.pricing?.totalAmount?.toLocaleString('en-IN') || '0'}`,
+          o.payment?.status?.toUpperCase() || '—',
+          new Date(o.date).toLocaleDateString('en-IN'),
+        ]),
+        theme: 'grid',
+        headStyles: { fillColor: [16, 185, 129], textColor: 255, fontSize: 7, fontStyle: 'bold' },
+        bodyStyles: { fontSize: 7 },
+        alternateRowStyles: { fillColor: [240, 253, 244] },
+      });
+    } else if (reportType === 'designs') {
+      autoTable(doc, {
+        startY: 42,
+        head: [['Order ID', 'Item', 'Client', 'Design Status', 'Quantity']],
+        body: designs.map(d => [
+          d.orderId, d.productName, d.customerName, d.designStatus?.replace(/_/g, ' ').toUpperCase(), d.quantity,
+        ]),
+        theme: 'grid',
+        headStyles: { fillColor: [245, 158, 11], textColor: 255, fontSize: 7, fontStyle: 'bold' },
+        bodyStyles: { fontSize: 7 },
+        alternateRowStyles: { fillColor: [255, 251, 235] },
+      });
+    } else if (reportType === 'summary') {
+      const totalRevenue = filteredOrders.filter(o => o.payment?.status === 'paid').reduce((s, o) => s + (o.pricing?.totalAmount || 0), 0);
+      doc.setFontSize(11);
+      doc.text('Full System Summary', 14, 48);
+      doc.setFontSize(9);
+      doc.text(`Total Orders: ${filteredOrders.length}`, 14, 58);
+      doc.text(`Revenue Collected: ₹${totalRevenue.toLocaleString('en-IN')}`, 14, 66);
+      doc.text(`Products Registered: ${products.length}`, 14, 74);
+      doc.text(`Pending Designs: ${designs.length}`, 14, 82);
+      doc.text(`Date Range: ${reportDateFrom || 'All'} to ${reportDateTo || 'Present'}`, 14, 90);
+      
+      autoTable(doc, {
+        startY: 100,
+        head: [['Metric', 'Value']],
+        body: [
+          ['Total Orders', String(filteredOrders.length)],
+          ['Paid Orders', String(filteredOrders.filter(o => o.payment?.status === 'paid').length)],
+          ['Revenue', `₹${totalRevenue.toLocaleString('en-IN')}`],
+          ['Products', String(products.length)],
+          ['Pending Designs', String(designs.length)],
+        ],
+        theme: 'grid',
+        headStyles: { fillColor: [99, 102, 241], textColor: 255, fontSize: 8, fontStyle: 'bold' },
+        bodyStyles: { fontSize: 8 },
+      });
+    }
+    
+    // Footer
+    const pageCount = doc.getNumberOfPages();
+    for (let i = 1; i <= pageCount; i++) {
+      doc.setPage(i);
+      doc.setFontSize(7);
+      doc.setTextColor(150);
+      doc.text(`© ${new Date().getFullYear()} CustomWorks — Confidential Report — Page ${i} of ${pageCount}`, 14, doc.internal.pageSize.height - 8);
+    }
+    
+    doc.save(`CustomWorks_${reportType}_report_${new Date().toISOString().split('T')[0]}.pdf`);
+    toast.success('PDF report generated and downloaded!');
+  };
+
+  // --- Reports & Exports: Toggle Email Setting ---
+  const toggleEmailSetting = async (key: string) => {
+    if (!adminToken) return;
+    const current = emailSettings[key];
+    const newValue = current === 'true' ? 'false' : 'true';
+    try {
+      await fetch(`${API_URL}/settings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` },
+        body: JSON.stringify({ key, value: newValue }),
+      });
+      setEmailSettings(prev => ({ ...prev, [key]: newValue }));
+      toast.success(`${key.replace(/_/g, ' ')} ${newValue === 'true' ? 'enabled' : 'disabled'}`);
+    } catch (err) {
+      toast.error('Failed to update setting');
+    }
+  };
+
   return (
     <div className="flex h-screen w-screen bg-[#030712] text-gray-100 font-sans relative overflow-hidden select-none">
       <Toaster position="top-right" theme="dark" />
@@ -1530,7 +1701,7 @@ export default function AdminDashboard() {
               { id: "printing", label: "Printing Queue", icon: Sliders, badge: orders.filter((o) => ["approved_for_printing", "printing_in_progress"].includes(o.status)).length, highlight: true },
               { id: "orders", label: "Orders Ledger", icon: ShoppingBag, badge: orders.filter((o) => ["ready_to_ship", "dispatched", "delivered"].includes(o.status)).length },
               { id: "leads", label: "Leads Desk", icon: MessageSquare, badge: leads.filter((l) => l.status === "New Lead").length, highlight: true },
-              { id: "whatsapp_logs", label: "WhatsApp Logs", icon: MessageCircle, badge: 0 },
+              { id: "whatsapp_logs", label: "Communications CRM", icon: MessageCircle, badge: 0 },
               { id: "payments", label: "Payments Hub", icon: CreditCard, badge: 0 },
               { id: "analytics", label: "Sales Analytics", icon: TrendingUp, badge: 0 },
               { id: "customers", label: "Customer CRM", icon: Users, badge: 0 },
@@ -3222,73 +3393,184 @@ export default function AdminDashboard() {
                 </div>
               )}
 
-              {/* Tab: WhatsApp Logs */}
-              {activeTab === "whatsapp_logs" && (
-                <div className="space-y-6">
+              {/* Tab: Communications CRM */}
+              {activeTab === "whatsapp_logs" && (() => {
+                // Build contact list grouped by phone
+                const contactMap = new Map<string, { phone: string; orderIds: Set<string>; count: number; lastTimestamp: string; lastMessage: string }>();
+                whatsappLogs.forEach((log) => {
+                  const phone = log.phone || "Unknown";
+                  const ts = log.sent_at || log.sentAt || "";
+                  if (!contactMap.has(phone)) {
+                    contactMap.set(phone, { phone, orderIds: new Set(), count: 0, lastTimestamp: ts, lastMessage: log.message || "" });
+                  }
+                  const entry = contactMap.get(phone)!;
+                  entry.count++;
+                  const oid = log.order_id || log.orderId;
+                  if (oid) entry.orderIds.add(String(oid));
+                  if (ts && (!entry.lastTimestamp || new Date(ts) > new Date(entry.lastTimestamp))) {
+                    entry.lastTimestamp = ts;
+                    entry.lastMessage = log.message || "";
+                  }
+                });
+                const contacts = Array.from(contactMap.values()).sort((a, b) => {
+                  if (!a.lastTimestamp) return 1;
+                  if (!b.lastTimestamp) return -1;
+                  return new Date(b.lastTimestamp).getTime() - new Date(a.lastTimestamp).getTime();
+                });
+                const filteredLogs = selectedCrmContact
+                  ? whatsappLogs.filter((l) => (l.phone || "Unknown") === selectedCrmContact).sort((a, b) => {
+                      const ta = new Date(a.sent_at || a.sentAt || 0).getTime();
+                      const tb = new Date(b.sent_at || b.sentAt || 0).getTime();
+                      return ta - tb;
+                    })
+                  : [];
+
+                return (
+                <div className="space-y-4">
+                  {/* Header */}
                   <div className="glass-panel rounded-2xl p-5 flex justify-between items-center">
                     <div>
-                      <h4 className="text-sm font-bold text-white">WhatsApp Notifications Audit Log</h4>
+                      <h4 className="text-sm font-bold text-white">Communications CRM · Chat Hub</h4>
                       <p className="text-[10px] text-gray-400 font-medium">
-                        Auditing logs of automated message dispatches sent to customers
+                        Unified view of all WhatsApp &amp; Email dispatches per client
                       </p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="inline-flex items-center gap-1.5 text-[9px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full">
+                        <MessageCircle className="w-3 h-3" /> WhatsApp
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 text-[9px] font-bold text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-1 rounded-full">
+                        <Mail className="w-3 h-3" /> Email
+                      </span>
                     </div>
                   </div>
 
-                  <div className="glass-panel rounded-2xl overflow-hidden">
-                    {whatsappLogs.length === 0 ? (
-                      <div className="p-12 text-center flex flex-col items-center justify-center gap-3">
-                        <MessageCircle className="w-10 h-10 text-indigo-400 bg-indigo-500/10 p-2.5 rounded-full border border-indigo-500/20" />
-                        <h4 className="text-sm font-bold text-white">No Dispatches Logged</h4>
-                        <p className="text-xs text-gray-400">
-                          Automated customer messages log history is currently empty.
-                        </p>
+                  {/* Split Pane */}
+                  <div className="flex gap-4 h-[calc(100vh-280px)]">
+                    {/* Left Pane – Contact List */}
+                    <div className="w-[35%] glass-panel rounded-2xl flex flex-col overflow-hidden">
+                      <div className="px-4 py-3 border-b border-white/5">
+                        <h5 className="text-xs font-bold text-gray-300 uppercase tracking-wider">Client Channels</h5>
+                        <p className="text-[9px] text-gray-500 mt-0.5">{contacts.length} contacts</p>
                       </div>
-                    ) : (
-                      <div className="overflow-x-auto">
-                        <table className="w-full text-left border-collapse">
-                          <thead>
-                            <tr className="border-b border-white/5 text-[9px] text-gray-400 font-bold uppercase tracking-wider bg-white/[0.01] font-mono">
-                              <th className="py-4 px-6">Timestamp</th>
-                              <th className="py-4 px-6">Order ID</th>
-                              <th className="py-4 px-6">Client Number</th>
-                              <th className="py-4 px-6">Event Trigger</th>
-                              <th className="py-4 px-6">Dispatched Notification Body</th>
-                              <th className="py-4 px-6">Delivery Status</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-white/5 text-xs font-semibold">
-                            {whatsappLogs.map((log) => {
-                              const logDate = log.sent_at || log.sentAt ? new Date(log.sent_at || log.sentAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
+                      <div className="flex-1 overflow-y-auto custom-scrollbar">
+                        {contacts.length === 0 ? (
+                          <div className="p-10 text-center flex flex-col items-center justify-center gap-3">
+                            <MessageCircle className="w-9 h-9 text-indigo-400 bg-indigo-500/10 p-2 rounded-full border border-indigo-500/20" />
+                            <h4 className="text-xs font-bold text-white">No Contacts Yet</h4>
+                            <p className="text-[10px] text-gray-500">Communication logs will appear here.</p>
+                          </div>
+                        ) : (
+                          contacts.map((c) => {
+                            const isActive = selectedCrmContact === c.phone;
+                            const lastTs = c.lastTimestamp ? new Date(c.lastTimestamp).toLocaleDateString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "—";
+                            return (
+                              <button
+                                key={c.phone}
+                                onClick={() => setSelectedCrmContact(c.phone)}
+                                className={`w-full text-left px-4 py-3.5 border-b border-white/5 transition-all duration-150 hover:bg-white/[0.03] ${
+                                  isActive ? "bg-indigo-500/10 border-l-2 border-l-indigo-500" : ""
+                                }`}
+                              >
+                                <div className="flex items-center justify-between">
+                                  <span className={`text-xs font-bold font-mono ${isActive ? "text-indigo-300" : "text-gray-200"}`}>{c.phone}</span>
+                                  <span className="text-[9px] text-gray-500 font-mono">{lastTs}</span>
+                                </div>
+                                <div className="flex items-center gap-2 mt-1.5">
+                                  <span className="text-[9px] text-gray-500 font-medium">Orders: {Array.from(c.orderIds).map((id) => `#${id}`).join(", ") || "—"}</span>
+                                </div>
+                                <div className="flex items-center justify-between mt-1">
+                                  <p className="text-[10px] text-gray-500 truncate max-w-[70%]">{c.lastMessage}</p>
+                                  <span className="glow-badge-purple text-[8px] font-bold px-1.5 py-0.5 rounded-full">{c.count}</span>
+                                </div>
+                              </button>
+                            );
+                          })
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Right Pane – Conversation Thread */}
+                    <div className="w-[65%] glass-panel rounded-2xl flex flex-col overflow-hidden">
+                      {!selectedCrmContact ? (
+                        <div className="flex-1 flex flex-col items-center justify-center gap-3 p-10">
+                          <div className="w-14 h-14 rounded-full bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center">
+                            <MessageCircle className="w-7 h-7 text-indigo-400" />
+                          </div>
+                          <h4 className="text-sm font-bold text-white">Select a Contact</h4>
+                          <p className="text-[10px] text-gray-500 text-center max-w-xs">
+                            Choose a client from the left panel to view the full communication thread.
+                          </p>
+                        </div>
+                      ) : (
+                        <>
+                          {/* Thread Header */}
+                          <div className="px-5 py-3.5 border-b border-white/5 flex items-center justify-between">
+                            <div>
+                              <h5 className="text-xs font-bold text-white font-mono">{selectedCrmContact}</h5>
+                              <p className="text-[9px] text-gray-500 mt-0.5">{filteredLogs.length} messages</p>
+                            </div>
+                            <button
+                              onClick={() => setSelectedCrmContact(null)}
+                              className="text-gray-500 hover:text-gray-300 transition-colors"
+                            >
+                              <X className="w-4 h-4" />
+                            </button>
+                          </div>
+                          {/* Messages */}
+                          <div
+                            className="flex-1 overflow-y-auto custom-scrollbar px-5 py-4 space-y-3"
+                            ref={(el) => { if (el) el.scrollTop = el.scrollHeight; }}
+                          >
+                            {filteredLogs.map((log) => {
+                              const isEmail = (log.event || "").startsWith("Email:");
+                              const ts = log.sent_at || log.sentAt ? new Date(log.sent_at || log.sentAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
                               return (
-                                <tr key={log.id} className="hover:bg-white/[0.01] border-b border-white/5 transition-colors">
-                                  <td className="py-4 px-6 text-gray-400 font-mono font-medium">{logDate}</td>
-                                  <td className="py-4 px-6 font-bold text-indigo-400 font-mono">#{log.order_id || log.orderId}</td>
-                                  <td className="py-4 px-6 text-gray-300 font-mono">{log.phone}</td>
-                                  <td className="py-4 px-6">
-                                    <span className="glow-badge-purple text-[9px] font-bold font-mono tracking-wider uppercase px-2 py-0.5 rounded-full">
-                                      {log.event}
-                                    </span>
-                                  </td>
-                                  <td className="py-4 px-6">
-                                    <span className="text-gray-400 font-mono whitespace-pre-wrap leading-relaxed text-[11px] bg-black/20 p-3 rounded-lg my-1 block border border-white/5">
+                                <div key={log.id} className="flex flex-col gap-1">
+                                  {/* Bubble */}
+                                  <div
+                                    className={`max-w-[85%] rounded-2xl px-4 py-3 border ${
+                                      isEmail
+                                        ? "bg-indigo-500/10 border-indigo-500/20"
+                                        : "bg-emerald-500/10 border-emerald-500/20"
+                                    }`}
+                                  >
+                                    <div className="flex items-center gap-2 mb-1.5">
+                                      {isEmail ? (
+                                        <Mail className="w-3 h-3 text-indigo-400 flex-shrink-0" />
+                                      ) : (
+                                        <MessageCircle className="w-3 h-3 text-emerald-400 flex-shrink-0" />
+                                      )}
+                                      <span
+                                        className={`text-[9px] font-bold font-mono uppercase tracking-wider ${
+                                          isEmail ? "text-indigo-400" : "text-emerald-400"
+                                        }`}
+                                      >
+                                        {log.event}
+                                      </span>
+                                      {(log.order_id || log.orderId) && (
+                                        <span className="text-[9px] font-bold text-indigo-400 font-mono ml-auto">
+                                          #{log.order_id || log.orderId}
+                                        </span>
+                                      )}
+                                    </div>
+                                    <p className="text-[11px] text-gray-300 font-mono whitespace-pre-wrap leading-relaxed">
                                       {log.message}
-                                    </span>
-                                  </td>
-                                  <td className="py-4 px-6">
-                                    <span className="glow-badge-emerald text-[9px] font-bold font-mono tracking-wider uppercase px-2 py-0.5 rounded-full inline-flex items-center gap-1">
-                                      <Check className="w-2.5 h-2.5" /> SENT
-                                    </span>
-                                  </td>
-                                </tr>
+                                    </p>
+                                  </div>
+                                  {/* Timestamp */}
+                                  <span className="text-[9px] text-gray-600 font-mono ml-2">{ts}</span>
+                                </div>
                               );
                             })}
-                          </tbody>
-                        </table>
-                      </div>
-                    )}
+                          </div>
+                        </>
+                      )}
+                    </div>
                   </div>
                 </div>
-              )}
+                );
+              })()}
             </motion.div>
           </AnimatePresence>
         </div>

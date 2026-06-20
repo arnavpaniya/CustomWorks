@@ -140,7 +140,7 @@ export default function CheckoutPage() {
 
       const payload = {
         items,
-        address,
+        address: { ...address, email: user?.email || '' },
         subtotal: sub,
         gst,
         shipping,

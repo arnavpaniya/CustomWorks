@@ -196,6 +196,29 @@ async function initDb() {
       )
     `);
 
+    // Create settings table
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS settings (
+        key VARCHAR(100) PRIMARY KEY,
+        value TEXT NOT NULL
+      )
+    `);
+
+    // Seed default settings
+    await client.query(`
+      INSERT INTO settings (key, value) VALUES
+      ('email_notifications_enabled', 'true'),
+      ('email_toggle_payment_verified', 'true'),
+      ('email_toggle_payment_rejected', 'true'),
+      ('email_toggle_design_submitted', 'true'),
+      ('email_toggle_design_approved', 'true'),
+      ('email_toggle_design_revision', 'true'),
+      ('email_toggle_revised_ready', 'true'),
+      ('email_toggle_status_changed', 'true'),
+      ('email_toggle_completed', 'true')
+      ON CONFLICT (key) DO NOTHING
+    `);
+
     // Database tables verified. Seeding is disabled.
     console.log('Database tables verified.');
 
@@ -302,6 +325,7 @@ module.exports = {
     const order = await module.exports.getOrderById(id);
     if (!order) return null;
     
+    const oldStatus = order.status;
     order.status = status;
     order.statusHistory.push({
       status,
@@ -314,6 +338,26 @@ module.exports = {
       'UPDATE orders SET status = $1, status_history = $2 WHERE id = $3 RETURNING *',
       [order.status, JSON.stringify(order.statusHistory), id]
     );
+
+    // Trigger transactional email
+    try {
+      const { triggerEmailNotification } = require("./utils/mailer");
+      if (status === 'artwork_review') {
+        const hadArtworkReviewBefore = order.statusHistory.slice(0, -1).some(h => h.status === 'artwork_review');
+        if (hadArtworkReviewBefore) {
+          triggerEmailNotification(id, 'revised_ready');
+        } else {
+          triggerEmailNotification(id, 'design_submitted');
+        }
+      } else if (status === 'completed' || status === 'delivered') {
+        triggerEmailNotification(id, 'completed');
+      } else {
+        triggerEmailNotification(id, 'status_changed', { status });
+      }
+    } catch (mailErr) {
+      console.error("Failed to trigger email notification in updateOrderStatus:", mailErr);
+    }
+
     return res.rows[0] ? mapOrderToClient(res.rows[0]) : null;
   },
 
@@ -365,6 +409,15 @@ module.exports = {
       'UPDATE orders SET payment = $1, status = $2, status_history = $3 WHERE id = $4 RETURNING *',
       [JSON.stringify(order.payment), status, JSON.stringify(statusHistory), id]
     );
+
+    // Trigger transactional email for verified manual payment
+    try {
+      const { triggerEmailNotification } = require("./utils/mailer");
+      triggerEmailNotification(id, 'payment_verified');
+    } catch (mailErr) {
+      console.error("Failed to trigger email notification in recordOrderPayment:", mailErr);
+    }
+
     return res.rows[0] ? mapOrderToClient(res.rows[0]) : null;
   },
 
@@ -416,6 +469,18 @@ module.exports = {
       ]
     );
 
+    // Trigger transactional email for verified Cashfree payment
+    try {
+      const { triggerEmailNotification } = require("./utils/mailer");
+      if ((cashfreeDetails.payment_status || 'SUCCESS') === 'SUCCESS') {
+        triggerEmailNotification(id, 'payment_verified');
+      } else {
+        triggerEmailNotification(id, 'payment_rejected');
+      }
+    } catch (mailErr) {
+      console.error("Failed to trigger email notification in completeOrderPayment:", mailErr);
+    }
+
     return module.exports.getOrderById(id);
   },
 
@@ -461,6 +526,15 @@ module.exports = {
       'UPDATE orders SET items = $1, status = $2, status_history = $3 WHERE id = $4 RETURNING *',
       [JSON.stringify(order.items), status, JSON.stringify(statusHistory), orderId]
     );
+
+    // Trigger transactional email for design approval
+    try {
+      const { triggerEmailNotification } = require("./utils/mailer");
+      triggerEmailNotification(orderId, 'design_approved');
+    } catch (mailErr) {
+      console.error("Failed to trigger email notification in approveDesignItem:", mailErr);
+    }
+
     return res.rows[0] ? mapOrderToClient(res.rows[0]) : null;
   },
 
@@ -483,6 +557,15 @@ module.exports = {
       'UPDATE orders SET items = $1, status_history = $2 WHERE id = $3 RETURNING *',
       [JSON.stringify(order.items), JSON.stringify(order.statusHistory), orderId]
     );
+
+    // Trigger transactional email for design revision request
+    try {
+      const { triggerEmailNotification } = require("./utils/mailer");
+      triggerEmailNotification(orderId, 'design_revision');
+    } catch (mailErr) {
+      console.error("Failed to trigger email notification in rejectDesignItem:", mailErr);
+    }
+
     return res.rows[0] ? mapOrderToClient(res.rows[0]) : null;
   },
 
@@ -1072,5 +1155,21 @@ module.exports = {
       message: row.message,
       sentAt: row.sent_at
     } : null;
+  },
+
+  getSettings: async () => {
+    const res = await pool.query('SELECT * FROM settings');
+    return res.rows.reduce((acc, row) => {
+      acc[row.key] = row.value;
+      return acc;
+    }, {});
+  },
+
+  updateSetting: async (key, value) => {
+    const res = await pool.query(
+      'INSERT INTO settings (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value RETURNING *',
+      [key, value]
+    );
+    return res.rows[0];
   }
 };
