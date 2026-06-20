@@ -136,12 +136,12 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
           )}
 
           {/* Main image */}
-          <div className="flex-1 relative aspect-[4/3] rounded-2xl overflow-hidden bg-[#F5F5F5] border border-brand-border order-1 sm:order-2">
+          <div className="flex-1 relative aspect-square rounded-2xl overflow-hidden bg-[#F5F5F5] border border-brand-border order-1 sm:order-2">
             <Image
               src={product.images[activeImage] ?? "/images/placeholder-product.jpg"}
               alt={product.name}
               fill
-              className="object-contain p-4"
+              className="object-contain p-0"
               priority
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             />

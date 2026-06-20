@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/utils";
 import ReorderButton from "@/components/common/ReorderButton";
+import { cookies } from "next/headers";
 
 export const metadata: Metadata = { title: "Order Details" };
 
@@ -42,8 +43,18 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
   let error: string | null = null;
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
 
+  const cookieStore = await cookies();
+  const token = cookieStore.get("customerToken")?.value;
+  const headers: Record<string, string> = {};
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+
   try {
-    const res = await fetch(`${apiUrl}/orders/public/${id}`, { cache: "no-store" });
+    const res = await fetch(`${apiUrl}/orders/public/${id}`, { 
+      headers,
+      cache: "no-store" 
+    });
     if (res.ok) {
       order = await res.json();
     } else {
