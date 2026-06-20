@@ -26,6 +26,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
   const [needDesignHelp, setNeedDesignHelp] = useState(false);
   const [designSpecs, setDesignSpecs] = useState("");
   const [whatsappLoading, setWhatsappLoading] = useState(false);
+  const [cartLoading, setCartLoading] = useState(false);
 
   const product = useMemo(() => {
     return PRODUCTS_CATALOG.find(p => p.id === productId || p.slug === productId);
@@ -135,7 +136,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
     }
   };
 
-  const handleAddToCart = () => {
+  const handleAddToCart = async () => {
     if (!uploadedFile) {
       toast.error(needDesignHelp 
         ? "Please upload branding materials (e.g., company logo or inspiration)." 
@@ -143,27 +144,54 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
       );
       return;
     }
-    const serialized = getSerializedOptions();
-    let summary = serialized;
-    if (uploadedFile) summary += ` | Artwork: ${uploadedFile.name}`;
-    if (needDesignHelp) summary += ` | Needs Design Help`;
-    if (designSpecs) summary += ` | Specs: ${designSpecs}`;
 
-    cart.addItem({
-      productId: product?.id || productId,
-      name: productName,
-      image: "/images/placeholder-product.jpg",
-      price: unitPrice,
-      quantity,
-      variant: (serialized || "Standard"),
-      customSummary: summary,
-      gstExempt: product?.gstExempt,
-      freeShipping: product?.freeShipping,
-      moq: product?.moq || 1,
-    });
-    
-    design.reset();
-    onClose();
+    setCartLoading(true);
+    try {
+      const formData = new FormData();
+      formData.append("designFile", uploadedFile);
+
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+      const response = await fetch(`${apiUrl}/designs/upload-temp`, {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to upload design file.");
+      }
+
+      const resData = await response.json();
+
+      const serialized = getSerializedOptions();
+      let summary = serialized;
+      summary += ` | Artwork: ${uploadedFile.name}`;
+      summary += ` | ArtworkUrl: ${resData.fileUrl}`;
+      if (needDesignHelp) summary += ` | Needs Design Help`;
+      if (designSpecs) summary += ` | Specs: ${designSpecs}`;
+
+      cart.addItem({
+        productId: product?.id || productId,
+        name: productName,
+        image: "/images/placeholder-product.jpg",
+        price: unitPrice,
+        quantity,
+        variant: (serialized || "Standard"),
+        customSummary: summary,
+        gstExempt: product?.gstExempt,
+        freeShipping: product?.freeShipping,
+        moq: product?.moq || 1,
+      });
+      
+      design.reset();
+      onClose();
+      toast.success("Design uploaded and added to cart!");
+    } catch (err: any) {
+      console.error("Cart upload error:", err);
+      toast.error(err.message || "An error occurred while uploading your file to the cart.");
+    } finally {
+      setCartLoading(false);
+    }
   };
 
   const handleSaveDesign = () => {
@@ -384,10 +412,10 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
                 size="lg"
                 className="flex-1 flex items-center justify-center gap-2"
                 onClick={handleAddToCart}
-                disabled={whatsappLoading}
+                disabled={whatsappLoading || cartLoading}
               >
-                <ShoppingCart size={18} />
-                Add to Cart (₹{(unitPrice * quantity).toLocaleString("en-IN")})
+                <ShoppingCart size={18} className={cn(cartLoading && "animate-pulse")} />
+                {cartLoading ? "Uploading..." : `Add to Cart (₹${(unitPrice * quantity).toLocaleString("en-IN")})`}
               </Button>
             )}
           </div>

@@ -1121,14 +1121,23 @@ export default function AdminDashboard() {
       }
 
       parts.forEach((part: string) => {
-        if (part.toLowerCase().startsWith("artwork:")) {
+        if (part.toLowerCase().startsWith("artworkurl:")) {
+          const url = part.replace(/artworkurl:/i, "").trim();
+          designFileUrl = url;
+          // If the uploaded file name is just a path, extract filename
+          if (designFileUploaded === "No file chosen" && url) {
+            designFileUploaded = url.split("/").pop() || url;
+          }
+        } else if (part.toLowerCase().startsWith("artwork:")) {
           const file = part.replace(/artwork:/i, "").trim();
           designFileUploaded = file;
-          if (file.startsWith("http") || file.startsWith("/")) {
-            designFileUrl = file;
-            designFileUploaded = file.split("/").pop() || file;
-          } else {
-            designFileUrl = `/uploads/temp_designs/${file}`;
+          if (!designFileUrl) {
+            if (file.startsWith("http") || file.startsWith("/")) {
+              designFileUrl = file;
+              designFileUploaded = file.split("/").pop() || file;
+            } else {
+              designFileUrl = `/uploads/temp_designs/${file}`;
+            }
           }
         } else if (part.toLowerCase().startsWith("specs:")) {
           designDescription = part.replace(/specs:/i, "").trim();
