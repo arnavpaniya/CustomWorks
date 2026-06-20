@@ -175,8 +175,8 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Modern square cut visiting cards designed to offer a unique and contemporary alternative to traditional rectangular cards.\n\n• Material: Premium 300 GSM Card Stock\n• Card Shape: Square Cut Format",
     moq: 400,
     images: [
-      "/products/square-cut-visiting-card/square_cut_visiting_card_1.png",
-      "/products/square-cut-visiting-card/square_cut_visiting_card_2.png"
+      "/products/square-cut-visiting-card/square_cut_visiting_card_2.png",
+      "/products/square-cut-visiting-card/square_cut_visiting_card_1.png"
     ],
     rating: 4.7,
     reviewCount: 42,
@@ -320,8 +320,8 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Professional C5 envelopes (fits A5 sheets) with premium printing for corporate mailings, greetings, and documents.",
     moq: 100,
     images: [
-      "/products/envelopes-c5/envelopes_c5_1.png",
       "/products/envelopes-c5/envelopes_c5_2.png",
+      "/products/envelopes-c5/envelopes_c5_1.png",
       "/products/envelopes-c5/envelopes_c5_3.png"
     ],
     rating: 4.8,
@@ -536,7 +536,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     ],
     rating: 4.8,
     reviewCount: 154,
-    customizerType: "standard-tiers",
+    customizerType: "lanyards",
     priceTiers: [
       { min: 39, max: 99, price: 55.00 },
       { min: 100, max: 149, price: 48.00 },
@@ -576,7 +576,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     ],
     rating: 4.8,
     reviewCount: 65,
-    customizerType: "standard-tiers",
+    customizerType: "lanyards",
     priceTiers: [
       { min: 39, max: 99, price: 45.00 },
       { min: 100, max: 149, price: 37.00 },

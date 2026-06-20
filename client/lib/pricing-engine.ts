@@ -226,16 +226,7 @@ export function calculatePricing(
   }
 
   // 5. Lanyards Special Multi-Column Matrix Calculation
-  if (product.customizerType === "lanyards" && product.id === "polyester-lanyard-20mm") {
-    // Over 500 lanyards requires Email Enquiry
-    if (quantity > 500) {
-      result.isEmailEnquiry = true;
-      result.unitPrice = 0;
-      result.totalPrice = 0;
-      result.message = "Order quantities above 500 units require a custom email quotation.";
-      return result;
-    }
-
+  if (product.customizerType === "lanyards" && product.id === "lanyards-20mm") {
     // Custom matrix logic
     const lanyardHook = options.lanyardHook || "china";
     let unitPrice = 0;
@@ -249,7 +240,7 @@ export function calculatePricing(
       { min: 250, max: 299, prices: { china: 36, overlock: 39, "double-china": 39, "safety-breakaway": 38 } },
       { min: 300, max: 399, prices: { china: 32, overlock: 35, "double-china": 35, "safety-breakaway": 34 } },
       { min: 400, max: 499, prices: { china: 28, overlock: 31, "double-china": 31, "safety-breakaway": 30 } },
-      { min: 500, max: 500, prices: { china: 25, overlock: 28, "double-china": 28, "safety-breakaway": 27 } }
+      { min: 500, max: 999999, prices: { china: 25, overlock: 28, "double-china": 28, "safety-breakaway": 27 } }
     ];
 
     // Find the active tier
@@ -281,7 +272,7 @@ export function calculatePricing(
   }
 
   // 6. Generic Keychain Lanyards or other Enquiry items with > 500 check
-  if (product.customizerType === "lanyards" && product.id === "keychain-lanyard") {
+  if (product.customizerType === "lanyards" && product.id === "keychain-lanyards") {
     if (quantity > 500) {
       result.isEmailEnquiry = true;
       result.unitPrice = 0;
@@ -294,12 +285,30 @@ export function calculatePricing(
   // 7. Standard Tier Lookup (Envelopes, Calendars, Diaries, Brochures, Promotional Cards, etc.)
   let tiersToUse: PriceTier[] = product.priceTiers || [];
 
-  const unitPrice = lookupTierPrice(tiersToUse, quantity);
-  result.unitPrice = unitPrice;
-  result.totalPrice = Number((unitPrice * quantity).toFixed(2));
+  let unitPrice = lookupTierPrice(tiersToUse, quantity);
+
+  // Apply generic option adjustments if options exist and have priceAdj
+  if (product.options) {
+    for (const opt of product.options) {
+      const selectedValue = options[opt.key] ?? opt.defaultValue;
+      const choice = opt.choices?.find(c => c.value === selectedValue);
+      if (choice && typeof choice.priceAdj === "number") {
+        unitPrice += choice.priceAdj;
+        if (result.breakdown) {
+          result.breakdown.adjustments.push({
+            name: `${opt.name}: ${choice.label} (+₹${choice.priceAdj})`,
+            amount: choice.priceAdj
+          });
+        }
+      }
+    }
+  }
+
+  result.unitPrice = Number(unitPrice.toFixed(2));
+  result.totalPrice = Number((result.unitPrice * quantity).toFixed(2));
   
   if (result.breakdown) {
-    result.breakdown.baseRate = unitPrice;
+    result.breakdown.baseRate = lookupTierPrice(tiersToUse, quantity);
   }
 
   return result;
