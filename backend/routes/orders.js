@@ -72,28 +72,53 @@ router.post('/checkout', async (req, res) => {
 
 // Middleware to authenticate either admin or verified customer
 async function verifyCustomerOrAdmin(req, res, next) {
-  // 1. Try Admin verification first
-  let isAdmin = false;
-  try {
-    const adminAuth = require('../middleware/auth');
-    await new Promise((resolve, reject) => {
-      adminAuth(req, res, (err) => {
-        if (err || res.statusCode >= 400) reject(err);
-        else resolve();
-      });
-    });
-    isAdmin = true;
-  } catch (adminErr) {
-    // Not an admin
-  }
-
-  if (isAdmin) {
-    return next();
-  }
-
-  // 2. Try Customer verification
+  const adminAuth = require('../middleware/auth');
   const customerAuth = require('../middleware/customerAuth');
-  customerAuth(req, res, next);
+
+  let token = null;
+  let isGoogleToken = false;
+
+  // 1. Check cookies
+  if (req.headers.cookie) {
+    const cookies = {};
+    req.headers.cookie.split(';').forEach(c => {
+      const parts = c.split('=');
+      if (parts.length === 2) {
+        cookies[parts[0].trim()] = parts[1].trim();
+      }
+    });
+    if (cookies['adminToken']) {
+      return adminAuth(req, res, next);
+    }
+    if (cookies['customerToken']) {
+      return customerAuth(req, res, next);
+    }
+  }
+
+  // 2. Check Authorization Header
+  if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
+    token = req.headers.authorization.split(' ')[1];
+    try {
+      const jwt = require('jsonwebtoken');
+      const decoded = jwt.decode(token, { complete: true });
+      if (decoded && decoded.header && decoded.header.kid) {
+        isGoogleToken = true;
+      }
+    } catch (e) {
+      // Decode failed
+    }
+  }
+
+  if (token) {
+    if (isGoogleToken) {
+      return customerAuth(req, res, next);
+    } else {
+      return adminAuth(req, res, next);
+    }
+  }
+
+  // No token found, default to customerAuth to send standard 401
+  return customerAuth(req, res, next);
 }
 
 // GET /api/orders/customer/:email
