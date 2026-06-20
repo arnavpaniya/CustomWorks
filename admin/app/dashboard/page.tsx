@@ -248,10 +248,8 @@ export default function AdminDashboard() {
   // Chart References
   const overviewChartRef = useRef<HTMLCanvasElement | null>(null);
   const insightsChartRef = useRef<HTMLCanvasElement | null>(null);
-  const trafficChartRef = useRef<HTMLCanvasElement | null>(null);
   const overviewChartInstance = useRef<Chart | null>(null);
   const insightsChartInstance = useRef<Chart | null>(null);
-  const trafficChartInstance = useRef<Chart | null>(null);
 
   // Globally wrap window.fetch to include credentials
   useEffect(() => {
