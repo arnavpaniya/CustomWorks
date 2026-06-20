@@ -344,12 +344,12 @@ export default function AdminDashboard() {
     }
   };
 
-  const fetchData = async (tokenOverride?: string) => {
+  const fetchData = async (tokenOverride?: string, silent: boolean = false) => {
     const token = tokenOverride || adminToken;
     if (!token) return;
 
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       const headers = { Authorization: `Bearer ${token}` };
 
       // Parallel data fetching for instant response
@@ -382,12 +382,16 @@ export default function AdminDashboard() {
       setLeads(leadsPayload.leads || []);
       setWhatsappLogs(waLogsPayload.logs || []);
       
-      toast.success("Operational metrics synchronized!");
+      if (!silent) {
+        toast.success("Operational metrics synchronized!");
+      }
     } catch (err) {
       console.error("Sync Ledger Connection failure:", err);
-      toast.error("Sync ledger connection error. Verify server is online.");
+      if (!silent) {
+        toast.error("Sync ledger connection error. Verify server is online.");
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
@@ -396,6 +400,33 @@ export default function AdminDashboard() {
       fetchData();
     }
   }, [adminToken]);
+
+  // Background polling to keep dashboard metrics and order states updated
+  useEffect(() => {
+    if (!adminToken) return;
+
+    const interval = setInterval(() => {
+      // Fetch dashboard data silently
+      fetchData(adminToken, true);
+
+      // If drawer is open, also fetch details for the inspected order silently
+      if (inspectedOrderId) {
+        fetch(`${API_URL}/orders/${inspectedOrderId}`, {
+          headers: { Authorization: `Bearer ${adminToken}` },
+        })
+          .then((res) => {
+            if (res.ok) return res.json();
+            throw new Error("Silent fetch failed");
+          })
+          .then((orderData) => {
+            setInspectedOrder(orderData);
+          })
+          .catch((err) => console.error("Silent order details fetch error:", err));
+      }
+    }, 15000); // poll every 15 seconds
+
+    return () => clearInterval(interval);
+  }, [adminToken, inspectedOrderId]);
 
   // Fetch inspected order details when drawer is opened
   useEffect(() => {

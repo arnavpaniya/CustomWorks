@@ -48,10 +48,10 @@ function SuccessContent() {
         // Clear cart since payment succeeded
         useCartStore.getState().clearCart();
       } else {
-        // Retry logic: try 3 times, every 3 seconds
-        if (retryCountRef.current < 3) {
+        // Retry logic: try 15 times, every 4 seconds (60 seconds total)
+        if (retryCountRef.current < 15) {
           retryCountRef.current += 1;
-          setTimeout(verifyPayment, 3000);
+          setTimeout(verifyPayment, 4000);
         } else {
           setStatus("failed");
           setErrorMessage(data.message || "Payment verification timed out. If you made a payment, please contact support with your Order ID.");
@@ -59,9 +59,9 @@ function SuccessContent() {
       }
     } catch (error) {
       console.error("Verification fetch error:", error);
-      if (retryCountRef.current < 3) {
+      if (retryCountRef.current < 15) {
         retryCountRef.current += 1;
-        setTimeout(verifyPayment, 3000);
+        setTimeout(verifyPayment, 4000);
       } else {
         setStatus("failed");
         setErrorMessage("Network error verifying payment. Please refresh the page or contact support.");

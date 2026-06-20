@@ -336,9 +336,21 @@ module.exports = {
       note: `Manual balance clearance by admin ${user}.`
     });
 
+    let status = order.status;
+    let statusHistory = [...order.statusHistory];
+    if (order.status === 'pending_payment') {
+      status = 'designing';
+      statusHistory.push({
+        status: 'designing',
+        changedAt: new Date().toISOString(),
+        changedBy: `${user} (Admin)`,
+        note: 'Payment received (Manual balance clearance). Order transitioned to Designing.'
+      });
+    }
+
     const res = await pool.query(
-      'UPDATE orders SET payment = $1 WHERE id = $2 RETURNING *',
-      [JSON.stringify(order.payment), id]
+      'UPDATE orders SET payment = $1, status = $2, status_history = $3 WHERE id = $4 RETURNING *',
+      [JSON.stringify(order.payment), status, JSON.stringify(statusHistory), id]
     );
     return res.rows[0] ? mapOrderToClient(res.rows[0]) : null;
   },

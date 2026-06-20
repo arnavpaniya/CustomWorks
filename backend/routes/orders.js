@@ -240,6 +240,15 @@ router.post('/:id/payments', authMiddleware, async (req, res) => {
   try {
     const order = await store.recordOrderPayment(req.params.id, req.admin ? req.admin.username : undefined);
     if (!order) return res.status(404).json({ error: 'Order not found' });
+
+    // Trigger WhatsApp notification simulation
+    try {
+      const whatsappService = require('../services/whatsappService');
+      await whatsappService.sendNotification(req.params.id, 'Order Received');
+    } catch (waErr) {
+      console.error('WhatsApp notification error:', waErr);
+    }
+
     res.json(order);
   } catch (err) {
     console.error(err);

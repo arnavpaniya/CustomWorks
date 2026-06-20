@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/utils";
 import ReorderButton from "@/components/common/ReorderButton";
 import { cookies } from "next/headers";
+import OrderPoller from "@/components/common/OrderPoller";
 
 export const metadata: Metadata = { title: "Order Details" };
 
@@ -90,7 +91,10 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
   const hasInvoice = !!(order.swipeInvoiceUrl || order.invoiceUrl);
   
   // Invoice Lock: Until an invoice is uploaded, status displayed to customer is "Processing Order"
-  const currentStatusKey = hasInvoice ? order.status : 'processing_order';
+  // Exception: If payment is pending, show "Pending Payment"
+  const currentStatusKey = (order.status === 'pending_payment') 
+    ? 'pending_payment' 
+    : (hasInvoice ? order.status : 'processing_order');
   const orderStatus = statusConfig[currentStatusKey] ?? { label: "Processing Order", variant: "warning" };
 
   // Calculate timeline events dynamically
@@ -362,6 +366,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           </div>
         </div>
       </div>
+      <OrderPoller orderId={order.id} initialStatus={order.status} />
     </div>
   );
 }
