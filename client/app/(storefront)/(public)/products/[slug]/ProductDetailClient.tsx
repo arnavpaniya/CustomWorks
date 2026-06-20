@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Heart, Star, Share2, ChevronRight, Info, Mail, Package, MessageCircle, X, Tag } from "lucide-react";
+import { Heart, Star, Share2, ChevronRight, ChevronDown, Info, Mail, Package, MessageCircle, X, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { formatPrice } from "@/lib/utils";
@@ -195,27 +195,26 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
           {selectableOptions.length > 0 && (
             <div className="mb-6 space-y-4">
               {selectableOptions.map((opt) => (
-                <div key={opt.key}>
-                  <p className="text-sm font-semibold text-brand-black mb-2">{opt.name}</p>
-                  <div className="flex flex-wrap gap-2">
-                    {opt.choices?.map((choice) => {
-                      const isSelected = (options[opt.key] || opt.defaultValue) === choice.value;
-                      return (
-                        <button
-                          key={choice.value}
-                          type="button"
-                          onClick={() => setOption(opt.key, choice.value)}
-                          className={cn(
-                            "px-4 py-2 rounded-full text-sm font-semibold border transition-all cursor-pointer",
-                            isSelected
-                              ? "bg-[#0A0A0A] text-white border-[#0A0A0A] shadow-md"
-                              : "bg-white text-[#6B6B6B] border-[#E5E5E5] hover:border-[#0A0A0A] hover:text-[#0A0A0A]"
-                          )}
-                        >
+                <div key={opt.key} className="space-y-2">
+                  <label htmlFor={`opt-${opt.key}`} className="text-sm font-semibold text-brand-black block">
+                    {opt.name}
+                  </label>
+                  <div className="relative">
+                    <select
+                      id={`opt-${opt.key}`}
+                      value={options[opt.key] || opt.defaultValue}
+                      onChange={(e) => setOption(opt.key, e.target.value)}
+                      className="w-full appearance-none px-4 py-3 pr-10 bg-white border border-brand-border rounded-xl text-brand-black text-sm font-semibold focus:outline-none focus:border-brand-black focus:ring-1 focus:ring-brand-black shadow-2xs cursor-pointer transition-all duration-200 hover:border-zinc-400"
+                    >
+                      {opt.choices?.map((choice) => (
+                        <option key={choice.value} value={choice.value}>
                           {choice.label}
-                        </button>
-                      );
-                    })}
+                        </option>
+                      ))}
+                    </select>
+                    <div className="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none text-zinc-500">
+                      <ChevronDown size={16} />
+                    </div>
                   </div>
                 </div>
               ))}
