@@ -22,7 +22,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
   const design = useDesignStore();
   const cart = useCartStore();
 
-  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
   const [needDesignHelp, setNeedDesignHelp] = useState(false);
   const [designSpecs, setDesignSpecs] = useState("");
   const [whatsappLoading, setWhatsappLoading] = useState(false);
@@ -32,16 +32,19 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
     return PRODUCTS_CATALOG.find(p => p.id === productId || p.slug === productId);
   }, [productId]);
 
-
-
   const priceResult = design.getPricingResult();
   const unitPrice = design.getUnitPrice();
   const quantity = design.quantity;
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
-      setUploadedFile(e.target.files[0]);
+      const filesArray = Array.from(e.target.files);
+      setUploadedFiles((prev) => [...prev, ...filesArray]);
     }
+  };
+
+  const removeFile = (index: number) => {
+    setUploadedFiles((prev) => prev.filter((_, i) => i !== index));
   };
 
   const getSerializedOptions = () => {
@@ -81,9 +84,10 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
       })
       .join("\n");
 
+    const fileNames = uploadedFiles.map(f => f.name).join(", ");
     const specs = [
       optionsStr,
-      uploadedFileUrl ? `- Design File Link: ${uploadedFileUrl}` : (uploadedFile ? `- Artwork provided: Yes (${uploadedFile.name})` : "- Artwork provided: No"),
+      uploadedFileUrl ? `- Design File Links: ${uploadedFileUrl}` : (uploadedFiles.length > 0 ? `- Artwork provided: Yes (${fileNames})` : "- Artwork provided: No"),
       needDesignHelp ? "- Requires design assistance: Yes" : "",
       designSpecs ? `- Design Specs: ${designSpecs}` : "",
       productImage ? `*Product Image:* ${productImage}` : "",
@@ -94,7 +98,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
   };
 
   const handleWhatsApp = async () => {
-    if (!uploadedFile) {
+    if (uploadedFiles.length === 0) {
       toast.error(needDesignHelp 
         ? "Please upload branding materials (e.g., company logo or inspiration)." 
         : "Please upload your artwork before proceeding."
@@ -104,28 +108,36 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
 
     setWhatsappLoading(true);
     try {
-      const formData = new FormData();
-      formData.append("designFile", uploadedFile);
-
+      const fileUrls: string[] = [];
+      const fileNames: string[] = [];
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
-      const response = await fetch(`${apiUrl}/designs/upload-temp`, {
-        method: "POST",
-        body: formData,
-      });
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || "Failed to upload design file.");
-      }
+      // Upload all files in parallel
+      await Promise.all(
+        uploadedFiles.map(async (file) => {
+          const formData = new FormData();
+          formData.append("designFile", file);
 
-      const resData = await response.json();
-      
-      const originUrl = process.env.NEXT_PUBLIC_API_URL 
-        ? process.env.NEXT_PUBLIC_API_URL.replace(/\/api\/?$/, "") 
-        : "https://customworks.onrender.com";
-      const fullFileUrl = `${originUrl}${resData.fileUrl}`;
+          const response = await fetch(`${apiUrl}/designs/upload-temp`, {
+            method: "POST",
+            body: formData,
+          });
 
-      const text = generateQuoteText(fullFileUrl);
+          if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || `Failed to upload design file: ${file.name}`);
+          }
+
+          const resData = await response.json();
+          const originUrl = process.env.NEXT_PUBLIC_API_URL 
+            ? process.env.NEXT_PUBLIC_API_URL.replace(/\/api\/?$/, "") 
+            : "https://customworks.onrender.com";
+          fileUrls.push(`${originUrl}${resData.fileUrl}`);
+          fileNames.push(file.name);
+        })
+      );
+
+      const text = generateQuoteText(fileUrls.join(", "));
       window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, "_blank");
       onClose();
     } catch (err: any) {
@@ -137,7 +149,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
   };
 
   const handleAddToCart = async () => {
-    if (!uploadedFile) {
+    if (uploadedFiles.length === 0) {
       toast.error(needDesignHelp 
         ? "Please upload branding materials (e.g., company logo or inspiration)." 
         : "Please upload your artwork before proceeding."
@@ -147,26 +159,36 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
 
     setCartLoading(true);
     try {
-      const formData = new FormData();
-      formData.append("designFile", uploadedFile);
-
+      const fileUrls: string[] = [];
+      const fileNames: string[] = [];
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
-      const response = await fetch(`${apiUrl}/designs/upload-temp`, {
-        method: "POST",
-        body: formData,
-      });
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || "Failed to upload design file.");
-      }
+      // Upload all files in parallel
+      await Promise.all(
+        uploadedFiles.map(async (file) => {
+          const formData = new FormData();
+          formData.append("designFile", file);
 
-      const resData = await response.json();
+          const response = await fetch(`${apiUrl}/designs/upload-temp`, {
+            method: "POST",
+            body: formData,
+          });
+
+          if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || `Failed to upload design file: ${file.name}`);
+          }
+
+          const resData = await response.json();
+          fileUrls.push(resData.fileUrl);
+          fileNames.push(file.name);
+        })
+      );
 
       const serialized = getSerializedOptions();
       let summary = serialized;
-      summary += ` | Artwork: ${uploadedFile.name}`;
-      summary += ` | ArtworkUrl: ${resData.fileUrl}`;
+      summary += ` | Artwork: ${fileNames.join(", ")}`;
+      summary += ` | ArtworkUrl: ${fileUrls.join(", ")}`;
       if (needDesignHelp) summary += ` | Needs Design Help`;
       if (designSpecs) summary += ` | Specs: ${designSpecs}`;
 
@@ -185,10 +207,10 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
       
       design.reset();
       onClose();
-      toast.success("Design uploaded and added to cart!");
+      toast.success("Designs uploaded and added to cart!");
     } catch (err: any) {
       console.error("Cart upload error:", err);
-      toast.error(err.message || "An error occurred while uploading your file to the cart.");
+      toast.error(err.message || "An error occurred while uploading your files to the cart.");
     } finally {
       setCartLoading(false);
     }
@@ -197,7 +219,9 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
   const handleSaveDesign = () => {
     const serialized = getSerializedOptions();
     let summary = serialized;
-    if (uploadedFile) summary += ` | Artwork: ${uploadedFile.name}`;
+    if (uploadedFiles.length > 0) {
+      summary += ` | Artwork: ${uploadedFiles.map(f => f.name).join(", ")}`;
+    }
     if (needDesignHelp) summary += ` | Needs Design Help`;
     if (designSpecs) summary += ` | Specs: ${designSpecs}`;
 
@@ -332,24 +356,43 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
                   <div className="relative border-2 border-dashed border-zinc-200 rounded-xl p-6 flex flex-col items-center justify-center bg-zinc-50 hover:bg-zinc-100 transition-colors cursor-pointer">
                     <input
                       type="file"
+                      multiple
                       accept=".pdf,.png,.cdr,.psd,.ai,.eps,.jpg,.jpeg"
                       onChange={handleFileChange}
                       className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                     />
                     <Upload size={24} className="text-zinc-400 mb-2" />
-                    {uploadedFile ? (
-                      <p className="text-sm font-semibold text-brand-black">{uploadedFile.name}</p>
-                    ) : (
-                      <>
-                        <p className="text-sm font-semibold text-zinc-700">
-                          {needDesignHelp 
-                            ? "Upload branding materials (company logo, inspiration, etc.)" 
-                            : "Upload your artwork"}
-                        </p>
-                        <p className="text-xs text-zinc-500 mt-1">Accepts PDF, PNG, CDR, PSD, AI, EPS, JPG, JPEG</p>
-                      </>
-                    )}
+                    <p className="text-sm font-semibold text-zinc-700">
+                      {needDesignHelp 
+                        ? "Upload branding materials (company logo, inspiration, etc.)" 
+                        : "Upload design files (multiple allowed)"}
+                    </p>
+                    <p className="text-xs text-zinc-500 mt-1">Accepts PDF, PNG, CDR, PSD, AI, EPS, JPG, JPEG</p>
                   </div>
+
+                  {/* Selected Files List */}
+                  {uploadedFiles.length > 0 && (
+                    <div className="space-y-2 mt-3 max-h-[180px] overflow-y-auto pr-1">
+                      {uploadedFiles.map((file, idx) => (
+                        <div key={idx} className="flex items-center justify-between p-2.5 bg-zinc-50 border border-zinc-100 rounded-xl">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <Upload size={14} className="text-zinc-500 shrink-0" />
+                            <div className="min-w-0">
+                              <p className="text-xs font-semibold text-zinc-800 truncate">{file.name}</p>
+                              <p className="text-[10px] text-zinc-400">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => removeFile(idx)}
+                            className="p-1 text-zinc-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0"
+                          >
+                            <X size={14} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
 
                   <label className="flex items-start gap-3 p-4 rounded-xl border border-zinc-200 bg-white cursor-pointer hover:border-brand-black transition-colors">
                     <input

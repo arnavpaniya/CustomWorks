@@ -1157,18 +1157,21 @@ export default function AdminDashboard() {
           designFileUrl = url;
           // If the uploaded file name is just a path, extract filename
           if (designFileUploaded === "No file chosen" && url) {
-            designFileUploaded = url.split("/").pop() || url;
+            designFileUploaded = url.split(",").map(u => u.trim().split("/").pop() || u.trim()).join(", ");
           }
         } else if (part.toLowerCase().startsWith("artwork:")) {
           const file = part.replace(/artwork:/i, "").trim();
           designFileUploaded = file;
           if (!designFileUrl) {
-            if (file.startsWith("http") || file.startsWith("/")) {
-              designFileUrl = file;
-              designFileUploaded = file.split("/").pop() || file;
-            } else {
-              designFileUrl = `/uploads/temp_designs/${file}`;
-            }
+            const urls = file.split(",").map(f => {
+              const trimmed = f.trim();
+              if (trimmed.startsWith("http") || trimmed.startsWith("/")) {
+                return trimmed;
+              } else {
+                return `/uploads/temp_designs/${trimmed}`;
+              }
+            });
+            designFileUrl = urls.join(", ");
           }
         } else if (part.toLowerCase().startsWith("specs:")) {
           designDescription = part.replace(/specs:/i, "").trim();
@@ -1875,7 +1878,8 @@ export default function AdminDashboard() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6" id="designApprovalsGrid">
                       {designs.map((d, index) => {
                         const parsed = parseCustomOptions(d);
-                        const mockImage = resolveImageUrl(parsed.designFileUrl) || "/uploads/designs/design-tee-front.jpg";
+                        const firstUrl = parsed.designFileUrl ? parsed.designFileUrl.split(",")[0].trim() : "";
+                        const mockImage = resolveImageUrl(firstUrl) || "/uploads/designs/design-tee-front.jpg";
                         return (
                           <div
                             key={index}
@@ -1895,9 +1899,9 @@ export default function AdminDashboard() {
                                       "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&q=80&w=300";
                                   }}
                                 />
-                                {parsed.designFileUrl && (
+                                {firstUrl && (
                                   <a
-                                    href={resolveImageUrl(parsed.designFileUrl)}
+                                    href={resolveImageUrl(firstUrl)}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
@@ -1939,14 +1943,26 @@ export default function AdminDashboard() {
                                   <div className="flex justify-between items-start">
                                     <span className="text-gray-500 shrink-0">DESIGN FILE:</span>
                                     {parsed.designFileUrl ? (
-                                      <a
-                                        href={resolveImageUrl(parsed.designFileUrl)}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="text-indigo-400 font-bold hover:underline hover:text-indigo-300 break-all text-right max-w-[70%]"
-                                      >
-                                        {parsed.designFileUploaded}
-                                      </a>
+                                      <div className="flex flex-col items-end gap-1 max-w-[70%] text-right">
+                                        {(() => {
+                                          const urls = parsed.designFileUrl.split(",").map(u => u.trim());
+                                          const filenames = parsed.designFileUploaded.split(",").map(f => f.trim());
+                                          return urls.map((url, idx) => {
+                                            const filename = filenames[idx] || url.split("/").pop() || "Design File";
+                                            return (
+                                              <a
+                                                key={idx}
+                                                href={resolveImageUrl(url)}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="text-indigo-400 font-bold hover:underline hover:text-indigo-300 break-all"
+                                              >
+                                                {filename}
+                                              </a>
+                                            );
+                                          });
+                                        })()}
+                                      </div>
                                     ) : (
                                       <span className="text-gray-400 font-semibold text-right max-w-[70%] break-all">{parsed.designFileUploaded}</span>
                                     )}
@@ -2874,7 +2890,8 @@ export default function AdminDashboard() {
                       </span>
                       {inspectedOrder.items.map((item, index) => {
                         const parsedItem = parseCustomOptions(item);
-                        const mockImage = resolveImageUrl(parsedItem.designFileUrl) || "/uploads/designs/design-tee-front.jpg";
+                        const firstUrl = parsedItem.designFileUrl ? parsedItem.designFileUrl.split(",")[0].trim() : "";
+                        const mockImage = resolveImageUrl(firstUrl) || "/uploads/designs/design-tee-front.jpg";
                         return (
                           <div
                             key={index}
@@ -2909,14 +2926,26 @@ export default function AdminDashboard() {
                                 <div className="flex justify-between items-start border-b border-white/5 pb-1">
                                   <span className="text-gray-500 font-bold shrink-0">DESIGN FILE:</span>
                                   {parsedItem.designFileUrl ? (
-                                    <a
-                                      href={resolveImageUrl(parsedItem.designFileUrl)}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="text-indigo-400 font-bold hover:underline hover:text-indigo-300 break-all text-right max-w-[70%]"
-                                    >
-                                      {parsedItem.designFileUploaded}
-                                    </a>
+                                    <div className="flex flex-col items-end gap-1 max-w-[70%] text-right">
+                                      {(() => {
+                                        const urls = parsedItem.designFileUrl.split(",").map(u => u.trim());
+                                        const filenames = parsedItem.designFileUploaded.split(",").map(f => f.trim());
+                                        return urls.map((url, idx) => {
+                                          const filename = filenames[idx] || url.split("/").pop() || "Design File";
+                                          return (
+                                            <a
+                                              key={idx}
+                                              href={resolveImageUrl(url)}
+                                              target="_blank"
+                                              rel="noopener noreferrer"
+                                              className="text-indigo-400 font-bold hover:underline hover:text-indigo-300 break-all"
+                                            >
+                                              {filename}
+                                            </a>
+                                          );
+                                        });
+                                      })()}
+                                    </div>
                                   ) : (
                                     <span className="text-gray-400 font-semibold text-right max-w-[70%] break-all">{parsedItem.designFileUploaded}</span>
                                   )}

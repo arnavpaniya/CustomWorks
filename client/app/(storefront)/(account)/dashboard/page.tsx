@@ -66,7 +66,8 @@ export default function AccountDashboard() {
         const res = await fetch(`${apiUrl}/orders/customer/${user.email}`, {
           headers: {
             "Authorization": `Bearer ${token}`
-          }
+          },
+          cache: "no-store"
         });
         if (res.ok) {
           const data = await res.json();
@@ -517,7 +518,9 @@ export default function AccountDashboard() {
               ) : orders.length > 0 ? (
                 orders.slice(0, 3).map((order) => {
                   const hasInvoice = !!(order.swipeInvoiceUrl || order.invoiceUrl);
-                  const currentStatusKey = hasInvoice ? order.status : 'processing_order';
+                  const currentStatusKey = (order.status === 'pending_payment') 
+                    ? 'pending_payment' 
+                    : (hasInvoice ? order.status : 'processing_order');
                   const status = statusConfig[currentStatusKey as keyof typeof statusConfig] || { label: "Processing Order", variant: "warning" as const };
                   const itemsCount = order.items?.reduce((sum: number, item: any) => sum + (Number(item.quantity) || 1), 0) || 0;
                   const orderDate = order.date ? new Date(order.date).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "—";

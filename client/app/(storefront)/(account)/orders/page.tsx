@@ -69,7 +69,8 @@ export default function OrdersPage() {
         const res = await fetch(`${apiUrl}/orders/customer/${user.email}`, {
           headers: {
             "Authorization": `Bearer ${token}`
-          }
+          },
+          cache: "no-store"
         });
         if (res.ok) {
           const data = await res.json();
@@ -205,7 +206,9 @@ export default function OrdersPage() {
           <motion.div className="space-y-3" layout>
             {filtered.map((order, i) => {
               const hasInvoice = !!(order.swipeInvoiceUrl || order.invoiceUrl);
-              const currentStatusKey = hasInvoice ? order.status : 'processing_order';
+              const currentStatusKey = (order.status === 'pending_payment') 
+                ? 'pending_payment' 
+                : (hasInvoice ? order.status : 'processing_order');
               const status = statusConfig[currentStatusKey] ?? statusConfig.processing_order;
               const productsText = order.items?.map((item: any) => item.productName || item.name || "").join(", ") || "";
               const itemsCount = order.items?.reduce((sum: number, item: any) => sum + (Number(item.quantity) || 1), 0) || 0;
