@@ -68,12 +68,10 @@ interface OrderItem {
   productName: string;
   quantity: number;
   unitPrice: number;
-  variant: {
-    size: string;
-    color: string;
-  };
-  customization: Customization;
+  variant: any;
+  customization?: Customization;
   designStatus: string;
+  customSummary?: string;
 }
 
 interface StatusHistory {
@@ -128,8 +126,10 @@ interface PendingDesign {
   productName: string;
   customerName: string;
   quantity: number;
-  customization: Customization;
+  customization?: Customization;
   designStatus: string;
+  customSummary?: string;
+  variant?: any;
 }
 
 interface ReturnClaim {
@@ -147,6 +147,27 @@ interface AnalyticsData {
     totalOrders: number;
     pendingDesignApprovals: number;
     returnRequests: number;
+    ordersToday?: number;
+    revenueToday?: number;
+    revenueThisMonth?: number;
+    revenueThisYear?: number;
+    ordersThisMonth?: number;
+    averageOrderValue?: number;
+    ordersAwaitingDispatch?: number;
+    partialPaymentOrders?: number;
+    newCustomers?: number;
+    returningCustomers?: number;
+    repeatPurchasePercentage?: number;
+    dailyVisitors?: number;
+    monthlyVisitors?: number;
+    conversionRate?: number;
+    trafficSources?: Array<{ name: string; value: number }>;
+    operations?: {
+      pendingReview: number;
+      waitingForPrint: number;
+      inProduction: number;
+      dispatched: number;
+    };
   };
   customizations?: {
     placements?: Array<{ name: string; count: number }>;
@@ -227,8 +248,10 @@ export default function AdminDashboard() {
   // Chart References
   const overviewChartRef = useRef<HTMLCanvasElement | null>(null);
   const insightsChartRef = useRef<HTMLCanvasElement | null>(null);
+  const trafficChartRef = useRef<HTMLCanvasElement | null>(null);
   const overviewChartInstance = useRef<Chart | null>(null);
   const insightsChartInstance = useRef<Chart | null>(null);
+  const trafficChartInstance = useRef<Chart | null>(null);
 
   // Globally wrap window.fetch to include credentials
   useEffect(() => {
@@ -454,10 +477,67 @@ export default function AdminDashboard() {
       }
     }
 
+    if (activeTab === "overview" && trafficChartRef.current) {
+      if (trafficChartInstance.current) {
+        trafficChartInstance.current.destroy();
+      }
+
+      const trafficData = analytics.summary?.trafficSources || [
+        { name: "Direct", value: 40 },
+        { name: "Search", value: 35 },
+        { name: "Social", value: 15 },
+        { name: "Referrals", value: 10 }
+      ];
+      const trafficLabels = trafficData.map((t) => t.name);
+      const trafficValues = trafficData.map((t) => t.value);
+
+      const ctx = trafficChartRef.current.getContext("2d");
+      if (ctx) {
+        trafficChartInstance.current = new Chart(ctx, {
+          type: "doughnut",
+          data: {
+            labels: trafficLabels,
+            datasets: [
+              {
+                data: trafficValues,
+                backgroundColor: [
+                  "rgba(99, 102, 241, 0.7)",
+                  "rgba(59, 130, 246, 0.7)",
+                  "rgba(16, 185, 129, 0.7)",
+                  "rgba(245, 158, 11, 0.7)",
+                ],
+                borderColor: "#0a0a0a",
+                borderWidth: 2,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: "right",
+                labels: {
+                  color: "#9ca3af",
+                  font: { size: 9, family: "JetBrains Mono" },
+                  padding: 8,
+                },
+              },
+            },
+            cutout: "70%",
+          },
+        });
+      }
+    }
+
     return () => {
       if (overviewChartInstance.current) {
         overviewChartInstance.current.destroy();
         overviewChartInstance.current = null;
+      }
+      if (trafficChartInstance.current) {
+        trafficChartInstance.current.destroy();
+        trafficChartInstance.current = null;
       }
     };
   }, [activeTab, analytics]);
@@ -989,6 +1069,84 @@ export default function AdminDashboard() {
       maximumFractionDigits: 2,
     }).format(val);
 
+  const resolveImageUrl = (path?: string) => {
+    if (!path) return "";
+    if (path.startsWith("http")) return path;
+    const baseUrl = API_URL.replace(/\/api\/?$/, "");
+    return `${baseUrl}${path.startsWith("/") ? "" : "/"}${path}`;
+  };
+
+  const parseCustomOptions = (item: any) => {
+    const quantity = item.quantity || 1;
+    let designDescription = "No special requirements logged.";
+    let designFileUploaded = "No file chosen";
+    let designFileUrl = "";
+    let type = "Standard";
+
+    if (item.variant) {
+      if (typeof item.variant === "string") {
+        type = item.variant;
+      } else if (item.variant.size || item.variant.color) {
+        const parts = [];
+        if (item.variant.size) parts.push(`Size: ${item.variant.size}`);
+        if (item.variant.color) parts.push(`Color: ${item.variant.color}`);
+        type = parts.join(", ");
+      }
+    }
+
+    if (item.customization) {
+      if (item.customization.text) {
+        type += ` (Text: "${item.customization.text}")`;
+      }
+      if (item.customization.placement) {
+        type += ` [Placement: ${item.customization.placement}]`;
+      }
+      if (item.customization.fontStyle) {
+        type += ` [Style: ${item.customization.fontStyle}]`;
+      }
+      if (item.customization.additionalNotes) {
+        designDescription = item.customization.additionalNotes;
+      }
+      if (item.customization.uploadedImageUrl) {
+        designFileUploaded = item.customization.uploadedImageUrl.split("/").pop() || "uploaded_design.jpg";
+        designFileUrl = item.customization.uploadedImageUrl;
+      }
+    }
+
+    if (item.customSummary && typeof item.customSummary === "string") {
+      const parts = item.customSummary.split("|").map((p: string) => p.trim());
+      
+      if (parts[0] && parts[0] !== "Standard") {
+        type = parts[0];
+      }
+
+      parts.forEach((part: string) => {
+        if (part.toLowerCase().startsWith("artwork:")) {
+          const file = part.replace(/artwork:/i, "").trim();
+          designFileUploaded = file;
+          if (file.startsWith("http") || file.startsWith("/")) {
+            designFileUrl = file;
+            designFileUploaded = file.split("/").pop() || file;
+          } else {
+            designFileUrl = `/uploads/temp_designs/${file}`;
+          }
+        } else if (part.toLowerCase().startsWith("specs:")) {
+          designDescription = part.replace(/specs:/i, "").trim();
+        } else if (part.toLowerCase().includes("needs design help")) {
+          type += " [Needs Design Help]";
+        }
+      });
+    }
+
+    return {
+      quantity,
+      designDescription,
+      designFileUploaded,
+      designFileUrl,
+      type
+    };
+  };
+
   // Search & Filter dispatcher
   const filteredOrders = orders.filter((o) => {
     const matchesSearch =
@@ -1224,12 +1382,13 @@ export default function AdminDashboard() {
               {activeTab === "overview" && (
                 <div className="space-y-6">
                   {/* Summary Metric Counters */}
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-6">
                     {[
                       {
                         title: "Revenue Ledger",
                         value: formatINR(analytics.summary?.totalRevenue || 0),
-                        desc: "Gross cumulative collections",
+                        desc: `Today: ${formatINR(analytics.summary?.revenueToday || 0)}`,
+                        subdesc: `Month: ${formatINR(analytics.summary?.revenueThisMonth || 0)}`,
                         icon: CreditCard,
                         color: "text-indigo-400",
                         badge: "glow-badge-indigo"
@@ -1237,7 +1396,8 @@ export default function AdminDashboard() {
                       {
                         title: "Orders Logged",
                         value: analytics.summary?.totalOrders || 0,
-                        desc: "Registered orders in store",
+                        desc: `AOV: ${formatINR(analytics.summary?.averageOrderValue || 0)}`,
+                        subdesc: `Today: ${analytics.summary?.ordersToday || 0} orders`,
                         icon: ShoppingBag,
                         color: "text-blue-400",
                         badge: "glow-badge-blue"
@@ -1245,18 +1405,37 @@ export default function AdminDashboard() {
                       {
                         title: "Pending Customizers",
                         value: analytics.summary?.pendingDesignApprovals || 0,
-                        desc: "Custom designs awaiting audit",
+                        desc: "Custom designs in queue",
+                        subdesc: `${designs.length} awaiting review`,
                         icon: Clock,
                         color: "text-amber-400",
                         badge: "glow-badge-amber"
                       },
                       {
+                        title: "Fulfillment Load",
+                        value: analytics.summary?.ordersAwaitingDispatch || 0,
+                        desc: "Active processing queue",
+                        subdesc: `${analytics.summary?.partialPaymentOrders || 0} partial payments`,
+                        icon: Sliders,
+                        color: "text-emerald-400",
+                        badge: "glow-badge-emerald"
+                      },
+                      {
+                        title: "Customer Cohort",
+                        value: `${Math.round(analytics.summary?.repeatPurchasePercentage || 0)}%`,
+                        desc: `Repeat purchase rate`,
+                        subdesc: `${analytics.summary?.returningCustomers || 0} loyal returning`,
+                        icon: Users,
+                        color: "text-cyan-400",
+                        badge: "glow-badge-cyan"
+                      },
+                      {
                         title: "Returns Board",
                         value: analytics.summary?.returnRequests || 0,
                         desc: "Customer claims in queue",
+                        subdesc: (analytics.summary?.returnRequests || 0) > 0 ? "Needs Review" : "Queue clear",
                         icon: RefreshCw,
-                        color:
-                          (analytics.summary?.returnRequests || 0) > 0 ? "text-rose-400" : "text-gray-500",
+                        color: (analytics.summary?.returnRequests || 0) > 0 ? "text-rose-400" : "text-gray-500",
                         alert: (analytics.summary?.returnRequests || 0) > 0,
                         badge: (analytics.summary?.returnRequests || 0) > 0 ? "glow-badge-rose" : "glow-badge-zinc"
                       },
@@ -1265,22 +1444,23 @@ export default function AdminDashboard() {
                       return (
                         <div
                           key={i}
-                          className="glass-card glass-card-hover rounded-2xl p-6 relative overflow-hidden"
+                          className="glass-card glass-card-hover rounded-2xl p-5 relative overflow-hidden flex flex-col justify-between"
                         >
                           <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-indigo-500/20 to-transparent"></div>
-                          <div className="flex items-start justify-between">
+                          <div className="flex items-start justify-between mb-2">
                             <div>
-                              <p className="text-[10px] text-gray-400 uppercase tracking-wider font-bold mb-1.5 font-mono">
+                              <p className="text-[9px] text-gray-400 uppercase tracking-wider font-bold mb-1 font-mono">
                                 {metric.title}
                               </p>
-                              <h3 className="text-2xl font-black text-white tracking-tight">{metric.value}</h3>
-                              <p className="text-[10px] text-gray-500 font-semibold mt-1">
-                                {metric.desc}
-                              </p>
+                              <h3 className="text-xl font-black text-white tracking-tight">{metric.value}</h3>
                             </div>
-                            <div className={`h-10 w-10 rounded-xl border border-white/5 flex items-center justify-center ${metric.badge}`}>
-                              <Icon className={`w-4 h-4 ${metric.color}`} />
+                            <div className={`h-8 w-8 rounded-lg border border-white/5 flex items-center justify-center ${metric.badge}`}>
+                              <Icon className={`w-3.5 h-3.5 ${metric.color}`} />
                             </div>
+                          </div>
+                          <div className="text-[9px] font-mono text-gray-400 border-t border-white/5 pt-2 mt-1 space-y-0.5">
+                            <span className="block font-semibold">{metric.desc}</span>
+                            <span className="block text-gray-500">{metric.subdesc}</span>
                           </div>
                           {metric.alert && (
                             <div className="absolute bottom-3 right-3 text-[8px] font-bold uppercase tracking-wider text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20 animate-pulse font-mono">
@@ -1292,7 +1472,76 @@ export default function AdminDashboard() {
                     })}
                   </div>
 
-                  {/* Weekly Graph + Placement progress columns */}
+                  {/* Fulfillment Funnel Pipeline */}
+                  <div className="glass-panel rounded-2xl p-6">
+                    <div className="flex justify-between items-center mb-6">
+                      <div>
+                        <h4 className="text-sm font-bold text-white">Fulfillment Funnel Pipeline</h4>
+                        <p className="text-[10px] text-gray-400 font-medium">
+                          Active load tracker across order fulfillment lifecycle
+                        </p>
+                      </div>
+                      <span className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[9px] font-bold uppercase px-2 py-0.5 rounded tracking-wider font-mono">
+                        Real-time load
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 relative">
+                      {[
+                        {
+                          step: "Design Review",
+                          count: analytics.summary?.operations?.pendingReview || 0,
+                          desc: "Awaiting client design audit",
+                          color: "from-amber-500/20 to-amber-500/5",
+                          textColor: "text-amber-400",
+                          borderColor: "border-amber-500/20"
+                        },
+                        {
+                          step: "Awaiting Print",
+                          count: analytics.summary?.operations?.waitingForPrint || 0,
+                          desc: "Approved & prepared layouts",
+                          color: "from-blue-500/20 to-blue-500/5",
+                          textColor: "text-blue-400",
+                          borderColor: "border-blue-500/20"
+                        },
+                        {
+                          step: "In Production",
+                          count: analytics.summary?.operations?.inProduction || 0,
+                          desc: "Active machine fabrication",
+                          color: "from-indigo-500/20 to-indigo-500/5",
+                          textColor: "text-indigo-400",
+                          borderColor: "border-indigo-500/20"
+                        },
+                        {
+                          step: "Dispatched",
+                          count: analytics.summary?.operations?.dispatched || 0,
+                          desc: "Delivered or in transit",
+                          color: "from-emerald-500/20 to-emerald-500/5",
+                          textColor: "text-emerald-400",
+                          borderColor: "border-emerald-500/20"
+                        }
+                      ].map((item, idx) => (
+                        <div
+                          key={idx}
+                          className={`bg-gradient-to-br ${item.color} border ${item.borderColor} p-4 rounded-xl relative flex flex-col justify-between`}
+                        >
+                          <div>
+                            <span className="text-[10px] font-mono text-gray-400 font-bold block mb-1">
+                              STAGE 0{idx + 1}
+                            </span>
+                            <h5 className="text-xs font-bold text-white">{item.step}</h5>
+                            <p className="text-[9px] text-gray-500 mt-1 font-mono">{item.desc}</p>
+                          </div>
+                          <div className="flex items-baseline justify-between mt-4">
+                            <span className="text-[10px] text-gray-400 font-bold uppercase font-mono">Load:</span>
+                            <span className={`text-2xl font-black ${item.textColor} font-mono`}>{item.count}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Weekly Graph + Traffic Donut Chart */}
                   <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     {/* Graph Column */}
                     <div className="lg:col-span-2 glass-panel rounded-2xl p-6 flex flex-col justify-between h-[360px]">
@@ -1312,36 +1561,20 @@ export default function AdminDashboard() {
                       </div>
                     </div>
 
-                    {/* Placements customization ratios */}
-                    <div className="glass-panel rounded-2xl p-6 flex flex-col justify-between">
+                    {/* Traffic Sources Donut */}
+                    <div className="glass-panel rounded-2xl p-6 flex flex-col justify-between h-[360px]">
                       <div>
-                        <h4 className="text-sm font-bold text-white mb-0.5">Design Placements</h4>
+                        <h4 className="text-sm font-bold text-white mb-0.5">Traffic Sources</h4>
                         <p className="text-[10px] text-gray-400 font-medium mb-4">
-                          Customizer selection statistics
+                          Acquisition channels distribution
                         </p>
                       </div>
-
-                      <div className="space-y-4 overflow-y-auto max-h-[250px] pr-1.5 custom-scrollbar">
-                        {analytics.customizations?.placements?.map((p, idx) => {
-                          const maxCount = Math.max(
-                            ...(analytics.customizations?.placements?.map((pl) => pl.count) || [1])
-                          );
-                          const percentage = Math.round((p.count / maxCount) * 100);
-                          return (
-                            <div key={idx} className="space-y-1">
-                              <div className="flex justify-between items-center text-xs">
-                                <span className="text-gray-300 font-semibold">{p.name}</span>
-                                <span className="text-gray-400 font-mono text-[10px]">{p.count} selections</span>
-                              </div>
-                              <div className="h-1.5 w-full bg-gray-900 rounded-full overflow-hidden">
-                                <div
-                                  className="h-full bg-gradient-to-r from-[#6366f1] to-[#818cf8] rounded-full transition-all duration-500"
-                                  style={{ width: `${percentage}%` }}
-                                ></div>
-                              </div>
-                            </div>
-                          );
-                        })}
+                      <div className="flex-1 relative max-h-[220px]">
+                        <canvas ref={trafficChartRef} id="trafficChart"></canvas>
+                      </div>
+                      <div className="text-[10px] font-mono text-gray-400 border-t border-white/5 pt-3 mt-2 flex justify-between">
+                        <span>Visitors (Today): <strong className="text-white font-bold">{analytics.summary?.dailyVisitors || 0}</strong></span>
+                        <span>Visitors (Month): <strong className="text-white font-bold">{analytics.summary?.monthlyVisitors || 0}</strong></span>
                       </div>
                     </div>
                   </div>
@@ -1388,30 +1621,30 @@ export default function AdminDashboard() {
                       </div>
                     </div>
 
-                    {/* Products Color Matrix */}
+                    {/* Placements customization ratios */}
                     <div className="glass-panel rounded-2xl p-6 flex flex-col justify-between">
                       <div>
-                        <h4 className="text-sm font-bold text-white mb-0.5">Product Color Matrix</h4>
+                        <h4 className="text-sm font-bold text-white mb-0.5">Design Placements</h4>
                         <p className="text-[10px] text-gray-400 font-medium mb-4">
-                          Top product colors dispatched
+                          Customizer selection statistics
                         </p>
                       </div>
 
                       <div className="space-y-4 overflow-y-auto max-h-[250px] pr-1.5 custom-scrollbar">
-                        {analytics.customizations?.colors?.map((c, idx) => {
+                        {analytics.customizations?.placements?.map((p, idx) => {
                           const maxCount = Math.max(
-                            ...(analytics.customizations?.colors?.map((cl) => cl.count) || [1])
+                            ...(analytics.customizations?.placements?.map((pl) => pl.count) || [1])
                           );
-                          const percentage = Math.round((c.count / maxCount) * 100);
+                          const percentage = Math.round((p.count / maxCount) * 100);
                           return (
                             <div key={idx} className="space-y-1">
                               <div className="flex justify-between items-center text-xs">
-                                <span className="text-gray-300 font-semibold">{c.name}</span>
-                                <span className="text-gray-400 font-mono text-[10px]">{c.count} items</span>
+                                <span className="text-gray-300 font-semibold">{p.name}</span>
+                                <span className="text-gray-400 font-mono text-[10px]">{p.count} selections</span>
                               </div>
                               <div className="h-1.5 w-full bg-gray-900 rounded-full overflow-hidden">
                                 <div
-                                  className="h-full bg-gradient-to-r from-[#6366f1] to-[#a5b4fc] rounded-full transition-all duration-500"
+                                  className="h-full bg-gradient-to-r from-[#6366f1] to-[#818cf8] rounded-full transition-all duration-500"
                                   style={{ width: `${percentage}%` }}
                                 ></div>
                               </div>
@@ -1601,8 +1834,8 @@ export default function AdminDashboard() {
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6" id="designApprovalsGrid">
                       {designs.map((d, index) => {
-                        const mockImage =
-                          d.customization?.uploadedImageUrl || "/uploads/designs/design-tee-front.jpg";
+                        const parsed = parseCustomOptions(d);
+                        const mockImage = resolveImageUrl(parsed.designFileUrl) || "/uploads/designs/design-tee-front.jpg";
                         return (
                           <div
                             key={index}
@@ -1622,11 +1855,18 @@ export default function AdminDashboard() {
                                       "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&q=80&w=300";
                                   }}
                                 />
-                                <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                  <span className="text-[9px] font-bold uppercase text-white bg-black/60 px-2 py-1 rounded font-mono">
-                                    View Canvas
-                                  </span>
-                                </div>
+                                {parsed.designFileUrl && (
+                                  <a
+                                    href={resolveImageUrl(parsed.designFileUrl)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                                  >
+                                    <span className="text-[9px] font-bold uppercase text-white bg-black/60 px-2 py-1 rounded font-mono">
+                                      View File
+                                    </span>
+                                  </a>
+                                )}
                               </div>
 
                               {/* Product Specifications */}
@@ -1647,29 +1887,29 @@ export default function AdminDashboard() {
                                   </p>
                                 </div>
 
-                                <div className="grid grid-cols-2 gap-2 text-[10px] bg-black/40 p-2.5 rounded-xl border border-white/5 font-mono">
-                                  <div>
-                                    <span className="text-gray-500 block">PLACEMENT:</span>
-                                    <span className="text-gray-200 font-semibold">{d.customization?.placement || "N/A"}</span>
+                                <div className="grid grid-cols-1 gap-2 text-[10px] bg-black/40 p-2.5 rounded-xl border border-white/5 font-mono">
+                                  <div className="flex justify-between items-center border-b border-white/5 pb-1">
+                                    <span className="text-gray-500">QUANTITY:</span>
+                                    <span className="text-gray-200 font-bold">{parsed.quantity} pcs</span>
                                   </div>
-                                  <div>
-                                    <span className="text-gray-500 block">TEXT COLOR:</span>
-                                    <span
-                                      className="text-gray-200 font-semibold"
-                                      style={{ color: d.customization?.textColor || "#FFF" }}
-                                    >
-                                      {d.customization?.textColor || "Standard"}
-                                    </span>
+                                  <div className="flex justify-between items-start border-b border-white/5 pb-1">
+                                    <span className="text-gray-500 shrink-0">TYPE:</span>
+                                    <span className="text-gray-200 font-semibold text-right max-w-[70%] break-words">{parsed.type}</span>
                                   </div>
-                                  <div>
-                                    <span className="text-gray-500 block">FONT STYLE:</span>
-                                    <span className="text-gray-200 font-semibold">
-                                      {d.customization?.fontStyle || "N/A"}
-                                    </span>
-                                  </div>
-                                  <div>
-                                    <span className="text-gray-500 block">QUANTITY:</span>
-                                    <span className="text-gray-200 font-semibold">{d.quantity} pcs</span>
+                                  <div className="flex justify-between items-start">
+                                    <span className="text-gray-500 shrink-0">DESIGN FILE:</span>
+                                    {parsed.designFileUrl ? (
+                                      <a
+                                        href={resolveImageUrl(parsed.designFileUrl)}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-indigo-400 font-bold hover:underline hover:text-indigo-300 break-all text-right max-w-[70%]"
+                                      >
+                                        {parsed.designFileUploaded}
+                                      </a>
+                                    ) : (
+                                      <span className="text-gray-400 font-semibold text-right max-w-[70%] break-all">{parsed.designFileUploaded}</span>
+                                    )}
                                   </div>
                                 </div>
                               </div>
@@ -1679,10 +1919,10 @@ export default function AdminDashboard() {
                             <div className="space-y-4 pt-4 border-t border-white/5">
                               <div>
                                 <span className="text-[9px] font-bold uppercase text-gray-500 block mb-1 font-mono">
-                                  Customization Notes:
+                                  Design Description:
                                 </span>
                                 <p className="text-xs text-gray-400 bg-black/20 p-3 rounded-xl border border-white/5 italic">
-                                  "{d.customization?.additionalNotes || "No special requirements logged."}"
+                                  "{parsed.designDescription}"
                                 </p>
                               </div>
 
@@ -2593,8 +2833,8 @@ export default function AdminDashboard() {
                         Customized Items
                       </span>
                       {inspectedOrder.items.map((item, index) => {
-                        const mockImage =
-                          item.customization?.uploadedImageUrl || "/uploads/designs/design-tee-front.jpg";
+                        const parsedItem = parseCustomOptions(item);
+                        const mockImage = resolveImageUrl(parsedItem.designFileUrl) || "/uploads/designs/design-tee-front.jpg";
                         return (
                           <div
                             key={index}
@@ -2611,33 +2851,48 @@ export default function AdminDashboard() {
                                 }}
                               />
                             </div>
-                            <div className="flex-1 space-y-1.5">
-                              <h4 className="text-xs font-bold text-white">{item.productName}</h4>
-                              <p className="text-[10px] text-gray-400 font-semibold uppercase tracking-wider font-mono">
-                                Qty: {item.quantity} × {formatINR(item.unitPrice)} • variant:{" "}
-                                {typeof item.variant === "string" 
-                                  ? item.variant 
-                                  : `${item.variant?.size || "N/A"} / ${item.variant?.color || "N/A"}`}
+                            <div className="flex-1 space-y-1.5 font-mono">
+                              <h4 className="text-xs font-bold text-white font-sans">{item.productName}</h4>
+                              <p className="text-[9px] text-gray-400 font-semibold uppercase tracking-wider">
+                                Qty: {item.quantity} × {formatINR(item.unitPrice)}
                               </p>
-                              <div className="text-[10px] bg-black/45 p-2.5 rounded-xl border border-white/5 text-gray-300 mt-2 space-y-1 font-mono">
-                                <p>
-                                  <span className="text-gray-500 font-bold">CUSTOM text:</span> "
-                                  {item.customization?.text || "N/A"}"
-                                </p>
-                                <p>
-                                  <span className="text-gray-500 font-bold">PLACEMENT:</span>{" "}
-                                  {item.customization?.placement || "N/A"}
-                                </p>
-                                <p>
-                                  <span className="text-gray-500 font-bold">STYLE:</span>{" "}
-                                  {item.customization?.fontStyle || "N/A"}
-                                </p>
-                                <p>
-                                  <span className="text-gray-500 font-bold">DESIGN STATUS:</span>{" "}
+                              
+                              <div className="text-[10px] bg-black/45 p-2.5 rounded-xl border border-white/5 text-gray-300 mt-2 space-y-1.5">
+                                <div className="flex justify-between items-center border-b border-white/5 pb-1">
+                                  <span className="text-gray-500 font-bold">QUANTITY:</span>
+                                  <span className="text-white font-bold">{parsedItem.quantity} pcs</span>
+                                </div>
+                                <div className="flex justify-between items-start border-b border-white/5 pb-1">
+                                  <span className="text-gray-500 font-bold shrink-0">TYPE:</span>
+                                  <span className="text-gray-200 font-semibold text-right max-w-[70%] break-words">{parsedItem.type}</span>
+                                </div>
+                                <div className="flex justify-between items-start border-b border-white/5 pb-1">
+                                  <span className="text-gray-500 font-bold shrink-0">DESIGN FILE:</span>
+                                  {parsedItem.designFileUrl ? (
+                                    <a
+                                      href={resolveImageUrl(parsedItem.designFileUrl)}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="text-indigo-400 font-bold hover:underline hover:text-indigo-300 break-all text-right max-w-[70%]"
+                                    >
+                                      {parsedItem.designFileUploaded}
+                                    </a>
+                                  ) : (
+                                    <span className="text-gray-400 font-semibold text-right max-w-[70%] break-all">{parsedItem.designFileUploaded}</span>
+                                  )}
+                                </div>
+                                <div className="border-b border-white/5 pb-1.5">
+                                  <span className="text-gray-500 font-bold block mb-1">DESIGN DESCRIPTION:</span>
+                                  <p className="text-xs text-gray-400 bg-black/20 p-2 rounded-lg border border-white/5 italic">
+                                    "{parsedItem.designDescription}"
+                                  </p>
+                                </div>
+                                <div className="flex justify-between items-center pt-0.5">
+                                  <span className="text-gray-500 font-bold">DESIGN STATUS:</span>
                                   <span className="text-[#6366f1] uppercase font-bold">
                                     {(item.designStatus || "pending_approval").replace(/_/g, " ")}
                                   </span>
-                                </p>
+                                </div>
                               </div>
                             </div>
                           </div>

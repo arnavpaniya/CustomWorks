@@ -476,7 +476,8 @@ module.exports = {
             variant: item.variant,
             quantity: item.quantity,
             customization: item.customization,
-            designStatus: item.designStatus
+            designStatus: item.designStatus,
+            customSummary: item.customSummary || ""
           });
         }
       });
