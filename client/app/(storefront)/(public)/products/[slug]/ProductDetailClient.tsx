@@ -382,6 +382,22 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                 </span>
               </div>
             )}
+            {product.id === "custom-stickers" && (
+              <div className="mt-3 p-3 bg-amber-50 rounded-lg border border-dashed border-amber-200 flex items-start gap-2.5">
+                <Info size={14} className="text-brand-orange mt-0.5" />
+                <span className="text-xs text-brand-black">
+                  <strong>Note:</strong> Stickers are uncut. If required in custom cut then{" "}
+                  <a
+                    href="https://wa.me/919632022529"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline font-bold text-brand-orange hover:text-brand-orange/80 transition-colors"
+                  >
+                    contact us on WhatsApp
+                  </a>.
+                </span>
+              </div>
+            )}
           </div>
         </div>
       </div>

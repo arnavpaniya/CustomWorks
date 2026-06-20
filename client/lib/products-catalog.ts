@@ -116,8 +116,8 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Premium textured visiting cards crafted to deliver a distinctive and sophisticated impression.\n\n• Material: Premium Textured Card Stock\n• Finish: Elegant Surface Texture",
     moq: 500,
     images: [
-      "/products/textured-visiting-cards/ChatGPT Image Jun 15, 2026, 07_35_02 PM.png",
-      "/products/textured-visiting-cards/ChatGPT Image Jun 15, 2026, 07_36_23 PM.png",
+      "/products/textured-visiting-cards/textured_visiting_cards_1.png",
+      "/products/textured-visiting-cards/textured_visiting_cards_2.png",
       "/products/textured-visiting-cards/visiting-card-guide.png"
     ],
     rating: 4.8,
@@ -175,8 +175,8 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Modern square cut visiting cards designed to offer a unique and contemporary alternative to traditional rectangular cards.\n\n• Material: Premium 300 GSM Card Stock\n• Card Shape: Square Cut Format",
     moq: 400,
     images: [
-      "/products/square-cut-visiting-card/ChatGPT Image Jun 12, 2026, 11_16_37 PM.png",
-      "/products/square-cut-visiting-card/ChatGPT Image Jun 12, 2026, 11_18_52 PM.png"
+      "/products/square-cut-visiting-card/square_cut_visiting_card_1.png",
+      "/products/square-cut-visiting-card/square_cut_visiting_card_2.png"
     ],
     rating: 4.7,
     reviewCount: 42,
@@ -231,9 +231,9 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Compact and stylish mini business cards designed for a modern and minimal presentation.\n\n• Material: Premium 300 GSM Card Stock\n• Card Size: Mini Business Card Format",
     moq: 300,
     images: [
-      "/products/mini-business-card/ChatGPT Image Jun 14, 2026, 11_50_01 AM.png",
-      "/products/mini-business-card/ChatGPT Image Jun 14, 2026, 11_49_56 AM.png",
-      "/products/mini-business-card/ChatGPT Image Jun 14, 2026, 11_50_05 AM.png"
+      "/products/mini-business-card/mini_business_card_2.png",
+      "/products/mini-business-card/mini_business_card_1.png",
+      "/products/mini-business-card/mini_business_card_3.png"
     ],
     rating: 4.8,
     reviewCount: 31,
@@ -315,15 +315,14 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     gstRate: 12,
     slug: "envelopes-c5",
     name: "C5 Printed Envelopes",
-    category: "Corporate Identity",
-    basePrice: 23.00,
-    description: "Professionally printed C5 size envelopes designed to enhance brand presentation and maintain a polished corporate identity.\n\n• Material: High-Quality Envelope Paper\n• Size: C5 Size Envelope\n• Print: Single-Sided Printing",
-    moq: 10,
+    category: "Office & Stationery",
+    basePrice: 6.50,
+    description: "Professional C5 envelopes (fits A5 sheets) with premium printing for corporate mailings, greetings, and documents.",
+    moq: 100,
     images: [
-      "/products/envelopes-c5/c5_front.png",
-      "/products/envelopes-c5/c5_back.png",
-      "/products/envelopes-c5/c5_stack.png",
-      "/products/envelopes-c5/c5_size.png"
+      "/products/envelopes-c5/envelopes_c5_1.png",
+      "/products/envelopes-c5/envelopes_c5_2.png",
+      "/products/envelopes-c5/envelopes_c5_3.png"
     ],
     rating: 4.8,
     reviewCount: 30,
@@ -351,13 +350,13 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     gstRate: 12,
     slug: "envelopes-c4",
     name: "C4 Printed Envelopes",
-    category: "Corporate Identity",
-    basePrice: 30.00,
-    description: "Professionally printed C4 size envelopes designed to enhance brand presentation and maintain a polished corporate identity.\n\n• Material: High-Quality Envelope Paper\n• Size: C4 Size Envelope\n• Print: Single-Sided Printing",
-    moq: 10,
+    category: "Office & Stationery",
+    basePrice: 9.50,
+    description: "Large C4 envelopes (fits A4 sheets) with premium custom printing for agreements, catalogs, and flat documents.",
+    moq: 100,
     images: [
-      "/products/envelopes-c4/ChatGPT Image Jun 15, 2026, 08_08_50 PM.png",
-      "/products/envelopes-c4/ChatGPT Image Jun 15, 2026, 08_00_01 PM.png",
+      "/products/envelopes-c4/envelopes_c4_1.png",
+      "/products/envelopes-c4/envelopes_c4_2.png",
       "/products/envelopes-c4/cl-1.png"
     ],
     rating: 4.9,
@@ -434,9 +433,9 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "High-end multi-page saddle-stitched or perfect bound brochures. Ideal for extensive product catalogs, company profiles, and premium marketing collateral. Various paper thicknesses and premium finishes available.",
     moq: 100,
     images: [
-      "/products/brochures-premium-multipage/ChatGPT Image Jun 15, 2026, 11_18_05 PM.png",
-      "/products/brochures-premium-multipage/ChatGPT Image Jun 15, 2026, 11_19_27 PM.png",
-      "/products/brochures-premium-multipage/ChatGPT Image Jun 15, 2026, 11_21_32 PM.png"
+      "/products/brochures-premium-multipage/brochures_premium_multipage_1.png",
+      "/products/brochures-premium-multipage/brochures_premium_multipage_2.png",
+      "/products/brochures-premium-multipage/brochures_premium_multipage_3.png"
     ],
     rating: 5.0,
     reviewCount: 28,
@@ -452,8 +451,8 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Professionally printed letterheads designed to maintain brand identity and ensure formal communication consistency.\n• Material: 80–100 GSM Bond Paper / Executive Bond\n• Print: Single-Sided (1+0 or 4+0 CMYK)\n• Sizes: A5 or A4",
     moq: 50,
     images: [
-      "/products/custom-letterheads/ChatGPT Image Jun 13, 2026, 12_11_04 AM.png",
-      "/products/custom-letterheads/ChatGPT Image Jun 13, 2026, 12_15_45 AM.png"
+      "/products/custom-letterheads/custom_letterheads_1.png",
+      "/products/custom-letterheads/custom_letterheads_2.png"
     ],
     rating: 4.9,
     reviewCount: 56,
@@ -489,10 +488,8 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "High-quality custom banners designed for indoor and outdoor promotional visibility. Choose from normal frontlit flex, premium high-gloss starflex, or mount them on sturdy wooden or steel frames for a complete branding display.\n\n• Material Options: 280-300 GSM Frontlit Flex or 300-340 GSM Premium Glossy Starflex\n• Display Types: Standalone (with Eyelets/Hemming), Wooden Frame Support, or Heavy-Duty Welded Steel Frame",
     moq: 1,
     images: [
-      "/products/starflex-banners/ChatGPT Image Jun 15, 2026, 11_46_51 PM.png",
-      "/products/starflex-banners/ChatGPT Image Jun 15, 2026, 11_47_42 PM.png",
-      "/products/starflex-banners/ChatGPT Image Jun 15, 2026, 11_51_33 PM.png",
-      "/products/starflex-wood-frame/ChatGPT Image Jun 15, 2026, 11_54_11 PM.png"
+      "/products/starflex-banners/starflex_banners_1.png",
+      "/products/starflex-banners/starflex_banners_2.png"
     ],
     rating: 4.8,
     reviewCount: 191,
@@ -533,7 +530,10 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     basePrice: 55.00,
     description: "Professionally printed ID lanyards with high-quality polyester material and vibrant sublimation printing. Choose from various hook attachments.",
     moq: 39,
-    images: ["/images/placeholder-product.jpg"],
+    images: [
+      "/products/lanyards-20mm/lanyards_20mm_1.png",
+      "/products/lanyards-20mm/lanyards_20mm_2.png"
+    ],
     rating: 4.8,
     reviewCount: 154,
     customizerType: "standard-tiers",
@@ -568,12 +568,11 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     slug: "keychain-lanyards",
     name: "Printed Keychain Lanyards",
     category: "Corporate Identity",
-    basePrice: 45.00,
-    description: "Compact and durable lanyard keychains designed for branding and promotional giveaways. Made from high-quality polyester.",
-    moq: 39,
+    basePrice: 40.00,
+    description: "Double-sided sublimation keychain lanyards (short loop) with premium metal clasp. Perfect for keys, badges, and company identification.",
+    moq: 50,
     images: [
-      "/products/keychain-lanyards/ChatGPT Image Jun 19, 2026, 10_52_12 PM.png",
-      "/products/keychain-lanyards/ChatGPT Image Jun 19, 2026, 10_52_31 PM.png"
+      "/products/keychain-lanyards/keychain_lanyards_1.png"
     ],
     rating: 4.8,
     reviewCount: 65,
@@ -599,9 +598,9 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Premium-quality large-format PVC ID cards designed for enhanced visibility and durability.",
     moq: 10,
     images: [
-      "/products/id-card-xxl/ChatGPT Image Jun 19, 2026, 09_06_13 PM (1).png",
-      "/products/id-card-xxl/ChatGPT Image Jun 19, 2026, 09_06_13 PM (2).png",
-      "/products/id-card-xxl/ChatGPT Image Jun 19, 2026, 09_14_46 PM.png"
+      "/products/id-card-xxl/id_card_xxl_1.png",
+      "/products/id-card-xxl/id_card_xxl_2.png",
+      "/products/id-card-xxl/id_card_xxl_3.png"
     ],
     rating: 4.9,
     reviewCount: 20,
@@ -625,8 +624,8 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Durable PVC ID cards printed using high-resolution digital card printing technology and supplied with a protective transparent plastic card cover.",
     moq: 10,
     images: [
-      "/products/id-card-standard-pvc/ChatGPT Image Jun 19, 2026, 09_16_47 PM.png",
-      "/products/id-card-standard-pvc/ChatGPT Image Jun 19, 2026, 09_16_54 PM.png"
+      "/products/id-card-standard-pvc/id_card_standard_pvc_1.png",
+      "/products/id-card-standard-pvc/id_card_standard_pvc_2.png"
     ],
     rating: 4.8,
     reviewCount: 150,
@@ -650,8 +649,8 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Cost-effective identification cards printed on high-quality art paper and inserted into protective transparent covers. Ideal for short-term events.",
     moq: 10,
     images: [
-      "/products/id-card-paper/ChatGPT Image Jun 19, 2026, 09_35_43 PM.png",
-      "/products/id-card-paper/ChatGPT Image Jun 19, 2026, 09_35_48 PM.png"
+      "/products/id-card-paper/id_card_paper_1.png",
+      "/products/id-card-paper/id_card_paper_2.png"
     ],
     rating: 4.6,
     reviewCount: 42,
@@ -674,7 +673,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     basePrice: 240.00,
     description: "Premium-quality customised table calendars (Rectangular Layout) designed to provide year-round brand visibility and professional desk presentation.",
     moq: 10,
-    images: ["/products/table-calendar-rectangle/ChatGPT Image Jun 15, 2026, 12_45_20 AM.png"],
+    images: ["/products/table-calendar-rectangle/table_calendar_rectangle_1.png"],
     rating: 4.9,
     reviewCount: 38,
     customizerType: "standard-tiers",
@@ -698,7 +697,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     basePrice: 280.00,
     description: "Premium-quality customised table calendars (Square Layout) designed to provide year-round brand visibility and professional desk presentation.",
     moq: 10,
-    images: ["/products/table-calendar-square/ChatGPT Image Jun 15, 2026, 12_45_15 AM.png"],
+    images: ["/products/table-calendar-square/table_calendar_square_1.png"],
     rating: 4.9,
     reviewCount: 25,
     customizerType: "standard-tiers",
@@ -779,10 +778,10 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Professionally printed brochures (Single Fold - 2 Panels). Printed on high-quality art paper with precision folding.",
     moq: 10,
     images: [
-      "/products/brochures-bifold/ChatGPT Image Jun 14, 2026, 12_09_06 PM.png",
-      "/products/brochures-bifold/ChatGPT Image Jun 14, 2026, 12_08_56 PM.png",
-      "/products/brochures-bifold/ChatGPT Image Jun 14, 2026, 12_09_13 PM.png",
-      "/products/brochures-bifold/ChatGPT Image Jun 14, 2026, 12_09_17 PM.png"
+      "/products/brochures-bifold/brochures_bifold_2.png",
+      "/products/brochures-bifold/brochures_bifold_1.png",
+      "/products/brochures-bifold/brochures_bifold_3.png",
+      "/products/brochures-bifold/brochures_bifold_4.png"
     ],
     rating: 4.7,
     reviewCount: 65,
@@ -819,9 +818,9 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Professionally printed brochures (3 Panels - Letter Fold). Ideal for restaurant menus, event details, and corporate services.",
     moq: 10,
     images: [
-      "/products/brochures-trifold/ChatGPT Image Jun 14, 2026, 12_02_44 PM.png",
-      "/products/brochures-trifold/ChatGPT Image Jun 14, 2026, 12_02_49 PM.png",
-      "/products/brochures-trifold/ChatGPT Image Jun 14, 2026, 12_02_54 PM.png"
+      "/products/brochures-trifold/brochures_trifold_1.png",
+      "/products/brochures-trifold/brochures_trifold_2.png",
+      "/products/brochures-trifold/brochures_trifold_3.png"
     ],
     rating: 4.8,
     reviewCount: 88,
@@ -846,10 +845,10 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Professionally printed brochures (Z-Fold Accordion Style). Ideal for product catalogues and technical information.",
     moq: 10,
     images: [
-      "/products/brochures-zfold/ChatGPT Image Jun 14, 2026, 12_03_42 PM.png",
-      "/products/brochures-zfold/ChatGPT Image Jun 14, 2026, 12_03_33 PM.png",
-      "/products/brochures-zfold/ChatGPT Image Jun 14, 2026, 12_03_51 PM.png",
-      "/products/brochures-zfold/ChatGPT Image Jun 14, 2026, 12_03_55 PM.png"
+      "/products/brochures-zfold/brochures_zfold_2.png",
+      "/products/brochures-zfold/brochures_zfold_1.png",
+      "/products/brochures-zfold/brochures_zfold_3.png",
+      "/products/brochures-zfold/brochures_zfold_4.png"
     ],
     rating: 4.7,
     reviewCount: 42,
@@ -874,9 +873,9 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Premium-quality customised corporate diaries designed for professional use and brand visibility. PU Leather, Hardbound, or Soft Cover options available. Choose A5 or A4 size.",
     moq: 10,
     images: [
-      "/products/diaries-a5/ChatGPT Image Jun 15, 2026, 07_56_39 PM.png",
-      "/products/diaries-a5/ChatGPT Image Jun 15, 2026, 07_56_11 PM.png",
-      "/products/diaries-a5/ChatGPT Image Jun 15, 2026, 07_52_21 PM.png"
+      "/products/diaries-a5/diaries_a5_3.png",
+      "/products/diaries-a5/diaries_a5_2.png",
+      "/products/diaries-a5/diaries_a5_1.png"
     ],
     rating: 4.9,
     reviewCount: 193,
@@ -923,9 +922,9 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Custom printed bookmarks designed for branding, promotions, educational use, and event giveaways. Premium Card Stock.",
     moq: 10,
     images: [
-      "/products/bookmarks/ChatGPT Image Jun 15, 2026, 12_30_39 AM.png",
-      "/products/bookmarks/ChatGPT Image Jun 15, 2026, 12_30_50 AM.png",
-      "/products/bookmarks/ChatGPT Image Jun 15, 2026, 12_38_18 AM.png"
+      "/products/bookmarks/bookmarks_1.png",
+      "/products/bookmarks/bookmarks_2.png",
+      "/products/bookmarks/bookmarks_3.png"
     ],
     rating: 4.6,
     reviewCount: 32,
@@ -951,9 +950,9 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Professionally printed table top tent cards designed for promotional displays, menu presentations, and event branding.",
     moq: 10,
     images: [
-      "/products/table-tent-cards/ChatGPT Image Jun 14, 2026, 12_29_10 PM.png",
-      "/products/table-tent-cards/ChatGPT Image Jun 14, 2026, 12_29_16 PM.png",
-      "/products/table-tent-cards/ChatGPT Image Jun 14, 2026, 12_29_20 PM.png"
+      "/products/table-tent-cards/table_tent_cards_1.png",
+      "/products/table-tent-cards/table_tent_cards_2.png",
+      "/products/table-tent-cards/table_tent_cards_3.png"
     ],
     rating: 4.8,
     reviewCount: 54,
@@ -976,13 +975,15 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     name: "Custom Stickers",
     category: "Stickers & Tags",
     basePrice: 25.00,
-    description: "High-quality custom stickers designed for branding, promotional campaigns, packaging, and personalisation.",
+    description: "High-quality custom stickers designed for branding, promotional campaigns, packaging, and personalisation.\n\nNote: Stickers are uncut. If required in custom cut then contact us on WhatsApp.",
     moq: 10,
     images: [
-      "/products/custom-stickers/ChatGPT Image Jun 15, 2026, 07_46_08 PM.png",
-      "/products/custom-stickers/ChatGPT Image Jun 15, 2026, 07_46_51 PM.png",
-      "/products/custom-stickers/ChatGPT Image Jun 15, 2026, 07_47_20 PM.png",
-      "/products/custom-stickers/ChatGPT Image Jun 15, 2026, 07_50_09 PM.png"
+      "/products/custom-stickers/custom_stickers_1.png",
+      "/products/custom-stickers/custom_stickers_2.png",
+      "/products/custom-stickers/custom_stickers_3.png",
+      "/products/custom-stickers/custom_stickers_4.png",
+      "/products/custom-stickers/custom_stickers_5.png",
+      "/products/custom-stickers/custom_stickers_6.png"
     ],
     rating: 4.9,
     reviewCount: 231,
@@ -1050,9 +1051,9 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Custom printed ceramic mugs designed for gifting, corporate branding, promotional merchandise, and personal use.",
     moq: 10,
     images: [
-      "/products/custom-mugs/ChatGPT Image Jun 15, 2026, 12_07_23 AM.png",
-      "/products/custom-mugs/ChatGPT Image Jun 15, 2026, 12_07_27 AM.png",
-      "/products/custom-mugs/ChatGPT Image Jun 15, 2026, 12_07_30 AM.png"
+      "/products/custom-mugs/custom_mugs_1.png",
+      "/products/custom-mugs/custom_mugs_2.png",
+      "/products/custom-mugs/custom_mugs_3.png"
     ],
     rating: 4.9,
     reviewCount: 165,
@@ -1106,9 +1107,9 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Custom printed badges designed for identification, event participation, promotional branding, and employee recognition.",
     moq: 25,
     images: [
-      "/products/custom-badges/ChatGPT Image Jun 14, 2026, 11_59_20 PM.png",
-      "/products/custom-badges/ChatGPT Image Jun 14, 2026, 11_59_24 PM.png",
-      "/products/custom-badges/ChatGPT Image Jun 14, 2026, 11_59_28 PM.png"
+      "/products/custom-badges/custom_badges_1.png",
+      "/products/custom-badges/custom_badges_2.png",
+      "/products/custom-badges/custom_badges_3.png"
     ],
     rating: 4.7,
     reviewCount: 74,
@@ -1133,9 +1134,9 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Attractive ceiling danglers designed for retail advertising, store branding, and promotional campaigns. Premium Display Card.",
     moq: 10,
     images: [
-      "/products/ceiling-danglers/ChatGPT Image Jun 14, 2026, 11_53_18 PM.png",
-      "/products/ceiling-danglers/ChatGPT Image Jun 14, 2026, 11_55_22 PM.png",
-      "/products/ceiling-danglers/ChatGPT Image Jun 14, 2026, 11_55_27 PM.png"
+      "/products/ceiling-danglers/ceiling_danglers_1.png",
+      "/products/ceiling-danglers/ceiling_danglers_2.png",
+      "/products/ceiling-danglers/ceiling_danglers_3.png"
     ],
     rating: 4.8,
     reviewCount: 22,
@@ -1161,8 +1162,8 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Professionally designed A5 invoice books created for structured billing and organised transaction recording. Each book contains 50 duplicate sets.",
     moq: 10,
     images: [
-      "/products/invoice-books/ChatGPT Image Jun 14, 2026, 11_43_30 PM.png",
-      "/products/invoice-books/ChatGPT Image Jun 14, 2026, 11_43_36 PM.png"
+      "/products/invoice-books/invoice_books_1.png",
+      "/products/invoice-books/invoice_books_2.png"
     ],
     rating: 4.9,
     reviewCount: 110,
@@ -1188,8 +1189,8 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "High-quality duplicate receipt books designed for accurate payment acknowledgement and financial tracking.",
     moq: 10,
     images: [
-      "/products/receipt-books/ChatGPT Image Jun 14, 2026, 11_33_39 PM.png",
-      "/products/receipt-books/ChatGPT Image Jun 14, 2026, 11_38_02 PM.png"
+      "/products/receipt-books/receipt_books_1.png",
+      "/products/receipt-books/receipt_books_2.png"
     ],
     rating: 4.8,
     reviewCount: 82,
@@ -1215,9 +1216,9 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "High-quality hardbound register books designed for records, logs, attendance, and general ledger tracking. Standard Ruled pages.",
     moq: 10,
     images: [
-      "/products/register-books/ChatGPT Image Jun 14, 2026, 11_29_40 PM.png",
-      "/products/register-books/ChatGPT Image Jun 14, 2026, 11_29_46 PM.png",
-      "/products/register-books/ChatGPT Image Jun 14, 2026, 11_29_51 PM.png"
+      "/products/register-books/register_books_1.png",
+      "/products/register-books/register_books_2.png",
+      "/products/register-books/register_books_3.png"
     ],
     rating: 4.9,
     reviewCount: 95,
