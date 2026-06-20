@@ -40,9 +40,8 @@ async function initDb() {
     await client.query('BEGIN');
     
     // Create products registry table
-    await client.query('DROP TABLE IF EXISTS products;');
     await client.query(`
-      CREATE TABLE products (
+      CREATE TABLE IF NOT EXISTS products (
         id VARCHAR(50) PRIMARY KEY,
         name VARCHAR(255) NOT NULL,
         price NUMERIC(10, 2) NOT NULL DEFAULT 0.00,
