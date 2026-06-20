@@ -121,6 +121,12 @@ interface Product {
   stock: number;
   variants: string;
   status: "Active" | "Draft" | "Archived";
+  images?: string;
+  moq?: number;
+  description?: string;
+  specifications?: string;
+  pricing_rules?: string;
+  upload_requirements?: string;
 }
 
 interface PendingDesign {
@@ -137,14 +143,7 @@ interface PendingDesign {
   artworkReview?: any[];
 }
 
-interface ReturnClaim {
-  id: string;
-  orderId: string;
-  customer: string;
-  product: string;
-  reason: string;
-  status: "pending" | "approved" | "rejected";
-}
+
 
 interface AnalyticsData {
   summary?: {
@@ -165,6 +164,7 @@ interface AnalyticsData {
     repeatPurchasePercentage?: number;
     dailyVisitors?: number;
     monthlyVisitors?: number;
+    totalPageViews?: number;
     conversionRate?: number;
     trafficSources?: Array<{ name: string; value: number }>;
     fulfillmentLoad?: number;
@@ -193,6 +193,7 @@ interface AnalyticsData {
   }>;
   dailySalesTrend?: Array<{ label: string; revenue: number; count: number }>;
   monthlySalesTrend?: Array<{ label: string; revenue: number; count: number }>;
+  dailyTrafficTrend?: Array<{ dateStr: string; label: string; visitors: number; views: number; }>;
   periodComparisons?: Record<string, { currentRevenue: number; previousRevenue: number; revenueGrowth: number; currentOrders: number; previousOrders: number; ordersGrowth: number; }>;
 }
 
@@ -211,7 +212,6 @@ export default function AdminDashboard() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [designs, setDesigns] = useState<PendingDesign[]>([]);
   const [analytics, setAnalytics] = useState<AnalyticsData>({});
-  const [returns, setReturns] = useState<ReturnClaim[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [leads, setLeads] = useState<any[]>([]);
   const [whatsappLogs, setWhatsappLogs] = useState<any[]>([]);
@@ -247,12 +247,19 @@ export default function AdminDashboard() {
   // Product CRUD Modal State
   const [productModalOpen, setProductModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [prodFormTab, setProdFormTab] = useState<"general" | "assets" | "specs">("general");
   const [prodForm, setProdForm] = useState({
     name: "",
     price: "",
     stock: "",
     variants: "",
     status: "Active" as "Active" | "Draft" | "Archived",
+    images: "",
+    moq: "1",
+    description: "",
+    specifications: "",
+    pricingRules: "",
+    uploadRequirements: "",
   });
 
   // Chart References
@@ -265,11 +272,15 @@ export default function AdminDashboard() {
   const monthlyTrendChartRef = useRef<HTMLCanvasElement | null>(null);
   const revenueGrowthChartRef = useRef<HTMLCanvasElement | null>(null);
   const orderVolumeChartRef = useRef<HTMLCanvasElement | null>(null);
+  const trafficTrendChartRef = useRef<HTMLCanvasElement | null>(null);
+  const trafficSourcesChartRef = useRef<HTMLCanvasElement | null>(null);
 
   const dailyTrendChartInstance = useRef<Chart | null>(null);
   const monthlyTrendChartInstance = useRef<Chart | null>(null);
   const revenueGrowthChartInstance = useRef<Chart | null>(null);
   const orderVolumeChartInstance = useRef<Chart | null>(null);
+  const trafficTrendChartInstance = useRef<Chart | null>(null);
+  const trafficSourcesChartInstance = useRef<Chart | null>(null);
 
   const [comparisonPeriod, setComparisonPeriod] = useState<"day" | "week" | "month" | "year">("week");
 
@@ -373,22 +384,20 @@ export default function AdminDashboard() {
       const headers = { Authorization: `Bearer ${token}` };
 
       // Parallel data fetching for instant response
-      const [ordersRes, designsRes, analyticsRes, returnsRes, productsRes, leadsRes, waLogsRes] = await Promise.all([
+      const [ordersRes, designsRes, analyticsRes, productsRes, leadsRes, waLogsRes] = await Promise.all([
         fetch(`${API_URL}/orders`, { headers }),
         fetch(`${API_URL}/designs/pending`, { headers }),
         fetch(`${API_URL}/analytics/summary`, { headers }),
-        fetch(`${API_URL}/returns`, { headers }),
         fetch(`${API_URL}/products`, { headers }),
         fetch(`${API_URL}/leads`, { headers }),
         fetch(`${API_URL}/orders/notifications`, { headers }),
       ]);
 
-      const [ordersPayload, designsPayload, analyticsPayload, returnsPayload, productsPayload, leadsPayload, waLogsPayload] =
+      const [ordersPayload, designsPayload, analyticsPayload, productsPayload, leadsPayload, waLogsPayload] =
         await Promise.all([
           ordersRes.json(),
           designsRes.json(),
           analyticsRes.json(),
-          returnsRes.json(),
           productsRes.json(),
           leadsRes.json(),
           waLogsRes.json(),
@@ -397,7 +406,6 @@ export default function AdminDashboard() {
       setOrders(ordersPayload.orders || []);
       setDesigns(designsPayload.pending || []);
       setAnalytics(analyticsPayload || {});
-      setReturns(returnsPayload.returns || []);
       setProducts(productsPayload.products || []);
       setLeads(leadsPayload.leads || []);
       setWhatsappLogs(waLogsPayload.logs || []);
@@ -736,6 +744,98 @@ export default function AdminDashboard() {
       if (monthlyTrendChartInstance.current) { monthlyTrendChartInstance.current.destroy(); monthlyTrendChartInstance.current = null; }
       if (revenueGrowthChartInstance.current) { revenueGrowthChartInstance.current.destroy(); revenueGrowthChartInstance.current = null; }
       if (orderVolumeChartInstance.current) { orderVolumeChartInstance.current.destroy(); orderVolumeChartInstance.current = null; }
+    };
+  }, [activeTab, analytics]);
+
+  // Website Traffic Charts Mount
+  useEffect(() => {
+    if (activeTab === "analytics" && analytics.dailyTrafficTrend && trafficTrendChartRef.current) {
+      if (trafficTrendChartInstance.current) trafficTrendChartInstance.current.destroy();
+      const ctx = trafficTrendChartRef.current.getContext("2d");
+      if (ctx) {
+        trafficTrendChartInstance.current = new Chart(ctx, {
+          type: "line",
+          data: {
+            labels: analytics.dailyTrafficTrend.map((d: any) => d.label),
+            datasets: [
+              {
+                label: "Unique Visitors",
+                data: analytics.dailyTrafficTrend.map((d: any) => d.visitors),
+                borderColor: "#3b82f6",
+                backgroundColor: "rgba(59, 130, 246, 0.04)",
+                borderWidth: 2,
+                pointBackgroundColor: "#3b82f6",
+                tension: 0.3,
+                fill: true
+              },
+              {
+                label: "Page Views",
+                data: analytics.dailyTrafficTrend.map((d: any) => d.views),
+                borderColor: "#10b981",
+                backgroundColor: "rgba(16, 185, 129, 0.04)",
+                borderWidth: 2,
+                pointBackgroundColor: "#10b981",
+                tension: 0.3,
+                fill: true
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: "#9ca3af", font: { family: "JetBrains Mono", size: 10 } } } },
+            scales: {
+              y: { grid: { color: "rgba(255, 255, 255, 0.05)" }, ticks: { color: "#9ca3af", font: { size: 9, family: "JetBrains Mono" } } },
+              x: { grid: { display: false }, ticks: { color: "#9ca3af", font: { size: 9, family: "JetBrains Mono" } } }
+            }
+          }
+        });
+      }
+    }
+
+    if (activeTab === "analytics" && analytics.summary?.trafficSources && trafficSourcesChartRef.current) {
+      if (trafficSourcesChartInstance.current) trafficSourcesChartInstance.current.destroy();
+      const ctx = trafficSourcesChartRef.current.getContext("2d");
+      if (ctx) {
+        trafficSourcesChartInstance.current = new Chart(ctx, {
+          type: "doughnut",
+          data: {
+            labels: analytics.summary.trafficSources.map((s: any) => s.name),
+            datasets: [
+              {
+                data: analytics.summary.trafficSources.map((s: any) => s.value),
+                backgroundColor: [
+                  "rgba(99, 102, 241, 0.85)",
+                  "rgba(16, 185, 129, 0.85)",
+                  "rgba(245, 158, 11, 0.85)",
+                  "rgba(239, 68, 68, 0.85)"
+                ],
+                borderColor: "#1f2937",
+                borderWidth: 2
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: "right",
+                labels: {
+                  color: "#9ca3af",
+                  font: { size: 10, family: "JetBrains Mono" }
+                }
+              }
+            },
+            cutout: "60%"
+          }
+        });
+      }
+    }
+
+    return () => {
+      if (trafficTrendChartInstance.current) { trafficTrendChartInstance.current.destroy(); trafficTrendChartInstance.current = null; }
+      if (trafficSourcesChartInstance.current) { trafficSourcesChartInstance.current.destroy(); trafficSourcesChartInstance.current = null; }
     };
   }, [activeTab, analytics]);
 
@@ -1084,28 +1184,6 @@ export default function AdminDashboard() {
     }
   };
 
-  // Returns Resolving handler
-  const handleResolveReturn = async (returnId: string, status: "approved" | "rejected") => {
-    if (!adminToken) return;
-    try {
-      const response = await fetch(`${API_URL}/returns/${returnId}`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${adminToken}`,
-        },
-        body: JSON.stringify({ status, note: `Reconciled by operations admin ${operatorName}.` }),
-      });
-
-      if (!response.ok) throw new Error("Return claims reconciliation failure");
-      toast.success(`Claim successfully marked as ${status.toUpperCase()}!`);
-      fetchData();
-    } catch (err) {
-      console.error(err);
-      toast.error("Return claim ledger update failure.");
-    }
-  };
-
   const handleUpdateLeadStatus = async (leadId: string, status: string) => {
     if (!adminToken) return;
     try {
@@ -1129,6 +1207,7 @@ export default function AdminDashboard() {
 
   // Products Registry CRUD handlers
   const handleOpenProductModal = (product?: Product) => {
+    setProdFormTab("general");
     if (product) {
       setEditingProduct(product);
       setProdForm({
@@ -1137,6 +1216,12 @@ export default function AdminDashboard() {
         stock: product.stock.toString(),
         variants: product.variants,
         status: product.status,
+        images: product.images || "",
+        moq: (product.moq || 1).toString(),
+        description: product.description || "",
+        specifications: product.specifications || "",
+        pricingRules: product.pricing_rules || "",
+        uploadRequirements: product.upload_requirements || "",
       });
     } else {
       setEditingProduct(null);
@@ -1146,6 +1231,12 @@ export default function AdminDashboard() {
         stock: "",
         variants: "",
         status: "Active",
+        images: "",
+        moq: "1",
+        description: "",
+        specifications: "",
+        pricingRules: "",
+        uploadRequirements: "",
       });
     }
     setProductModalOpen(true);
@@ -1161,6 +1252,12 @@ export default function AdminDashboard() {
       stock: Number(prodForm.stock),
       variants: prodForm.variants.trim(),
       status: prodForm.status,
+      images: prodForm.images.trim(),
+      moq: Number(prodForm.moq) || 1,
+      description: prodForm.description.trim(),
+      specifications: prodForm.specifications.trim(),
+      pricing_rules: prodForm.pricingRules.trim(),
+      upload_requirements: prodForm.uploadRequirements.trim(),
     };
 
     const method = editingProduct ? "PUT" : "POST";
@@ -1437,7 +1534,6 @@ export default function AdminDashboard() {
               { id: "payments", label: "Payments Hub", icon: CreditCard, badge: 0 },
               { id: "analytics", label: "Sales Analytics", icon: TrendingUp, badge: 0 },
               { id: "customers", label: "Customer CRM", icon: Users, badge: 0 },
-              { id: "returns", label: "Returns Board", icon: RefreshCw, badge: returns.filter((r) => r.status === "pending").length, highlight: true },
               { id: "products", label: "Products Registry", icon: Package, badge: 0 },
             ].map((tab) => {
               const Icon = tab.icon;
@@ -2735,6 +2831,67 @@ export default function AdminDashboard() {
                     </div>
                   </div>
 
+                  {/* Website Traffic Analytics Grid & Charts */}
+                  <div className="border-t border-white/5 pt-6">
+                    <h3 className="text-xs font-bold uppercase tracking-widest text-white font-mono mb-4">Website Traffic & Audience Insights</h3>
+                    
+                    {/* Website Traffic Summary Grid */}
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                      <div className="glass-panel rounded-2xl p-4 space-y-1">
+                        <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider font-mono">Daily Unique Visitors</p>
+                        <h4 className="text-lg font-black text-blue-400 font-mono">
+                          {analytics.summary?.dailyVisitors || 0}
+                        </h4>
+                        <p className="text-[9px] text-gray-400 font-medium">Unique visitor IDs today</p>
+                      </div>
+                      <div className="glass-panel rounded-2xl p-4 space-y-1">
+                        <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider font-mono">Monthly Unique Visitors</p>
+                        <h4 className="text-lg font-black text-indigo-400 font-mono">
+                          {analytics.summary?.monthlyVisitors || 0}
+                        </h4>
+                        <p className="text-[9px] text-gray-400 font-medium">Unique visitor IDs this month</p>
+                      </div>
+                      <div className="glass-panel rounded-2xl p-4 space-y-1">
+                        <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider font-mono">Total Page Views</p>
+                        <h4 className="text-lg font-black text-white font-mono">
+                          {analytics.summary?.totalPageViews || 0}
+                        </h4>
+                        <p className="text-[9px] text-gray-400 font-medium">Lifetime tracked page views</p>
+                      </div>
+                      <div className="glass-panel rounded-2xl p-4 space-y-1">
+                        <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider font-mono">Conversion Rate</p>
+                        <h4 className="text-lg font-black text-emerald-400 font-mono">
+                          {(analytics.summary?.conversionRate || 0).toFixed(2)}%
+                        </h4>
+                        <p className="text-[9px] text-gray-400 font-medium">Orders / Visitors (Last 30d)</p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                      {/* Website Traffic Trends Line Chart */}
+                      <div className="glass-panel rounded-2xl p-6 h-[340px] flex flex-col justify-between lg:col-span-2">
+                        <div>
+                          <h4 className="text-xs font-bold uppercase tracking-wider text-white font-mono">Traffic Trends</h4>
+                          <p className="text-[10px] text-gray-400 mb-4 font-medium">Daily unique visitors and page views (last 30 days)</p>
+                        </div>
+                        <div className="flex-1 relative">
+                          <canvas ref={trafficTrendChartRef} id="trafficTrendChart"></canvas>
+                        </div>
+                      </div>
+
+                      {/* Traffic Sources Doughnut Chart */}
+                      <div className="glass-panel rounded-2xl p-6 h-[340px] flex flex-col justify-between">
+                        <div>
+                          <h4 className="text-xs font-bold uppercase tracking-wider text-white font-mono">Traffic Referrers</h4>
+                          <p className="text-[10px] text-gray-400 mb-4 font-medium">Visitor acquisition channels and referrers</p>
+                        </div>
+                        <div className="flex-1 relative">
+                          <canvas ref={trafficSourcesChartRef} id="trafficSourcesChart"></canvas>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
                   {/* Secondary Insights & Customization metrics */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {/* Visual Customization Doughnut */}
@@ -2877,91 +3034,7 @@ export default function AdminDashboard() {
                 </div>
               )}
 
-              {/* Tab: Returns Board */}
-              {activeTab === "returns" && (
-                <div className="glass-panel rounded-2xl overflow-hidden">
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
-                      <thead>
-                        <tr className="border-b border-white/5 text-[9px] text-gray-400 font-bold uppercase tracking-wider bg-white/[0.01] font-mono">
-                          <th className="py-4 px-6">ID</th>
-                          <th className="py-4 px-6">Order ID</th>
-                          <th className="py-4 px-6">Client Name</th>
-                          <th className="py-4 px-6">Product details</th>
-                          <th className="py-4 px-6">Rejection claim reason</th>
-                          <th className="py-4 px-6">Status</th>
-                          <th className="py-4 px-6 text-right"></th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-white/5 text-xs font-semibold">
-                        {returns.length === 0 ? (
-                          <tr>
-                            <td colSpan={7} className="py-12 text-center text-gray-500 italic">
-                              No customer return claims currently filed in database ledger.
-                            </td>
-                          </tr>
-                        ) : (
-                          returns.map((r) => {
-                            let statusClass = "glow-badge-zinc";
-                            if (r.status === "approved")
-                              statusClass = "glow-badge-emerald";
-                            else if (r.status === "rejected")
-                              statusClass = "glow-badge-rose";
-                            else if (r.status === "pending")
-                              statusClass = "glow-badge-amber animate-pulse";
 
-                            const isPending = r.status === "pending";
-
-                            return (
-                              <tr
-                                key={r.id}
-                                className="hover:bg-white/[0.01] border-b border-white/5 transition-colors"
-                              >
-                                <td className="py-4 px-6 font-bold font-mono text-gray-200 text-xs">
-                                  {r.id}
-                                </td>
-                                <td className="py-4 px-6 font-bold text-gray-400 font-mono">
-                                  {r.orderId}
-                                </td>
-                                <td className="py-4 px-6 font-bold text-white">{r.customer}</td>
-                                <td className="py-4 px-6 font-semibold text-gray-300">{r.product}</td>
-                                <td className="py-4 px-6 text-gray-400 italic">"{r.reason}"</td>
-                                <td className="py-4 px-6">
-                                  <span className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded-full tracking-wider font-mono ${statusClass}`}>
-                                    {r.status}
-                                  </span>
-                                </td>
-                                <td className="py-4 px-6 text-right">
-                                  {isPending ? (
-                                    <div className="flex gap-2 justify-end">
-                                      <button
-                                        onClick={() => handleResolveReturn(r.id, "rejected")}
-                                        className="bg-transparent hover:bg-rose-500/10 text-rose-400 border border-rose-500/20 text-[10px] font-bold uppercase tracking-wider py-1.5 px-3 rounded-lg transition-all duration-300 cursor-pointer font-mono"
-                                      >
-                                        Reject
-                                      </button>
-                                      <button
-                                        onClick={() => handleResolveReturn(r.id, "approved")}
-                                        className="glow-button text-[10px] font-bold uppercase tracking-wider py-1.5 px-3 rounded-lg transition-all duration-300 cursor-pointer font-mono"
-                                      >
-                                        Approve Refund
-                                      </button>
-                                    </div>
-                                  ) : (
-                                    <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider font-mono">
-                                      Case Closed
-                                    </span>
-                                  )}
-                                </td>
-                              </tr>
-                            );
-                          })
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              )}
 
               {/* Tab: Products Registry */}
               {activeTab === "products" && (
@@ -2994,6 +3067,7 @@ export default function AdminDashboard() {
                             <th className="py-4 px-6">Product name</th>
                             <th className="py-4 px-6">Base Unit Price</th>
                             <th className="py-4 px-6">Raw Stock Balance</th>
+                            <th className="py-4 px-6">MOQ</th>
                             <th className="py-4 px-6">Custom variants</th>
                             <th className="py-4 px-6">Status</th>
                             <th className="py-4 px-6 text-right"></th>
@@ -3030,6 +3104,9 @@ export default function AdminDashboard() {
                                   }`}
                                 >
                                   {p.stock} units raw
+                                </td>
+                                <td className="py-4 px-6 font-bold text-indigo-400 font-mono">
+                                  {p.moq || 1} units
                                 </td>
                                 <td className="py-4 px-6 font-semibold text-gray-400">{p.variants}</td>
                                 <td className="py-4 px-6">
@@ -3670,7 +3747,7 @@ export default function AdminDashboard() {
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              className="glass-panel rounded-2xl w-full max-w-[500px] p-6 shadow-2xl relative overflow-hidden z-10"
+              className="glass-panel rounded-2xl w-full max-w-[600px] p-6 shadow-2xl relative overflow-hidden z-10"
             >
               <div className="absolute top-0 left-0 w-full h-[3px] bg-[#6366f1]"></div>
 
@@ -3687,83 +3764,197 @@ export default function AdminDashboard() {
                 </button>
               </div>
 
-              <form onSubmit={handleSaveProduct} className="space-y-4 text-xs font-semibold text-gray-400">
-                <div>
-                  <label className="block text-[9px] font-bold uppercase text-gray-500 tracking-wider mb-2 font-mono">
-                    Product name
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={prodForm.name}
-                    onChange={(e) => setProdForm({ ...prodForm, name: e.target.value })}
-                    placeholder="e.g. Classic Oversized Heavyweight Tee"
-                    className="w-full glass-input rounded-xl px-4 py-3 text-xs text-white placeholder-gray-600 font-sans"
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-[9px] font-bold uppercase text-gray-500 tracking-wider mb-2 font-mono">
-                      Base Price (INR)
-                    </label>
-                    <input
-                      type="number"
-                      required
-                      min={0}
-                      value={prodForm.price}
-                      onChange={(e) => setProdForm({ ...prodForm, price: e.target.value })}
-                      placeholder="e.g. 1499"
-                      className="w-full glass-input rounded-xl px-4 py-3 text-xs text-white placeholder-gray-600 font-mono"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[9px] font-bold uppercase text-gray-500 tracking-wider mb-2 font-mono">
-                      Raw Stock Inventory
-                    </label>
-                    <input
-                      type="number"
-                      required
-                      min={0}
-                      value={prodForm.stock}
-                      onChange={(e) => setProdForm({ ...prodForm, stock: e.target.value })}
-                      placeholder="e.g. 120"
-                      className="w-full glass-input rounded-xl px-4 py-3 text-xs text-white placeholder-gray-600 font-mono"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-[9px] font-bold uppercase text-gray-500 tracking-wider mb-2 font-mono">
-                    Available variants description
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={prodForm.variants}
-                    onChange={(e) => setProdForm({ ...prodForm, variants: e.target.value })}
-                    placeholder="e.g. S, M, L, XL / Black, White, Charcoal, Beige"
-                    className="w-full glass-input rounded-xl px-4 py-3 text-xs text-white placeholder-gray-650 font-sans"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[9px] font-bold uppercase text-gray-500 tracking-wider mb-2 font-mono">
-                    Status classification
-                  </label>
-                  <select
-                    value={prodForm.status}
-                    onChange={(e) =>
-                      setProdForm({ ...prodForm, status: e.target.value as "Active" | "Draft" | "Archived" })
-                    }
-                    className="w-full glass-input rounded-xl px-4 py-3 text-xs text-white font-mono cursor-pointer uppercase font-bold"
+              {/* Tab Selector inside modal */}
+              <div className="flex border-b border-white/5 mb-6 text-[10px] font-bold uppercase tracking-wider font-mono">
+                {[
+                  { id: "general", label: "General Info" },
+                  { id: "assets", label: "Assets & Artwork" },
+                  { id: "specs", label: "Specs & Rules" },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setProdFormTab(tab.id as any)}
+                    className={`flex-1 pb-2 border-b-2 text-center transition-all cursor-pointer ${
+                      prodFormTab === tab.id
+                        ? "border-[#6366f1] text-[#6366f1] font-black"
+                        : "border-transparent text-gray-400 hover:text-white"
+                    }`}
                   >
-                    <option value="Active">ACTIVE IN CATALOG</option>
-                    <option value="Draft">DRAFT / DORMANT</option>
-                    <option value="Archived">ARCHIVED / DISCONTINUED</option>
-                  </select>
-                </div>
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              <form onSubmit={handleSaveProduct} className="space-y-4 text-xs font-semibold text-gray-400">
+                {prodFormTab === "general" && (
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-[9px] font-bold uppercase text-gray-500 tracking-wider mb-2 font-mono">
+                        Product name
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={prodForm.name}
+                        onChange={(e) => setProdForm({ ...prodForm, name: e.target.value })}
+                        placeholder="e.g. Classic Oversized Heavyweight Tee"
+                        className="w-full glass-input rounded-xl px-4 py-3 text-xs text-white placeholder-gray-650 font-sans"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[9px] font-bold uppercase text-gray-500 tracking-wider mb-2 font-mono">
+                        Description
+                      </label>
+                      <textarea
+                        value={prodForm.description}
+                        onChange={(e) => setProdForm({ ...prodForm, description: e.target.value })}
+                        placeholder="Detailed product descriptions..."
+                        rows={3}
+                        className="w-full glass-input rounded-xl px-4 py-3 text-xs text-white placeholder-gray-650 font-sans resize-none"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-4">
+                      <div>
+                        <label className="block text-[9px] font-bold uppercase text-gray-500 tracking-wider mb-2 font-mono">
+                          Base Price (INR)
+                        </label>
+                        <input
+                          type="number"
+                          required
+                          min={0}
+                          value={prodForm.price}
+                          onChange={(e) => setProdForm({ ...prodForm, price: e.target.value })}
+                          placeholder="e.g. 1499"
+                          className="w-full glass-input rounded-xl px-4 py-3 text-xs text-white placeholder-gray-650 font-mono"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[9px] font-bold uppercase text-gray-500 tracking-wider mb-2 font-mono">
+                          Raw Stock
+                        </label>
+                        <input
+                          type="number"
+                          required
+                          min={0}
+                          value={prodForm.stock}
+                          onChange={(e) => setProdForm({ ...prodForm, stock: e.target.value })}
+                          placeholder="e.g. 120"
+                          className="w-full glass-input rounded-xl px-4 py-3 text-xs text-white placeholder-gray-650 font-mono"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[9px] font-bold uppercase text-gray-500 tracking-wider mb-2 font-mono">
+                          MOQ
+                        </label>
+                        <input
+                          type="number"
+                          required
+                          min={1}
+                          value={prodForm.moq}
+                          onChange={(e) => setProdForm({ ...prodForm, moq: e.target.value })}
+                          placeholder="e.g. 50"
+                          className="w-full glass-input rounded-xl px-4 py-3 text-xs text-white placeholder-gray-650 font-mono"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[9px] font-bold uppercase text-gray-500 tracking-wider mb-2 font-mono">
+                        Status classification
+                      </label>
+                      <select
+                        value={prodForm.status}
+                        onChange={(e) =>
+                          setProdForm({ ...prodForm, status: e.target.value as "Active" | "Draft" | "Archived" })
+                        }
+                        className="w-full glass-input rounded-xl px-4 py-3 text-xs text-white font-mono cursor-pointer uppercase font-bold"
+                      >
+                        <option value="Active">ACTIVE IN CATALOG</option>
+                        <option value="Draft">DRAFT / DORMANT</option>
+                        <option value="Archived">ARCHIVED / DISCONTINUED</option>
+                      </select>
+                    </div>
+                  </div>
+                )}
+
+                {prodFormTab === "assets" && (
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-[9px] font-bold uppercase text-gray-500 tracking-wider mb-2 font-mono">
+                        Product image URLs (comma-separated)
+                      </label>
+                      <textarea
+                        value={prodForm.images}
+                        onChange={(e) => setProdForm({ ...prodForm, images: e.target.value })}
+                        placeholder="e.g. https://images.unsplash.com/photo-1, https://images.unsplash.com/photo-2"
+                        rows={4}
+                        className="w-full glass-input rounded-xl px-4 py-3 text-xs text-white placeholder-gray-650 font-mono resize-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[9px] font-bold uppercase text-gray-500 tracking-wider mb-2 font-mono">
+                        Upload Requirements
+                      </label>
+                      <textarea
+                        value={prodForm.uploadRequirements}
+                        onChange={(e) => setProdForm({ ...prodForm, uploadRequirements: e.target.value })}
+                        placeholder="e.g. Artwork must be high-resolution PDF or transparent PNG, minimum 300 DPI."
+                        rows={4}
+                        className="w-full glass-input rounded-xl px-4 py-3 text-xs text-white placeholder-gray-655 font-sans resize-none"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {prodFormTab === "specs" && (
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-[9px] font-bold uppercase text-gray-500 tracking-wider mb-2 font-mono">
+                        Available variants (options)
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={prodForm.variants}
+                        onChange={(e) => setProdForm({ ...prodForm, variants: e.target.value })}
+                        placeholder="e.g. S, M, L, XL / Black, White, Charcoal, Beige"
+                        className="w-full glass-input rounded-xl px-4 py-3 text-xs text-white placeholder-gray-650 font-sans"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[9px] font-bold uppercase text-gray-500 tracking-wider mb-2 font-mono">
+                        Specifications (materials, dimensions, etc.)
+                      </label>
+                      <textarea
+                        value={prodForm.specifications}
+                        onChange={(e) => setProdForm({ ...prodForm, specifications: e.target.value })}
+                        placeholder="e.g. Material: 100% Cotton, Weight: 240 GSM"
+                        rows={3}
+                        className="w-full glass-input rounded-xl px-4 py-3 text-xs text-white placeholder-gray-650 font-sans resize-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[9px] font-bold uppercase text-gray-500 tracking-wider mb-2 font-mono">
+                        Custom Pricing Rules
+                      </label>
+                      <textarea
+                        value={prodForm.pricingRules}
+                        onChange={(e) => setProdForm({ ...prodForm, pricingRules: e.target.value })}
+                        placeholder="e.g. MOQ: 50+, Bulk discount: 10% off for 100+"
+                        rows={3}
+                        className="w-full glass-input rounded-xl px-4 py-3 text-xs text-white placeholder-gray-650 font-sans resize-none"
+                      />
+                    </div>
+                  </div>
+                )}
 
                 <div className="flex justify-end gap-3 pt-4 border-t border-white/5">
                   <button

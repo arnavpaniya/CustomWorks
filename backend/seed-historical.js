@@ -56,7 +56,7 @@ async function seed() {
   try {
     console.log('Clearing existing order data...');
     await client.query('BEGIN');
-    await client.query('TRUNCATE TABLE returns CASCADE');
+    await client.query('TRUNCATE TABLE page_views CASCADE');
     await client.query('TRUNCATE TABLE payments CASCADE');
     await client.query('TRUNCATE TABLE orders CASCADE');
     await client.query('ALTER SEQUENCE IF EXISTS order_id_seq RESTART WITH 1');
@@ -224,6 +224,69 @@ async function seed() {
           finalDate
         ]);
       }
+
+      // Log matching page views for this order's conversion
+      const customerVisitorId = `vis_cust_${customer.email.replace(/[^a-zA-Z0-9]/g, "")}`;
+      await client.query(`
+        INSERT INTO page_views (visitor_id, page, referrer, ip, created_at)
+        VALUES ($1, $2, $3, $4, $5)
+      `, [customerVisitorId, '/checkout', 'https://customworks.in/cart', '192.168.1.10', finalDate]);
+    }
+
+    console.log('Generating simulated page views...');
+    const numPageViews = 4000;
+    const referrersList = [
+      '',
+      'https://www.google.com',
+      'https://www.google.com/search?q=custom+tshirts',
+      'https://l.instagram.com/',
+      'https://lm.facebook.com/',
+      'https://wa.me/',
+      'https://www.bing.com/',
+      'https://t.co/',
+      'https://www.linkedin.com/',
+      'https://github.com/',
+      'https://customworks.in/products'
+    ];
+    
+    const pagesList = [
+      '/',
+      '/products',
+      '/products/visiting-card-300gsm',
+      '/products/custom-tshirts',
+      '/products/custom-mugs',
+      '/cart',
+      '/checkout',
+      '/contact'
+    ];
+
+    // Generate visitor IDs
+    const visitorIds = [];
+    for (let j = 0; j < 1000; j++) {
+      visitorIds.push(`vis_${Math.random().toString(36).substring(2, 10)}`);
+    }
+
+    // Insert 4000 page views in batches of 500
+    const batchSize = 500;
+    for (let k = 0; k < numPageViews; k += batchSize) {
+      const values = [];
+      const queryParams = [];
+      for (let b = 0; b < batchSize && (k + b) < numPageViews; b++) {
+        const daysAgo = Math.floor(Math.pow(Math.random(), 2) * 365);
+        const pvDate = new Date(now.getTime() - daysAgo * 24 * 60 * 60 * 1000);
+        const visitorId = getRandomElement(visitorIds);
+        const page = getRandomElement(pagesList);
+        const referrer = getRandomElement(referrersList);
+        const ip = `192.168.1.${getRandomInt(1, 254)}`;
+
+        const baseIdx = b * 5;
+        queryParams.push(visitorId, page, referrer, ip, pvDate);
+        values.push(`($${baseIdx + 1}, $${baseIdx + 2}, $${baseIdx + 3}, $${baseIdx + 4}, $${baseIdx + 5})`);
+      }
+      await client.query(`
+        INSERT INTO page_views (visitor_id, page, referrer, ip, created_at)
+        VALUES ${values.join(',')}
+      `, queryParams);
     }
 
     await client.query('COMMIT');

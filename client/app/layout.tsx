@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Toaster } from "sonner";
+import AnalyticsTracker from "@/components/common/AnalyticsTracker";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className="h-full antialiased">
       <body className="min-h-full flex flex-col bg-brand-surface text-brand-black">
+        <AnalyticsTracker />
         {children}
         <Toaster position="bottom-center" />
       </body>

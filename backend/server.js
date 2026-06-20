@@ -127,7 +127,6 @@ app.use('/api/orders',    require('./routes/orders'));
 app.use('/api/designs',   require('./routes/designs'));
 app.use('/api/analytics', require('./routes/analytics'));
 app.use('/api/invoices',  require('./routes/invoices'));
-app.use('/api/returns',   require('./routes/returns'));
 app.use('/api/products',  require('./routes/products'));
 app.use('/api/leads',     require('./routes/leads'));
 

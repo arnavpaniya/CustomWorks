@@ -77,19 +77,25 @@ async function initDb() {
       )
     `);
 
-    // Create returns tracking table
+    // Create page_views table for website traffic monitoring
     await client.query(`
-      CREATE TABLE IF NOT EXISTS returns (
-        id VARCHAR(50) PRIMARY KEY,
-        order_id VARCHAR(50) NOT NULL REFERENCES orders(id),
-        customer VARCHAR(255) NOT NULL,
-        product VARCHAR(255) NOT NULL,
-        reason TEXT NOT NULL,
-        requested_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        status VARCHAR(50) NOT NULL DEFAULT 'pending',
-        note TEXT DEFAULT ''
+      CREATE TABLE IF NOT EXISTS page_views (
+        id SERIAL PRIMARY KEY,
+        visitor_id VARCHAR(100) NOT NULL,
+        page VARCHAR(255) NOT NULL,
+        referrer VARCHAR(255) DEFAULT '',
+        ip VARCHAR(100),
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
       )
     `);
+
+    // Migrate products table to support extended fields
+    await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS images TEXT DEFAULT \'\';');
+    await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS moq INTEGER DEFAULT 1;');
+    await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS description TEXT DEFAULT \'\';');
+    await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS specifications TEXT DEFAULT \'\';');
+    await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS pricing_rules TEXT DEFAULT \'\';');
+    await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS upload_requirements TEXT DEFAULT \'\';');
 
     // Create payments tracking table
     await client.query(`
@@ -506,60 +512,20 @@ module.exports = {
     return list;
   },
 
-  getReturns: async () => {
-    const res = await pool.query('SELECT * FROM returns ORDER BY requested_at DESC');
-    return res.rows.map(row => ({
-      id: row.id,
-      orderId: row.order_id,
-      customer: row.customer,
-      product: row.product,
-      reason: row.reason,
-      requestedAt: row.requested_at,
-      status: row.status,
-      note: row.note || ""
-    }));
-  },
-
-  resolveReturnClaim: async (returnId, status, note = "") => {
-    const res = await pool.query('SELECT * FROM returns WHERE id = $1', [returnId]);
-    const claim = res.rows[0];
-    if (!claim) return null;
-
-    const claimStatus = status === 'approved' ? 'resolved' : 'rejected';
-    await pool.query(
-      'UPDATE returns SET status = $1, note = $2 WHERE id = $3',
-      [claimStatus, note, returnId]
+  recordPageView: async (visitorId, page, referrer, ip) => {
+    const res = await pool.query(
+      'INSERT INTO page_views (visitor_id, page, referrer, ip) VALUES ($1, $2, $3, $4) RETURNING *',
+      [visitorId, page, referrer || '', ip || '']
     );
-
-    const updatedClaim = {
-      id: claim.id,
-      orderId: claim.order_id,
-      customer: claim.customer,
-      product: claim.product,
-      reason: claim.reason,
-      requestedAt: claim.requested_at,
-      status: claimStatus,
-      note
-    };
-
-    if (status === 'approved') {
-      const order = await module.exports.getOrderById(claim.order_id);
-      if (order) {
-        order.status = 'returned';
-        order.statusHistory.push({
-          status: 'returned',
-          changedAt: new Date().toISOString(),
-          changedBy: "Mohith",
-          note: `Return claim ${returnId} resolved as APPROVED. Credit note initiated.`
-        });
-        await pool.query(
-          'UPDATE orders SET status = $1, status_history = $2 WHERE id = $3',
-          [order.status, JSON.stringify(order.statusHistory), claim.order_id]
-        );
-      }
-    }
-
-    return updatedClaim;
+    const row = res.rows[0];
+    return row ? {
+      id: row.id,
+      visitorId: row.visitor_id,
+      page: row.page,
+      referrer: row.referrer,
+      ip: row.ip,
+      createdAt: row.created_at
+    } : null;
   },
 
   getProducts: async () => {
@@ -569,8 +535,14 @@ module.exports = {
       name: row.name,
       price: Number(row.price),
       stock: Number(row.stock),
-      variants: row.variants,
-      status: row.status
+      variants: row.variants || '',
+      status: row.status,
+      images: row.images || '',
+      moq: Number(row.moq || 1),
+      description: row.description || '',
+      specifications: row.specifications || '',
+      pricing_rules: row.pricing_rules || '',
+      upload_requirements: row.upload_requirements || ''
     }));
   },
 
@@ -580,14 +552,20 @@ module.exports = {
     const id = "P" + String(nextNum).padStart(3, '0');
 
     const res = await pool.query(
-      'INSERT INTO products (id, name, price, stock, status, variants) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *',
+      'INSERT INTO products (id, name, price, stock, status, variants, images, moq, description, specifications, pricing_rules, upload_requirements) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING *',
       [
         id, 
         product.name, 
         Number(product.price) || 0,
         Number(product.stock) || 0,
         product.status || 'Active',
-        product.variants || ''
+        product.variants || '',
+        product.images || '',
+        Number(product.moq) || 1,
+        product.description || '',
+        product.specifications || '',
+        product.pricing_rules || '',
+        product.upload_requirements || ''
       ]
     );
     
@@ -598,14 +576,33 @@ module.exports = {
       price: Number(row.price),
       stock: Number(row.stock),
       status: row.status,
-      variants: row.variants
+      variants: row.variants,
+      images: row.images,
+      moq: Number(row.moq),
+      description: row.description,
+      specifications: row.specifications,
+      pricing_rules: row.pricing_rules,
+      upload_requirements: row.upload_requirements
     } : null;
   },
 
   updateProduct: async (id, updated) => {
     const res = await pool.query(
-      'UPDATE products SET name = $1, price = $2, stock = $3, status = $4, variants = $5 WHERE id = $6 RETURNING *',
-      [updated.name, Number(updated.price), Number(updated.stock), updated.status, updated.variants, id]
+      'UPDATE products SET name = $1, price = $2, stock = $3, status = $4, variants = $5, images = $6, moq = $7, description = $8, specifications = $9, pricing_rules = $10, upload_requirements = $11 WHERE id = $12 RETURNING *',
+      [
+        updated.name, 
+        Number(updated.price), 
+        Number(updated.stock), 
+        updated.status, 
+        updated.variants,
+        updated.images || '',
+        Number(updated.moq) || 1,
+        updated.description || '',
+        updated.specifications || '',
+        updated.pricing_rules || '',
+        updated.upload_requirements || '',
+        id
+      ]
     );
     
     const row = res.rows[0];
@@ -615,7 +612,13 @@ module.exports = {
       price: Number(row.price),
       stock: Number(row.stock),
       status: row.status,
-      variants: row.variants
+      variants: row.variants,
+      images: row.images,
+      moq: Number(row.moq),
+      description: row.description,
+      specifications: row.specifications,
+      pricing_rules: row.pricing_rules,
+      upload_requirements: row.upload_requirements
     } : null;
   },
 
@@ -626,14 +629,13 @@ module.exports = {
 
   getAnalyticsSummary: async () => {
     const orders = await module.exports.getOrders();
-    const returns = await module.exports.getReturns();
     
     // Sum only PAID or PARTIAL paid amounts for actual revenue
     const paidOrders = orders.filter(o => o.payment.status === 'paid' || o.payment.status === 'partial');
     const actualRevenue = paidOrders.reduce((sum, o) => sum + Number(o.payment.amountPaid), 0);
     const totalRevenue = actualRevenue;
 
-    const returnRequestsCount = returns.filter(r => r.status === 'pending').length;
+    const returnRequestsCount = 0;
     const partialPaymentOrders = orders.filter(o => o.payment.status === 'partial').length;
     
     // Active fulfillment stages: everything except dispatched, delivered, returned, cancelled
@@ -871,6 +873,68 @@ module.exports = {
     const dailySalesTrend = Object.values(dailySalesTrendMap);
     const monthlySalesTrend = Object.values(monthlySalesTrendMap);
 
+    // Traffic Analytics Queries
+    const dailyVisitorsRes = await pool.query("SELECT COUNT(DISTINCT visitor_id) as count FROM page_views WHERE created_at >= CURRENT_DATE");
+    const dailyVisitors = Number(dailyVisitorsRes.rows[0]?.count || 0);
+
+    const monthlyVisitorsRes = await pool.query("SELECT COUNT(DISTINCT visitor_id) as count FROM page_views WHERE created_at >= DATE_TRUNC('month', CURRENT_DATE)");
+    const monthlyVisitors = Number(monthlyVisitorsRes.rows[0]?.count || 0);
+
+    const totalPageViewsRes = await pool.query("SELECT COUNT(*) as count FROM page_views");
+    const totalPageViews = Number(totalPageViewsRes.rows[0]?.count || 0);
+
+    const orders30DaysRes = await pool.query("SELECT COUNT(*) as count FROM orders WHERE date >= NOW() - INTERVAL '30 days'");
+    const orders30Days = Number(orders30DaysRes.rows[0]?.count || 0);
+
+    const visitors30DaysRes = await pool.query("SELECT COUNT(DISTINCT visitor_id) as count FROM page_views WHERE created_at >= NOW() - INTERVAL '30 days'");
+    const visitors30Days = Number(visitors30DaysRes.rows[0]?.count || 0);
+    const conversionRate = visitors30Days > 0 ? ((orders30Days / visitors30Days) * 100) : 0;
+
+    const trafficSourcesRes = await pool.query("SELECT referrer, COUNT(DISTINCT visitor_id) as visitors FROM page_views GROUP BY referrer");
+    const sourcesMap = { "Direct": 0, "Search Engines": 0, "Social Media": 0, "Referrals": 0 };
+    for (const row of trafficSourcesRes.rows) {
+      const ref = (row.referrer || '').toLowerCase();
+      const count = Number(row.visitors || 0);
+      if (!ref || ref === 'direct' || ref.includes('localhost') || ref.includes('customworks.in') || ref.includes('127.0.0.1')) {
+        sourcesMap["Direct"] += count;
+      } else if (ref.includes('google') || ref.includes('bing') || ref.includes('yahoo') || ref.includes('duckduckgo')) {
+        sourcesMap["Search Engines"] += count;
+      } else if (ref.includes('instagram') || ref.includes('facebook') || ref.includes('twitter') || ref.includes('t.co') || ref.includes('wa.me') || ref.includes('linkedin') || ref.includes('whatsapp')) {
+        sourcesMap["Social Media"] += count;
+      } else {
+        sourcesMap["Referrals"] += count;
+      }
+    }
+    const trafficSources = Object.entries(sourcesMap).map(([name, value]) => ({ name, value }));
+
+    const dailyTrafficTrendMap = {};
+    for (let i = 29; i >= 0; i--) {
+      const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
+      const dateStr = d.toISOString().split('T')[0];
+      const label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      dailyTrafficTrendMap[dateStr] = { dateStr, label, visitors: 0, views: 0 };
+    }
+
+    const trafficTrendRes = await pool.query(`
+      SELECT 
+        created_at::date as date,
+        COUNT(DISTINCT visitor_id) as visitors,
+        COUNT(*) as views
+      FROM page_views
+      WHERE created_at >= NOW() - INTERVAL '30 days'
+      GROUP BY created_at::date
+    `);
+    for (const row of trafficTrendRes.rows) {
+      if (row.date) {
+        const dateStr = new Date(row.date).toISOString().split('T')[0];
+        if (dailyTrafficTrendMap[dateStr]) {
+          dailyTrafficTrendMap[dateStr].visitors = Number(row.visitors || 0);
+          dailyTrafficTrendMap[dateStr].views = Number(row.views || 0);
+        }
+      }
+    }
+    const dailyTrafficTrend = Object.values(dailyTrafficTrendMap);
+
     return {
       summary: {
         ordersToday,
@@ -890,10 +954,11 @@ module.exports = {
         newCustomers,
         returningCustomers,
         repeatPurchasePercentage,
-        dailyVisitors: 0,
-        monthlyVisitors: 0,
-        conversionRate: 0,
-        trafficSources: [],
+        dailyVisitors,
+        monthlyVisitors,
+        totalPageViews,
+        conversionRate,
+        trafficSources,
         operations: {
           invoicing: invoicingCount,
           designReview: designReviewCount,
@@ -906,6 +971,7 @@ module.exports = {
       monthlySalesTrend,
       periodComparisons,
       bestsellers,
+      dailyTrafficTrend,
       customizations: {
         placements,
         colors
