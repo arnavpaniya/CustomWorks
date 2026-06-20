@@ -109,7 +109,7 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
 
       <div className="grid lg:grid-cols-2 gap-12">
         {/* Image gallery */}
-        <div className="flex flex-col sm:flex-row gap-4 lg:self-start lg:sticky lg:top-8">
+        <div className="flex flex-col sm:flex-row gap-4 w-full lg:self-start lg:sticky lg:top-8">
           {/* Thumbnails */}
           {product.images.length > 1 && (
             <div className="flex sm:flex-col gap-2 overflow-x-auto sm:overflow-x-visible pb-2 sm:pb-0 order-2 sm:order-1">

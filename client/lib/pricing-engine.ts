@@ -205,8 +205,9 @@ export function calculatePricing(
       sqftPrice = lookupTierPrice(flexTiers, area);
     }
 
-    result.unitPrice = sqftPrice; // Price per sqft
-    result.totalPrice = Number((sqftPrice * area * quantity).toFixed(2));
+    const bannerUnitPrice = sqftPrice * area;
+    result.unitPrice = Number(bannerUnitPrice.toFixed(2));
+    result.totalPrice = Number((bannerUnitPrice * quantity).toFixed(2));
     
     if (result.breakdown) {
       result.breakdown.baseRate = lookupTierPrice(flexTiers, area);

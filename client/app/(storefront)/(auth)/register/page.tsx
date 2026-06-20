@@ -73,6 +73,10 @@ export default function RegisterPage() {
     const v = validate();
     setErrors(v);
     if (Object.keys(v).length > 0) return;
+    if (!auth) {
+      setErrors({ submit: "Firebase Authentication is not initialized. Please verify configuration." });
+      return;
+    }
     setLoading(true);
     try {
       const cred = await createUserWithEmailAndPassword(auth, form.email.trim(), form.password.trim());
@@ -87,7 +91,12 @@ export default function RegisterPage() {
   };
 
   const handleGoogle = async () => {
-    setErrors({}); setLoading(true);
+    setErrors({});
+    if (!auth) {
+      setErrors({ submit: "Firebase Authentication is not initialized. Please verify configuration." });
+      return;
+    }
+    setLoading(true);
     try {
       await signInWithPopup(auth, new GoogleAuthProvider());
       window.location.href = "/dashboard";

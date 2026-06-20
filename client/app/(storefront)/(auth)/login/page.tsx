@@ -34,6 +34,10 @@ export default function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    if (!auth) {
+      setError("Firebase Authentication is not initialized. Please verify configuration.");
+      return;
+    }
     if (!email.trim() || !password.trim()) { setError("Please fill in all fields."); return; }
     if (!agreed) { setError("Please agree to the Terms & Conditions to continue."); return; }
     setLoading(true);
@@ -52,7 +56,12 @@ export default function LoginPage() {
   };
 
   const handleGoogle = async () => {
-    setError(""); setLoading(true);
+    setError("");
+    if (!auth) {
+      setError("Firebase Authentication is not initialized. Please verify configuration.");
+      return;
+    }
+    setLoading(true);
     try {
       await signInWithPopup(auth, new GoogleAuthProvider());
       window.location.href = "/dashboard";

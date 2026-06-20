@@ -62,7 +62,12 @@ export default function AccountDashboard() {
       setOrdersError(null);
       try {
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
-        const res = await fetch(`${apiUrl}/orders/customer/${user.email}`);
+        const token = await user.getIdToken();
+        const res = await fetch(`${apiUrl}/orders/customer/${user.email}`, {
+          headers: {
+            "Authorization": `Bearer ${token}`
+          }
+        });
         if (res.ok) {
           const data = await res.json();
           if (data && data.orders) {

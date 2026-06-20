@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { onAuthStateChanged, User } from "firebase/auth";
+import { onIdTokenChanged, User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 
 export function useAuth() {
@@ -14,10 +14,19 @@ export function useAuth() {
       return;
     }
     try {
-      const unsubscribe = onAuthStateChanged(
+      const unsubscribe = onIdTokenChanged(
         auth,
         (firebaseUser) => {
           setUser(firebaseUser);
+          if (firebaseUser) {
+            firebaseUser.getIdToken().then((token) => {
+              document.cookie = `customerToken=${token}; path=/; max-age=3600; SameSite=Lax; Secure`;
+            }).catch((err) => {
+              console.error("Failed to set customerToken cookie:", err);
+            });
+          } else {
+            document.cookie = "customerToken=; path=/; max-age=0; SameSite=Lax; Secure";
+          }
           setLoading(false);
         },
         (error) => {
