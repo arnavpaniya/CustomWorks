@@ -79,7 +79,7 @@ MONGO_URI=mongodb://localhost:27017/customworks
 DATABASE_URL=postgresql://<username>:<password>@<host>/<dbname>?sslmode=require
 
 # Admin Registration Key (for creating new admins via API if needed)
-ADMIN_REGISTRATION_KEY=customworks_admin_secret_key_2026
+ADMIN_REGISTRATION_KEY=CW2026
 
 # JWT — generate: openssl rand -hex 32
 JWT_SECRET=replace_with_32char_secret

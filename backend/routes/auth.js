@@ -103,7 +103,7 @@ router.post('/admin-register', async (req, res) => {
       return res.status(400).json({ error: 'All fields are required' });
     }
 
-    const expectedKey = process.env.ADMIN_REGISTRATION_KEY || 'customworks_admin_secret_key_2026';
+    const expectedKey = process.env.ADMIN_REGISTRATION_KEY || 'CW2026';
     if (registrationKey !== expectedKey) {
       return res.status(403).json({ error: 'Invalid registration key' });
     }
