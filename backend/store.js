@@ -507,10 +507,44 @@ module.exports = {
   },
 
   updateOrderDetails: async (id, details) => {
-    const { customerSnapshot, shippingAddress, items, pricing } = details;
+    const { 
+      customerSnapshot, 
+      shippingAddress, 
+      items, 
+      pricing,
+      status,
+      trackingNumber,
+      trackingUrl,
+      invoiceUrl,
+      swipeInvoiceId,
+      swipeInvoiceUrl
+    } = details;
     const res = await pool.query(
-      'UPDATE orders SET customer_snapshot = $1, shipping_address = $2, items = $3, pricing = $4 WHERE id = $5 RETURNING *',
-      [JSON.stringify(customerSnapshot), JSON.stringify(shippingAddress), JSON.stringify(items), JSON.stringify(pricing), id]
+      `UPDATE orders 
+       SET customer_snapshot = $1, 
+           shipping_address = $2, 
+           items = $3, 
+           pricing = $4,
+           status = $5,
+           tracking_number = $6,
+           tracking_url = $7,
+           invoice_url = $8,
+           swipe_invoice_id = $9,
+           swipe_invoice_url = $10
+       WHERE id = $11 RETURNING *`,
+      [
+        JSON.stringify(customerSnapshot), 
+        JSON.stringify(shippingAddress), 
+        JSON.stringify(items), 
+        JSON.stringify(pricing),
+        status,
+        trackingNumber || null,
+        trackingUrl || null,
+        invoiceUrl || null,
+        swipeInvoiceId || null,
+        swipeInvoiceUrl || null,
+        id
+      ]
     );
     return res.rows[0] ? mapOrderToClient(res.rows[0]) : null;
   },

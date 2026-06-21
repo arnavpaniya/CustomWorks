@@ -119,6 +119,10 @@ interface Order {
   adminNotes: AdminNote[];
   invoiceUrl?: string;
   artworkReview?: any[];
+  trackingNumber?: string;
+  trackingUrl?: string;
+  swipeInvoiceId?: string;
+  swipeInvoiceUrl?: string;
 }
 
 interface Product {
@@ -242,6 +246,9 @@ export default function AdminDashboard() {
   const [inspectedOrder, setInspectedOrder] = useState<Order | null>(null);
   const [drawerLoading, setDrawerLoading] = useState(false);
   const [newNote, setNewNote] = useState("");
+  // Manual intervention order edit states
+  const [isEditingOrder, setIsEditingOrder] = useState(false);
+  const [editFormOrder, setEditFormOrder] = useState<Order | null>(null);
 
   // Revision Request Modal State
   const [revisionTarget, setRevisionTarget] = useState<{ orderId: string; itemId: string } | null>(null);
@@ -501,6 +508,8 @@ export default function AdminDashboard() {
       fetchOrderDetails();
     } else {
       setInspectedOrder(null);
+      setIsEditingOrder(false);
+      setEditFormOrder(null);
     }
   }, [inspectedOrderId, adminToken]);
 
@@ -804,6 +813,48 @@ export default function AdminDashboard() {
     } catch (err) {
       console.error(err);
       toast.error("Outstanding collection ledger clearance failed.");
+    }
+  };
+
+  // Save manual order changes
+  const handleSaveOrderEdits = async () => {
+    if (!adminToken || !editFormOrder || !inspectedOrderId) return;
+
+    try {
+      const response = await fetch(`${API_URL}/orders/${inspectedOrderId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({
+          customerSnapshot: editFormOrder.customerSnapshot,
+          shippingAddress: editFormOrder.shippingAddress,
+          items: editFormOrder.items,
+          pricing: editFormOrder.pricing,
+          status: editFormOrder.status,
+          trackingNumber: editFormOrder.trackingNumber,
+          trackingUrl: editFormOrder.trackingUrl,
+          invoiceUrl: editFormOrder.invoiceUrl,
+          swipeInvoiceId: editFormOrder.swipeInvoiceId,
+          swipeInvoiceUrl: editFormOrder.swipeInvoiceUrl,
+        }),
+      });
+
+      if (!response.ok) {
+        const errData = await response.json();
+        throw new Error(errData.error || "Failed to update order details");
+      }
+
+      toast.success("Order details updated successfully!");
+      setIsEditingOrder(false);
+      
+      const updatedOrder = await response.json();
+      setInspectedOrder(updatedOrder);
+      fetchData();
+    } catch (err: any) {
+      console.error(err);
+      toast.error(err.message || "Failed to save order updates.");
     }
   };
 
@@ -3562,12 +3613,26 @@ export default function AdminDashboard() {
                   <Sliders className="w-4 h-4 text-indigo-400" />
                   <span>Order: #{inspectedOrderId}</span>
                 </h3>
-                <button
-                  onClick={() => setInspectedOrderId(null)}
-                  className="h-8 w-8 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] border border-white/5 flex items-center justify-center transition-colors cursor-pointer text-gray-300 hover:text-white"
-                >
-                  <X className="w-4 h-4" />
-                </button>
+                <div className="flex items-center gap-2">
+                  {!isEditingOrder && inspectedOrder && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsEditingOrder(true);
+                        setEditFormOrder(JSON.parse(JSON.stringify(inspectedOrder)));
+                      }}
+                      className="h-8 px-3 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/20 text-[10px] font-bold uppercase text-indigo-400 cursor-pointer transition-all font-mono"
+                    >
+                      Edit Order
+                    </button>
+                  )}
+                  <button
+                    onClick={() => setInspectedOrderId(null)}
+                    className="h-8 w-8 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] border border-white/5 flex items-center justify-center transition-colors cursor-pointer text-gray-300 hover:text-white"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
 
               {/* Drawer Scrollable Content */}
@@ -3578,6 +3643,558 @@ export default function AdminDashboard() {
                     <p className="text-[10px] uppercase tracking-wider font-bold font-mono">
                       Syncing order detail registry...
                     </p>
+                  </div>
+                ) : isEditingOrder && editFormOrder ? (
+                  <div className="space-y-6">
+                    {/* EDIT MODE FORM */}
+                    
+                    {/* Section 1: Customer Profile */}
+                    <div className="space-y-3 bg-[#111827]/40 border border-white/5 p-4 rounded-2xl">
+                      <span className="text-[9px] font-bold uppercase text-indigo-400 tracking-wider block font-mono">
+                        Edit Customer Profile
+                      </span>
+                      <div className="space-y-2">
+                        <div>
+                          <label className="text-[9px] text-gray-500 font-mono block mb-1">CUSTOMER NAME</label>
+                          <input
+                            type="text"
+                            value={editFormOrder.customerSnapshot.name}
+                            onChange={(e) => setEditFormOrder({
+                              ...editFormOrder,
+                              customerSnapshot: { ...editFormOrder.customerSnapshot, name: e.target.value }
+                            })}
+                            className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white placeholder:text-gray-650 focus:outline-none focus:border-indigo-500 font-medium"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[9px] text-gray-500 font-mono block mb-1">CUSTOMER EMAIL</label>
+                          <input
+                            type="email"
+                            value={editFormOrder.customerSnapshot.email}
+                            onChange={(e) => setEditFormOrder({
+                              ...editFormOrder,
+                              customerSnapshot: { ...editFormOrder.customerSnapshot, email: e.target.value }
+                            })}
+                            className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white placeholder:text-gray-650 focus:outline-none focus:border-indigo-500 font-medium"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[9px] text-gray-500 font-mono block mb-1">CUSTOMER PHONE</label>
+                          <input
+                            type="text"
+                            value={editFormOrder.customerSnapshot.phone}
+                            onChange={(e) => setEditFormOrder({
+                              ...editFormOrder,
+                              customerSnapshot: { ...editFormOrder.customerSnapshot, phone: e.target.value }
+                            })}
+                            className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white placeholder:text-gray-655 focus:outline-none focus:border-indigo-500 font-medium"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Section 2: Shipping Destination */}
+                    <div className="space-y-3 bg-[#111827]/40 border border-white/5 p-4 rounded-2xl">
+                      <span className="text-[9px] font-bold uppercase text-indigo-400 tracking-wider block font-mono">
+                        Edit Shipping Destination
+                      </span>
+                      <div className="space-y-2">
+                        <div>
+                          <label className="text-[9px] text-gray-500 font-mono block mb-1">RECIPIENT NAME</label>
+                          <input
+                            type="text"
+                            value={editFormOrder.shippingAddress.name}
+                            onChange={(e) => setEditFormOrder({
+                              ...editFormOrder,
+                              shippingAddress: { ...editFormOrder.shippingAddress, name: e.target.value }
+                            })}
+                            className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white placeholder:text-gray-650 focus:outline-none focus:border-indigo-500 font-medium"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[9px] text-gray-500 font-mono block mb-1">ADDRESS LINE 1</label>
+                          <input
+                            type="text"
+                            value={editFormOrder.shippingAddress.line1}
+                            onChange={(e) => setEditFormOrder({
+                              ...editFormOrder,
+                              shippingAddress: { ...editFormOrder.shippingAddress, line1: e.target.value }
+                            })}
+                            className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white placeholder:text-gray-650 focus:outline-none focus:border-indigo-500 font-medium"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[9px] text-gray-500 font-mono block mb-1">ADDRESS LINE 2 (OPTIONAL)</label>
+                          <input
+                            type="text"
+                            value={editFormOrder.shippingAddress.line2 || ""}
+                            onChange={(e) => setEditFormOrder({
+                              ...editFormOrder,
+                              shippingAddress: { ...editFormOrder.shippingAddress, line2: e.target.value }
+                            })}
+                            className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white placeholder:text-gray-650 focus:outline-none focus:border-indigo-500 font-medium"
+                          />
+                        </div>
+                        <div className="grid grid-cols-3 gap-2">
+                          <div>
+                            <label className="text-[9px] text-gray-500 font-mono block mb-1">CITY</label>
+                            <input
+                              type="text"
+                              value={editFormOrder.shippingAddress.city}
+                              onChange={(e) => setEditFormOrder({
+                                ...editFormOrder,
+                                shippingAddress: { ...editFormOrder.shippingAddress, city: e.target.value }
+                              })}
+                              className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white placeholder:text-gray-650 focus:outline-none focus:border-indigo-500 font-medium"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-[9px] text-gray-500 font-mono block mb-1">STATE</label>
+                            <input
+                              type="text"
+                              value={editFormOrder.shippingAddress.state}
+                              onChange={(e) => setEditFormOrder({
+                                ...editFormOrder,
+                                shippingAddress: { ...editFormOrder.shippingAddress, state: e.target.value }
+                              })}
+                              className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white placeholder:text-gray-650 focus:outline-none focus:border-indigo-500 font-medium"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-[9px] text-gray-500 font-mono block mb-1">PINCODE</label>
+                            <input
+                              type="text"
+                              value={editFormOrder.shippingAddress.pincode}
+                              onChange={(e) => setEditFormOrder({
+                                ...editFormOrder,
+                                shippingAddress: { ...editFormOrder.shippingAddress, pincode: e.target.value }
+                              })}
+                              className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white placeholder:text-gray-650 focus:outline-none focus:border-indigo-500 font-medium"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Section 3: Customized Items */}
+                    <div className="space-y-4 bg-[#111827]/40 border border-white/5 p-4 rounded-2xl">
+                      <div className="flex justify-between items-center">
+                        <span className="text-[9px] font-bold uppercase text-indigo-400 tracking-wider block font-mono">
+                          Edit Customized Items
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const newItems = [...editFormOrder.items, {
+                              itemId: `item-${Date.now()}`,
+                              productName: "New Product",
+                              quantity: 1,
+                              unitPrice: 100,
+                              variant: "Default Options",
+                              designStatus: "pending_approval",
+                              customSummary: "",
+                              customization: {
+                                text: "",
+                                placement: "Default",
+                                textColor: "Black",
+                                fontStyle: "Arial",
+                                uploadedImageUrl: "",
+                                additionalNotes: ""
+                              }
+                            }];
+                            setEditFormOrder({ ...editFormOrder, items: newItems });
+                          }}
+                          className="px-2 py-1 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/20 rounded text-[9px] font-bold text-indigo-400 font-mono cursor-pointer"
+                        >
+                          + Add Item
+                        </button>
+                      </div>
+                      <div className="space-y-4">
+                        {editFormOrder.items.map((item, idx) => (
+                          <div key={idx} className="bg-black/40 border border-white/5 rounded-xl p-3 space-y-2 relative">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const newItems = editFormOrder.items.filter((_, i) => i !== idx);
+                                setEditFormOrder({ ...editFormOrder, items: newItems });
+                              }}
+                              className="absolute top-2 right-2 text-gray-500 hover:text-red-400 cursor-pointer"
+                              title="Delete Item"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                            <div className="grid grid-cols-3 gap-2">
+                              <div className="col-span-2">
+                                <label className="text-[8px] text-gray-500 font-mono block">PRODUCT NAME</label>
+                                <input
+                                  type="text"
+                                  value={item.productName}
+                                  onChange={(e) => {
+                                    const copy = [...editFormOrder.items];
+                                    copy[idx] = { ...copy[idx], productName: e.target.value };
+                                    setEditFormOrder({ ...editFormOrder, items: copy });
+                                  }}
+                                  className="w-full bg-[#030712] border border-white/5 rounded-lg p-1.5 text-xs text-white font-sans font-medium"
+                                />
+                              </div>
+                              <div>
+                                <label className="text-[8px] text-gray-500 font-mono block">QTY</label>
+                                <input
+                                  type="number"
+                                  value={item.quantity}
+                                  onChange={(e) => {
+                                    const copy = [...editFormOrder.items];
+                                    copy[idx] = { ...copy[idx], quantity: parseInt(e.target.value) || 0 };
+                                    setEditFormOrder({ ...editFormOrder, items: copy });
+                                  }}
+                                  className="w-full bg-[#030712] border border-white/5 rounded-lg p-1.5 text-xs text-white"
+                                />
+                              </div>
+                            </div>
+                            <div className="grid grid-cols-2 gap-2">
+                              <div>
+                                <label className="text-[8px] text-gray-500 font-mono block">UNIT PRICE (₹)</label>
+                                <input
+                                  type="number"
+                                  step="0.01"
+                                  value={item.unitPrice}
+                                  onChange={(e) => {
+                                    const copy = [...editFormOrder.items];
+                                    copy[idx] = { ...copy[idx], unitPrice: parseFloat(e.target.value) || 0 };
+                                    setEditFormOrder({ ...editFormOrder, items: copy });
+                                  }}
+                                  className="w-full bg-[#030712] border border-white/5 rounded-lg p-1.5 text-xs text-white font-mono"
+                                />
+                              </div>
+                              <div>
+                                <label className="text-[8px] text-gray-500 font-mono block">DESIGN STATUS</label>
+                                <select
+                                  value={item.designStatus || "pending_approval"}
+                                  onChange={(e) => {
+                                    const copy = [...editFormOrder.items];
+                                    copy[idx] = { ...copy[idx], designStatus: e.target.value };
+                                    setEditFormOrder({ ...editFormOrder, items: copy });
+                                  }}
+                                  className="w-full bg-[#030712] border border-white/5 rounded-lg p-1.5 text-xs text-white font-sans font-medium"
+                                >
+                                  <option value="pending_approval">Pending Approval</option>
+                                  <option value="approved">Approved</option>
+                                  <option value="change_requested">Change Requested</option>
+                                  <option value="not_required">Not Required</option>
+                                </select>
+                              </div>
+                            </div>
+                            <div>
+                              <label className="text-[8px] text-gray-500 font-mono block">VARIANT DETAILS / CHIPS</label>
+                              <input
+                                type="text"
+                                value={item.variant ? (typeof item.variant === "object" ? JSON.stringify(item.variant) : String(item.variant)) : ""}
+                                onChange={(e) => {
+                                  const copy = [...editFormOrder.items];
+                                  let val: any = e.target.value;
+                                  try {
+                                    val = JSON.parse(e.target.value);
+                                  } catch (err) {}
+                                  copy[idx] = { ...copy[idx], variant: val };
+                                  setEditFormOrder({ ...editFormOrder, items: copy });
+                                }}
+                                className="w-full bg-[#030712] border border-white/5 rounded-lg p-1.5 text-xs text-white font-mono"
+                                placeholder="JSON or string options..."
+                              />
+                            </div>
+                            <div>
+                              <label className="text-[8px] text-gray-500 font-mono block">CUSTOM SUMMARY / SPEC CHIPS</label>
+                              <input
+                                type="text"
+                                value={item.customSummary || ""}
+                                onChange={(e) => {
+                                  const copy = [...editFormOrder.items];
+                                  copy[idx] = { ...copy[idx], customSummary: e.target.value };
+                                  setEditFormOrder({ ...editFormOrder, items: copy });
+                                }}
+                                className="w-full bg-[#030712] border border-white/5 rounded-lg p-1.5 text-xs text-white font-mono"
+                                placeholder="specs: 300 GSM (Standard), double-sided"
+                              />
+                            </div>
+                            <div>
+                              <label className="text-[8px] text-gray-500 font-mono block">DESIGN FILE URLS (COMMA SEPARATED)</label>
+                              <input
+                                type="text"
+                                value={item.customization?.uploadedImageUrl || ""}
+                                onChange={(e) => {
+                                  const copy = [...editFormOrder.items];
+                                  const cust = copy[idx].customization || { placement: "Default", fontStyle: "Arial" };
+                                  copy[idx] = {
+                                    ...copy[idx],
+                                    customization: { ...cust, uploadedImageUrl: e.target.value }
+                                  };
+                                  setEditFormOrder({ ...editFormOrder, items: copy });
+                                }}
+                                className="w-full bg-[#030712] border border-white/5 rounded-lg p-1.5 text-xs text-white font-mono"
+                                placeholder="/uploads/temp_designs/temp-hash.png"
+                              />
+                            </div>
+                            <div>
+                              <label className="text-[8px] text-gray-500 font-mono block">DESIGN DESCRIPTION</label>
+                              <textarea
+                                value={item.customization?.additionalNotes || ""}
+                                onChange={(e) => {
+                                  const copy = [...editFormOrder.items];
+                                  const cust = copy[idx].customization || { placement: "Default", fontStyle: "Arial" };
+                                  copy[idx] = {
+                                    ...copy[idx],
+                                    customization: { ...cust, additionalNotes: e.target.value }
+                                  };
+                                  setEditFormOrder({ ...editFormOrder, items: copy });
+                                }}
+                                rows={2}
+                                className="w-full bg-[#030712] border border-white/5 rounded-lg p-1.5 text-xs text-white font-sans font-medium"
+                                placeholder="Additional customer design specs..."
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Section 4: Ledger Pricing */}
+                    <div className="space-y-3 bg-[#111827]/40 border border-white/5 p-4 rounded-2xl">
+                      <div className="flex justify-between items-center">
+                        <span className="text-[9px] font-bold uppercase text-indigo-400 tracking-wider block font-mono">
+                          Edit Pricing Ledger
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const sub = editFormOrder.items.reduce((total, item) => total + (item.quantity * item.unitPrice), 0);
+                            const gstVal = Math.round(sub * 0.18 * 100) / 100;
+                            const discount = editFormOrder.pricing.discountAmount || 0;
+                            const shipping = editFormOrder.pricing.shippingCharge || 0;
+                            const total = Math.max(0, sub - discount + gstVal + shipping);
+                            
+                            setEditFormOrder({
+                              ...editFormOrder,
+                              pricing: {
+                                ...editFormOrder.pricing,
+                                subtotal: sub,
+                                gst: gstVal,
+                                totalAmount: total
+                              }
+                            });
+                            toast.success("Recalculated ledger from items!");
+                          }}
+                          className="px-2 py-1 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 rounded text-[9px] font-bold text-emerald-400 font-mono cursor-pointer"
+                        >
+                          Auto-Calculate
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-2 gap-3 text-xs">
+                        <div>
+                          <label className="text-[9px] text-gray-500 font-mono block mb-1">SUBTOTAL (₹)</label>
+                          <input
+                            type="number"
+                            step="0.01"
+                            value={editFormOrder.pricing.subtotal}
+                            onChange={(e) => setEditFormOrder({
+                              ...editFormOrder,
+                              pricing: { ...editFormOrder.pricing, subtotal: parseFloat(e.target.value) || 0 }
+                            })}
+                            className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[9px] text-gray-500 font-mono block mb-1">DISCOUNT CODE</label>
+                          <input
+                            type="text"
+                            value={editFormOrder.pricing.discountCode || ""}
+                            onChange={(e) => setEditFormOrder({
+                              ...editFormOrder,
+                              pricing: { ...editFormOrder.pricing, discountCode: e.target.value }
+                            })}
+                            className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[9px] text-gray-500 font-mono block mb-1">DISCOUNT AMT (₹)</label>
+                          <input
+                            type="number"
+                            step="0.01"
+                            value={editFormOrder.pricing.discountAmount}
+                            onChange={(e) => setEditFormOrder({
+                              ...editFormOrder,
+                              pricing: { ...editFormOrder.pricing, discountAmount: parseFloat(e.target.value) || 0 }
+                            })}
+                            className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[9px] text-gray-500 font-mono block mb-1">GST TAX (18%) (₹)</label>
+                          <input
+                            type="number"
+                            step="0.01"
+                            value={editFormOrder.pricing.gst}
+                            onChange={(e) => setEditFormOrder({
+                              ...editFormOrder,
+                              pricing: { ...editFormOrder.pricing, gst: parseFloat(e.target.value) || 0 }
+                            })}
+                            className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[9px] text-gray-500 font-mono block mb-1">SHIPPING CHARGE (₹)</label>
+                          <input
+                            type="number"
+                            step="0.01"
+                            value={editFormOrder.pricing.shippingCharge}
+                            onChange={(e) => setEditFormOrder({
+                              ...editFormOrder,
+                              pricing: { ...editFormOrder.pricing, shippingCharge: parseFloat(e.target.value) || 0 }
+                            })}
+                            className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[9px] text-indigo-400 font-bold font-mono block mb-1">GRAND TOTAL (₹)</label>
+                          <input
+                            type="number"
+                            step="0.01"
+                            value={editFormOrder.pricing.totalAmount}
+                            onChange={(e) => setEditFormOrder({
+                              ...editFormOrder,
+                              pricing: { ...editFormOrder.pricing, totalAmount: parseFloat(e.target.value) || 0 }
+                            })}
+                            className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-indigo-400 font-bold focus:border-indigo-500 focus:outline-none"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Section 5: Order Status & Tracking */}
+                    <div className="space-y-3 bg-[#111827]/40 border border-white/5 p-4 rounded-2xl">
+                      <span className="text-[9px] font-bold uppercase text-indigo-400 tracking-wider block font-mono">
+                        Edit Order Status & Tracking
+                      </span>
+                      <div className="space-y-2">
+                        <div>
+                          <label className="text-[9px] text-gray-500 font-mono block mb-1">ORDER STATUS</label>
+                          <select
+                            value={editFormOrder.status}
+                            onChange={(e) => setEditFormOrder({
+                              ...editFormOrder,
+                              status: e.target.value as any
+                            })}
+                            className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white placeholder:text-gray-650 focus:outline-none focus:border-indigo-500 font-medium"
+                          >
+                            <option value="order_received">Order Received</option>
+                            <option value="processing">Processing</option>
+                            <option value="artwork_review">Artwork Review</option>
+                            <option value="approved_for_printing">Approved for Printing</option>
+                            <option value="printing_in_progress">Printing in Progress</option>
+                            <option value="packed">Packed</option>
+                            <option value="ready_to_ship">Ready to Ship</option>
+                            <option value="dispatched">Dispatched</option>
+                            <option value="delivered">Delivered</option>
+                            <option value="returned">Returned</option>
+                            <option value="cancelled">Cancelled</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="text-[9px] text-gray-500 font-mono block mb-1">TRACKING NUMBER</label>
+                          <input
+                            type="text"
+                            value={editFormOrder.trackingNumber || ""}
+                            onChange={(e) => setEditFormOrder({
+                              ...editFormOrder,
+                              trackingNumber: e.target.value
+                            })}
+                            placeholder="N/A"
+                            className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white placeholder:text-gray-650 focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[9px] text-gray-500 font-mono block mb-1">TRACKING URL</label>
+                          <input
+                            type="text"
+                            value={editFormOrder.trackingUrl || ""}
+                            onChange={(e) => setEditFormOrder({
+                              ...editFormOrder,
+                              trackingUrl: e.target.value
+                            })}
+                            placeholder="N/A"
+                            className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white placeholder:text-gray-650 focus:outline-none"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Section 6: Invoices & Integrations */}
+                    <div className="space-y-3 bg-[#111827]/40 border border-white/5 p-4 rounded-2xl">
+                      <span className="text-[9px] font-bold uppercase text-indigo-400 tracking-wider block font-mono">
+                        Edit Invoice Integrations
+                      </span>
+                      <div className="space-y-2">
+                        <div>
+                          <label className="text-[9px] text-gray-500 font-mono block mb-1">TAX INVOICE PDF URL</label>
+                          <input
+                            type="text"
+                            value={editFormOrder.invoiceUrl || ""}
+                            onChange={(e) => setEditFormOrder({
+                              ...editFormOrder,
+                              invoiceUrl: e.target.value
+                            })}
+                            placeholder="e.g. /invoices/pdf/CW-00000X.pdf"
+                            className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white font-mono placeholder:text-gray-650 focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[9px] text-gray-500 font-mono block mb-1">SWIPE INVOICE ID</label>
+                          <input
+                            type="text"
+                            value={editFormOrder.swipeInvoiceId || ""}
+                            onChange={(e) => setEditFormOrder({
+                              ...editFormOrder,
+                              swipeInvoiceId: e.target.value
+                            })}
+                            placeholder="N/A"
+                            className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white font-mono placeholder:text-gray-655 focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[9px] text-gray-500 font-mono block mb-1">SWIPE INVOICE URL</label>
+                          <input
+                            type="text"
+                            value={editFormOrder.swipeInvoiceUrl || ""}
+                            onChange={(e) => setEditFormOrder({
+                              ...editFormOrder,
+                              swipeInvoiceUrl: e.target.value
+                            })}
+                            placeholder="N/A"
+                            className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white font-mono placeholder:text-gray-655 focus:outline-none"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Bottom Save Action Controls */}
+                    <div className="flex gap-3 pt-4 border-t border-white/5">
+                      <button
+                        type="button"
+                        onClick={handleSaveOrderEdits}
+                        className="flex-1 py-3 bg-indigo-500 hover:bg-indigo-600 text-xs font-bold text-white uppercase tracking-wider rounded-xl cursor-pointer font-mono"
+                      >
+                        Save Changes
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsEditingOrder(false);
+                          setEditFormOrder(null);
+                        }}
+                        className="flex-1 py-3 bg-white/[0.03] hover:bg-white/[0.08] border border-white/5 text-xs font-bold text-gray-300 uppercase tracking-wider rounded-xl cursor-pointer font-mono"
+                      >
+                        Cancel
+                      </button>
+                    </div>
                   </div>
                 ) : inspectedOrder ? (
                   <>
