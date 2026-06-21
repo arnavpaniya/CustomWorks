@@ -199,3 +199,14 @@ body {
 .animate-marquee-loop {
   animation: marquee-scroll 25s linear infinite;
 }
+
+/* Infinite Marquee Scroll Loop Reverse (Left to Right) */
+@keyframes marquee-scroll-reverse {
+  0% { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+.animate-marquee-loop-reverse {
+  animation: marquee-scroll-reverse 25s linear infinite;
+}
+

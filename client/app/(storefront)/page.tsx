@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import HeroBanner from "@/components/home/HeroBanner";
+import OpeningSaleSection from "@/components/home/OpeningSaleSection";
 import FeaturedProducts from "@/components/home/FeaturedProducts";
 import MarqueeDivider from "@/components/home/MarqueeDivider";
 import HowItWorks from "@/components/home/HowItWorks";
@@ -17,6 +18,7 @@ export default function HomePage() {
   return (
     <>
       <HeroBanner />
+      <OpeningSaleSection />
       <FeaturedProducts />
       <MarqueeDivider />
       <HowItWorks />
