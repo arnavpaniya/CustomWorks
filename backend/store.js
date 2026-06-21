@@ -604,6 +604,7 @@ module.exports = {
             date: o.date,
             customerName: o.customerSnapshot.name,
             customerPhone: o.customerSnapshot.phone,
+            customerProfilePic: o.customerSnapshot.profilePic || '',
             itemId: item.id,
             productName: item.productName,
             variant: item.variant,

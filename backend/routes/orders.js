@@ -29,7 +29,8 @@ router.post('/checkout', customerAuth, async (req, res) => {
       customerSnapshot: {
         name: address.name,
         phone: address.phone,
-        email: req.user.email
+        email: req.user.email,
+        profilePic: req.user.picture || ''
       },
       shippingAddress: {
         name: address.name,

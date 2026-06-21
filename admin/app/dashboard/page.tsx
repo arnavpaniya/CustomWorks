@@ -52,6 +52,7 @@ interface CustomerSnapshot {
   name: string;
   email: string;
   phone: string;
+  profilePic?: string;
 }
 
 interface ShippingAddress {
@@ -146,6 +147,7 @@ interface PendingDesign {
   productName: string;
   customerName: string;
   customerPhone?: string;
+  customerProfilePic?: string;
   quantity: number;
   customization?: Customization;
   designStatus: string;
@@ -217,6 +219,8 @@ export default function AdminDashboard() {
   // Navigation & Auth States
   const [adminToken, setAdminToken] = useState<string | null>(null);
   const [operatorName, setOperatorName] = useState("Admin");
+  const [operatorRole, setOperatorRole] = useState("admin");
+  const [operatorProfilePic, setOperatorProfilePic] = useState("");
   const [activeTab, setActiveTab] = useState("overview");
   
   // Core Data States
@@ -330,8 +334,11 @@ export default function AdminDashboard() {
             headers: { "Content-Type": "application/json" }
           });
           if (response.ok) {
+            const data = await response.json();
             setAdminToken("cookies");
-            if (user) setOperatorName(user);
+            setOperatorName(data.username || user || "Admin");
+            setOperatorRole(data.role || "admin");
+            setOperatorProfilePic(data.profilePic || "");
           } else {
             toast.error("Access Denied: Admin session missing or expired");
             router.push("/");
@@ -1577,14 +1584,24 @@ export default function AdminDashboard() {
           <div className="px-4 mb-6">
             <div className="bg-[#111827]/40 border border-white/5 rounded-2xl p-3 flex items-center gap-3">
               <div className="relative">
-                <div className="h-9 w-9 rounded-full bg-indigo-500/15 text-indigo-400 border border-indigo-500/25 font-bold flex items-center justify-center text-sm">
-                  {operatorName.charAt(0)}
+                <div className="h-9 w-9 rounded-full bg-indigo-500/15 text-indigo-400 border border-indigo-500/25 font-bold flex items-center justify-center text-sm overflow-hidden shrink-0">
+                  {operatorProfilePic ? (
+                    <img
+                      src={operatorProfilePic}
+                      alt={operatorName}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    operatorName.charAt(0).toUpperCase()
+                  )}
                 </div>
                 <div className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 border-2 border-[#030712]"></div>
               </div>
               <div>
                 <p className="text-xs font-bold text-gray-200 leading-tight">{operatorName}</p>
-                <p className="text-[9px] text-gray-400 font-bold uppercase tracking-wider mt-0.5 font-mono">Operator</p>
+                <p className="text-[9px] text-gray-400 font-bold uppercase tracking-wider mt-0.5 font-mono">
+                  {operatorRole ? operatorRole.split("_").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ") : "Operator"}
+                </p>
               </div>
             </div>
           </div>
@@ -2075,12 +2092,29 @@ export default function AdminDashboard() {
                                   </td>
                                   <td className="py-4 px-6 text-gray-400 font-mono font-medium">{dStr}</td>
                                   <td className="py-4 px-6">
-                                    <p className="text-xs font-bold text-white">
-                                      {o.customerSnapshot.name}
-                                    </p>
-                                    <p className="text-[10px] text-gray-500 font-semibold font-mono">
-                                      {o.customerSnapshot.email}
-                                    </p>
+                                    <div className="flex items-center gap-3">
+                                      <div className="h-8 w-8 rounded-full bg-indigo-500/15 text-indigo-400 border border-indigo-500/25 font-bold flex items-center justify-center text-[10px] overflow-hidden shrink-0">
+                                        {o.customerSnapshot.profilePic ? (
+                                          <img
+                                            src={o.customerSnapshot.profilePic}
+                                            alt={o.customerSnapshot.name}
+                                            className="w-full h-full object-cover"
+                                          />
+                                        ) : (
+                                          o.customerSnapshot.name
+                                            ? o.customerSnapshot.name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()
+                                            : "?"
+                                        )}
+                                      </div>
+                                      <div>
+                                        <p className="text-xs font-bold text-white">
+                                          {o.customerSnapshot.name}
+                                        </p>
+                                        <p className="text-[10px] text-gray-500 font-semibold font-mono">
+                                          {o.customerSnapshot.email}
+                                        </p>
+                                      </div>
+                                    </div>
                                   </td>
                                   <td className="py-4 px-6 font-bold text-gray-150 font-mono">
                                     {formatINR(o.pricing.totalAmount)}
@@ -2182,7 +2216,7 @@ export default function AdminDashboard() {
                                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                                     onError={(e) => {
                                       (e.target as HTMLImageElement).src =
-                                        "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&q=80&w=300";
+                                        "/uploads/designs/design-tee-front.jpg";
                                     }}
                                   />
                                   {firstUrl && (
@@ -2212,9 +2246,24 @@ export default function AdminDashboard() {
                                       </span>
                                     </div>
                                     <h4 className="text-sm font-bold text-white">{d.productName}</h4>
-                                    <p className="text-[10px] text-gray-400 font-semibold mt-0.5">
-                                      Client: {d.customerName}
-                                    </p>
+                                    <div className="flex items-center gap-2 mt-1.5 bg-[#111827]/40 border border-white/5 p-2 rounded-xl">
+                                      <div className="h-7 w-7 rounded-full bg-indigo-500/15 text-indigo-400 border border-indigo-500/25 font-bold flex items-center justify-center text-[10px] overflow-hidden shrink-0">
+                                        {d.customerProfilePic ? (
+                                          <img
+                                            src={d.customerProfilePic}
+                                            alt={d.customerName}
+                                            className="w-full h-full object-cover"
+                                          />
+                                        ) : (
+                                          d.customerName
+                                            ? d.customerName.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()
+                                            : "?"
+                                        )}
+                                      </div>
+                                      <p className="text-[10px] text-gray-300 font-bold">
+                                        Client: {d.customerName}
+                                      </p>
+                                    </div>
                                   </div>
 
                                   <div className="grid grid-cols-1 gap-2 text-[10px] bg-black/40 p-2.5 rounded-xl border border-white/5 font-mono">
@@ -2455,10 +2504,25 @@ export default function AdminDashboard() {
                                   </span>
                                 </div>
 
-                                <div className="bg-[#111827]/25 border border-white/5 p-4 rounded-xl space-y-1">
-                                  <p className="text-xs font-bold text-white">Client: {o.customerSnapshot.name}</p>
-                                  <p className="text-[10px] text-gray-400 font-mono">{o.customerSnapshot.phone}</p>
-                                </div>
+                                  <div className="bg-[#111827]/25 border border-white/5 p-4 rounded-xl flex items-center gap-3">
+                                   <div className="h-8 w-8 rounded-full bg-indigo-500/15 text-indigo-400 border border-indigo-500/25 font-bold flex items-center justify-center text-[10px] overflow-hidden shrink-0">
+                                     {o.customerSnapshot.profilePic ? (
+                                       <img
+                                         src={o.customerSnapshot.profilePic}
+                                         alt={o.customerSnapshot.name}
+                                         className="w-full h-full object-cover"
+                                       />
+                                     ) : (
+                                       o.customerSnapshot.name
+                                         ? o.customerSnapshot.name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()
+                                         : "?"
+                                     )}
+                                   </div>
+                                   <div className="space-y-0.5">
+                                     <p className="text-xs font-bold text-white">Client: {o.customerSnapshot.name}</p>
+                                     <p className="text-[10px] text-gray-400 font-mono">{o.customerSnapshot.phone}</p>
+                                   </div>
+                                  </div>
 
                                 <div className="space-y-3">
                                   <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider font-mono">
@@ -2582,13 +2646,30 @@ export default function AdminDashboard() {
                               <td className="py-4 px-6 font-bold font-mono text-gray-200 text-xs">
                                 {o.id}
                               </td>
-                              <td className="py-4 px-6">
-                                <p className="text-xs font-bold text-white">
-                                  {o.customerSnapshot.name}
-                                </p>
-                                <p className="text-[10px] text-gray-500 font-semibold font-mono">
-                                  {o.customerSnapshot.phone}
-                                </p>
+                               <td className="py-4 px-6">
+                                <div className="flex items-center gap-3">
+                                  <div className="h-8 w-8 rounded-full bg-indigo-500/15 text-indigo-400 border border-indigo-500/25 font-bold flex items-center justify-center text-[10px] overflow-hidden shrink-0">
+                                    {o.customerSnapshot.profilePic ? (
+                                      <img
+                                        src={o.customerSnapshot.profilePic}
+                                        alt={o.customerSnapshot.name}
+                                        className="w-full h-full object-cover"
+                                      />
+                                    ) : (
+                                      o.customerSnapshot.name
+                                        ? o.customerSnapshot.name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()
+                                        : "?"
+                                    )}
+                                  </div>
+                                  <div>
+                                    <p className="text-xs font-bold text-white">
+                                      {o.customerSnapshot.name}
+                                    </p>
+                                    <p className="text-[10px] text-gray-500 font-semibold font-mono">
+                                      {o.customerSnapshot.phone}
+                                    </p>
+                                  </div>
+                                </div>
                               </td>
                               <td className="py-4 px-6 font-bold text-gray-200 font-mono">
                                 {formatINR(o.pricing.totalAmount)}
@@ -2674,8 +2755,25 @@ export default function AdminDashboard() {
                                     <td className="py-4 px-6 font-bold font-mono text-gray-200 text-xs">
                                       {o.id}
                                     </td>
-                                    <td className="py-4 px-6 font-bold text-white">
-                                      {o.customerSnapshot.name}
+                                    <td className="py-4 px-6">
+                                      <div className="flex items-center gap-3">
+                                        <div className="h-8 w-8 rounded-full bg-indigo-500/15 text-indigo-400 border border-indigo-500/25 font-bold flex items-center justify-center text-[10px] overflow-hidden shrink-0">
+                                          {o.customerSnapshot.profilePic ? (
+                                            <img
+                                              src={o.customerSnapshot.profilePic}
+                                              alt={o.customerSnapshot.name}
+                                              className="w-full h-full object-cover"
+                                            />
+                                          ) : (
+                                            o.customerSnapshot.name
+                                              ? o.customerSnapshot.name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()
+                                              : "?"
+                                          )}
+                                        </div>
+                                        <span className="font-bold text-white">
+                                          {o.customerSnapshot.name}
+                                        </span>
+                                      </div>
                                     </td>
                                     <td className="py-4 px-6 text-gray-500 font-semibold font-mono">{dStr}</td>
                                     <td className="py-4 px-6 font-bold text-gray-200 font-mono">

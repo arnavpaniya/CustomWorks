@@ -78,7 +78,8 @@ module.exports = async (req, res, next) => {
     req.user = {
       uid: decoded.user_id || decoded.sub,
       email: decoded.email,
-      name: decoded.name || ''
+      name: decoded.name || '',
+      picture: decoded.picture || ''
     };
 
     next();
