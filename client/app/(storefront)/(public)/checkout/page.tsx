@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { calculateShippingCharge } from "@/lib/shipping-engine";
-import { Check, CreditCard, MapPin, ShoppingBag, ShieldCheck, Smartphone, Landmark } from "lucide-react";
+import { Check, CreditCard, MapPin, ShoppingBag, ShieldCheck, Smartphone, Landmark, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCartStore } from "@/store/cart.store";
 import { formatPrice } from "@/lib/utils";
@@ -20,17 +20,84 @@ const STEPS = [
   { id: 3, label: "Review", icon: ShoppingBag },
 ];
 
-const parseArtwork = (summary?: string): string[] => {
-  if (!summary) return [];
-  const match = summary.match(/Artwork:\s*([^|]+)/);
-  if (!match) return [];
-  return match[1].split(",").map(name => name.trim()).filter(Boolean);
+interface ParsedSummary {
+  options: string;
+  artworks: { name: string; url: string }[];
+  needsHelp: boolean;
+  specs: string;
+}
+
+const parseCustomSummary = (summary?: string): ParsedSummary => {
+  if (!summary) {
+    return { options: "", artworks: [], needsHelp: false, specs: "" };
+  }
+
+  const parts = summary.split(" | ");
+  const optionsParts: string[] = [];
+  let artworkNames: string[] = [];
+  let artworkUrls: string[] = [];
+  let needsHelp = false;
+  let specs = "";
+
+  for (const part of parts) {
+    const trimmed = part.trim();
+    if (trimmed.startsWith("Artwork:")) {
+      const val = trimmed.substring("Artwork:".length).trim();
+      artworkNames = val ? val.split(",").map(s => s.trim()).filter(Boolean) : [];
+    } else if (trimmed.startsWith("ArtworkUrl:")) {
+      const val = trimmed.substring("ArtworkUrl:".length).trim();
+      artworkUrls = val ? val.split(",").map(s => s.trim()).filter(Boolean) : [];
+    } else if (trimmed === "Needs Design Help") {
+      needsHelp = true;
+    } else if (trimmed.startsWith("Specs:")) {
+      specs = trimmed.substring("Specs:".length).trim();
+    } else {
+      optionsParts.push(part);
+    }
+  }
+
+  const artworks: { name: string; url: string }[] = [];
+  const maxLen = Math.max(artworkNames.length, artworkUrls.length);
+  for (let i = 0; i < maxLen; i++) {
+    artworks.push({
+      name: artworkNames[i] || `File-${i + 1}`,
+      url: artworkUrls[i] || ""
+    });
+  }
+
+  return {
+    options: optionsParts.join(" | "),
+    artworks,
+    needsHelp,
+    specs
+  };
 };
 
-const parseSpecs = (summary?: string): string => {
-  if (!summary) return "";
-  const match = summary.match(/Specs:\s*(.+)$/);
-  return match ? match[1].trim() : "";
+const serializeCustomSummary = (parsed: ParsedSummary): string => {
+  const parts: string[] = [];
+  if (parsed.options.trim()) {
+    parts.push(parsed.options.trim());
+  }
+  if (parsed.artworks.length > 0) {
+    parts.push(`Artwork: ${parsed.artworks.map(a => a.name).join(", ")}`);
+    parts.push(`ArtworkUrl: ${parsed.artworks.map(a => a.url).join(", ")}`);
+  }
+  if (parsed.needsHelp) {
+    parts.push("Needs Design Help");
+  }
+  if (parsed.specs.trim()) {
+    parts.push(`Specs: ${parsed.specs.trim()}`);
+  }
+  return parts.join(" | ");
+};
+
+const getFullFileUrl = (url: string) => {
+  if (!url) return "#";
+  if (url.startsWith("http://") || url.startsWith("https://")) return url;
+  
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+  const origin = apiBase.replace(/\/api\/?$/, "");
+  return `${origin}${url}`;
 };
 
 export default function CheckoutPage() {
@@ -43,27 +110,72 @@ export default function CheckoutPage() {
     name: "", phone: "", line1: "", line2: "", city: "", state: "", pincode: "",
   });
   const [isProcessing, setIsProcessing] = useState(false);
+  const [uploadingItemId, setUploadingItemId] = useState<string | null>(null);
 
-  const handleUpdateItemDetails = (itemId: string, item: any, newNeedHelp: boolean, newSpecs: string) => {
-    const optionsPart = item.variant || "Standard";
-    const artworkMatch = item.customSummary?.match(/Artwork:\s*([^|]+)/);
-    const artworkUrlMatch = item.customSummary?.match(/ArtworkUrl:\s*([^|]+)/);
-    
-    let summary = optionsPart;
-    if (artworkMatch) {
-      summary += ` | Artwork: ${artworkMatch[1].trim()}`;
+  const handleUpdateItemField = (itemId: string, item: any, updates: Partial<Omit<ParsedSummary, "options">>) => {
+    const parsed = parseCustomSummary(item.customSummary || item.variant || "Standard");
+    const merged = { ...parsed, ...updates };
+    const newSummary = serializeCustomSummary(merged);
+    updateItem(itemId, { customSummary: newSummary });
+  };
+
+  const handleDeleteFile = (itemId: string, item: any, indexToDelete: number) => {
+    const parsed = parseCustomSummary(item.customSummary || item.variant || "Standard");
+    const newArtworks = parsed.artworks.filter((_, idx) => idx !== indexToDelete);
+    const newSummary = serializeCustomSummary({ ...parsed, artworks: newArtworks });
+    updateItem(itemId, { customSummary: newSummary });
+    toast.success("File removed.");
+  };
+
+  const handleUploadFiles = async (itemId: string, item: any, files: FileList | null) => {
+    if (!files || files.length === 0) return;
+
+    setUploadingItemId(itemId);
+    const toastId = toast.loading("Uploading files...");
+
+    try {
+      const fileUrls: string[] = [];
+      const fileNames: string[] = [];
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+
+      // Upload all files in parallel
+      await Promise.all(
+        Array.from(files).map(async (file) => {
+          const formData = new FormData();
+          formData.append("designFile", file);
+
+          const response = await fetch(`${apiUrl}/designs/upload-temp`, {
+            method: "POST",
+            body: formData,
+          });
+
+          if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || `Failed to upload design file: ${file.name}`);
+          }
+
+          const resData = await response.json();
+          fileUrls.push(resData.fileUrl);
+          fileNames.push(file.name);
+        })
+      );
+
+      const parsed = parseCustomSummary(item.customSummary || item.variant || "Standard");
+      const newArtworks = [
+        ...parsed.artworks,
+        ...fileNames.map((name, i) => ({ name, url: fileUrls[i] }))
+      ];
+
+      const newSummary = serializeCustomSummary({ ...parsed, artworks: newArtworks });
+      updateItem(itemId, { customSummary: newSummary });
+      
+      toast.success("Files uploaded successfully!", { id: toastId });
+    } catch (err: any) {
+      console.error("Checkout upload error:", err);
+      toast.error(err.message || "Failed to upload files.", { id: toastId });
+    } finally {
+      setUploadingItemId(null);
     }
-    if (artworkUrlMatch) {
-      summary += ` | ArtworkUrl: ${artworkUrlMatch[1].trim()}`;
-    }
-    if (newNeedHelp) {
-      summary += ` | Needs Design Help`;
-    }
-    if (newSpecs.trim()) {
-      summary += ` | Specs: ${newSpecs.trim()}`;
-    }
-    
-    updateItem(itemId, { customSummary: summary });
   };
 
   useEffect(() => {
@@ -392,9 +504,7 @@ export default function CheckoutPage() {
 
                   <div className="space-y-4">
                     {items.map((item) => {
-                      const artworks = parseArtwork(item.customSummary);
-                      const hasDesignHelp = !!item.customSummary?.includes("Needs Design Help");
-                      const specsText = parseSpecs(item.customSummary);
+                      const parsed = parseCustomSummary(item.customSummary);
 
                       return (
                         <div key={item.id} className="border border-[#E5E5E5] rounded-xl p-4 space-y-3 bg-[#FAFAFA]/40">
@@ -420,19 +530,51 @@ export default function CheckoutPage() {
                           </div>
 
                           {/* Uploaded Files */}
-                          <div className="pt-2 border-t border-zinc-200/60 space-y-1.5">
+                          <div className="pt-2 border-t border-zinc-200/60 space-y-2">
                             <label className="text-[10px] uppercase tracking-wider font-bold text-zinc-500 block">Uploaded Artwork Files</label>
-                            {artworks.length > 0 ? (
+                            {parsed.artworks.length > 0 ? (
                               <div className="flex flex-wrap gap-1.5">
-                                {artworks.map((artName, idx) => (
-                                  <span key={idx} className="inline-flex items-center rounded-md bg-indigo-50 border border-indigo-150 px-2 py-0.5 text-xs font-medium text-indigo-700 font-mono">
-                                    {artName}
-                                  </span>
+                                {parsed.artworks.map((art, idx) => (
+                                  <div key={idx} className="inline-flex items-center gap-1.5 rounded-md bg-indigo-50 border border-indigo-150 px-2 py-0.5 text-xs font-medium text-indigo-700 font-mono">
+                                    <a
+                                      href={getFullFileUrl(art.url)}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      title="Click to view file"
+                                      className="hover:underline hover:text-indigo-955 max-w-[200px] truncate"
+                                    >
+                                      {art.name}
+                                    </a>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteFile(item.id, item, idx)}
+                                      title="Remove file"
+                                      className="hover:text-red-500 text-zinc-400 p-0.5 hover:bg-zinc-150 rounded transition-colors shrink-0"
+                                    >
+                                      <X size={10} />
+                                    </button>
+                                  </div>
                                 ))}
                               </div>
                             ) : (
                               <p className="text-xs text-[#9A9A9A] italic">No artwork files uploaded. (Design team will contact you)</p>
                             )}
+
+                            {/* Add/Upload Files */}
+                            <div className="pt-1">
+                              <label className="inline-flex items-center gap-1.5 px-3 py-1 bg-white hover:bg-zinc-50 border border-[#E5E5E5] rounded-lg text-xs font-semibold text-[#0A0A0A] cursor-pointer transition-colors">
+                                <Upload size={12} className={uploadingItemId === item.id ? "animate-spin" : ""} />
+                                <span>{uploadingItemId === item.id ? "Uploading..." : "Upload Files"}</span>
+                                <input
+                                  type="file"
+                                  multiple
+                                  disabled={uploadingItemId === item.id}
+                                  onChange={(e) => handleUploadFiles(item.id, item, e.target.files)}
+                                  className="hidden"
+                                  accept=".pdf,.png,.cdr,.psd,.ai,.eps,.jpg,.jpeg"
+                                />
+                              </label>
+                            </div>
                           </div>
 
                           {/* Interactive editing sections */}
@@ -440,8 +582,8 @@ export default function CheckoutPage() {
                             <label className="flex items-center gap-2 cursor-pointer select-none">
                               <input
                                 type="checkbox"
-                                checked={hasDesignHelp}
-                                onChange={(e) => handleUpdateItemDetails(item.id, item, e.target.checked, specsText)}
+                                checked={parsed.needsHelp}
+                                onChange={(e) => handleUpdateItemField(item.id, item, { needsHelp: e.target.checked })}
                                 className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 accent-black cursor-pointer"
                               />
                               <div className="min-w-0">
@@ -453,8 +595,8 @@ export default function CheckoutPage() {
                             <div className="flex flex-col gap-1">
                               <label className="text-[10px] uppercase tracking-wider font-bold text-zinc-500">Design Specifications & Notes</label>
                               <textarea
-                                value={specsText}
-                                onChange={(e) => handleUpdateItemDetails(item.id, item, hasDesignHelp, e.target.value)}
+                                value={parsed.specs}
+                                onChange={(e) => handleUpdateItemField(item.id, item, { specs: e.target.value })}
                                 placeholder="Enter specific guidelines, size preferences, text to print, or other notes for the production team..."
                                 className="w-full h-14 p-2 bg-white border border-[#E5E5E5] rounded-lg text-xs text-[#0A0A0A] placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-[#0A0A0A] resize-none"
                               />

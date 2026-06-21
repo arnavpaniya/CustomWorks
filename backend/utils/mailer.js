@@ -1,13 +1,25 @@
 const nodemailer = require("nodemailer");
+const dns = require("dns");
+
+// Force IPv4-first globally in this module context if possible
+if (typeof dns.setDefaultResultOrder === "function") {
+  dns.setDefaultResultOrder("ipv4first");
+}
 
 // Initialize Gmail SMTP Transporter
 const transporter = nodemailer.createTransport({
-  service: "gmail",
+  host: "smtp.gmail.com",
+  port: 465,
+  secure: true,
   auth: {
     user: "orders.customworks@gmail.com",
     pass: process.env.GMAIL_APP_PASSWORD,
   },
+  lookup: (hostname, options, callback) => {
+    dns.lookup(hostname, { family: 4 }, callback);
+  },
 });
+
 
 // Retrieve settings helper (lazy load pool to avoid circular imports)
 async function isEmailEnabled(event) {
