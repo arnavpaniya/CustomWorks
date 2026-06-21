@@ -3,11 +3,64 @@
 import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { Trash2, Plus, Minus, ShoppingBag, ArrowRight } from "lucide-react";
+import { Trash2, Plus, Minus, ShoppingBag, ArrowRight, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCartStore } from "@/store/cart.store";
 import { formatPrice } from "@/lib/utils";
 import { useState } from "react";
+
+interface ParsedSummary {
+  options: string;
+  artworks: { name: string; url: string }[];
+  needsHelp: boolean;
+  specs: string;
+}
+
+const parseCustomSummary = (summary?: string): ParsedSummary => {
+  if (!summary) {
+    return { options: "", artworks: [], needsHelp: false, specs: "" };
+  }
+
+  const parts = summary.split(" | ");
+  const optionsParts: string[] = [];
+  let artworkNames: string[] = [];
+  let artworkUrls: string[] = [];
+  let needsHelp = false;
+  let specs = "";
+
+  for (const part of parts) {
+    const trimmed = part.trim();
+    if (trimmed.startsWith("Artwork:")) {
+      const val = trimmed.substring("Artwork:".length).trim();
+      artworkNames = val ? val.split(",").map(s => s.trim()).filter(Boolean) : [];
+    } else if (trimmed.startsWith("ArtworkUrl:")) {
+      const val = trimmed.substring("ArtworkUrl:".length).trim();
+      artworkUrls = val ? val.split(",").map(s => s.trim()).filter(Boolean) : [];
+    } else if (trimmed === "Needs Design Help") {
+      needsHelp = true;
+    } else if (trimmed.startsWith("Specs:")) {
+      specs = trimmed.substring("Specs:".length).trim();
+    } else {
+      optionsParts.push(part);
+    }
+  }
+
+  const artworks: { name: string; url: string }[] = [];
+  const maxLen = Math.max(artworkNames.length, artworkUrls.length);
+  for (let i = 0; i < maxLen; i++) {
+    artworks.push({
+      name: artworkNames[i] || `File-${i + 1}`,
+      url: artworkUrls[i] || ""
+    });
+  }
+
+  return {
+    options: optionsParts.join(" | "),
+    artworks,
+    needsHelp,
+    specs
+  };
+};
 
 export default function CartPage() {
   const { items, removeItem, updateQuantity, subtotal, total, couponCode, couponDiscount, applyCoupon, removeCoupon, getShippingCharge } = useCartStore();
@@ -53,76 +106,119 @@ export default function CartPage() {
 
       <div className="grid lg:grid-cols-3 gap-8">
         {/* Items list */}
-        <div className="lg:col-span-2 space-y-4">
-          <AnimatePresence>
+        <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+          <AnimatePresence mode="popLayout">
             {items.map((item) => (
               <motion.div
                 key={item.id}
-                initial={{ opacity: 1 }}
-                exit={{ opacity: 0, height: 0, marginBottom: 0 }}
-                className="bg-white rounded-2xl border border-[#E5E5E5] p-4 flex gap-4"
+                layout
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.2 }}
+                className="bg-white rounded-3xl border border-[#E5E5E5] p-5 flex flex-col h-full hover:shadow-md transition-shadow relative group"
               >
-                <div className="w-20 h-20 flex-shrink-0 rounded-xl overflow-hidden bg-[#F5F5F5]">
+                <div className="w-full aspect-square rounded-2xl overflow-hidden bg-[#F5F5F5] relative mb-4">
                   <Image
                     src={item.image}
                     alt={item.name}
-                    width={80}
-                    height={80}
-                    className="object-cover w-full h-full"
+                    fill
+                    sizes="(max-width: 768px) 100vw, 350px"
+                    className="object-cover w-full h-full group-hover:scale-102 transition-transform duration-300"
                   />
                 </div>
 
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-semibold text-sm text-[#0A0A0A] truncate">{item.name}</h3>
+                <div className="flex-1 flex flex-col">
+                  <div className="flex justify-between items-start gap-2">
+                    <h3 className="font-bold text-base text-[#0A0A0A] line-clamp-2 leading-snug">{item.name}</h3>
+                    <button
+                      onClick={() => removeItem(item.id)}
+                      className="h-8 w-8 flex items-center justify-center rounded-xl hover:bg-red-50 hover:text-red-500 text-[#9A9A9A] transition-colors shrink-0"
+                      aria-label={`Remove ${item.name}`}
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+
                   {item.variant && (
-                    <p className="text-xs text-[#6B6B6B] mt-0.5">{item.variant}</p>
+                    <p className="text-xs font-semibold text-[#0A0A0A]/75 bg-[#F5F5F5] px-2.5 py-1 rounded-lg w-fit mt-2">
+                      {item.variant}
+                    </p>
                   )}
+
                   {(() => {
-                    if (!item.customSummary) return null;
-                    let displaySummary = item.customSummary;
-                    if (item.variant && displaySummary.startsWith(item.variant)) {
-                      displaySummary = displaySummary.replace(item.variant, "").replace(/^\s*\|\s*/, "").trim();
-                    }
-                    if (!displaySummary) return null;
+                    const parsed = parseCustomSummary(item.customSummary);
                     return (
-                      <p className="text-xs text-[#9A9A9A] mt-0.5 line-clamp-1">{displaySummary}</p>
+                      <div className="mt-3 space-y-2.5">
+                        {/* Options chips */}
+                        {parsed.options && (
+                          <div className="flex flex-wrap gap-1">
+                            {parsed.options.split(", ").map((opt, idx) => (
+                              <span key={idx} className="text-[10px] text-[#555] bg-gray-100 px-2 py-0.5 rounded-md">
+                                {opt}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Specs */}
+                        {parsed.specs && (
+                          <p className="text-xs text-[#6B6B6B]">
+                            <strong>Specs:</strong> {parsed.specs}
+                          </p>
+                        )}
+
+                        {/* Artworks List */}
+                        {parsed.artworks.length > 0 && (
+                          <div className="space-y-1">
+                            <span className="text-[9px] uppercase font-bold text-[#9A9A9A] tracking-wider block">Uploaded Artwork</span>
+                            <div className="space-y-1">
+                              {parsed.artworks.map((art, idx) => (
+                                <div key={idx} className="flex items-center gap-1.5 text-xs text-[#555] bg-gray-50 border border-gray-100 rounded-lg p-1.5">
+                                  <FileText size={12} className="text-gray-400 shrink-0" />
+                                  <span className="truncate flex-1 font-medium">{art.name}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Needs design help */}
+                        {parsed.needsHelp && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-600 bg-amber-50 border border-amber-100 px-2.5 py-1 rounded-lg mt-1">
+                            Design Help Requested
+                          </span>
+                        )}
+                      </div>
                     );
                   })()}
+                </div>
 
-                  <div className="flex items-center justify-between mt-3 gap-4">
-                    {/* Quantity */}
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                        disabled={item.quantity <= (item.moq || 1)}
-                        className="h-7 w-7 rounded-lg border border-[#E5E5E5] flex items-center justify-center hover:border-[#0A0A0A] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-[#E5E5E5] transition-colors"
-                        aria-label="Decrease quantity"
-                      >
-                        <Minus size={12} />
-                      </button>
-                      <span className="text-sm font-semibold w-6 text-center">{item.quantity}</span>
-                      <button
-                        onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                        className="h-7 w-7 rounded-lg border border-[#E5E5E5] flex items-center justify-center hover:border-[#0A0A0A] transition-colors"
-                        aria-label="Increase quantity"
-                      >
-                        <Plus size={12} />
-                      </button>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                      <p className="text-sm font-bold text-[#0A0A0A]">
-                        {formatPrice(item.price * item.quantity)}
-                      </p>
-                      <button
-                        onClick={() => removeItem(item.id)}
-                        className="h-7 w-7 flex items-center justify-center rounded-lg hover:bg-red-50 hover:text-red-500 text-[#9A9A9A] transition-colors"
-                        aria-label={`Remove ${item.name}`}
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
+                <div className="mt-5 pt-4 border-t border-[#F0F0F0] flex items-center justify-between">
+                  {/* Quantity controls */}
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                      disabled={item.quantity <= (item.moq || 1)}
+                      className="h-8 w-8 rounded-xl border border-[#E5E5E5] flex items-center justify-center hover:border-[#0A0A0A] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-[#E5E5E5] transition-colors"
+                      aria-label="Decrease quantity"
+                    >
+                      <Minus size={13} />
+                    </button>
+                    <span className="text-sm font-bold w-6 text-center text-[#0A0A0A]">{item.quantity}</span>
+                    <button
+                      onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                      className="h-8 w-8 rounded-xl border border-[#E5E5E5] flex items-center justify-center hover:border-[#0A0A0A] transition-colors"
+                      aria-label="Increase quantity"
+                    >
+                      <Plus size={13} />
+                    </button>
                   </div>
+
+                  {/* Pricing */}
+                  <p className="text-base font-extrabold text-[#0A0A0A] font-mono">
+                    {formatPrice(item.price * item.quantity)}
+                  </p>
                 </div>
               </motion.div>
             ))}
