@@ -317,11 +317,19 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                     <p className="text-xs text-brand-muted mt-0.5">
                       {variant ? `${variant} · ` : ""}Qty: {qty}
                     </p>
-                    {customization && (
-                      <p className="text-xs text-[#9A9A9A] line-clamp-2 mt-1 italic leading-normal">
-                        &ldquo;{customization}&rdquo;
-                      </p>
-                    )}
+                    {(() => {
+                      if (!customization) return null;
+                      let displayCustom = customization;
+                      if (variant && displayCustom.startsWith(variant)) {
+                        displayCustom = displayCustom.replace(variant, "").replace(/^\s*\|\s*/, "").trim();
+                      }
+                      if (!displayCustom) return null;
+                      return (
+                        <p className="text-xs text-[#9A9A9A] line-clamp-2 mt-1 italic leading-normal">
+                          &ldquo;{displayCustom}&rdquo;
+                        </p>
+                      );
+                    })()}
                   </div>
                   <p className="text-sm font-bold shrink-0">{formatPrice(itemTotal)}</p>
                 </div>

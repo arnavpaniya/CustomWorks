@@ -20,16 +20,51 @@ const STEPS = [
   { id: 3, label: "Review", icon: ShoppingBag },
 ];
 
+const parseArtwork = (summary?: string): string[] => {
+  if (!summary) return [];
+  const match = summary.match(/Artwork:\s*([^|]+)/);
+  if (!match) return [];
+  return match[1].split(",").map(name => name.trim()).filter(Boolean);
+};
+
+const parseSpecs = (summary?: string): string => {
+  if (!summary) return "";
+  const match = summary.match(/Specs:\s*(.+)$/);
+  return match ? match[1].trim() : "";
+};
+
 export default function CheckoutPage() {
   const [step, setStep] = useState(1);
   const { user } = useAuth();
   
-  const { items, subtotal, total, getShippingCharge, setShippingCharge, shippingMethod, setShippingMethod } = useCartStore();
+  const { items, subtotal, total, getShippingCharge, setShippingCharge, shippingMethod, setShippingMethod, updateItem } = useCartStore();
 
   const [address, setAddress] = useState({
     name: "", phone: "", line1: "", line2: "", city: "", state: "", pincode: "",
   });
   const [isProcessing, setIsProcessing] = useState(false);
+
+  const handleUpdateItemDetails = (itemId: string, item: any, newNeedHelp: boolean, newSpecs: string) => {
+    const optionsPart = item.variant || "Standard";
+    const artworkMatch = item.customSummary?.match(/Artwork:\s*([^|]+)/);
+    const artworkUrlMatch = item.customSummary?.match(/ArtworkUrl:\s*([^|]+)/);
+    
+    let summary = optionsPart;
+    if (artworkMatch) {
+      summary += ` | Artwork: ${artworkMatch[1].trim()}`;
+    }
+    if (artworkUrlMatch) {
+      summary += ` | ArtworkUrl: ${artworkUrlMatch[1].trim()}`;
+    }
+    if (newNeedHelp) {
+      summary += ` | Needs Design Help`;
+    }
+    if (newSpecs.trim()) {
+      summary += ` | Specs: ${newSpecs.trim()}`;
+    }
+    
+    updateItem(itemId, { customSummary: summary });
+  };
 
   useEffect(() => {
     if (user) {
@@ -349,19 +384,85 @@ export default function CheckoutPage() {
 
             {step === 3 && (
               <motion.div key="step3" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }}>
-                <div className="bg-white rounded-2xl border border-[#E5E5E5] p-6">
-                  <h2 className="font-bold text-lg text-[#0A0A0A] mb-5">Review Your Order</h2>
-                  <div className="space-y-3 mb-6">
-                    {items.map((item) => (
-                      <div key={item.id} className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-lg bg-[#F5F5F5] flex-shrink-0" />
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-[#0A0A0A] truncate">{item.name}</p>
-                          <p className="text-xs text-[#6B6B6B]">Qty: {item.quantity}</p>
+                <div className="bg-white rounded-2xl border border-[#E5E5E5] p-6 space-y-6">
+                  <div>
+                    <h2 className="font-bold text-lg text-[#0A0A0A] mb-1">Review Your Order</h2>
+                    <p className="text-xs text-zinc-500 font-medium">Please review item options, design requirements, and delivery coordinates.</p>
+                  </div>
+
+                  <div className="space-y-4">
+                    {items.map((item) => {
+                      const artworks = parseArtwork(item.customSummary);
+                      const hasDesignHelp = !!item.customSummary?.includes("Needs Design Help");
+                      const specsText = parseSpecs(item.customSummary);
+
+                      return (
+                        <div key={item.id} className="border border-[#E5E5E5] rounded-xl p-4 space-y-3 bg-[#FAFAFA]/40">
+                          <div className="flex gap-4">
+                            <div className="w-16 h-16 rounded-xl overflow-hidden bg-[#F5F5F5] flex-shrink-0 border border-[#E5E5E5]">
+                              <img
+                                src={item.image || "/images/placeholder-product.jpg"}
+                                alt={item.name}
+                                className="object-cover w-full h-full"
+                              />
+                            </div>
+                            
+                            <div className="flex-1 min-w-0">
+                              <div className="flex justify-between items-start gap-4">
+                                <h3 className="text-sm font-bold text-[#0A0A0A] truncate">{item.name}</h3>
+                                <p className="text-sm font-black text-[#0A0A0A] shrink-0">
+                                  {formatPrice(item.price * item.quantity)}
+                                </p>
+                              </div>
+                              <p className="text-xs text-[#6B6B6B] mt-0.5 font-medium">{item.variant}</p>
+                              <p className="text-xs text-[#6B6B6B] mt-1 font-semibold">Qty: {item.quantity}</p>
+                            </div>
+                          </div>
+
+                          {/* Uploaded Files */}
+                          <div className="pt-2 border-t border-zinc-200/60 space-y-1.5">
+                            <label className="text-[10px] uppercase tracking-wider font-bold text-zinc-500 block">Uploaded Artwork Files</label>
+                            {artworks.length > 0 ? (
+                              <div className="flex flex-wrap gap-1.5">
+                                {artworks.map((artName, idx) => (
+                                  <span key={idx} className="inline-flex items-center rounded-md bg-indigo-50 border border-indigo-150 px-2 py-0.5 text-xs font-medium text-indigo-700 font-mono">
+                                    {artName}
+                                  </span>
+                                ))}
+                              </div>
+                            ) : (
+                              <p className="text-xs text-[#9A9A9A] italic">No artwork files uploaded. (Design team will contact you)</p>
+                            )}
+                          </div>
+
+                          {/* Interactive editing sections */}
+                          <div className="pt-2 border-t border-zinc-200/60 space-y-3">
+                            <label className="flex items-center gap-2 cursor-pointer select-none">
+                              <input
+                                type="checkbox"
+                                checked={hasDesignHelp}
+                                onChange={(e) => handleUpdateItemDetails(item.id, item, e.target.checked, specsText)}
+                                className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 accent-black cursor-pointer"
+                              />
+                              <div className="min-w-0">
+                                <p className="text-xs font-bold text-[#0A0A0A]">I need help creating / adjusting the design</p>
+                                <p className="text-[10px] text-zinc-500">Our design team will assist with formatting, sizing, and details</p>
+                              </div>
+                            </label>
+
+                            <div className="flex flex-col gap-1">
+                              <label className="text-[10px] uppercase tracking-wider font-bold text-zinc-500">Design Specifications & Notes</label>
+                              <textarea
+                                value={specsText}
+                                onChange={(e) => handleUpdateItemDetails(item.id, item, hasDesignHelp, e.target.value)}
+                                placeholder="Enter specific guidelines, size preferences, text to print, or other notes for the production team..."
+                                className="w-full h-14 p-2 bg-white border border-[#E5E5E5] rounded-lg text-xs text-[#0A0A0A] placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-[#0A0A0A] resize-none"
+                              />
+                            </div>
+                          </div>
                         </div>
-                        <p className="text-sm font-bold">{formatPrice(item.price * item.quantity)}</p>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                   {/* Delivery address summary */}
                   <div className="bg-[#FAFAFA] rounded-xl p-4 mb-6">

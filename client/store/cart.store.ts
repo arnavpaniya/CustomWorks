@@ -28,6 +28,7 @@ interface CartState {
   addItem: (item: Omit<CartItem, "id">) => void;
   removeItem: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
+  updateItem: (id: string, updates: Partial<CartItem>) => void;
   clearCart: () => void;
   applyCoupon: (code: string, discount: number) => void;
   removeCoupon: () => void;
@@ -66,6 +67,13 @@ export const useCartStore = create<CartState>()(
               : s.items.map((i) =>
                   i.id === id ? { ...i, quantity: Math.max(i.moq || 1, quantity) } : i
                 ),
+        })),
+
+      updateItem: (id, updates) =>
+        set((s) => ({
+          items: s.items.map((i) =>
+            i.id === id ? { ...i, ...updates } : i
+          ),
         })),
 
       clearCart: () => set({ items: [], couponCode: "", couponDiscount: 0, shippingCharge: null, shippingMethod: "standard" }),

@@ -77,9 +77,17 @@ export default function CartPage() {
                   {item.variant && (
                     <p className="text-xs text-[#6B6B6B] mt-0.5">{item.variant}</p>
                   )}
-                  {item.customSummary && (
-                    <p className="text-xs text-[#9A9A9A] mt-0.5 line-clamp-1">{item.customSummary}</p>
-                  )}
+                  {(() => {
+                    if (!item.customSummary) return null;
+                    let displaySummary = item.customSummary;
+                    if (item.variant && displaySummary.startsWith(item.variant)) {
+                      displaySummary = displaySummary.replace(item.variant, "").replace(/^\s*\|\s*/, "").trim();
+                    }
+                    if (!displaySummary) return null;
+                    return (
+                      <p className="text-xs text-[#9A9A9A] mt-0.5 line-clamp-1">{displaySummary}</p>
+                    );
+                  })()}
 
                   <div className="flex items-center justify-between mt-3 gap-4">
                     {/* Quantity */}
