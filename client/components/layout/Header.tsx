@@ -89,9 +89,26 @@ export default function Header() {
         Skip to content
       </a>
 
+      {/* Opening Sale Marquee at the very top of the page (only on Homepage) */}
+      {pathname === "/" && (
+        <div className="w-full bg-[#FF5E36] py-2 overflow-hidden select-none border-b border-orange-650 flex items-center absolute top-0 left-0 z-50">
+          <div className="flex w-max items-center">
+            <div className="flex items-center gap-8 animate-marquee-loop-reverse whitespace-nowrap pr-8">
+              {Array(15).fill("OPENING SALE • FLAT ₹1.20 PER CARD • LIMITED TIME OFFER").map((word, idx) => (
+                <div key={idx} className="flex items-center gap-8 text-[10px] md:text-xs font-black tracking-widest text-white uppercase font-sans">
+                  <span>{word}</span>
+                  <span className="text-white text-xs">✦</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
       <header
         className={cn(
-          "sticky top-2 sm:top-4 z-50 clay-nav mx-auto w-[calc(100%-1rem)] sm:w-[calc(100%-2rem)] max-w-5xl rounded-full transition-all duration-300 overflow-hidden",
+          "sticky z-50 clay-nav mx-auto w-[calc(100%-1rem)] sm:w-[calc(100%-2rem)] max-w-5xl rounded-full transition-all duration-300 overflow-hidden",
+          pathname === "/" && !scrolled ? "top-12 sm:top-14" : "top-2 sm:top-4",
           scrolled && "shadow-md border-black/5 dark:border-white/5",
         )}
       >

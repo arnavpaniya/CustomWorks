@@ -18,7 +18,7 @@ export default function HeroBanner() {
 
   return (
     <section
-      className="relative min-h-[90vh] sm:min-h-screen flex items-center bg-white overflow-hidden px-4 sm:px-6 md:px-8 lg:px-20 mt-[-88px] pt-[88px]"
+      className="relative min-h-[90vh] sm:min-h-screen flex items-center bg-white overflow-hidden px-4 sm:px-6 md:px-8 lg:px-20 mt-[-88px] pt-[124px] sm:pt-[140px]"
       aria-label="Hero banner"
     >
       {/* Full-screen Parallax Background Image Layer */}

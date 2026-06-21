@@ -8,27 +8,9 @@ import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/utils";
 
 export default function OpeningSaleSection() {
-  const marqueeWords = Array(15).fill("OPENING SALE • FLAT ₹1.20 PER CARD • LIMITED TIME OFFER");
-
   return (
     <section className="relative overflow-hidden bg-brand-surface py-12 md:py-16 border-y border-brand-border">
       
-      {/* 1. Left-to-Right Continuous Marquee Slider */}
-      <div className="w-full bg-[#FF5E36] py-3.5 overflow-hidden select-none border-y border-orange-600/30 flex items-center shadow-xs">
-        <div className="flex w-max items-center">
-          <div className="flex items-center gap-8 animate-marquee-loop-reverse whitespace-nowrap pr-8">
-            {marqueeWords.map((word, idx) => (
-              <div key={idx} className="flex items-center gap-8">
-                <span className="text-xs md:text-sm font-black tracking-widest text-white uppercase font-sans">
-                  {word}
-                </span>
-                <span className="text-white text-sm select-none font-bold">✦</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
       {/* 2. Main Content Container */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 md:mt-16">
         <div className="relative rounded-3xl overflow-hidden bg-linear-to-br from-brand-black via-zinc-950 to-zinc-900 border border-zinc-800 shadow-2xl p-6 sm:p-10 md:p-12 lg:p-16">
