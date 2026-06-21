@@ -72,7 +72,10 @@ export function calculatePricing(
     if (tiersToUse.length === 0) {
       return result;
     }
-    const baseRateFromTiers = lookupTierPrice(tiersToUse, quantity);
+    let baseRateFromTiers = lookupTierPrice(tiersToUse, quantity);
+    if (product.id === "visiting-card-300gsm") {
+      baseRateFromTiers = Math.min(baseRateFromTiers, 1.2);
+    }
     
     // Single side = Price ÷ 2
     const printSides = options.printSides || "double-sided";

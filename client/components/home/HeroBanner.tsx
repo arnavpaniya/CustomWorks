@@ -45,11 +45,30 @@ export default function HeroBanner() {
       >
         <div className="max-w-3xl flex flex-col items-start text-left">
           
-          {/* Tagline Badge */}
+          {/* Opening Sale Banner */}
           <motion.div
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
+            className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 px-4 py-2 rounded-2xl bg-brand-orange-light border border-brand-orange/20 text-brand-orange text-xs font-semibold mb-6 shadow-xs select-none"
+          >
+            <span className="flex h-2.5 w-2.5 rounded-full bg-brand-orange animate-ping shrink-0" />
+            <span className="font-extrabold uppercase tracking-wide shrink-0">🎉 Opening Sale:</span>
+            <span className="text-zinc-700">Premium Visiting Cards (300 GSM, Double-Sided) at just</span>
+            <span className="text-brand-orange font-extrabold">₹1.20 / card!</span>
+            <Link
+              href="/products/visiting-card-300gsm"
+              className="underline font-bold text-brand-black hover:text-brand-orange ml-1 transition-colors"
+            >
+              Customise Now →
+            </Link>
+          </motion.div>
+
+          {/* Tagline Badge */}
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
             className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-50 border border-zinc-200/60 text-zinc-500 text-[10px] font-black uppercase tracking-widest mb-5 shadow-2xs select-none"
           >
             <span className="text-[12px] leading-none text-brand-orange animate-pulse">✦</span>

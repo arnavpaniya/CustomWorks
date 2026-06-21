@@ -181,10 +181,19 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                   Total: {formatPrice(totalPrice)} <span className="font-normal text-brand-muted text-xs">(exclusive of taxes)</span>
                 </div>
                 {product.priceTiers && product.priceTiers.length > 0 && (
-                  <div className="mt-2">
-                    <span className="text-xs bg-amber-50 text-brand-orange border border-amber-200 px-3 py-1 rounded-full font-bold inline-flex items-center gap-1">
-                      🔥 Buy more to unlock lower pricing!
-                    </span>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {product.id === "visiting-card-300gsm" &&
+                    (options.gsm === "300gsm" || !options.gsm) &&
+                    (options.corners === "sharp" || !options.corners) &&
+                    (options.printSides === "double-sided" || !options.printSides) ? (
+                      <span className="text-xs bg-orange-50 text-brand-orange border border-brand-orange/30 px-3 py-1 rounded-full font-bold inline-flex items-center gap-1 animate-pulse">
+                        🎉 Opening Sale: Flat ₹1.20/card for this configuration!
+                      </span>
+                    ) : (
+                      <span className="text-xs bg-amber-50 text-brand-orange border border-amber-200 px-3 py-1 rounded-full font-bold inline-flex items-center gap-1">
+                        🔥 Buy more to unlock lower pricing!
+                      </span>
+                    )}
                   </div>
                 )}
               </div>
