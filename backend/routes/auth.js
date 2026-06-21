@@ -117,9 +117,11 @@ router.post('/admin-register', async (req, res) => {
       return res.status(400).json({ error: 'Username, password, email, and role are required' });
     }
 
-    const allowedRoles = ['admin', 'super_admin', 'designer', 'fulfillment'];
-    if (!allowedRoles.includes(role)) {
-      return res.status(400).json({ error: 'Invalid role specified' });
+    if (typeof role !== 'string' || role.trim().length === 0) {
+      return res.status(400).json({ error: 'Role must be a valid non-empty string' });
+    }
+    if (role.length > 50) {
+      return res.status(400).json({ error: 'Role must be 50 characters or less' });
     }
 
     const userResult = await store.pool.query('SELECT id FROM admins WHERE username = $1', [username.trim()]);

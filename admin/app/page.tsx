@@ -420,18 +420,15 @@ export default function AdminLoginPage() {
                   </label>
                   <div className="relative">
                     <ShieldCheck size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" />
-                    <select
+                    <input
+                      type="text"
                       id="reg-role"
                       required
                       value={role}
                       onChange={(e) => setRole(e.target.value)}
-                      className="w-full h-11 pl-11 pr-4 bg-[#0a0f1d] border border-white/10 rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500/50 appearance-none cursor-pointer"
-                    >
-                      <option value="admin">Administrator</option>
-                      <option value="super_admin">Super Admin</option>
-                      <option value="designer">Designer</option>
-                      <option value="fulfillment">Fulfillment Manager</option>
-                    </select>
+                      placeholder="e.g. Administrator, Designer, Fulfillment"
+                      className="w-full h-11 pl-11 pr-4 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder-gray-650 focus:outline-none focus:border-indigo-500/50"
+                    />
                   </div>
                 </div>
 
