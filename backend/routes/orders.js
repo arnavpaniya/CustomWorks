@@ -313,6 +313,34 @@ router.get('/:id/verify-payment', verifyCustomerOrAdmin, async (req, res) => {
   }
 });
 
+// PUT /api/orders/:id (Update order details, admin only)
+router.put('/:id', authMiddleware, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { customerSnapshot, shippingAddress, items, pricing } = req.body;
+    
+    if (!customerSnapshot || !shippingAddress || !items || !pricing) {
+      return res.status(400).json({ error: 'Missing required order details' });
+    }
+
+    const updatedOrder = await store.updateOrderDetails(id, {
+      customerSnapshot,
+      shippingAddress,
+      items,
+      pricing
+    });
+
+    if (!updatedOrder) {
+      return res.status(404).json({ error: 'Order not found' });
+    }
+
+    res.json(updatedOrder);
+  } catch (err) {
+    console.error("Failed to update order details:", err);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
 // POST /api/orders/webhook
 router.post('/webhook', async (req, res) => {
   try {

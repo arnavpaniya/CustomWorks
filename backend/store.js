@@ -504,6 +504,15 @@ module.exports = {
     return res.rows[0] ? mapOrderToClient(res.rows[0]) : null;
   },
 
+  updateOrderDetails: async (id, details) => {
+    const { customerSnapshot, shippingAddress, items, pricing } = details;
+    const res = await pool.query(
+      'UPDATE orders SET customer_snapshot = $1, shipping_address = $2, items = $3, pricing = $4 WHERE id = $5 RETURNING *',
+      [JSON.stringify(customerSnapshot), JSON.stringify(shippingAddress), JSON.stringify(items), JSON.stringify(pricing), id]
+    );
+    return res.rows[0] ? mapOrderToClient(res.rows[0]) : null;
+  },
+
   approveDesignItem: async (orderId, itemId, user = "System") => {
     const order = await module.exports.getOrderById(orderId);
     if (!order) return null;

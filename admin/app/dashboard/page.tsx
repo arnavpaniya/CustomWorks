@@ -272,9 +272,7 @@ export default function AdminDashboard() {
 
   // Chart References
   const overviewChartRef = useRef<HTMLCanvasElement | null>(null);
-  const insightsChartRef = useRef<HTMLCanvasElement | null>(null);
   const overviewChartInstance = useRef<Chart | null>(null);
-  const insightsChartInstance = useRef<Chart | null>(null);
 
   const dailyTrendChartRef = useRef<HTMLCanvasElement | null>(null);
   const monthlyTrendChartRef = useRef<HTMLCanvasElement | null>(null);
@@ -569,62 +567,7 @@ export default function AdminDashboard() {
     };
   }, [activeTab, analytics]);
 
-  // Placements Doughnut Chart Mount
-  useEffect(() => {
-    if (activeTab === "analytics" && analytics.customizations?.placements && insightsChartRef.current) {
-      if (insightsChartInstance.current) {
-        insightsChartInstance.current.destroy();
-      }
 
-      const pl = analytics.customizations.placements || [];
-      const labels = pl.map((p) => p.name);
-      const values = pl.map((p) => p.count);
-
-      const ctx = insightsChartRef.current.getContext("2d");
-      if (ctx) {
-        insightsChartInstance.current = new Chart(ctx, {
-          type: "doughnut",
-          data: {
-            labels: labels,
-            datasets: [
-              {
-                data: values,
-                backgroundColor: [
-                  "rgba(99, 102, 241, 0.85)",
-                  "rgba(129, 140, 248, 0.85)",
-                  "rgba(165, 180, 252, 0.85)",
-                  "rgba(31, 41, 55, 0.85)",
-                ],
-                borderColor: "#1f2937",
-                borderWidth: 2,
-              },
-            ],
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: {
-                position: "right",
-                labels: {
-                  color: "#9ca3af",
-                  font: { size: 11, family: "JetBrains Mono", weight: 600 },
-                },
-              },
-            },
-            cutout: "65%",
-          },
-        });
-      }
-    }
-
-    return () => {
-      if (insightsChartInstance.current) {
-        insightsChartInstance.current.destroy();
-        insightsChartInstance.current = null;
-      }
-    };
-  }, [activeTab, analytics]);
 
   // Analytics Trends Charts Mount
   useEffect(() => {
@@ -2665,6 +2608,15 @@ export default function AdminDashboard() {
                                       )}
                                     </td>
                                     <td className="py-4 px-6 text-right">
+                                      <a
+                                        href={`/invoice-generator?orderId=${o.id}`}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="glow-button-secondary text-[10px] font-bold uppercase tracking-wider py-1.5 px-3 rounded-lg transition-all inline-flex items-center gap-1.5 text-gray-300 hover:text-white mr-2 font-mono"
+                                      >
+                                        <FileText className="w-3.5 h-3.5 text-indigo-400" />
+                                        <span>Custom Invoice</span>
+                                      </a>
                                       {hasInvoice && (
                                         <a
                                           href={`${API_URL}/invoices/${o.id}`}
@@ -2875,18 +2827,7 @@ export default function AdminDashboard() {
 
 
                   {/* Secondary Insights & Customization metrics */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    {/* Visual Customization Doughnut */}
-                    <div className="glass-panel rounded-2xl p-6 h-[340px] flex flex-col justify-between">
-                      <div>
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-white font-mono">Visual Distribution</h4>
-                        <p className="text-[10px] text-gray-400 mb-4 font-medium">Popular design coordinates & placement counts</p>
-                      </div>
-                      <div className="flex-1 relative">
-                        <canvas ref={insightsChartRef} id="placementsPieChart"></canvas>
-                      </div>
-                    </div>
-
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Customer Cohort Retention Card */}
                     <div className="glass-panel rounded-2xl p-6 flex flex-col justify-between h-[340px]">
                       <div>
