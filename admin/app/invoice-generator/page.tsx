@@ -994,10 +994,18 @@ export default function InvoiceGenerator() {
 
             {/* Terms and conditions & Footer */}
             <div>
-              <div className="border-t border-gray-200 pt-4 mb-4 text-[9px] leading-relaxed text-gray-700 max-h-[150px] overflow-hidden">
+              <div className="border-t border-gray-200 pt-4 mb-3 text-[9px] leading-relaxed text-gray-700 max-h-[150px] overflow-hidden">
                 <span className="text-[8px] text-gray-500 font-bold uppercase tracking-wider block font-mono mb-1">Terms and Conditions:</span>
                 <div className="space-y-0.5 font-medium whitespace-pre-line text-justify font-sans">
                   {terms}
+                </div>
+              </div>
+
+              {/* Marketing message */}
+              <div className="text-center mb-3 pt-2.5 border-t border-dashed border-gray-200 text-[10px] text-gray-800 leading-normal font-sans">
+                <strong>Thank you for shopping! Visit us again.</strong>
+                <div className="text-gray-500 font-mono text-[9px] mt-0.5">
+                  Website: <span className="text-black font-semibold">https://www.customworks.in</span> | Instagram: <span className="text-black font-semibold">@customworks.in</span>
                 </div>
               </div>
 

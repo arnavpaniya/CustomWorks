@@ -281,6 +281,15 @@ class InvoiceService {
       padding-left: 12px;
       list-style-type: decimal;
     }
+    .thank-you-footer {
+      text-align: center;
+      margin-top: 25px;
+      padding-top: 15px;
+      border-top: 1px dashed #000000;
+      font-size: 10px;
+      line-height: 1.5;
+      color: #000000;
+    }
     .signature-box {
       text-align: right;
     }
@@ -462,6 +471,11 @@ class InvoiceService {
         </div>
         <div style="font-size: 11px; font-weight: 700; border-top: 1px solid #000000; display: inline-block; padding-top: 4px; min-width: 140px;">Authorized Signatory</div>
       </div>
+    </div>
+    
+    <div class="thank-you-footer">
+      <strong>Thank you for shopping! Visit us again.</strong><br>
+      Website: <span style="font-family: monospace; font-weight: 600;">https://www.customworks.in</span> | Instagram: <span style="font-family: monospace; font-weight: 600;">@customworks.in</span>
     </div>
   </div>
 
