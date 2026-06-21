@@ -2,8 +2,14 @@ const router = require('express').Router();
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
+const dns = require('dns');
 const store = require('../store');
 const authMiddleware = require('../middleware/auth');
+
+// Force IPv4-first globally in this module context if possible
+if (typeof dns.setDefaultResultOrder === "function") {
+  dns.setDefaultResultOrder("ipv4first");
+}
 
 // Helper to set HTTP-only cookies
 function setAuthCookies(res, token, refreshToken) {
@@ -143,6 +149,9 @@ router.post('/admin-register', async (req, res) => {
           auth: {
             user: process.env.SMTP_USER,
             pass: process.env.SMTP_PASS
+          },
+          lookup: (hostname, options, callback) => {
+            dns.lookup(hostname, { family: 4 }, callback);
           }
         });
 
@@ -320,6 +329,9 @@ router.post('/admin-forgot-password', async (req, res) => {
           auth: {
             user: process.env.SMTP_USER,
             pass: process.env.SMTP_PASS
+          },
+          lookup: (hostname, options, callback) => {
+            dns.lookup(hostname, { family: 4 }, callback);
           }
         });
 
