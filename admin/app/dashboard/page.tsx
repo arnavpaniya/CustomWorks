@@ -2054,6 +2054,15 @@ export default function AdminDashboard() {
                                         <span>Dispatch</span>
                                       </button>
                                     )}
+                                    {o.status === "dispatched" && (
+                                      <button
+                                        onClick={() => handleAdvanceStatus(o.id, "delivered")}
+                                        className="glow-button text-[10px] font-bold uppercase tracking-wider py-1.5 px-3 rounded-lg inline-flex items-center gap-1.5 cursor-pointer font-mono mr-2"
+                                      >
+                                        <Check className="w-3.5 h-3.5" />
+                                        <span>Deliver</span>
+                                      </button>
+                                    )}
                                     <button
                                       onClick={() => setInspectedOrderId(o.id)}
                                       className="glow-button-secondary text-[10px] font-bold uppercase tracking-wider py-1.5 px-3 rounded-lg inline-flex items-center gap-1.5 cursor-pointer font-mono"

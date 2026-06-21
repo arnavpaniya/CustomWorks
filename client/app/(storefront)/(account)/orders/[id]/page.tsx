@@ -98,6 +98,13 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
   const orderStatus = statusConfig[currentStatusKey] ?? { label: "Processing Order", variant: "warning" };
 
   // Calculate timeline events dynamically
+  const hasInitialArtwork = order.items?.some((item: any) => {
+    const summary = item.customSummary || item.customization || "";
+    return summary.includes("ArtworkUrl:") || summary.includes("Artwork:");
+  });
+
+  const firstArtworkReviewDate = order.artworkReview?.[0]?.uploadedAt || order.artworkReview?.[0]?.createdAt;
+
   const timelineEvents = [
     { 
       label: "Order Placed", 
@@ -111,8 +118,11 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
     },
     { 
       label: "Artwork Uploaded", 
-      date: order.artworkReview?.find((r: any) => r.type === 'designer_revised')?.uploadedAt || null,
-      completed: !!order.artworkReview?.some((r: any) => r.type === 'designer_revised' || r.revisedArtworkUrl) 
+      date: order.artworkReview?.find((r: any) => r.type === 'designer_revised')?.uploadedAt || firstArtworkReviewDate || (hasInitialArtwork ? order.date : null),
+      completed: hasInitialArtwork || 
+                 !!order.artworkReview?.length || 
+                 !!order.artworkReview?.some((r: any) => r.approvedAt || r.whatsappScreenshotUrl) || 
+                 ['approved_for_printing', 'printing_in_progress', 'packed', 'dispatched', 'delivered'].includes(order.status)
     },
     { 
       label: "Artwork Approved", 
