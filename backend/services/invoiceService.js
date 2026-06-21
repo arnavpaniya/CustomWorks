@@ -55,7 +55,7 @@ class InvoiceService {
       ` : '';
 
       const paymentStatus = order.payment?.status === 'paid' ? 'PAID' : 'PENDING PAYMENT';
-      const paymentStatusColor = order.payment?.status === 'paid' ? '#22C55E' : '#EAB308';
+      const paymentStatusBorder = order.payment?.status === 'paid' ? '1.5px solid #000' : '1px dashed #71717A';
 
       const htmlContent = `<!DOCTYPE html>
 <html lang="en">
@@ -71,208 +71,257 @@ class InvoiceService {
     body {
       font-family: 'Inter', sans-serif;
       margin: 0;
-      padding: 40px;
-      color: #0A0A0A;
-      background-color: #F9FAFB;
+      padding: 30px;
+      color: #000000;
+      background-color: #FFFFFF;
     }
     .invoice-container {
-      max-width: 800px;
+      max-width: 820px;
       margin: 0 auto;
-      border: 1px solid #E5E7EB;
-      border-radius: 16px;
-      padding: 40px;
+      border: 1px solid #000000;
+      padding: 35px;
       background-color: #FFFFFF;
-      box-shadow: 0 4px 25px rgba(0, 0, 0, 0.04);
     }
     .header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      border-bottom: 2px solid #F3F4F6;
-      padding-bottom: 30px;
-      margin-bottom: 30px;
+      border-bottom: 2px solid #000000;
+      padding-bottom: 25px;
+      margin-bottom: 25px;
     }
-    .logo {
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: -0.75px;
-      color: #0A0A0A;
+    .company-logo {
+      max-height: 48px;
+      width: auto;
+      display: block;
+      filter: grayscale(100%);
     }
-    .logo span {
-      font-weight: 400;
-      color: #6B7280;
+    .company-info {
+      font-size: 11px;
+      line-height: 1.5;
+      color: #000000;
+      margin-top: 8px;
     }
     .invoice-info {
       text-align: right;
     }
     .invoice-title {
-      font-size: 32px;
+      font-size: 28px;
       font-weight: 800;
       margin: 0 0 10px 0;
-      color: #0A0A0A;
+      color: #000000;
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
     .info-row {
-      font-size: 13px;
-      color: #4B5563;
+      font-size: 12px;
+      color: #000000;
       margin-bottom: 4px;
     }
     .info-row strong {
-      color: #0A0A0A;
+      font-weight: 700;
+    }
+    .status-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 0px;
+      font-size: 11px;
+      font-weight: 800;
+      margin-top: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
     .addresses {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 40px;
-      margin-bottom: 40px;
+      gap: 30px;
+      margin-bottom: 30px;
     }
     .section-title {
-      font-size: 11px;
+      font-size: 10px;
       text-transform: uppercase;
       letter-spacing: 1px;
-      color: #9CA3AF;
-      font-weight: 700;
-      margin-bottom: 12px;
-      border-bottom: 1px solid #E5E7EB;
-      padding-bottom: 6px;
+      color: #000000;
+      font-weight: 800;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #000000;
+      padding-bottom: 4px;
     }
     .address-box {
-      font-size: 13px;
-      line-height: 1.6;
-      color: #374151;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #000000;
     }
     .address-name {
       font-weight: 700;
-      color: #0A0A0A;
-      font-size: 14px;
+      font-size: 13px;
       margin-bottom: 4px;
     }
     .table {
       width: 100%;
       border-collapse: collapse;
-      margin-bottom: 30px;
+      margin-bottom: 25px;
     }
     .table th {
       text-align: left;
-      font-size: 11px;
+      font-size: 10px;
       text-transform: uppercase;
       letter-spacing: 1px;
-      color: #4B5563;
-      padding: 12px 16px;
-      border-bottom: 2px solid #E5E7EB;
-      background-color: #F9FAFB;
+      color: #FFFFFF;
+      background-color: #000000;
+      padding: 10px 14px;
+      border: 1px solid #000000;
     }
     .table td {
-      padding: 16px;
-      border-bottom: 1px solid #F3F4F6;
-      font-size: 13px;
+      padding: 12px 14px;
+      border: 1px solid #000000;
+      font-size: 12px;
       vertical-align: top;
     }
     .item-name {
-      font-weight: 600;
-      color: #0A0A0A;
+      font-weight: 700;
+      color: #000000;
       margin-bottom: 4px;
     }
     .item-desc {
-      font-size: 11px;
-      color: #6B7280;
+      font-size: 10px;
+      color: #555555;
       line-height: 1.4;
     }
     .item-qty {
-      font-weight: 500;
+      font-weight: 600;
     }
     .item-price, .item-total {
       font-family: monospace;
-      font-size: 13px;
+      font-size: 12px;
     }
-    .totals-section {
+    .bottom-section {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 30px;
+      margin-bottom: 30px;
+      align-items: start;
+    }
+    .payment-box {
+      border: 1px solid #000000;
+      padding: 15px;
+      font-size: 11px;
+      line-height: 1.5;
+      color: #000000;
+    }
+    .payment-title {
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: 10px;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid #000000;
+      padding-bottom: 3px;
+    }
+    .qr-container {
       display: flex;
-      justify-content: flex-end;
-      margin-bottom: 40px;
+      gap: 15px;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .qr-code {
+      width: 75px;
+      height: 75px;
+      border: 1px solid #000000;
+      display: block;
+      filter: grayscale(100%);
     }
     .totals-table {
-      width: 320px;
+      width: 100%;
       border-collapse: collapse;
     }
     .totals-table td {
-      padding: 8px 16px;
-      font-size: 13px;
-      color: #4B5563;
-    }
-    .totals-table tr.grand-total td {
-      font-size: 16px;
-      font-weight: 700;
-      color: #0A0A0A;
-      border-top: 2px solid #0A0A0A;
-      padding-top: 12px;
+      padding: 6px 12px;
+      font-size: 12px;
+      color: #000000;
+      border: 1px solid #000000;
     }
     .totals-table td.amount {
       text-align: right;
       font-family: monospace;
       font-weight: 600;
-      color: #0A0A0A;
+    }
+    .totals-table tr.grand-total td {
+      font-size: 14px;
+      font-weight: 800;
+      background-color: #F3F4F6;
     }
     .totals-table tr.grand-total td.amount {
-      font-size: 20px;
+      font-size: 16px;
     }
-    .footer {
-      border-top: 1px solid #F3F4F6;
-      padding-top: 30px;
-      text-align: center;
-      font-size: 12px;
-      color: #9CA3AF;
-      line-height: 1.6;
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 30px;
+      align-items: end;
+      border-top: 2px solid #000000;
+      padding-top: 20px;
+    }
+    .terms-box {
+      font-size: 8.5px;
+      line-height: 1.45;
+      color: #000000;
+    }
+    .terms-title {
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: 9px;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid #000000;
+      padding-bottom: 2px;
+    }
+    .terms-list {
+      margin: 0;
+      padding-left: 12px;
+      list-style-type: decimal;
+    }
+    .signature-box {
+      text-align: right;
+    }
+    .signature-image {
+      max-height: 38px;
+      width: auto;
+      display: block;
+      margin-left: auto;
+      filter: grayscale(100%);
     }
     .btn-group {
       display: flex;
       justify-content: flex-end;
       gap: 12px;
-      max-width: 800px;
+      max-width: 820px;
       margin: 0 auto 20px auto;
     }
-    .print-btn {
-      background-color: #0A0A0A;
+    .print-btn, .download-btn {
+      background-color: #000000;
       color: #FFFFFF;
-      border: none;
-      padding: 10px 20px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
+      border: 1px solid #000000;
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      transition: background-color 0.2s;
+      transition: all 0.15s ease;
     }
-    .print-btn:hover {
-      background-color: #262626;
-    }
-    .download-btn {
-      background-color: #2563EB;
-      color: #FFFFFF;
-      border: none;
-      padding: 10px 20px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: background-color 0.2s;
-    }
-    .download-btn:hover {
-      background-color: #1D4ED8;
+    .print-btn:hover, .download-btn:hover {
+      background-color: #FFFFFF;
+      color: #000000;
     }
     @media print {
       body {
         padding: 0;
-        background-color: #FFFFFF;
       }
       .invoice-container {
-        border: none;
-        padding: 0;
+        border: 1px solid #000000;
+        padding: 30px;
         box-shadow: none;
       }
       .btn-group {
@@ -284,25 +333,33 @@ class InvoiceService {
 <body>
   <div class="btn-group">
     <button class="download-btn" onclick="downloadPDF()">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
       Download PDF
     </button>
     <button class="print-btn" onclick="window.print()">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
       Print Invoice
     </button>
   </div>
   <div class="invoice-container">
     <div class="header">
       <div>
-        <div class="logo">Custom<span>Works</span></div>
-        <div style="font-size: 12px; color: #6B7280; margin-top: 4px;">Premium Custom Printing Services</div>
+        <img src="/uploads/invoices/logo.png" class="company-logo" alt="CustomWorks" />
+        <div class="company-info">
+          <strong>CustomWorks</strong><br>
+          357, ANKITHAJaraganahalli Main Road,<br>
+          Bengaluru, KARNATAKA, 560078<br>
+          GSTIN: 29FLRPA0420H1Z8<br>
+          Email: orders.customworks@gmail.com | WhatsApp: +91 96320 22529
+        </div>
       </div>
       <div class="invoice-info">
-        <h1 class="invoice-title">Invoice</h1>
+        <h1 class="invoice-title">Tax Invoice</h1>
         <div class="info-row"><strong>Invoice No:</strong> ${order.id}</div>
         <div class="info-row"><strong>Date:</strong> ${formattedDate}</div>
-        <div class="info-row"><strong>Payment Status:</strong> <span style="color: ${paymentStatusColor}; font-weight: 700;">${paymentStatus}</span></div>
+        <div>
+          <span class="status-badge" style="border: ${paymentStatusBorder};">${paymentStatus}</span>
+        </div>
       </div>
     </div>
     
@@ -331,9 +388,9 @@ class InvoiceService {
       <thead>
         <tr>
           <th>Item Description</th>
-          <th style="text-align: right; width: 80px;">Qty</th>
-          <th style="text-align: right; width: 120px;">Unit Price</th>
-          <th style="text-align: right; width: 120px;">Total</th>
+          <th style="text-align: right; width: 60px;">Qty</th>
+          <th style="text-align: right; width: 110px;">Unit Price</th>
+          <th style="text-align: right; width: 110px;">Total</th>
         </tr>
       </thead>
       <tbody>
@@ -341,47 +398,83 @@ class InvoiceService {
       </tbody>
     </table>
     
-    <div class="totals-section">
-      <table class="totals-table">
-        <tr>
-          <td>Subtotal</td>
-          <td class="amount">₹${subtotal}</td>
-        </tr>
-        <tr>
-          <td>GST (18%)</td>
-          <td class="amount">₹${gst}</td>
-        </tr>
-        <tr>
-          <td>Shipping Charge</td>
-          <td class="amount">${shipping}</td>
-        </tr>
-        ${discountRowHtml}
-        <tr class="grand-total">
-          <td>Grand Total</td>
-          <td class="amount">₹${total}</td>
-        </tr>
-      </table>
+    <div class="bottom-section">
+      <div class="payment-box">
+        <div class="payment-title">Payment Information</div>
+        <div style="font-weight: 700; color: #000000; margin-bottom: 2px;">Pay Using UPI / Bank Details:</div>
+        <div>Bank: State Bank of India</div>
+        <div>Account #: 43279732551</div>
+        <div>IFSC Code: SBIN0014951</div>
+        <div>Branch: HULIMAVU, BANGALORE</div>
+        <div class="qr-container">
+          <img src="/uploads/invoices/upi-qr-code.png" class="qr-code" alt="UPI QR Code" />
+          <div style="font-size: 9px; line-height: 1.4;">
+            <strong>Quick Payment Options:</strong><br>
+            Scan the QR code using any UPI App (GPay, PhonePe, Paytm, BHIM) to make an instant payment.
+          </div>
+        </div>
+      </div>
+      
+      <div>
+        <table class="totals-table">
+          <tr>
+            <td>Subtotal</td>
+            <td class="amount">₹${subtotal}</td>
+          </tr>
+          <tr>
+            <td>GST (18%)</td>
+            <td class="amount">₹${gst}</td>
+          </tr>
+          <tr>
+            <td>Shipping Charge</td>
+            <td class="amount">${shipping}</td>
+          </tr>
+          ${discountRowHtml}
+          <tr class="grand-total">
+            <td><strong>Grand Total</strong></td>
+            <td class="amount"><strong>₹${total}</strong></td>
+          </tr>
+        </table>
+      </div>
     </div>
     
-    <div class="footer">
-      <p style="margin-bottom: 8px; font-weight: 600; color: #4B5563;">Thank you for your order!</p>
-      <p>If you have any questions about this invoice, please contact us at support@customworks.in</p>
+    <div class="footer-grid">
+      <div class="terms-box">
+        <div class="terms-title">Terms & Conditions</div>
+        <ol class="terms-list">
+          <li>Goods once sold will not be taken back or exchanged.</li>
+          <li>All disputes are subject to Bangalore jurisdiction only.</li>
+          <li>Transportation charges are extra.</li>
+          <li>50% advance is required to confirm the order. Full payment must be made before delivery.</li>
+          <li>Prices may change without prior notice due to material or market fluctuations.</li>
+          <li>The company is not responsible for delays caused by external factors (supplier issues, power failures, client-side delays, incorrect files, etc.).</li>
+          <li>The company is not liable for loss, damage, or delay caused during third-party transport or courier delivery.</li>
+          <li>Clients must verify all artwork, spellings, sizes, and specifications before approval. The company is not responsible for any errors—whether existing in the client-provided files or overlooked by the client—after approval.</li>
+          <li>Invoices must be cleared within the specified time. Late payments may attract additional charges.</li>
+          <li>Once production has started, advance payments are non-refundable.</li>
+        </ol>
+      </div>
+      
+      <div class="signature-box">
+        <div style="font-size: 10px; font-weight: 700; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px;">For CustomWorks</div>
+        <div style="height: 38px; display: flex; justify-content: flex-end; align-items: center; margin-bottom: 6px;">
+          <img src="/uploads/invoices/authorized-signatory.png" class="signature-image" alt="Signature" />
+        </div>
+        <div style="font-size: 11px; font-weight: 700; border-top: 1px solid #000000; display: inline-block; padding-top: 4px; min-width: 140px;">Authorized Signatory</div>
+      </div>
     </div>
   </div>
 
   <script>
     function downloadPDF() {
-      // Hide buttons temporarily to prevent layout shift artifacts
       const container = document.querySelector('.invoice-container');
       const opt = {
-        margin:       10,
+        margin:       [10, 10, 10, 10],
         filename:     'Invoice-${order.id}.pdf',
         image:        { type: 'jpeg', quality: 0.98 },
-        html2canvas:  { scale: 2, useCORS: true, letterRendering: true },
+        html2canvas:  { scale: 2.5, useCORS: true, letterRendering: true },
         jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
       };
-      
-      // Generate and save
       html2pdf().from(container).set(opt).save();
     }
   </script>

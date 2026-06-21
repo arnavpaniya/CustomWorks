@@ -102,14 +102,14 @@ export default function InvoiceGenerator() {
 
   // Bank Details States
   const [bankName, setBankName] = useState("State Bank of India");
-  const [accountNumber, setAccountNumber] = useState("43279372551");
+  const [accountNumber, setAccountNumber] = useState("43279732551");
   const [ifscCode, setIfscCode] = useState("SBIN0014951");
   const [bankBranch, setBankBranch] = useState("HULIMAVU, BANGALORE");
   const [upiId, setUpiId] = useState("9606802529@ybl");
 
   // Terms and Conditions States
   const [terms, setTerms] = useState(
-    "-Goods once sold will not be taken back or exchanged. -All disputes are subject to Bangalore jurisdiction only.\n-Transportation charges are extra.\n-50% advance is required to confirm the order. Full payment must be made before delivery.\n-Prices may change without prior notice due to material or market fluctuations.\n-The company is not responsible for delays caused by external factors (supplier issues, power failures, client-side delays, incorrect files, etc.).\n-The company is not liable for loss, damage, or delay caused during third-party transport or courier delivery.\n-Clients must verify all artwork, spellings, sizes, and specifications before approval. The company is not responsible for any errors—whether existing in the client-provided files or overlooked by the client—after approval.\n-Invoices must be cleared within the specified time. Late payments may attract additional charges.\n-Once production has started, advance payments are non-refundable."
+    "-Goods once sold will not be taken back or exchanged.\n-All disputes are subject to Bangalore jurisdiction only.\n-Transportation charges are extra.\n-50% advance is required to confirm the order. Full payment must be made before delivery.\n-Prices may change without prior notice due to material or market fluctuations.\n-The company is not responsible for delays caused by external factors (supplier issues, power failures, client-side delays, incorrect files, etc.).\n-The company is not liable for loss, damage, or delay caused during third-party transport or courier delivery.\n-Clients must verify all artwork, spellings, sizes, and specifications before approval. The company is not responsible for any errors—whether existing in the client-provided files or overlooked by the client—after approval.\n-Invoices must be cleared within the specified time. Late payments may attract additional charges.\n-Once production has started, advance payments are non-refundable."
   );
 
   // Line Items States
