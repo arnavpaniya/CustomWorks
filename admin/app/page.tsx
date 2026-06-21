@@ -207,7 +207,7 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="flex-1 flex items-center justify-center p-6 relative overflow-hidden bg-[#030712] min-h-screen">
+    <div className="flex-1 flex items-center justify-center p-6 relative overflow-hidden bg-brand-black min-h-screen">
       {/* Premium background gradient blobs */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[radial-gradient(circle_at_center,rgba(99,102,241,0.15)_0%,rgba(0,0,0,0)_60%)] rounded-full blur-[120px] pointer-events-none z-0"></div>
       <div className="absolute bottom-1/4 left-1/3 w-[350px] h-[350px] bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.1)_0%,rgba(0,0,0,0)_60%)] rounded-full blur-[90px] pointer-events-none z-0"></div>
@@ -232,7 +232,7 @@ export default function AdminLoginPage() {
         {/* Auth Card */}
         <div className="glass-panel rounded-3xl p-8 relative overflow-hidden transition-all duration-300 hover:border-indigo-500/30 group">
           {/* Top accent glow line */}
-          <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-indigo-500 to-transparent"></div>
+          <div className="absolute top-0 left-0 w-full h-[2px] bg-linear-to-r from-transparent via-indigo-500 to-transparent"></div>
 
           {/* Success Banner */}
           {successMessage && (
