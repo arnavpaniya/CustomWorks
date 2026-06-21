@@ -48,10 +48,8 @@ router.post('/:orderId', authMiddleware, async (req, res) => {
     let finalInvoiceUrl = '';
     let updatedOrder = null;
     if (invoiceResult) {
-      // Update DB with local info
-      updatedOrder = await store.updateSwipeInvoice(orderId, invoiceResult.invoiceId, invoiceResult.invoiceUrl);
-      // Also update regular invoiceUrl to point to local invoice
-      await store.updateOrderInvoiceUrl(orderId, invoiceResult.invoiceUrl);
+      // Update regular invoiceUrl to point to local invoice
+      updatedOrder = await store.updateOrderInvoiceUrl(orderId, invoiceResult.invoiceUrl);
       finalInvoiceUrl = invoiceResult.invoiceUrl;
       await store.updateOrderStatus(orderId, 'artwork_review', 'Invoice compiled. Order moved to Design Review.', req.admin ? req.admin.username : 'Admin');
     } else {
@@ -96,8 +94,7 @@ router.post('/upload/:orderId', authMiddleware, (req, res, next) => {
     const invoiceUrl = `/uploads/invoices/${req.file.filename}`;
     
     // Update DB with info
-    const updatedOrder = await store.updateSwipeInvoice(orderId, `UPLOADED-${orderId}`, invoiceUrl);
-    await store.updateOrderInvoiceUrl(orderId, invoiceUrl);
+    const updatedOrder = await store.updateOrderInvoiceUrl(orderId, invoiceUrl);
     await store.updateOrderStatus(orderId, 'artwork_review', 'Invoice uploaded. Order moved to Design Review.', req.admin ? req.admin.username : 'Admin');
 
     // Trigger Email notification
@@ -119,11 +116,12 @@ router.post('/upload/:orderId', authMiddleware, (req, res, next) => {
 router.get('/:orderId', async (req, res) => {
   try {
     const order = await store.getOrderById(req.params.orderId);
-    if (!order || !order.invoiceUrl) {
+    const targetUrl = order ? (order.invoiceUrl || order.swipeInvoiceUrl) : null;
+    if (!order || !targetUrl) {
       return res.status(404).send('Invoice not found for this order.');
     }
     // Redirect to the actual invoice URL
-    res.redirect(order.invoiceUrl);
+    res.redirect(targetUrl);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Internal Server Error' });

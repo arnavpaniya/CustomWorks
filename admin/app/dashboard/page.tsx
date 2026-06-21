@@ -4146,32 +4146,6 @@ export default function AdminDashboard() {
                             className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white font-mono placeholder:text-gray-650 focus:outline-none"
                           />
                         </div>
-                        <div>
-                          <label className="text-[9px] text-gray-500 font-mono block mb-1">SWIPE INVOICE ID</label>
-                          <input
-                            type="text"
-                            value={editFormOrder.swipeInvoiceId || ""}
-                            onChange={(e) => setEditFormOrder({
-                              ...editFormOrder,
-                              swipeInvoiceId: e.target.value
-                            })}
-                            placeholder="N/A"
-                            className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white font-mono placeholder:text-gray-655 focus:outline-none"
-                          />
-                        </div>
-                        <div>
-                          <label className="text-[9px] text-gray-500 font-mono block mb-1">SWIPE INVOICE URL</label>
-                          <input
-                            type="text"
-                            value={editFormOrder.swipeInvoiceUrl || ""}
-                            onChange={(e) => setEditFormOrder({
-                              ...editFormOrder,
-                              swipeInvoiceUrl: e.target.value
-                            })}
-                            placeholder="N/A"
-                            className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white font-mono placeholder:text-gray-655 focus:outline-none"
-                          />
-                        </div>
                       </div>
                     </div>
 
