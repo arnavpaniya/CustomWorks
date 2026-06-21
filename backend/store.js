@@ -127,7 +127,9 @@ async function initDb() {
         is_verified BOOLEAN NOT NULL DEFAULT FALSE,
         verification_token VARCHAR(255) DEFAULT NULL,
         verification_token_expires TIMESTAMP WITH TIME ZONE DEFAULT NULL,
-        refresh_token VARCHAR(255) DEFAULT NULL
+        refresh_token VARCHAR(255) DEFAULT NULL,
+        role VARCHAR(50) DEFAULT 'admin',
+        profile_pic TEXT DEFAULT NULL
       )
     `);
 
@@ -137,35 +139,8 @@ async function initDb() {
     await client.query("ALTER TABLE admins ADD COLUMN IF NOT EXISTS verification_token VARCHAR(255) DEFAULT NULL;");
     await client.query("ALTER TABLE admins ADD COLUMN IF NOT EXISTS verification_token_expires TIMESTAMP WITH TIME ZONE DEFAULT NULL;");
     await client.query("ALTER TABLE admins ADD COLUMN IF NOT EXISTS refresh_token VARCHAR(255) DEFAULT NULL;");
-
-    // Seed/Update admin users: mohith, tanmay, vivek, arnav
-    const bcrypt = require('bcryptjs');
-    const commonPassword = 'customworks123';
-    const hashedPassword = await bcrypt.hash(commonPassword, 12);
-
-    // Delete old 'mohit' admin if present
-    await client.query("DELETE FROM admins WHERE username = 'mohit'");
-
-    const adminUsers = [
-      { username: 'mohith', email: 'mohith.customworks@gmail.com' },
-      { username: 'tanmay', email: 'tanmay.customworks@gmail.com' },
-      { username: 'vivek', email: 'vivek.customworks@gmail.com' },
-      { username: 'arnav', email: 'arnav.customworks@gmail.com' }
-    ];
-
-    for (const adminUser of adminUsers) {
-      const check = await client.query("SELECT * FROM admins WHERE username = $1", [adminUser.username]);
-      if (check.rows.length === 0) {
-        await client.query(
-          "INSERT INTO admins (username, password, email, is_verified) VALUES ($1, $2, $3, TRUE)",
-          [adminUser.username, hashedPassword, adminUser.email]
-        );
-        console.log(`Seeded admin user "${adminUser.username}"`);
-      } else {
-        // Enforce verified status for seeded users even if they exist
-        await client.query("UPDATE admins SET is_verified = TRUE WHERE username = $1", [adminUser.username]);
-      }
-    }
+    await client.query("ALTER TABLE admins ADD COLUMN IF NOT EXISTS role VARCHAR(50) DEFAULT 'admin';");
+    await client.query("ALTER TABLE admins ADD COLUMN IF NOT EXISTS profile_pic TEXT DEFAULT NULL;");
 
 
 

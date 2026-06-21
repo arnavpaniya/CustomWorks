@@ -34,7 +34,8 @@ module.exports = (req, res, next) => {
     const decoded = jwt.verify(token, secret, { algorithms: ['HS256'] });
     
     // Ensure the decoded token has admin role permissions
-    if (!decoded || decoded.role !== 'admin') {
+    const allowedRoles = ['admin', 'super_admin', 'designer', 'fulfillment'];
+    if (!decoded || !allowedRoles.includes(decoded.role)) {
       return res.status(403).json({ error: 'Access Denied: Insufficient permissions' });
     }
 

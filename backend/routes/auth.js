@@ -49,7 +49,11 @@ function clearAuthCookies(res) {
 
 // GET /api/auth/admin-me (Return user info from active session)
 router.get('/admin-me', authMiddleware, (req, res) => {
-  res.json({ username: req.admin.username });
+  res.json({ 
+    username: req.admin.username,
+    role: req.admin.role,
+    profilePic: req.admin.profilePic
+  });
 });
 
 // POST /api/auth/admin-login
@@ -79,7 +83,11 @@ router.post('/admin-login', async (req, res) => {
 
     const secret = process.env.JWT_SECRET || 'super_secret_customworks_key_2026_jwt_token';
     const token = jwt.sign(
-      { username: admin.username, role: 'admin' },
+      { 
+        username: admin.username, 
+        role: admin.role || 'admin',
+        profilePic: admin.profile_pic || ''
+      },
       secret,
       { expiresIn: '15m' } // Short-lived access token
     );
@@ -104,14 +112,14 @@ router.post('/admin-login', async (req, res) => {
 // POST /api/auth/admin-register
 router.post('/admin-register', async (req, res) => {
   try {
-    const { username, password, email, registrationKey } = req.body;
-    if (!username || !password || !email || !registrationKey) {
-      return res.status(400).json({ error: 'All fields are required' });
+    const { username, password, email, role, profilePic } = req.body;
+    if (!username || !password || !email || !role) {
+      return res.status(400).json({ error: 'Username, password, email, and role are required' });
     }
 
-    const expectedKey = process.env.ADMIN_REGISTRATION_KEY || 'CW2026';
-    if (registrationKey !== expectedKey) {
-      return res.status(403).json({ error: 'Invalid registration key' });
+    const allowedRoles = ['admin', 'super_admin', 'designer', 'fulfillment'];
+    if (!allowedRoles.includes(role)) {
+      return res.status(400).json({ error: 'Invalid role specified' });
     }
 
     const userResult = await store.pool.query('SELECT id FROM admins WHERE username = $1', [username.trim()]);
@@ -132,8 +140,8 @@ router.post('/admin-register', async (req, res) => {
     const expires = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours expiry for initial verification
 
     await store.pool.query(
-      'INSERT INTO admins (username, password, email, is_verified, verification_token, verification_token_expires) VALUES ($1, $2, $3, FALSE, $4, $5)',
-      [username.trim(), hashedPassword, email.trim(), hashedOtp, expires]
+      'INSERT INTO admins (username, password, email, role, profile_pic, is_verified, verification_token, verification_token_expires) VALUES ($1, $2, $3, $4, $5, FALSE, $6, $7)',
+      [username.trim(), hashedPassword, email.trim(), role, profilePic || null, hashedOtp, expires]
     );
 
     console.log(`[EMAIL VERIFICATION REQUIRED] OTP code for ${username} (${email}): ${otp}`);
@@ -253,7 +261,11 @@ router.post('/admin-refresh-token', async (req, res) => {
     // Rotate tokens
     const secret = process.env.JWT_SECRET || 'super_secret_customworks_key_2026_jwt_token';
     const newAccessToken = jwt.sign(
-      { username: matchedAdmin.username, role: 'admin' },
+      { 
+        username: matchedAdmin.username, 
+        role: matchedAdmin.role || 'admin',
+        profilePic: matchedAdmin.profile_pic || ''
+      },
       secret,
       { expiresIn: '15m' }
     );

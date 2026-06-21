@@ -18,7 +18,8 @@ export default function AdminLoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [registrationKey, setRegistrationKey] = useState("");
+  const [role, setRole] = useState("admin");
+  const [profilePic, setProfilePic] = useState("");
   const [otpToken, setOtpToken] = useState("");
   const [newPassword, setNewPassword] = useState("");
   
@@ -109,7 +110,7 @@ export default function AdminLoginPage() {
       const response = await fetch(`${apiUrl}/auth/admin-register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password, email, registrationKey }),
+        body: JSON.stringify({ username, password, email, role, profilePic }),
       });
 
       const data = await response.json();
@@ -118,14 +119,15 @@ export default function AdminLoginPage() {
         throw new Error(data.error || "Failed to register administrator");
       }
 
-      setSuccessMessage("Registration successful! You can now log in.");
+      setSuccessMessage("Registration successful! Please check your email for the verification code.");
       setMode("login");
       setPassword("");
       setConfirmPassword("");
-      setRegistrationKey("");
+      setRole("admin");
+      setProfilePic("");
     } catch (err: any) {
       console.error("Admin Reg Error:", err);
-      setError(err.message || "Registration failed. Verify the security key.");
+      setError(err.message || "Registration failed. Please check inputs.");
     } finally {
       setLoading(false);
     }
@@ -413,18 +415,38 @@ export default function AdminLoginPage() {
                 </div>
 
                 <div>
-                  <label htmlFor="reg-key" className="block text-[10px] font-black uppercase tracking-wider text-gray-400 mb-1.5">
-                    Security Registration Key
+                  <label htmlFor="reg-role" className="block text-[10px] font-black uppercase tracking-wider text-gray-400 mb-1.5">
+                    Role / Job Title
                   </label>
                   <div className="relative">
-                    <KeyRound size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" />
-                    <input
-                      type="password"
-                      id="reg-key"
+                    <ShieldCheck size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" />
+                    <select
+                      id="reg-role"
                       required
-                      value={registrationKey}
-                      onChange={(e) => setRegistrationKey(e.target.value)}
-                      placeholder="Required to register"
+                      value={role}
+                      onChange={(e) => setRole(e.target.value)}
+                      className="w-full h-11 pl-11 pr-4 bg-[#0a0f1d] border border-white/10 rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500/50 appearance-none cursor-pointer"
+                    >
+                      <option value="admin">Administrator</option>
+                      <option value="super_admin">Super Admin</option>
+                      <option value="designer">Designer</option>
+                      <option value="fulfillment">Fulfillment Manager</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="reg-profile-pic" className="block text-[10px] font-black uppercase tracking-wider text-gray-400 mb-1.5">
+                    Profile Picture URL (Optional)
+                  </label>
+                  <div className="relative">
+                    <User size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" />
+                    <input
+                      type="url"
+                      id="reg-profile-pic"
+                      value={profilePic}
+                      onChange={(e) => setProfilePic(e.target.value)}
+                      placeholder="https://example.com/pic.jpg (or leave empty for default)"
                       className="w-full h-11 pl-11 pr-4 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder-gray-600 focus:outline-none focus:border-indigo-500/50"
                     />
                   </div>
