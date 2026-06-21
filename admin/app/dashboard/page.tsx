@@ -280,15 +280,10 @@ export default function AdminDashboard() {
   const monthlyTrendChartRef = useRef<HTMLCanvasElement | null>(null);
   const revenueGrowthChartRef = useRef<HTMLCanvasElement | null>(null);
   const orderVolumeChartRef = useRef<HTMLCanvasElement | null>(null);
-  const trafficTrendChartRef = useRef<HTMLCanvasElement | null>(null);
-  const trafficSourcesChartRef = useRef<HTMLCanvasElement | null>(null);
-
   const dailyTrendChartInstance = useRef<Chart | null>(null);
   const monthlyTrendChartInstance = useRef<Chart | null>(null);
   const revenueGrowthChartInstance = useRef<Chart | null>(null);
   const orderVolumeChartInstance = useRef<Chart | null>(null);
-  const trafficTrendChartInstance = useRef<Chart | null>(null);
-  const trafficSourcesChartInstance = useRef<Chart | null>(null);
 
   const [comparisonPeriod, setComparisonPeriod] = useState<"day" | "week" | "month" | "year">("week");
 
@@ -774,98 +769,6 @@ export default function AdminDashboard() {
       if (monthlyTrendChartInstance.current) { monthlyTrendChartInstance.current.destroy(); monthlyTrendChartInstance.current = null; }
       if (revenueGrowthChartInstance.current) { revenueGrowthChartInstance.current.destroy(); revenueGrowthChartInstance.current = null; }
       if (orderVolumeChartInstance.current) { orderVolumeChartInstance.current.destroy(); orderVolumeChartInstance.current = null; }
-    };
-  }, [activeTab, analytics]);
-
-  // Website Traffic Charts Mount
-  useEffect(() => {
-    if (activeTab === "analytics" && analytics.dailyTrafficTrend && trafficTrendChartRef.current) {
-      if (trafficTrendChartInstance.current) trafficTrendChartInstance.current.destroy();
-      const ctx = trafficTrendChartRef.current.getContext("2d");
-      if (ctx) {
-        trafficTrendChartInstance.current = new Chart(ctx, {
-          type: "line",
-          data: {
-            labels: analytics.dailyTrafficTrend.map((d: any) => d.label),
-            datasets: [
-              {
-                label: "Unique Visitors",
-                data: analytics.dailyTrafficTrend.map((d: any) => d.visitors),
-                borderColor: "#3b82f6",
-                backgroundColor: "rgba(59, 130, 246, 0.04)",
-                borderWidth: 2,
-                pointBackgroundColor: "#3b82f6",
-                tension: 0.3,
-                fill: true
-              },
-              {
-                label: "Page Views",
-                data: analytics.dailyTrafficTrend.map((d: any) => d.views),
-                borderColor: "#10b981",
-                backgroundColor: "rgba(16, 185, 129, 0.04)",
-                borderWidth: 2,
-                pointBackgroundColor: "#10b981",
-                tension: 0.3,
-                fill: true
-              }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { labels: { color: "#9ca3af", font: { family: "JetBrains Mono", size: 10 } } } },
-            scales: {
-              y: { grid: { color: "rgba(255, 255, 255, 0.05)" }, ticks: { color: "#9ca3af", font: { size: 9, family: "JetBrains Mono" } } },
-              x: { grid: { display: false }, ticks: { color: "#9ca3af", font: { size: 9, family: "JetBrains Mono" } } }
-            }
-          }
-        });
-      }
-    }
-
-    if (activeTab === "analytics" && analytics.summary?.trafficSources && trafficSourcesChartRef.current) {
-      if (trafficSourcesChartInstance.current) trafficSourcesChartInstance.current.destroy();
-      const ctx = trafficSourcesChartRef.current.getContext("2d");
-      if (ctx) {
-        trafficSourcesChartInstance.current = new Chart(ctx, {
-          type: "doughnut",
-          data: {
-            labels: analytics.summary.trafficSources.map((s: any) => s.name),
-            datasets: [
-              {
-                data: analytics.summary.trafficSources.map((s: any) => s.value),
-                backgroundColor: [
-                  "rgba(99, 102, 241, 0.85)",
-                  "rgba(16, 185, 129, 0.85)",
-                  "rgba(245, 158, 11, 0.85)",
-                  "rgba(239, 68, 68, 0.85)"
-                ],
-                borderColor: "#1f2937",
-                borderWidth: 2
-              }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: {
-                position: "right",
-                labels: {
-                  color: "#9ca3af",
-                  font: { size: 10, family: "JetBrains Mono" }
-                }
-              }
-            },
-            cutout: "60%"
-          }
-        });
-      }
-    }
-
-    return () => {
-      if (trafficTrendChartInstance.current) { trafficTrendChartInstance.current.destroy(); trafficTrendChartInstance.current = null; }
-      if (trafficSourcesChartInstance.current) { trafficSourcesChartInstance.current.destroy(); trafficSourcesChartInstance.current = null; }
     };
   }, [activeTab, analytics]);
 
@@ -2013,9 +1916,9 @@ export default function AdminDashboard() {
                   </div>
 
                   {/* Products colors matrix + bestsellers */}
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                  <div className="grid grid-cols-1 gap-6">
                     {/* Bestsellers table */}
-                    <div className="lg:col-span-2 glass-panel rounded-2xl p-6">
+                    <div className="glass-panel rounded-2xl p-6">
                       <div className="flex justify-between items-center mb-4">
                         <div>
                           <h4 className="text-sm font-bold text-white">Registry Bestsellers</h4>
@@ -2051,39 +1954,6 @@ export default function AdminDashboard() {
                             ))}
                           </tbody>
                         </table>
-                      </div>
-                    </div>
-
-                    {/* Placements customization ratios */}
-                    <div className="glass-panel rounded-2xl p-6 flex flex-col justify-between">
-                      <div>
-                        <h4 className="text-sm font-bold text-white mb-0.5">Design Placements</h4>
-                        <p className="text-[10px] text-gray-400 font-medium mb-4">
-                          Customizer selection statistics
-                        </p>
-                      </div>
-
-                      <div className="space-y-4 overflow-y-auto max-h-[250px] pr-1.5 custom-scrollbar">
-                        {analytics.customizations?.placements?.map((p, idx) => {
-                          const maxCount = Math.max(
-                            ...(analytics.customizations?.placements?.map((pl) => pl.count) || [1])
-                          );
-                          const percentage = Math.round((p.count / maxCount) * 100);
-                          return (
-                            <div key={idx} className="space-y-1">
-                              <div className="flex justify-between items-center text-xs">
-                                <span className="text-gray-300 font-semibold">{p.name}</span>
-                                <span className="text-gray-400 font-mono text-[10px]">{p.count} selections</span>
-                              </div>
-                              <div className="h-1.5 w-full bg-gray-900 rounded-full overflow-hidden">
-                                <div
-                                  className="h-full bg-gradient-to-r from-[#6366f1] to-[#818cf8] rounded-full transition-all duration-500"
-                                  style={{ width: `${percentage}%` }}
-                                ></div>
-                              </div>
-                            </div>
-                          );
-                        })}
                       </div>
                     </div>
                   </div>
@@ -3003,66 +2873,6 @@ export default function AdminDashboard() {
                     </div>
                   </div>
 
-                  {/* Website Traffic Analytics Grid & Charts */}
-                  <div className="border-t border-white/5 pt-6">
-                    <h3 className="text-xs font-bold uppercase tracking-widest text-white font-mono mb-4">Website Traffic & Audience Insights</h3>
-                    
-                    {/* Website Traffic Summary Grid */}
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                      <div className="glass-panel rounded-2xl p-4 space-y-1">
-                        <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider font-mono">Daily Unique Visitors</p>
-                        <h4 className="text-lg font-black text-blue-400 font-mono">
-                          {analytics.summary?.dailyVisitors || 0}
-                        </h4>
-                        <p className="text-[9px] text-gray-400 font-medium">Unique visitor IDs today</p>
-                      </div>
-                      <div className="glass-panel rounded-2xl p-4 space-y-1">
-                        <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider font-mono">Monthly Unique Visitors</p>
-                        <h4 className="text-lg font-black text-indigo-400 font-mono">
-                          {analytics.summary?.monthlyVisitors || 0}
-                        </h4>
-                        <p className="text-[9px] text-gray-400 font-medium">Unique visitor IDs this month</p>
-                      </div>
-                      <div className="glass-panel rounded-2xl p-4 space-y-1">
-                        <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider font-mono">Total Page Views</p>
-                        <h4 className="text-lg font-black text-white font-mono">
-                          {analytics.summary?.totalPageViews || 0}
-                        </h4>
-                        <p className="text-[9px] text-gray-400 font-medium">Lifetime tracked page views</p>
-                      </div>
-                      <div className="glass-panel rounded-2xl p-4 space-y-1">
-                        <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider font-mono">Conversion Rate</p>
-                        <h4 className="text-lg font-black text-emerald-400 font-mono">
-                          {(analytics.summary?.conversionRate || 0).toFixed(2)}%
-                        </h4>
-                        <p className="text-[9px] text-gray-400 font-medium">Orders / Visitors (Last 30d)</p>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                      {/* Website Traffic Trends Line Chart */}
-                      <div className="glass-panel rounded-2xl p-6 h-[340px] flex flex-col justify-between lg:col-span-2">
-                        <div>
-                          <h4 className="text-xs font-bold uppercase tracking-wider text-white font-mono">Traffic Trends</h4>
-                          <p className="text-[10px] text-gray-400 mb-4 font-medium">Daily unique visitors and page views (last 30 days)</p>
-                        </div>
-                        <div className="flex-1 relative">
-                          <canvas ref={trafficTrendChartRef} id="trafficTrendChart"></canvas>
-                        </div>
-                      </div>
-
-                      {/* Traffic Sources Doughnut Chart */}
-                      <div className="glass-panel rounded-2xl p-6 h-[340px] flex flex-col justify-between">
-                        <div>
-                          <h4 className="text-xs font-bold uppercase tracking-wider text-white font-mono">Traffic Referrers</h4>
-                          <p className="text-[10px] text-gray-400 mb-4 font-medium">Visitor acquisition channels and referrers</p>
-                        </div>
-                        <div className="flex-1 relative">
-                          <canvas ref={trafficSourcesChartRef} id="trafficSourcesChart"></canvas>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
 
                   {/* Secondary Insights & Customization metrics */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
