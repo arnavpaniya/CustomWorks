@@ -71,11 +71,6 @@ router.post('/admin-login', async (req, res) => {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
-    // Check email verification status
-    if (!admin.is_verified) {
-      return res.status(403).json({ error: 'Please verify your email address first.' });
-    }
-
     const match = await bcrypt.compare(password, admin.password);
     if (!match) {
       return res.status(401).json({ error: 'Invalid credentials' });
@@ -136,48 +131,12 @@ router.post('/admin-register', async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(password, 12); // Hardened bcrypt salt rounds
     
-    // Generate secure 6-digit verification token
-    const otp = crypto.randomInt(100000, 999999).toString();
-    const hashedOtp = await bcrypt.hash(otp, 10);
-    const expires = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours expiry for initial verification
-
     await store.pool.query(
-      'INSERT INTO admins (username, password, email, role, profile_pic, is_verified, verification_token, verification_token_expires) VALUES ($1, $2, $3, $4, $5, FALSE, $6, $7)',
-      [username.trim(), hashedPassword, email.trim(), role, profilePic || null, hashedOtp, expires]
+      'INSERT INTO admins (username, password, email, role, profile_pic, is_verified, verification_token, verification_token_expires) VALUES ($1, $2, $3, $4, $5, TRUE, NULL, NULL)',
+      [username.trim(), hashedPassword, email.trim(), role, profilePic || null]
     );
 
-    console.log(`[EMAIL VERIFICATION REQUIRED] OTP code for ${username} (${email}): ${otp}`);
-
-    // Send email using nodemailer if SMTP is configured
-    if (process.env.SMTP_HOST && process.env.SMTP_USER) {
-      try {
-        const nodemailer = require('nodemailer');
-        const transporter = nodemailer.createTransport({
-          host: process.env.SMTP_HOST,
-          port: parseInt(process.env.SMTP_PORT || '587'),
-          secure: process.env.SMTP_SECURE === 'true',
-          auth: {
-            user: process.env.SMTP_USER,
-            pass: process.env.SMTP_PASS
-          },
-          lookup: (hostname, options, callback) => {
-            dns.lookup(hostname, { family: 4 }, callback);
-          }
-        });
-
-        await transporter.sendMail({
-          from: `"CustomWorks Security" <${process.env.SMTP_USER}>`,
-          to: email.trim(),
-          subject: 'Admin Email Verification Code',
-          text: `Hello ${username},\n\nYour 6-digit email verification OTP is: ${otp}\n\nIf you did not register, please ignore this email.`,
-          html: `<p>Hello <strong>${username}</strong>,</p><p>Your 6-digit email verification OTP is: <strong style="font-size: 18px; color: #4F46E5; letter-spacing: 2px;">${otp}</strong></p><p>If you did not register, please ignore this email.</p>`
-        });
-      } catch (emailErr) {
-        console.error('Failed to send verification email via SMTP:', emailErr.message);
-      }
-    }
-
-    res.json({ success: true, message: 'Registration successful. Please verify your email to log in.' });
+    res.json({ success: true, message: 'Registration successful. You can now log in.' });
   } catch (err) {
     console.error('Registration error:', err);
     res.status(500).json({ error: 'Internal Server Error' });

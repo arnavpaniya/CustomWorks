@@ -119,7 +119,7 @@ export default function AdminLoginPage() {
         throw new Error(data.error || "Failed to register administrator");
       }
 
-      setSuccessMessage("Registration successful! Please check your email for the verification code.");
+      setSuccessMessage("Registration successful! You can now log in.");
       setMode("login");
       setPassword("");
       setConfirmPassword("");
