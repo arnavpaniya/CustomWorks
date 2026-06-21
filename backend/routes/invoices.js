@@ -60,12 +60,12 @@ router.post('/:orderId', authMiddleware, async (req, res) => {
       updatedOrder = await store.updateOrderInvoiceUrl(orderId, finalInvoiceUrl);
     }
     
-    // Trigger WhatsApp notification
+    // Trigger Email notification
     try {
-      const whatsappService = require('../services/whatsappService');
-      await whatsappService.sendNotification(orderId, 'Invoice Uploaded', { invoiceUrl: finalInvoiceUrl });
-    } catch (waErr) {
-      console.error('WhatsApp notification error:', waErr);
+      const { triggerEmailNotification } = require('../utils/mailer');
+      await triggerEmailNotification(orderId, 'invoice_uploaded', { invoiceUrl: finalInvoiceUrl }, req.admin?.username || 'Admin');
+    } catch (mailErr) {
+      console.error('Email notification error:', mailErr);
     }
     
     res.json({ orderId, invoiceUrl: finalInvoiceUrl, order: updatedOrder });
@@ -100,12 +100,12 @@ router.post('/upload/:orderId', authMiddleware, (req, res, next) => {
     await store.updateOrderInvoiceUrl(orderId, invoiceUrl);
     await store.updateOrderStatus(orderId, 'artwork_review', 'Invoice uploaded. Order moved to Design Review.', req.admin ? req.admin.username : 'Admin');
 
-    // Trigger WhatsApp notification
+    // Trigger Email notification
     try {
-      const whatsappService = require('../services/whatsappService');
-      await whatsappService.sendNotification(orderId, 'Invoice Uploaded', { invoiceUrl });
-    } catch (waErr) {
-      console.error('WhatsApp notification error:', waErr);
+      const { triggerEmailNotification } = require('../utils/mailer');
+      await triggerEmailNotification(orderId, 'invoice_uploaded', { invoiceUrl }, req.admin?.username || 'Admin');
+    } catch (mailErr) {
+      console.error('Email notification error:', mailErr);
     }
     
     res.json({ orderId, invoiceUrl, order: updatedOrder });

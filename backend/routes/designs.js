@@ -161,12 +161,12 @@ router.post('/:orderId/:itemId/print-ready', authMiddleware, async (req, res) =>
     // Update order status to approved_for_printing
     const updatedOrder = await store.updateOrderStatus(orderId, 'approved_for_printing', `Marked as Print Ready by ${designerName}.`, designerName);
 
-    // Trigger WhatsApp notification
+    // Trigger Email notification
     try {
-      const whatsappService = require('../services/whatsappService');
-      await whatsappService.sendNotification(orderId, 'Approved for Printing');
-    } catch (waErr) {
-      console.error('WhatsApp notification error:', waErr);
+      const { triggerEmailNotification } = require('../utils/mailer');
+      await triggerEmailNotification(orderId, 'design_approved', {}, designerName);
+    } catch (mailErr) {
+      console.error('Email notification error:', mailErr);
     }
 
     res.json(updatedOrder);
@@ -226,13 +226,7 @@ router.post('/:orderId/:itemId/submit-revision', authMiddleware, upload.single('
     // Update order status to artwork_review
     const updatedOrder = await store.updateOrderStatus(orderId, 'artwork_review', `Revised artwork uploaded by ${designerName}.`, designerName);
 
-    // Trigger WhatsApp notification
-    try {
-      const whatsappService = require('../services/whatsappService');
-      await whatsappService.sendNotification(orderId, 'Artwork Uploaded', { notes });
-    } catch (waErr) {
-      console.error('WhatsApp notification error:', waErr);
-    }
+    // Note: Email notification 'revised_ready' is automatically sent by store.updateOrderStatus() above
 
     res.json(updatedOrder);
   } catch (err) {
@@ -288,12 +282,12 @@ router.post('/:orderId/:itemId/submit-whatsapp-approval', authMiddleware, upload
     // Update order status to approved_for_printing
     const updatedOrder = await store.updateOrderStatus(orderId, 'approved_for_printing', `WhatsApp approval screenshot uploaded by ${designerName}.`, designerName);
 
-    // Trigger WhatsApp notification
+    // Trigger Email notification
     try {
-      const whatsappService = require('../services/whatsappService');
-      await whatsappService.sendNotification(orderId, 'Approved for Printing');
-    } catch (waErr) {
-      console.error('WhatsApp notification error:', waErr);
+      const { triggerEmailNotification } = require('../utils/mailer');
+      await triggerEmailNotification(orderId, 'design_approved', {}, designerName);
+    } catch (mailErr) {
+      console.error('Email notification error:', mailErr);
     }
 
     res.json(updatedOrder);

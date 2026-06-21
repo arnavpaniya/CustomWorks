@@ -2241,36 +2241,61 @@ export default function AdminDashboard() {
                                   </div>
                                 )}
 
-                                {/* Designer Review Workflow Controls */}
-                                <div className="space-y-3 pt-2">
-                                  {/* Option A: Direct mark ready */}
-                                  <button
-                                    type="button"
-                                    onClick={() => handleMarkPrintReady(d.orderId, d.itemId)}
-                                    className="w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-xs font-bold transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer text-white"
-                                  >
-                                    <Check className="w-3.5 h-3.5" />
-                                    <span>Option A: Print Ready</span>
-                                  </button>
+                                 {/* Designer Review Workflow Controls */}
+                                 <div className="space-y-3 pt-2">
+                                   {/* Option A: Direct mark ready */}
+                                   <button
+                                     type="button"
+                                     onClick={() => handleMarkPrintReady(d.orderId, d.itemId)}
+                                     className="w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-xs font-bold transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer text-white"
+                                   >
+                                     <Check className="w-3.5 h-3.5" />
+                                     <span>Option A: Print Ready</span>
+                                   </button>
 
-                                  {/* Option B: Requires Changes Workflow */}
-                                  <div className="border border-white/5 bg-white/[0.01] rounded-xl p-4 space-y-3">
-                                    <p className="text-[10px] text-indigo-400 font-bold uppercase tracking-wider font-mono">
-                                      Option B: Requires Changes
-                                    </p>
-                                    
-                                    {/* WhatsApp Link */}
-                                    {d.customerPhone && (
-                                      <a
-                                        href={`https://wa.me/${d.customerPhone.replace(/[^0-9]/g, "")}`}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="w-full py-2 rounded-xl bg-emerald-600/10 hover:bg-emerald-600/20 text-xs font-bold text-emerald-400 hover:text-emerald-300 border border-emerald-500/20 transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer"
-                                      >
-                                        <MessageCircle className="w-3.5 h-3.5" />
-                                        <span>Contact Customer (WhatsApp)</span>
-                                      </a>
-                                    )}
+                                   {/* WhatsApp Design Approval Gateway */}
+                                   {d.customerPhone && (() => {
+                                     const cleanPhone = d.customerPhone.replace(/[^0-9]/g, "");
+                                     const phoneWithCountry = cleanPhone.length === 10 ? "91" + cleanPhone : cleanPhone;
+                                     const messageText = `Hi *${d.customerName}*,\n\nYour custom design mockup for Order *#${d.orderId}* (*${d.productName}*) is ready for your review!\n\nPlease check the layout and approve it here:\nhttps://www.customworks.in/orders/${d.orderId}\n\nThanks,\nCustomWorks`;
+                                     const whatsappUrl = `https://wa.me/${phoneWithCountry}?text=${encodeURIComponent(messageText)}`;
+                                     return (
+                                       <a
+                                         href={whatsappUrl}
+                                         target="_blank"
+                                         rel="noopener noreferrer"
+                                         className="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer text-center"
+                                       >
+                                         <MessageCircle className="w-3.5 h-3.5" />
+                                         <span>Send Design Approval (WhatsApp)</span>
+                                       </a>
+                                     );
+                                   })()}
+
+                                   {/* Option B: Requires Changes Workflow */}
+                                   <div className="border border-white/5 bg-white/[0.01] rounded-xl p-4 space-y-3">
+                                     <p className="text-[10px] text-indigo-400 font-bold uppercase tracking-wider font-mono">
+                                       Option B: Requires Changes
+                                     </p>
+                                     
+                                     {/* WhatsApp Link */}
+                                     {d.customerPhone && (() => {
+                                       const cleanPhone = d.customerPhone.replace(/[^0-9]/g, "");
+                                       const phoneWithCountry = cleanPhone.length === 10 ? "91" + cleanPhone : cleanPhone;
+                                       const messageText = `Hi *${d.customerName}*,\n\nYour custom design mockup for Order *#${d.orderId}* (*${d.productName}*) is ready for your review!\n\nPlease check the layout and approve it here:\nhttps://www.customworks.in/orders/${d.orderId}\n\nThanks,\nCustomWorks`;
+                                       const whatsappUrl = `https://wa.me/${phoneWithCountry}?text=${encodeURIComponent(messageText)}`;
+                                       return (
+                                         <a
+                                           href={whatsappUrl}
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           className="w-full py-2 rounded-xl bg-emerald-600/10 hover:bg-emerald-600/20 text-xs font-bold text-emerald-400 hover:text-emerald-300 border border-emerald-500/20 transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer text-center"
+                                         >
+                                           <MessageCircle className="w-3.5 h-3.5" />
+                                           <span>Send Design Approval (WhatsApp)</span>
+                                         </a>
+                                       );
+                                     })()}
 
                                     <div className="space-y-1.5 pt-1">
                                       <label className="text-[9px] font-mono font-bold text-gray-500 block">

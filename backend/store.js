@@ -355,6 +355,8 @@ module.exports = {
         }
       } else if (status === 'completed' || status === 'delivered') {
         triggerEmailNotification(id, 'completed', {}, user);
+      } else if (status === 'dispatched') {
+        triggerEmailNotification(id, 'dispatched', {}, user);
       } else {
         triggerEmailNotification(id, 'status_changed', { status }, user);
       }

@@ -141,6 +141,20 @@ const emailTemplates = {
     ctaText: "Leave Feedback",
     ctaUrl: "https://customworks.in/dashboard",
   },
+  dispatched: {
+    subject: "🚚 Your Order has been Dispatched — Order #{{orderId}}",
+    title: "Order Dispatched!",
+    body: "Your order <strong>#{{orderId}}</strong> has been dispatched. <br><br><strong>Courier Details:</strong><br>Tracking Number: <strong>{{trackingNumber}}</strong><br>Tracking URL: <a href=\"{{trackingUrl}}\" target=\"_blank\">{{trackingUrl}}</a>",
+    ctaText: "Track Shipment",
+    ctaUrl: "{{trackingUrl}}",
+  },
+  invoice_uploaded: {
+    subject: "🧾 Tax Invoice Available — Order #{{orderId}}",
+    title: "Tax Invoice Uploaded",
+    body: "A tax invoice has been compiled and uploaded for order <strong>#{{orderId}}</strong>. You can view, download, or print it directly from your dashboard.",
+    ctaText: "View Invoice",
+    ctaUrl: "https://customworks.in/dashboard",
+  },
 };
 
 /**
@@ -187,8 +201,21 @@ async function triggerEmailNotification(orderId, eventKey, meta = {}, adminUser 
     // Format strings
     let subject = template.subject.replace(/\{\{orderId\}\}/g, orderId);
     let body = template.body.replace(/\{\{orderId\}\}/g, orderId);
+    
+    // Replace order fields (e.g. tracking_number, tracking_url)
+    const trackingNumber = order.tracking_number || "N/A";
+    const trackingUrl = order.tracking_url || "https://customworks.in/dashboard";
+    
+    body = body.replace(/\{\{trackingNumber\}\}/g, trackingNumber);
+    body = body.replace(/\{\{trackingUrl\}\}/g, trackingUrl);
+
     if (meta.status) {
       body = body.replace(/\{\{status\}\}/g, meta.status.toUpperCase().replace(/_/g, " "));
+    }
+
+    let ctaUrl = template.ctaUrl;
+    if (ctaUrl === "{{trackingUrl}}") {
+      ctaUrl = trackingUrl;
     }
 
     const htmlContent = getBrandedTemplate(
@@ -197,7 +224,7 @@ async function triggerEmailNotification(orderId, eventKey, meta = {}, adminUser 
       template.title,
       body,
       template.ctaText,
-      template.ctaUrl
+      ctaUrl
     );
 
     // Send the email message via transporter
