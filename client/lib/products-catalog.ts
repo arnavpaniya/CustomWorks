@@ -21,6 +21,7 @@ export interface ProductCatalogItem {
   gstExempt?: boolean;
   freeShipping?: boolean;
   gstRate?: number;
+  originalPrice?: number;
   
   // Custom metadata for our pricing engine & UI options
   customizerType: "apparel" | "business-cards" | "envelopes" | "banners" | "lanyards" | "standard-tiers" | "area-tiers" | "email-quote-only" | "upload-only";
@@ -42,6 +43,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     name: "Premium Visiting Cards",
     category: "Business Cards",
     basePrice: 1.20,
+    originalPrice: 1.75,
     badge: "Opening Sale",
     description: "Premium-quality business cards printed on durable card stock, designed to leave a lasting professional impression. Customise your visiting cards with your logo, brand colours, contact details, and unique design elements to reflect your identity. Choose standard 300 GSM, thicker 350 GSM, or heavy-duty 400 GSM cardstock.\n\n• Material: Premium Card Stock (300 / 350 / 400 GSM)\n• Finish: Smooth Matte Finish\n• Printing Technology: High-Quality Digital Printing\n• Card Size: Standard Visiting Card Size",
     moq: 200,

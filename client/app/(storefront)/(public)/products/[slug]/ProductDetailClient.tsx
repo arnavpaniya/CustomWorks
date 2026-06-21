@@ -172,13 +172,24 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
             ) : (
               <div className="flex flex-col gap-1">
                 <div className="flex items-baseline gap-2">
+                  {priceResult.originalUnitPrice && (
+                    <span className="text-lg text-zinc-400 line-through font-semibold">
+                      {formatPrice(priceResult.originalUnitPrice)}
+                    </span>
+                  )}
                   <span className="text-3xl font-black text-brand-black">
                     {formatPrice(unitPrice)}
                   </span>
                   <span className="text-sm text-brand-muted">per piece</span>
                 </div>
                 <div className="text-sm text-brand-black font-semibold mt-1">
-                  Total: {formatPrice(totalPrice)} <span className="font-normal text-brand-muted text-xs">(exclusive of taxes)</span>
+                  Total:{" "}
+                  {priceResult.originalTotalPrice && (
+                    <span className="line-through text-zinc-400 font-semibold mr-1.5">
+                      {formatPrice(priceResult.originalTotalPrice)}
+                    </span>
+                  )}
+                  {formatPrice(totalPrice)} <span className="font-normal text-brand-muted text-xs">(exclusive of taxes)</span>
                 </div>
                 {product.priceTiers && product.priceTiers.length > 0 && (
                   <div className="mt-2 flex flex-wrap gap-2">

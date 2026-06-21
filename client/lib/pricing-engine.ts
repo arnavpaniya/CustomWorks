@@ -5,6 +5,8 @@ export interface PricingResult {
   totalPrice: number;
   isEmailEnquiry: boolean;
   message?: string;
+  originalUnitPrice?: number;
+  originalTotalPrice?: number;
   breakdown?: {
     baseRate: number;
     adjustments: { name: string; amount: number }[];
@@ -72,14 +74,42 @@ export function calculatePricing(
     if (tiersToUse.length === 0) {
       return result;
     }
-    let baseRateFromTiers = lookupTierPrice(tiersToUse, quantity);
-    if (product.id === "visiting-card-300gsm") {
-      baseRateFromTiers = Math.min(baseRateFromTiers, 1.2);
-    }
+    const normalBaseRateFromTiers = lookupTierPrice(tiersToUse, quantity);
     
     // Single side = Price ÷ 2
     const printSides = options.printSides || "double-sided";
     const isSingleSided = printSides === "single-sided";
+    
+    // Rounded edges = +₹0.95/card
+    const corners = options.corners || "sharp";
+    const isRounded = corners === "rounded";
+    const cornersAdj = isRounded ? 0.95 : 0;
+
+    // GSM adjustment
+    const gsm = options.gsm || "300gsm";
+    let gsmAdj = 0;
+    if (gsm === "350gsm") {
+      gsmAdj = 0.75;
+    } else if (gsm === "400gsm") {
+      gsmAdj = 1.75;
+    }
+
+    // Normal calculation (before sale)
+    const normalBaseRate = isSingleSided ? normalBaseRateFromTiers / 2 : normalBaseRateFromTiers;
+    const normalUnitPrice = normalBaseRate + cornersAdj + gsmAdj;
+
+    // Opening Sale pricing logic
+    let baseRateFromTiers = normalBaseRateFromTiers;
+    const isStandardConfig = 
+      product.id === "visiting-card-300gsm" &&
+      gsm === "300gsm" &&
+      corners === "sharp" &&
+      printSides === "double-sided";
+
+    if (isStandardConfig) {
+      baseRateFromTiers = Math.min(normalBaseRateFromTiers, 1.2);
+    }
+    
     let baseRate = isSingleSided ? baseRateFromTiers / 2 : baseRateFromTiers;
     
     if (result.breakdown) {
@@ -92,10 +122,6 @@ export function calculatePricing(
       }
     }
 
-    // Rounded edges = +₹0.95/card
-    const corners = options.corners || "sharp";
-    const isRounded = corners === "rounded";
-    const cornersAdj = isRounded ? 0.95 : 0;
     if (isRounded && result.breakdown) {
       result.breakdown.adjustments.push({
         name: "Rounded Edges premium",
@@ -103,14 +129,6 @@ export function calculatePricing(
       });
     }
 
-    // GSM adjustment
-    const gsm = options.gsm || "300gsm";
-    let gsmAdj = 0;
-    if (gsm === "350gsm") {
-      gsmAdj = 0.75;
-    } else if (gsm === "400gsm") {
-      gsmAdj = 1.75;
-    }
     if (gsmAdj > 0 && result.breakdown) {
       result.breakdown.adjustments.push({
         name: `${gsm.toUpperCase()} Paper premium`,
@@ -121,6 +139,12 @@ export function calculatePricing(
     const unitPrice = baseRate + cornersAdj + gsmAdj;
     result.unitPrice = Number(unitPrice.toFixed(2));
     result.totalPrice = Number((result.unitPrice * quantity).toFixed(2));
+
+    if (isStandardConfig && normalUnitPrice > unitPrice) {
+      result.originalUnitPrice = Number(normalUnitPrice.toFixed(2));
+      result.originalTotalPrice = Number((normalUnitPrice * quantity).toFixed(2));
+    }
+
     return result;
   }
 

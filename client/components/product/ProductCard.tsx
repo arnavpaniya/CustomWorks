@@ -21,6 +21,7 @@ export interface Product {
   reviewCount?: number;
   badge?: string;
   isNew?: boolean;
+  originalPrice?: number;
 }
 
 interface ProductCardProps {
@@ -93,9 +94,16 @@ export default function ProductCard({ product, className }: ProductCardProps) {
 
 
         <div className="flex items-center justify-between gap-2">
-          <p className="text-base font-bold text-brand-black">
-            {product.basePrice > 0 ? `From ${formatPrice(product.basePrice)}` : 'Price on Request'}
-          </p>
+          <div className="flex items-baseline gap-1.5">
+            {product.originalPrice && (
+              <span className="text-xs text-zinc-400 line-through font-semibold">
+                {formatPrice(product.originalPrice)}
+              </span>
+            )}
+            <p className="text-base font-bold text-brand-black">
+              {product.basePrice > 0 ? `From ${formatPrice(product.basePrice)}` : 'Price on Request'}
+            </p>
+          </div>
           <Link href={`/products/${product.slug}`}>
             <Button variant="accent" size="sm">
               Customize
