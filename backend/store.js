@@ -192,9 +192,13 @@ async function initDb() {
         phone VARCHAR(50) NOT NULL,
         event VARCHAR(100) NOT NULL,
         message TEXT NOT NULL,
+        admin_user VARCHAR(100) DEFAULT 'System',
         sent_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
       )
     `);
+
+    // Migrate: add admin_user column if missing
+    await client.query("ALTER TABLE whatsapp_notifications ADD COLUMN IF NOT EXISTS admin_user VARCHAR(100) DEFAULT 'System';");
 
     // Create settings table
     await client.query(`
@@ -339,20 +343,20 @@ module.exports = {
       [order.status, JSON.stringify(order.statusHistory), id]
     );
 
-    // Trigger transactional email
+    // Trigger transactional email (pass admin user for audit trail)
     try {
       const { triggerEmailNotification } = require("./utils/mailer");
       if (status === 'artwork_review') {
         const hadArtworkReviewBefore = order.statusHistory.slice(0, -1).some(h => h.status === 'artwork_review');
         if (hadArtworkReviewBefore) {
-          triggerEmailNotification(id, 'revised_ready');
+          triggerEmailNotification(id, 'revised_ready', {}, user);
         } else {
-          triggerEmailNotification(id, 'design_submitted');
+          triggerEmailNotification(id, 'design_submitted', {}, user);
         }
       } else if (status === 'completed' || status === 'delivered') {
-        triggerEmailNotification(id, 'completed');
+        triggerEmailNotification(id, 'completed', {}, user);
       } else {
-        triggerEmailNotification(id, 'status_changed', { status });
+        triggerEmailNotification(id, 'status_changed', { status }, user);
       }
     } catch (mailErr) {
       console.error("Failed to trigger email notification in updateOrderStatus:", mailErr);
@@ -413,7 +417,7 @@ module.exports = {
     // Trigger transactional email for verified manual payment
     try {
       const { triggerEmailNotification } = require("./utils/mailer");
-      triggerEmailNotification(id, 'payment_verified');
+      triggerEmailNotification(id, 'payment_verified', {}, user);
     } catch (mailErr) {
       console.error("Failed to trigger email notification in recordOrderPayment:", mailErr);
     }
@@ -473,9 +477,9 @@ module.exports = {
     try {
       const { triggerEmailNotification } = require("./utils/mailer");
       if ((cashfreeDetails.payment_status || 'SUCCESS') === 'SUCCESS') {
-        triggerEmailNotification(id, 'payment_verified');
+        triggerEmailNotification(id, 'payment_verified', {}, 'System (Cashfree)');
       } else {
-        triggerEmailNotification(id, 'payment_rejected');
+        triggerEmailNotification(id, 'payment_rejected', {}, 'System (Cashfree)');
       }
     } catch (mailErr) {
       console.error("Failed to trigger email notification in completeOrderPayment:", mailErr);
@@ -530,7 +534,7 @@ module.exports = {
     // Trigger transactional email for design approval
     try {
       const { triggerEmailNotification } = require("./utils/mailer");
-      triggerEmailNotification(orderId, 'design_approved');
+      triggerEmailNotification(orderId, 'design_approved', {}, user);
     } catch (mailErr) {
       console.error("Failed to trigger email notification in approveDesignItem:", mailErr);
     }
@@ -561,7 +565,7 @@ module.exports = {
     // Trigger transactional email for design revision request
     try {
       const { triggerEmailNotification } = require("./utils/mailer");
-      triggerEmailNotification(orderId, 'design_revision');
+      triggerEmailNotification(orderId, 'design_revision', {}, user);
     } catch (mailErr) {
       console.error("Failed to trigger email notification in rejectDesignItem:", mailErr);
     }
@@ -1137,14 +1141,15 @@ module.exports = {
       phone: row.phone,
       event: row.event,
       message: row.message,
+      adminUser: row.admin_user || 'System',
       sentAt: row.sent_at
     }));
   },
 
-  logWhatsappNotification: async (orderId, phone, event, message) => {
+  logWhatsappNotification: async (orderId, phone, event, message, adminUser = 'System') => {
     const res = await pool.query(
-      'INSERT INTO whatsapp_notifications (order_id, phone, event, message) VALUES ($1, $2, $3, $4) RETURNING *',
-      [orderId, phone, event, message]
+      'INSERT INTO whatsapp_notifications (order_id, phone, event, message, admin_user) VALUES ($1, $2, $3, $4, $5) RETURNING *',
+      [orderId, phone, event, message, adminUser]
     );
     const row = res.rows[0];
     return row ? {
@@ -1153,6 +1158,7 @@ module.exports = {
       phone: row.phone,
       event: row.event,
       message: row.message,
+      adminUser: row.admin_user || 'System',
       sentAt: row.sent_at
     } : null;
   },

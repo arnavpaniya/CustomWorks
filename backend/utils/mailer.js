@@ -136,8 +136,9 @@ const emailTemplates = {
  * @param {string} orderId - Target order code (e.g. CW-000080)
  * @param {string} eventKey - template mapping key
  * @param {Object} [meta] - extra fields (e.g. status)
+ * @param {string} [adminUser] - which admin triggered this notification
  */
-async function triggerEmailNotification(orderId, eventKey, meta = {}) {
+async function triggerEmailNotification(orderId, eventKey, meta = {}, adminUser = 'System') {
   const template = emailTemplates[eventKey];
   if (!template) {
     console.warn(`No email template found mapping to event key: ${eventKey}`);
@@ -200,9 +201,9 @@ async function triggerEmailNotification(orderId, eventKey, meta = {}) {
     // Log this dispatch in whatsapp_notifications so it displays in unified customer chat CRM
     const plainTextBody = `Subject: ${subject}\n\n${body.replace(/<[^>]*>/g, "")}`;
     await pool.query(
-      `INSERT INTO whatsapp_notifications (order_id, phone, event, message)
-       VALUES ($1, $2, $3, $4)`,
-      [orderId, phone, `Email: ${eventKey.toUpperCase()}`, plainTextBody]
+      `INSERT INTO whatsapp_notifications (order_id, phone, event, message, admin_user)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [orderId, phone, `Email: ${eventKey.toUpperCase()}`, plainTextBody, adminUser]
     );
 
   } catch (err) {
@@ -210,9 +211,9 @@ async function triggerEmailNotification(orderId, eventKey, meta = {}) {
     // Log the error in DB to maintain integrity
     try {
       await pool.query(
-        `INSERT INTO whatsapp_notifications (order_id, phone, event, message)
-         VALUES ($1, $2, $3, $4)`,
-        [orderId, "Failed", `Email Error: ${eventKey.toUpperCase()}`, `SMTP Error: ${err.message}`]
+        `INSERT INTO whatsapp_notifications (order_id, phone, event, message, admin_user)
+         VALUES ($1, $2, $3, $4, $5)`,
+        [orderId, "Failed", `Email Error: ${eventKey.toUpperCase()}`, `SMTP Error: ${err.message}`, adminUser]
       );
     } catch (dbErr) {
       console.error("Could not write mail error log to db:", dbErr);

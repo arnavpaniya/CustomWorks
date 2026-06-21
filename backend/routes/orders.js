@@ -204,11 +204,11 @@ router.patch('/:id/status', authMiddleware, async (req, res) => {
     try {
       const whatsappService = require('../services/whatsappService');
       if (status === 'dispatched') {
-        await whatsappService.sendNotification(order.id, 'Dispatched', { trackingNumber, trackingUrl });
+        await whatsappService.sendNotification(order.id, 'Dispatched', { trackingNumber, trackingUrl }, req.admin?.username || 'Admin');
       } else if (status === 'delivered') {
-        await whatsappService.sendNotification(order.id, 'Delivered');
+        await whatsappService.sendNotification(order.id, 'Delivered', {}, req.admin?.username || 'Admin');
       } else if (status === 'approved_for_printing') {
-        await whatsappService.sendNotification(order.id, 'Approved for Printing');
+        await whatsappService.sendNotification(order.id, 'Approved for Printing', {}, req.admin?.username || 'Admin');
       }
     } catch (waErr) {
       console.error('WhatsApp notification error:', waErr);
@@ -244,7 +244,7 @@ router.post('/:id/payments', authMiddleware, async (req, res) => {
     // Trigger WhatsApp notification simulation
     try {
       const whatsappService = require('../services/whatsappService');
-      await whatsappService.sendNotification(req.params.id, 'Order Received');
+      await whatsappService.sendNotification(req.params.id, 'Order Received', {}, req.admin?.username || 'Admin');
     } catch (waErr) {
       console.error('WhatsApp notification error:', waErr);
     }
@@ -294,7 +294,7 @@ router.get('/:id/verify-payment', verifyCustomerOrAdmin, async (req, res) => {
       // Trigger WhatsApp notification
       try {
         const whatsappService = require('../services/whatsappService');
-        await whatsappService.sendNotification(orderId, 'Order Received');
+        await whatsappService.sendNotification(orderId, 'Order Received', {}, 'System (Cashfree)');
       } catch (waErr) {
         console.error('WhatsApp notification error:', waErr);
       }
@@ -357,7 +357,7 @@ router.post('/webhook', async (req, res) => {
         // Trigger WhatsApp notification
         try {
           const whatsappService = require('../services/whatsappService');
-          await whatsappService.sendNotification(orderId, 'Order Received');
+          await whatsappService.sendNotification(orderId, 'Order Received', {}, 'System (Cashfree Webhook)');
         } catch (waErr) {
           console.error('WhatsApp notification error:', waErr);
         }

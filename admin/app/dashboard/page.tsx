@@ -1706,6 +1706,7 @@ export default function AdminDashboard() {
               { id: "analytics", label: "Sales Analytics", icon: TrendingUp, badge: 0 },
               { id: "customers", label: "Customer CRM", icon: Users, badge: 0 },
               { id: "products", label: "Products Registry", icon: Package, badge: 0 },
+              { id: "reports", label: "Reports & Exports", icon: Download, badge: 0 },
             ].map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
@@ -3558,8 +3559,13 @@ export default function AdminDashboard() {
                                       {log.message}
                                     </p>
                                   </div>
-                                  {/* Timestamp */}
-                                  <span className="text-[9px] text-gray-600 font-mono ml-2">{ts}</span>
+                                  {/* Timestamp + Admin */}
+                                  <div className="flex items-center gap-2 ml-2">
+                                    <span className="text-[9px] text-gray-600 font-mono">{ts}</span>
+                                    {(log.adminUser || log.admin_user) && (log.adminUser || log.admin_user) !== 'System' && (
+                                      <span className="text-[8px] text-amber-500/70 font-mono">· by {log.adminUser || log.admin_user}</span>
+                                    )}
+                                  </div>
                                 </div>
                               );
                             })}
@@ -3571,6 +3577,173 @@ export default function AdminDashboard() {
                 </div>
                 );
               })()}
+
+              {/* Tab: Reports & Exports */}
+              {activeTab === "reports" && (
+                <div className="space-y-6">
+                  {/* PDF Report Generator */}
+                  <div className="glass-panel rounded-2xl p-5">
+                    <div className="flex items-center gap-3 mb-5">
+                      <Download className="w-5 h-5 text-indigo-400" />
+                      <div>
+                        <h4 className="text-sm font-bold text-white">PDF Report Generator</h4>
+                        <p className="text-[10px] text-gray-400 font-medium">Generate branded PDF reports with filters</p>
+                      </div>
+                    </div>
+
+                    {/* Filter Controls */}
+                    <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-5">
+                      <div>
+                        <label className="text-[9px] text-gray-400 font-bold uppercase tracking-wider mb-1 block font-mono">Report Type</label>
+                        <select
+                          value={reportType}
+                          onChange={(e) => setReportType(e.target.value as any)}
+                          className="w-full h-9 px-3 bg-white/5 border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-indigo-500/50 appearance-none cursor-pointer"
+                        >
+                          <option value="orders">Orders</option>
+                          <option value="payments">Payments</option>
+                          <option value="products">Products</option>
+                          <option value="designs">Designs</option>
+                          <option value="summary">Full Summary</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="text-[9px] text-gray-400 font-bold uppercase tracking-wider mb-1 block font-mono">Date From</label>
+                        <input
+                          type="date"
+                          value={reportDateFrom}
+                          onChange={(e) => setReportDateFrom(e.target.value)}
+                          className="w-full h-9 px-3 bg-white/5 border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-indigo-500/50"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[9px] text-gray-400 font-bold uppercase tracking-wider mb-1 block font-mono">Date To</label>
+                        <input
+                          type="date"
+                          value={reportDateTo}
+                          onChange={(e) => setReportDateTo(e.target.value)}
+                          className="w-full h-9 px-3 bg-white/5 border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-indigo-500/50"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[9px] text-gray-400 font-bold uppercase tracking-wider mb-1 block font-mono">Status Filter</label>
+                        <select
+                          value={reportStatusFilter}
+                          onChange={(e) => setReportStatusFilter(e.target.value)}
+                          className="w-full h-9 px-3 bg-white/5 border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-indigo-500/50 appearance-none cursor-pointer"
+                        >
+                          <option value="all">All Statuses</option>
+                          <option value="order_received">Order Received</option>
+                          <option value="processing">Processing</option>
+                          <option value="artwork_review">Artwork Review</option>
+                          <option value="approved_for_printing">Approved for Printing</option>
+                          <option value="printing_in_progress">Printing</option>
+                          <option value="ready_to_ship">Ready to Ship</option>
+                          <option value="dispatched">Dispatched</option>
+                          <option value="delivered">Delivered</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="text-[9px] text-gray-400 font-bold uppercase tracking-wider mb-1 block font-mono">Client Search</label>
+                        <input
+                          type="text"
+                          value={reportClientSearch}
+                          onChange={(e) => setReportClientSearch(e.target.value)}
+                          placeholder="Filter by name..."
+                          className="w-full h-9 px-3 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-600 focus:outline-none focus:border-indigo-500/50"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Summary + Generate */}
+                    <div className="flex items-center justify-between bg-white/[0.02] border border-white/5 rounded-xl px-4 py-3">
+                      <div className="flex items-center gap-4">
+                        <span className="text-[10px] text-gray-400 font-mono">
+                          Records: <strong className="text-white">{reportType === 'products' ? products.length : reportType === 'designs' ? designs.length : orders.length}</strong>
+                        </span>
+                        <span className="text-[10px] text-gray-400 font-mono">
+                          Range: <strong className="text-white">{reportDateFrom || 'All'} → {reportDateTo || 'Present'}</strong>
+                        </span>
+                      </div>
+                      <button
+                        onClick={generatePDF}
+                        className="glow-button px-5 py-2 rounded-xl text-xs font-bold cursor-pointer font-mono inline-flex items-center gap-2"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        Generate PDF
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Email Notification Settings */}
+                  <div className="glass-panel rounded-2xl p-5">
+                    <div className="flex items-center gap-3 mb-5">
+                      <Settings className="w-5 h-5 text-indigo-400" />
+                      <div>
+                        <h4 className="text-sm font-bold text-white">Email Notification Settings</h4>
+                        <p className="text-[10px] text-gray-400 font-medium">Toggle automated transactional email dispatches per event</p>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      {/* Global Toggle */}
+                      <button
+                        onClick={() => toggleEmailSetting('email_notifications_enabled')}
+                        className="w-full flex items-center justify-between px-4 py-3 bg-white/[0.02] border border-white/5 rounded-xl hover:bg-white/[0.04] transition-all group"
+                      >
+                        <div className="flex items-center gap-3">
+                          <Mail className="w-4 h-4 text-indigo-400" />
+                          <div className="text-left">
+                            <span className="text-xs font-bold text-white">Global Email Notifications</span>
+                            <p className="text-[9px] text-gray-500 mt-0.5">Master switch for all automated email dispatches</p>
+                          </div>
+                        </div>
+                        {emailSettings['email_notifications_enabled'] === 'true' ? (
+                          <ToggleRight className="w-6 h-6 text-emerald-400" />
+                        ) : (
+                          <ToggleLeft className="w-6 h-6 text-gray-600" />
+                        )}
+                      </button>
+
+                      <div className="border-t border-white/5 my-3"></div>
+
+                      {/* Per-Event Toggles */}
+                      {[
+                        { key: 'email_toggle_payment_verified', label: 'Payment Verified', desc: 'When payment is confirmed' },
+                        { key: 'email_toggle_payment_rejected', label: 'Payment Rejected', desc: 'When payment verification fails' },
+                        { key: 'email_toggle_design_submitted', label: 'Design Submitted for Review', desc: 'When artwork enters review queue' },
+                        { key: 'email_toggle_design_approved', label: 'Design Approved', desc: 'When design is approved for production' },
+                        { key: 'email_toggle_design_revision', label: 'Design Revision Requested', desc: 'When design changes are needed' },
+                        { key: 'email_toggle_revised_ready', label: 'Revised Design Ready', desc: 'When updated design is ready for re-review' },
+                        { key: 'email_toggle_status_changed', label: 'Order Status Changed', desc: 'General status transition alerts' },
+                        { key: 'email_toggle_completed', label: 'Order Completed/Delivered', desc: 'Final delivery confirmation' },
+                      ].map((toggle) => (
+                        <button
+                          key={toggle.key}
+                          onClick={() => toggleEmailSetting(toggle.key)}
+                          disabled={emailSettings['email_notifications_enabled'] !== 'true'}
+                          className={`w-full flex items-center justify-between px-4 py-2.5 border border-white/5 rounded-xl transition-all ${
+                            emailSettings['email_notifications_enabled'] !== 'true'
+                              ? 'opacity-40 cursor-not-allowed bg-white/[0.01]'
+                              : 'hover:bg-white/[0.04] cursor-pointer bg-white/[0.02]'
+                          }`}
+                        >
+                          <div className="text-left">
+                            <span className="text-xs font-semibold text-gray-200">{toggle.label}</span>
+                            <p className="text-[9px] text-gray-500 mt-0.5">{toggle.desc}</p>
+                          </div>
+                          {emailSettings[toggle.key] === 'true' ? (
+                            <ToggleRight className="w-5 h-5 text-emerald-400" />
+                          ) : (
+                            <ToggleLeft className="w-5 h-5 text-gray-600" />
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
             </motion.div>
           </AnimatePresence>
         </div>

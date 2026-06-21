@@ -20,7 +20,7 @@ const WHATSAPP_TEMPLATES = {
     `Hi ${name || 'Customer'}, your order ${orderId} has been successfully delivered. We hope you love your prints! Thank you for choosing CustomWorks.`
 };
 
-const sendNotification = async (orderId, event, details = {}) => {
+const sendNotification = async (orderId, event, details = {}, adminUser = 'System') => {
   try {
     const order = await store.getOrderById(orderId);
     if (!order) {
@@ -43,11 +43,12 @@ const sendNotification = async (orderId, event, details = {}) => {
     console.log(`\n--- [WhatsApp API Simulation] ---`);
     console.log(`To: ${customerPhone} (${customerName})`);
     console.log(`Event: ${event}`);
+    console.log(`Triggered By: ${adminUser}`);
     console.log(`Message: ${message}`);
     console.log(`---------------------------------\n`);
 
     // Persist in the database for auditing
-    const logged = await store.logWhatsappNotification(orderId, customerPhone, event, message);
+    const logged = await store.logWhatsappNotification(orderId, customerPhone, event, message, adminUser);
     return logged;
   } catch (err) {
     console.error('Failed to send WhatsApp notification:', err);
