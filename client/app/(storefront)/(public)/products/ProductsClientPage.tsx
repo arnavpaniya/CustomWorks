@@ -67,15 +67,15 @@ export default function ProductsClientPage({
       </div>
 
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-3 mb-8">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-8">
         {/* Category pills */}
-        <div className="flex items-center gap-2 flex-wrap flex-1">
+        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap sm:overflow-visible">
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
               className={cn(
-                "px-3 py-1.5 rounded-full text-sm font-medium border transition-all",
+                "px-3 py-1.5 rounded-full text-sm font-medium border transition-all whitespace-nowrap shrink-0",
                 selectedCategory === cat
                   ? "bg-brand-black text-white border-brand-black"
                   : "bg-white text-brand-muted border-brand-border hover:border-brand-black hover:text-brand-black",
@@ -87,11 +87,11 @@ export default function ProductsClientPage({
         </div>
 
         {/* Sort + Filter */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value)}
-            className="h-9 px-3 rounded-lg border border-brand-border text-brand-black bg-white focus:outline-none focus:ring-2 focus:ring-brand-black"
+            className="h-9 px-3 rounded-lg border border-brand-border text-brand-black bg-white focus:outline-none focus:ring-2 focus:ring-brand-black flex-1 sm:flex-initial sm:w-auto"
             aria-label="Sort products"
           >
             {SORT_OPTIONS.map((o) => (
@@ -103,7 +103,7 @@ export default function ProductsClientPage({
             variant="outline"
             size="sm"
             onClick={() => setFilterOpen(!filterOpen)}
-            className="gap-1.5"
+            className="gap-1.5 flex-1 sm:flex-initial"
           >
             <SlidersHorizontal size={14} />
             Filters
