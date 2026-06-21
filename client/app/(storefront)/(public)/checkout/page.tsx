@@ -148,7 +148,8 @@ export default function CheckoutPage() {
     setShippingMethod, 
     updateItem,
     updateQuantity,
-    removeItem
+    removeItem,
+    clearCart
   } = useCartStore();
 
   useEffect(() => {
@@ -452,6 +453,7 @@ export default function CheckoutPage() {
         returnUrl: `${window.location.origin.replace("http://", "https://")}/order-success?order_id=${data.orderId}`,
       };
 
+      clearCart();
       cashfree.checkout(checkoutOptions);
 
     } catch (err: any) {
