@@ -197,7 +197,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
       cart.addItem({
         productId: product?.id || productId,
         name: productName,
-        image: "/images/placeholder-product.jpg",
+        image: product?.images?.[0] || "/images/placeholder-product.jpg",
         price: unitPrice,
         quantity,
         variant: (serialized || "Standard"),

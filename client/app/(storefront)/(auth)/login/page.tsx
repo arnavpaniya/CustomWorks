@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { Eye, EyeOff, ArrowRight, Check, ShieldCheck, Sparkles, Truck } from "lucide-react";
 import { auth } from "@/lib/firebase";
 import { signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider } from "firebase/auth";
+import { useSearchParams } from "next/navigation";
 
 const GoogleIcon = () => (
   <svg width="18" height="18" viewBox="0 0 48 48" className="shrink-0">
@@ -23,7 +24,10 @@ const features = [
   { icon: Truck,      text: "India-wide shipping" },
 ];
 
-export default function LoginPage() {
+function LoginContent() {
+  const searchParams = useSearchParams();
+  const redirect = searchParams.get("redirect") || "/dashboard";
+
   const [email, setEmail]               = useState("");
   const [password, setPassword]         = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -43,7 +47,7 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email.trim(), password.trim());
-      window.location.href = "/dashboard";
+      window.location.href = redirect;
     } catch (err: any) {
       if (["auth/user-not-found","auth/wrong-password","auth/invalid-credential"].includes(err.code)) {
         setError("Invalid email or password. Please try again.");
@@ -64,7 +68,7 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await signInWithPopup(auth, new GoogleAuthProvider());
-      window.location.href = "/dashboard";
+      window.location.href = redirect;
     } catch (err: any) {
       if (err.code !== "auth/popup-closed-by-user") {
         setError(err.message || "Google sign-in failed.");
@@ -281,12 +285,24 @@ export default function LoginPage() {
 
           <p className="text-xs text-center text-narrative-forest/70 mt-6 font-light">
             New to CustomWorks?{" "}
-            <Link href="/register" className="text-narrative-clay font-bold hover:underline underline-offset-2 transition-colors">
+            <Link href={redirect ? `/register?redirect=${encodeURIComponent(redirect)}` : "/register"} className="text-narrative-clay font-bold hover:underline underline-offset-2 transition-colors">
               Create an account
             </Link>
           </p>
         </div>
       </motion.div>
     </main>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen w-full flex items-center justify-center bg-[#FAF6F0]">
+        <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-narrative-forest"></div>
+      </div>
+    }>
+      <LoginContent />
+    </Suspense>
   );
 }

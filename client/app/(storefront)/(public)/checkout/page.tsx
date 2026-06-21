@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { calculateShippingCharge } from "@/lib/shipping-engine";
-import { Check, CreditCard, MapPin, ShoppingBag, ShieldCheck, Smartphone, Landmark, Upload, X } from "lucide-react";
+import { Check, CreditCard, MapPin, ShoppingBag, ShieldCheck, Smartphone, Landmark, Upload, X, Minus, Plus, Trash2, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCartStore } from "@/store/cart.store";
 import { formatPrice } from "@/lib/utils";
@@ -13,6 +13,9 @@ import { toast } from "sonner";
 
 import { useAuth } from "@/lib/useAuth";
 import { getUserProfile } from "@/lib/profile-service";
+import { useRouter } from "next/navigation";
+import { PRODUCTS_CATALOG } from "@/lib/products-catalog";
+import { calculatePricing } from "@/lib/pricing-engine";
 
 const STEPS = [
   { id: 1, label: "Address", icon: MapPin },
@@ -91,6 +94,36 @@ const serializeCustomSummary = (parsed: ParsedSummary): string => {
   return parts.join(" | ");
 };
 
+const parseOptionsFromString = (variantStr: string, product: any): Record<string, any> => {
+  const result: Record<string, any> = {};
+  if (!product || !product.options) return result;
+
+  for (const opt of product.options) {
+    if (opt.key === "bannerDimensions") {
+      const match = variantStr.match(/Size:\s*(\d+)x(\d+)ft/);
+      if (match) {
+        result[opt.key] = { width: Number(match[1]), height: Number(match[2]) };
+      } else {
+        result[opt.key] = opt.defaultValue || { width: 6, height: 4 };
+      }
+      continue;
+    }
+
+    for (const choice of opt.choices || []) {
+      if (variantStr.includes(choice.label) || variantStr.includes(choice.value)) {
+        result[opt.key] = choice.value;
+        break;
+      }
+    }
+
+    if (!result[opt.key]) {
+      result[opt.key] = opt.defaultValue;
+    }
+  }
+
+  return result;
+};
+
 const getFullFileUrl = (url: string) => {
   if (!url) return "#";
   if (url.startsWith("http://") || url.startsWith("https://")) return url;
@@ -101,10 +134,78 @@ const getFullFileUrl = (url: string) => {
 };
 
 export default function CheckoutPage() {
+  const router = useRouter();
+  const { user, loading } = useAuth();
   const [step, setStep] = useState(1);
-  const { user } = useAuth();
   
-  const { items, subtotal, total, getShippingCharge, setShippingCharge, shippingMethod, setShippingMethod, updateItem } = useCartStore();
+  const { 
+    items, 
+    subtotal, 
+    total, 
+    getShippingCharge, 
+    setShippingCharge, 
+    shippingMethod, 
+    setShippingMethod, 
+    updateItem,
+    updateQuantity,
+    removeItem
+  } = useCartStore();
+
+  useEffect(() => {
+    if (!loading && !user) {
+      toast.error("Please sign in or register to checkout.");
+      router.push("/login?redirect=/checkout");
+    }
+  }, [user, loading, router]);
+
+  const handleUpdateOptionOrQuantity = (
+    itemId: string,
+    item: any,
+    newQuantity: number,
+    changedOptionKey?: string,
+    changedOptionValue?: any
+  ) => {
+    const product = PRODUCTS_CATALOG.find((p) => p.id === item.productId);
+    if (!product) return;
+
+    const currentOptions = parseOptionsFromString(item.variant || "Standard", product);
+
+    if (changedOptionKey) {
+      currentOptions[changedOptionKey] = changedOptionValue;
+    }
+
+    const newVariant = product.options
+      ? Object.entries(currentOptions)
+          .map(([key, val]) => {
+            if (key === "bannerDimensions") {
+              const w = Number((val as any).width) || 0;
+              const h = Number((val as any).height) || 0;
+              const sqft = w * h;
+              const effectiveSqft = Math.max(9, sqft);
+              return `Size: ${w}x${h}ft (${effectiveSqft.toFixed(1)} sqft billed${sqft < 9 ? " - min 9 sqft applied" : ""}) × ${newQuantity} pcs`;
+            }
+            const optDef = product.options?.find(o => o.key === key);
+            const choiceLabel = optDef?.choices?.find(c => c.value === val)?.label || val;
+            return `${optDef?.name || key}: ${choiceLabel}`;
+          })
+          .filter(Boolean)
+          .join(", ")
+      : "Standard";
+
+    const pricing = calculatePricing(product, item.variantId, newQuantity, currentOptions);
+    const newUnitPrice = pricing.unitPrice;
+
+    const parsedSummary = parseCustomSummary(item.customSummary);
+    parsedSummary.options = newVariant;
+    const newCustomSummary = serializeCustomSummary(parsedSummary);
+
+    updateItem(itemId, {
+      quantity: newQuantity,
+      price: newUnitPrice,
+      variant: newVariant,
+      customSummary: newCustomSummary
+    });
+  };
 
   const [address, setAddress] = useState({
     name: "", phone: "", line1: "", line2: "", city: "", state: "", pincode: "",
@@ -215,6 +316,24 @@ export default function CheckoutPage() {
     setShippingCharge(null);
   }, [setShippingCharge]);
 
+  if (loading) {
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4">
+        <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-[#0A0A0A]"></div>
+        <p className="text-sm font-medium text-zinc-500">Verifying session...</p>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4">
+        <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-[#0A0A0A]"></div>
+        <p className="text-sm font-medium text-zinc-500">Redirecting to login...</p>
+      </div>
+    );
+  }
+
   const validateAddress = () => {
     const nameTrimmed = address.name.trim();
     if (!nameTrimmed) {
@@ -295,9 +414,26 @@ export default function CheckoutPage() {
         paymentMethod: "ONLINE"
       };
 
+      const getCookie = (name: string) => {
+        if (typeof document === 'undefined') return '';
+        const value = `; ${document.cookie}`;
+        const parts = value.split(`; ${name}=`);
+        if (parts.length === 2) return parts.pop()?.split(';').shift() || '';
+        return '';
+      };
+      
+      const token = getCookie('customerToken');
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json"
+      };
+      if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
+      }
+
       const res = await fetch(process.env.NEXT_PUBLIC_API_URL ? `${process.env.NEXT_PUBLIC_API_URL}/orders/checkout` : "https://customworks.onrender.com/api/orders/checkout", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
+        credentials: "include",
         body: JSON.stringify(payload)
       });
 
@@ -496,7 +632,7 @@ export default function CheckoutPage() {
 
             {step === 3 && (
               <motion.div key="step3" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }}>
-                <div className="bg-white rounded-2xl border border-[#E5E5E5] p-6 space-y-6">
+                <div className="bg-white rounded-3xl border border-[#E5E5E5] p-6 space-y-6">
                   <div>
                     <h2 className="font-bold text-lg text-[#0A0A0A] mb-1">Review Your Order</h2>
                     <p className="text-xs text-zinc-500 font-medium">Please review item options, design requirements, and delivery coordinates.</p>
@@ -504,12 +640,15 @@ export default function CheckoutPage() {
 
                   <div className="space-y-4">
                     {items.map((item) => {
+                      const product = PRODUCTS_CATALOG.find((p) => p.id === item.productId);
                       const parsed = parseCustomSummary(item.customSummary);
+                      const currentOptions = parseOptionsFromString(item.variant || "Standard", product);
 
                       return (
-                        <div key={item.id} className="border border-[#E5E5E5] rounded-xl p-4 space-y-3 bg-[#FAFAFA]/40">
-                          <div className="flex gap-4">
-                            <div className="w-16 h-16 rounded-xl overflow-hidden bg-[#F5F5F5] flex-shrink-0 border border-[#E5E5E5]">
+                        <div key={item.id} className="bg-white rounded-3xl border border-[#E5E5E5] p-5 sm:p-6 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col gap-5">
+                          {/* Product Image & Info Row */}
+                          <div className="flex gap-4 sm:gap-5">
+                            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-[#F5F5F5] flex-shrink-0 border border-[#E5E5E5]">
                               <img
                                 src={item.image || "/images/placeholder-product.jpg"}
                                 alt={item.name}
@@ -517,31 +656,133 @@ export default function CheckoutPage() {
                               />
                             </div>
                             
-                            <div className="flex-1 min-w-0">
-                              <div className="flex justify-between items-start gap-4">
-                                <h3 className="text-sm font-bold text-[#0A0A0A] truncate">{item.name}</h3>
-                                <p className="text-sm font-black text-[#0A0A0A] shrink-0">
-                                  {formatPrice(item.price * item.quantity)}
+                            <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
+                              <div>
+                                <div className="flex justify-between items-start gap-4">
+                                  <h3 className="text-base font-bold text-[#0A0A0A] truncate">{item.name}</h3>
+                                  <p className="text-base font-black text-[#0A0A0A] shrink-0">
+                                    {formatPrice(item.price * item.quantity)}
+                                  </p>
+                                </div>
+                                <p className="text-xs text-[#6B6B6B] mt-0.5">
+                                  {formatPrice(item.price)} each
                                 </p>
                               </div>
-                              <p className="text-xs text-[#6B6B6B] mt-0.5 font-medium">{item.variant}</p>
-                              <p className="text-xs text-[#6B6B6B] mt-1 font-semibold">Qty: {item.quantity}</p>
+
+                              {/* Quantity Controls & Delete */}
+                              <div className="flex items-center justify-between mt-3">
+                                <div className="flex items-center gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleUpdateOptionOrQuantity(item.id, item, item.quantity - 1)}
+                                    disabled={item.quantity <= (item.moq || 1)}
+                                    className="h-8 w-8 rounded-xl border border-[#E5E5E5] flex items-center justify-center hover:border-[#0A0A0A] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-[#E5E5E5] transition-all bg-white cursor-pointer"
+                                    aria-label="Decrease quantity"
+                                  >
+                                    <Minus size={14} />
+                                  </button>
+                                  <span className="text-sm font-semibold w-8 text-center">{item.quantity}</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleUpdateOptionOrQuantity(item.id, item, item.quantity + 1)}
+                                    className="h-8 w-8 rounded-xl border border-[#E5E5E5] flex items-center justify-center hover:border-[#0A0A0A] transition-all bg-white cursor-pointer"
+                                    aria-label="Increase quantity"
+                                  >
+                                    <Plus size={14} />
+                                  </button>
+                                </div>
+
+                                <button
+                                  type="button"
+                                  onClick={() => removeItem(item.id)}
+                                  className="h-8 w-8 flex items-center justify-center rounded-xl hover:bg-red-50 hover:text-red-500 text-zinc-400 border border-[#E5E5E5] hover:border-red-200 transition-colors cursor-pointer"
+                                  aria-label="Remove item"
+                                >
+                                  <Trash2 size={14} />
+                                </button>
+                              </div>
                             </div>
                           </div>
 
-                          {/* Uploaded Files */}
-                          <div className="pt-2 border-t border-zinc-200/60 space-y-2">
+                          {/* Product Option Selectors / Configuration Dropdowns */}
+                          {product?.options && product.options.length > 0 && (
+                            <div className="pt-4 border-t border-[#E5E5E5] grid gap-4 sm:grid-cols-2 bg-zinc-50/50 p-4 rounded-2xl border border-zinc-100">
+                              {product.options.map((opt) => {
+                                if (opt.key === "bannerDimensions") {
+                                  const dimensions = currentOptions[opt.key] || { width: 6, height: 4 };
+                                  return (
+                                    <div key={opt.key} className="sm:col-span-2 flex flex-col gap-1.5">
+                                      <label className="text-xs font-semibold text-brand-black block">Dimensions (Width × Height in Feet)</label>
+                                      <div className="flex gap-2">
+                                        <input
+                                          type="number"
+                                          min={1}
+                                          value={dimensions.width}
+                                          onChange={(e) => {
+                                            const newWidth = Number(e.target.value) || 1;
+                                            handleUpdateOptionOrQuantity(item.id, item, item.quantity, opt.key, { ...dimensions, width: newWidth });
+                                          }}
+                                          className="w-full h-10 px-3 rounded-lg border border-[#E5E5E5] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#0A0A0A]"
+                                          placeholder="Width"
+                                        />
+                                        <span className="flex items-center text-xs font-bold text-zinc-400">×</span>
+                                        <input
+                                          type="number"
+                                          min={1}
+                                          value={dimensions.height}
+                                          onChange={(e) => {
+                                            const newHeight = Number(e.target.value) || 1;
+                                            handleUpdateOptionOrQuantity(item.id, item, item.quantity, opt.key, { ...dimensions, height: newHeight });
+                                          }}
+                                          className="w-full h-10 px-3 rounded-lg border border-[#E5E5E5] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#0A0A0A]"
+                                          placeholder="Height"
+                                        />
+                                      </div>
+                                    </div>
+                                  );
+                                }
+
+                                return (
+                                  <div key={opt.key} className="flex flex-col gap-1.5">
+                                    <label htmlFor={`review-opt-${opt.key}-${item.id}`} className="text-xs font-semibold text-brand-black block">
+                                      {opt.name}
+                                    </label>
+                                    <div className="relative">
+                                      <select
+                                        id={`review-opt-${opt.key}-${item.id}`}
+                                        value={currentOptions[opt.key] || opt.defaultValue}
+                                        onChange={(e) => handleUpdateOptionOrQuantity(item.id, item, item.quantity, opt.key, e.target.value)}
+                                        className="w-full appearance-none px-3 py-2 pr-8 bg-white border border-[#E5E5E5] rounded-xl text-[#0A0A0A] text-xs font-semibold focus:outline-none focus:border-brand-black focus:ring-1 focus:ring-[#0A0A0A] cursor-pointer transition-all duration-200 hover:border-zinc-450"
+                                      >
+                                        {opt.choices?.map((choice) => (
+                                          <option key={choice.value} value={choice.value}>
+                                            {choice.label}
+                                          </option>
+                                        ))}
+                                      </select>
+                                      <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-zinc-500">
+                                        <ChevronDown size={14} />
+                                      </div>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+
+                          {/* Uploaded Files Section */}
+                          <div className="pt-4 border-t border-[#E5E5E5] space-y-3">
                             <label className="text-[10px] uppercase tracking-wider font-bold text-zinc-500 block">Uploaded Artwork Files</label>
                             {parsed.artworks.length > 0 ? (
                               <div className="flex flex-wrap gap-1.5">
                                 {parsed.artworks.map((art, idx) => (
-                                  <div key={idx} className="inline-flex items-center gap-1.5 rounded-md bg-indigo-50 border border-indigo-150 px-2 py-0.5 text-xs font-medium text-indigo-700 font-mono">
+                                  <div key={idx} className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-50/70 border border-indigo-100 px-3 py-1 text-xs font-medium text-indigo-700 font-mono shadow-3xs">
                                     <a
                                       href={getFullFileUrl(art.url)}
                                       target="_blank"
                                       rel="noopener noreferrer"
                                       title="Click to view file"
-                                      className="hover:underline hover:text-indigo-955 max-w-[200px] truncate"
+                                      className="hover:underline hover:text-indigo-900 max-w-[200px] truncate"
                                     >
                                       {art.name}
                                     </a>
@@ -549,9 +790,9 @@ export default function CheckoutPage() {
                                       type="button"
                                       onClick={() => handleDeleteFile(item.id, item, idx)}
                                       title="Remove file"
-                                      className="hover:text-red-500 text-zinc-400 p-0.5 hover:bg-zinc-150 rounded transition-colors shrink-0"
+                                      className="hover:text-red-500 text-zinc-400 p-0.5 hover:bg-zinc-100 rounded-md transition-colors shrink-0"
                                     >
-                                      <X size={10} />
+                                      <X size={12} />
                                     </button>
                                   </div>
                                 ))}
@@ -561,8 +802,8 @@ export default function CheckoutPage() {
                             )}
 
                             {/* Add/Upload Files */}
-                            <div className="pt-1">
-                              <label className="inline-flex items-center gap-1.5 px-3 py-1 bg-white hover:bg-zinc-50 border border-[#E5E5E5] rounded-lg text-xs font-semibold text-[#0A0A0A] cursor-pointer transition-colors">
+                            <div>
+                              <label className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-zinc-50 hover:bg-zinc-100 border border-[#E5E5E5] rounded-xl text-xs font-bold text-[#0A0A0A] cursor-pointer transition-colors">
                                 <Upload size={12} className={uploadingItemId === item.id ? "animate-spin" : ""} />
                                 <span>{uploadingItemId === item.id ? "Uploading..." : "Upload Files"}</span>
                                 <input
@@ -577,28 +818,28 @@ export default function CheckoutPage() {
                             </div>
                           </div>
 
-                          {/* Interactive editing sections */}
-                          <div className="pt-2 border-t border-zinc-200/60 space-y-3">
-                            <label className="flex items-center gap-2 cursor-pointer select-none">
+                          {/* Specifications & Need Design Help Section */}
+                          <div className="pt-4 border-t border-[#E5E5E5] space-y-3">
+                            <label className="flex items-start gap-2.5 cursor-pointer select-none">
                               <input
                                 type="checkbox"
                                 checked={parsed.needsHelp}
                                 onChange={(e) => handleUpdateItemField(item.id, item, { needsHelp: e.target.checked })}
-                                className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 accent-black cursor-pointer"
+                                className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 accent-black cursor-pointer mt-0.5"
                               />
                               <div className="min-w-0">
                                 <p className="text-xs font-bold text-[#0A0A0A]">I need help creating / adjusting the design</p>
-                                <p className="text-[10px] text-zinc-500">Our design team will assist with formatting, sizing, and details</p>
+                                <p className="text-[10px] text-zinc-500 leading-normal">Our design team will assist with formatting, sizing, and details</p>
                               </div>
                             </label>
 
-                            <div className="flex flex-col gap-1">
+                            <div className="flex flex-col gap-1.5">
                               <label className="text-[10px] uppercase tracking-wider font-bold text-zinc-500">Design Specifications & Notes</label>
                               <textarea
                                 value={parsed.specs}
                                 onChange={(e) => handleUpdateItemField(item.id, item, { specs: e.target.value })}
                                 placeholder="Enter specific guidelines, size preferences, text to print, or other notes for the production team..."
-                                className="w-full h-14 p-2 bg-white border border-[#E5E5E5] rounded-lg text-xs text-[#0A0A0A] placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-[#0A0A0A] resize-none"
+                                className="w-full h-16 p-2.5 bg-white border border-[#E5E5E5] rounded-xl text-xs text-[#0A0A0A] placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-[#0A0A0A] resize-none"
                               />
                             </div>
                           </div>

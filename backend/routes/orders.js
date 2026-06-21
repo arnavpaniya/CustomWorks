@@ -1,5 +1,6 @@
 const router = require('express').Router();
 const authMiddleware = require('../middleware/auth');
+const customerAuth = require('../middleware/customerAuth');
 const store = require('../store');
 const cashfreeService = require('../services/cashfreeService');
 
@@ -14,8 +15,8 @@ router.get('/', authMiddleware, async (req, res) => {
   }
 });
 
-// POST /api/orders/checkout (Public route for storefront)
-router.post('/checkout', async (req, res) => {
+// POST /api/orders/checkout (Authenticated route for storefront)
+router.post('/checkout', customerAuth, async (req, res) => {
   try {
     const { items, address, subtotal, gst, shipping, total, paymentMethod } = req.body;
     
@@ -28,7 +29,7 @@ router.post('/checkout', async (req, res) => {
       customerSnapshot: {
         name: address.name,
         phone: address.phone,
-        email: address.email || ''
+        email: req.user.email
       },
       shippingAddress: {
         name: address.name,

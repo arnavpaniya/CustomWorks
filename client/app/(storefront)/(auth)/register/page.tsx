@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { Eye, EyeOff, ArrowRight, Check, ShieldCheck, Sparkles, Truck } from "lucide-react";
 import { auth } from "@/lib/firebase";
 import { createUserWithEmailAndPassword, updateProfile, signInWithPopup, GoogleAuthProvider } from "firebase/auth";
+import { useSearchParams } from "next/navigation";
 
 const GoogleIcon = () => (
   <svg width="18" height="18" viewBox="0 0 48 48" className="shrink-0">
@@ -23,7 +24,10 @@ const features = [
   { icon: Truck,       text: "India-wide shipping" },
 ];
 
-export default function RegisterPage() {
+function RegisterContent() {
+  const searchParams = useSearchParams();
+  const redirect = searchParams.get("redirect") || "/dashboard";
+
   const [form, setForm] = useState({ name: "", email: "", phone: "", password: "", confirmPassword: "" });
   const [showPassword, setShowPassword]               = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -81,7 +85,7 @@ export default function RegisterPage() {
     try {
       const cred = await createUserWithEmailAndPassword(auth, form.email.trim(), form.password.trim());
       if (cred.user) await updateProfile(cred.user, { displayName: form.name.trim() });
-      window.location.href = "/dashboard";
+      window.location.href = redirect;
     } catch (err: any) {
       if (err.code === "auth/email-already-in-use") setErrors({ email: "This email is already in use." });
       else if (err.code === "auth/invalid-email")   setErrors({ email: "Invalid email address format." });
@@ -99,7 +103,7 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       await signInWithPopup(auth, new GoogleAuthProvider());
-      window.location.href = "/dashboard";
+      window.location.href = redirect;
     } catch (err: any) {
       if (err.code !== "auth/popup-closed-by-user") {
         setErrors({ submit: err.message || "Google sign-up failed." });
@@ -368,12 +372,24 @@ export default function RegisterPage() {
 
           <p className="text-xs text-center text-narrative-forest/70 mt-5 font-light">
             Already have an account?{" "}
-            <Link href="/login" className="text-narrative-clay font-bold hover:underline underline-offset-2 transition-colors">
+            <Link href={redirect ? `/login?redirect=${encodeURIComponent(redirect)}` : "/login"} className="text-narrative-clay font-bold hover:underline underline-offset-2 transition-colors">
               Sign in
             </Link>
           </p>
         </div>
       </motion.div>
     </main>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen w-full flex items-center justify-center bg-[#FAF6F0]">
+        <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-narrative-forest"></div>
+      </div>
+    }>
+      <RegisterContent />
+    </Suspense>
   );
 }
