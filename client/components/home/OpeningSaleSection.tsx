@@ -40,7 +40,7 @@ export default function OpeningSaleSection() {
                 
                 {/* Visual Badge overlay */}
                 <div className="absolute top-4 left-4 bg-brand-orange/95 backdrop-blur-xs text-white text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full border border-orange-400/20 shadow-lg">
-                  Opening Special
+                  Signature Series
                 </div>
               </motion.div>
             </div>
@@ -50,18 +50,18 @@ export default function OpeningSaleSection() {
               {/* Special Tag */}
               <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-brand-orange/15 border border-brand-orange/30 text-brand-orange text-[10px] font-extrabold uppercase tracking-wider mb-4">
                 <Sparkles size={10} className="animate-spin-slow" />
-                Featured Product Deal
+                Signature Product Spotlight
               </div>
 
               {/* Title */}
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif text-white mb-4 leading-tight">
                 Premium Visiting Cards <br className="hidden sm:inline" />
-                <span className="text-brand-orange font-normal italic">Opening Sale Rate</span>
+                <span className="text-brand-orange font-normal italic">Bespoke Print Standards</span>
               </h2>
 
               {/* Description */}
               <p className="text-zinc-400 text-sm md:text-base leading-relaxed mb-6 max-w-xl">
-                Get our most popular business card configuration at an unbeatable price! Crafted from premium 300 GSM card stock with a high-definition matte print, designed to make your first impressions count.
+                Our most sought-after business card configuration, designed to elevate your professional presence. Crafted from heavy-weight 300 GSM stock with a premium fine-grain matte finish that feels as good as it looks.
               </p>
 
               {/* Pricing Grid Card (Vibrant Bright Colors) */}
@@ -104,7 +104,7 @@ export default function OpeningSaleSection() {
                 </div>
                 <div className="flex items-center gap-2.5 text-zinc-300 text-sm">
                   <CheckCircle2 size={16} className="text-brand-orange shrink-0" />
-                  <span>Double-Sided Offset Printing</span>
+                  <span>Double-Sided Digital Printing</span>
                 </div>
                 <div className="flex items-center gap-2.5 text-zinc-300 text-sm">
                   <CheckCircle2 size={16} className="text-brand-orange shrink-0" />
