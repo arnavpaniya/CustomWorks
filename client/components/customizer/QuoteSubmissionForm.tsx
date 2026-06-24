@@ -39,18 +39,19 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
       const filesArray = Array.from(e.target.files);
-      setUploadedFiles((prev) => [...prev, ...filesArray]);
+      setUploadedFiles((prev: File[]) => [...prev, ...filesArray]);
     }
   };
 
   const removeFile = (index: number) => {
-    setUploadedFiles((prev) => prev.filter((_, i) => i !== index));
+    setUploadedFiles((prev: File[]) => prev.filter((_: File, i: number) => i !== index));
   };
 
   const getSerializedOptions = () => {
     if (!product?.options) return "";
     return Object.entries(design.options)
-      .map(([key, val]) => {
+      .map(([key, rawVal]) => {
+        const val = rawVal as any;
         if (key === "bannerDimensions") {
           const w = Number(val.width) || 0;
           const h = Number(val.height) || 0;
@@ -58,8 +59,8 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
           const effectiveSqft = Math.max(9, sqft);
           return `Size: ${w}x${h}ft (${effectiveSqft.toFixed(1)} sqft billed${sqft < 9 ? " - min 9 sqft applied" : ""}) × ${quantity} pcs`;
         }
-        const optDef = product.options?.find(o => o.key === key);
-        const choiceLabel = optDef?.choices?.find(c => c.value === val)?.label || val;
+        const optDef = product.options?.find((o: any) => o.key === key);
+        const choiceLabel = optDef?.choices?.find((c: any) => c.value === val)?.label || val;
         return `${optDef?.name || key}: ${choiceLabel}`;
       })
       .filter(Boolean)
@@ -71,7 +72,8 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
     const productImage = product?.images?.[0] ? `${origin}${product.images[0]}` : '';
  
     const optionsStr = Object.entries(design.options)
-      .map(([key, val]) => {
+      .map(([key, rawVal]) => {
+        const val = rawVal as any;
         if (key === "bannerDimensions") {
           const w = Number(val.width) || 0;
           const h = Number(val.height) || 0;
@@ -80,13 +82,13 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
           const totalSqft = effectivePerPieceSqft * quantity;
           return `- Dimensions: ${w}ft x ${h}ft (${perPieceSqft < 9 ? `${perPieceSqft.toFixed(1)} sqft, adjusted to min 9.0 sqft/piece` : `${perPieceSqft.toFixed(1)} sqft/piece`})\n- No. of Pieces: ${quantity}\n- Total Billed Area: ${totalSqft.toFixed(1)} sqft`;
         }
-        const optDef = product?.options?.find(o => o.key === key);
-        const choiceLabel = optDef?.choices?.find(c => c.value === val)?.label || val;
+        const optDef = product?.options?.find((o: any) => o.key === key);
+        const choiceLabel = optDef?.choices?.find((c: any) => c.value === val)?.label || val;
         return `- ${optDef?.name || key}: ${choiceLabel}`;
       })
       .join("\n");
 
-    const fileNames = uploadedFiles.map(f => f.name).join(", ");
+    const fileNames = uploadedFiles.map((f: File) => f.name).join(", ");
     const specs = [
       optionsStr,
       uploadedFileUrl ? `- Design File Links: ${uploadedFileUrl}` : (uploadedFiles.length > 0 ? `- Artwork provided: Yes (${fileNames})` : "- Artwork provided: No"),
@@ -116,7 +118,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
 
       // Upload all files in parallel
       await Promise.all(
-        uploadedFiles.map(async (file) => {
+        uploadedFiles.map(async (file: File) => {
           const formData = new FormData();
           formData.append("designFile", file);
 
@@ -134,7 +136,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
           const originUrl = process.env.NEXT_PUBLIC_API_URL 
             ? process.env.NEXT_PUBLIC_API_URL.replace(/\/api\/?$/, "") 
             : "https://customworks.onrender.com";
-          fileUrls.push(`${originUrl}${resData.fileUrl}`);
+          fileUrls.push(resData.fileUrl.startsWith("http") ? resData.fileUrl : `${originUrl}${resData.fileUrl}`);
           fileNames.push(file.name);
         })
       );
@@ -167,7 +169,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
 
       // Upload all files in parallel
       await Promise.all(
-        uploadedFiles.map(async (file) => {
+        uploadedFiles.map(async (file: File) => {
           const formData = new FormData();
           formData.append("designFile", file);
 
@@ -222,7 +224,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
     const serialized = getSerializedOptions();
     let summary = serialized;
     if (uploadedFiles.length > 0) {
-      summary += ` | Artwork: ${uploadedFiles.map(f => f.name).join(", ")}`;
+      summary += ` | Artwork: ${uploadedFiles.map((f: File) => f.name).join(", ")}`;
     }
     if (needDesignHelp) summary += ` | Needs Design Help`;
     if (designSpecs) summary += ` | Specs: ${designSpecs}`;
@@ -292,7 +294,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
             <div className="space-y-8">
               
               {/* Custom Sizing Option from Product */}
-              {product?.options && product.options.some(o => o.key === "bannerDimensions") && (
+              {product?.options && product.options.some((o: any) => o.key === "bannerDimensions") && (
                 <div className="space-y-4">
                   <h3 className="text-lg font-semibold text-zinc-900 flex items-center gap-2">
                     <Palette size={18} className="text-zinc-500" />
@@ -300,8 +302,8 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
                   </h3>
                   <div className="grid grid-cols-1 gap-4">
                     {product.options
-                      .filter(o => o.key === "bannerDimensions")
-                      .map((opt) => (
+                      .filter((o: any) => o.key === "bannerDimensions")
+                      .map((opt: any) => (
                         <div key={opt.key} className="space-y-1.5">
                           <label className="text-sm font-medium text-zinc-700">{opt.name}</label>
                           <div className="flex gap-2">
@@ -309,7 +311,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
                               type="number"
                               placeholder="Width (ft)"
                               value={design.options.bannerDimensions?.width || ""}
-                              onChange={(e) => design.setOption("bannerDimensions", { ...design.options.bannerDimensions, width: e.target.value })}
+                              onChange={(e: React.ChangeEvent<HTMLInputElement>) => design.setOption("bannerDimensions", { ...design.options.bannerDimensions, width: e.target.value })}
                               className="w-full h-10 px-3 rounded-lg border border-zinc-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-black"
                             />
                             <span className="self-center text-zinc-400">x</span>
@@ -317,7 +319,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
                               type="number"
                               placeholder="Height (ft)"
                               value={design.options.bannerDimensions?.height || ""}
-                              onChange={(e) => design.setOption("bannerDimensions", { ...design.options.bannerDimensions, height: e.target.value })}
+                              onChange={(e: React.ChangeEvent<HTMLInputElement>) => design.setOption("bannerDimensions", { ...design.options.bannerDimensions, height: e.target.value })}
                               className="w-full h-10 px-3 rounded-lg border border-zinc-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-black"
                             />
                           </div>
@@ -385,7 +387,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
                   {/* Selected Files List */}
                   {uploadedFiles.length > 0 && (
                     <div className="space-y-2 mt-3 max-h-[180px] overflow-y-auto pr-1">
-                      {uploadedFiles.map((file, idx) => (
+                      {uploadedFiles.map((file: File, idx: number) => (
                         <div key={idx} className="flex items-center justify-between p-2.5 bg-zinc-50 border border-zinc-100 rounded-xl">
                           <div className="flex items-center gap-2 min-w-0">
                             <Upload size={14} className="text-zinc-500 shrink-0" />
@@ -410,7 +412,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
                     <input
                       type="checkbox"
                       checked={needDesignHelp}
-                      onChange={(e) => setNeedDesignHelp(e.target.checked)}
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNeedDesignHelp(e.target.checked)}
                       className="mt-1"
                     />
                     <div>
@@ -429,7 +431,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
                 <textarea
                   placeholder="E.g., Please use the font 'Inter', make the logo background transparent, pantone colors..."
                   value={designSpecs}
-                  onChange={(e) => setDesignSpecs(e.target.value)}
+                  onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setDesignSpecs(e.target.value)}
                   className="w-full h-32 px-4 py-3 rounded-xl border border-zinc-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-black resize-none"
                 />
               </div>

@@ -5,6 +5,7 @@ const invoiceService = require('../services/invoiceService');
 const multer = require('multer');
 const fs = require('fs');
 const path = require('path');
+const storageService = require('../services/storageService');
 
 // Configure multer for custom invoice uploads
 const storage = multer.diskStorage({
@@ -48,9 +49,13 @@ router.post('/:orderId', authMiddleware, async (req, res) => {
     let finalInvoiceUrl = '';
     let updatedOrder = null;
     if (invoiceResult) {
-      // Update regular invoiceUrl to point to local invoice
-      updatedOrder = await store.updateOrderInvoiceUrl(orderId, invoiceResult.invoiceUrl);
       finalInvoiceUrl = invoiceResult.invoiceUrl;
+      const localFilePath = path.join(__dirname, '../uploads/invoices', `${orderId}.html`);
+      const cloudUrl = await storageService.uploadToCloud(localFilePath, 'invoices', 'raw');
+      if (cloudUrl) {
+        finalInvoiceUrl = cloudUrl;
+      }
+      updatedOrder = await store.updateOrderInvoiceUrl(orderId, finalInvoiceUrl);
       await store.updateOrderStatus(orderId, 'artwork_review', 'Invoice compiled. Order moved to Design Review.', req.admin ? req.admin.username : 'Admin');
     } else {
       // Fallback
@@ -91,7 +96,11 @@ router.post('/upload/:orderId', authMiddleware, (req, res, next) => {
     const order = await store.getOrderById(orderId);
     if (!order) return res.status(404).json({ error: 'Order not found' });
 
-    const invoiceUrl = `/uploads/invoices/${req.file.filename}`;
+    let invoiceUrl = `/uploads/invoices/${req.file.filename}`;
+    const cloudUrl = await storageService.uploadToCloud(req.file.path, 'invoices');
+    if (cloudUrl) {
+      invoiceUrl = cloudUrl;
+    }
     
     // Update DB with info
     const updatedOrder = await store.updateOrderInvoiceUrl(orderId, invoiceUrl);

@@ -4,8 +4,8 @@ const store = require('../store');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
-
 const crypto = require('crypto');
+const storageService = require('../services/storageService');
 
 // Configure multer for revised artwork and screenshots
 const storage = multer.diskStorage({
@@ -194,7 +194,11 @@ router.post('/:orderId/:itemId/submit-revision', authMiddleware, upload.single('
     // Mark item design status as change_requested (or revised)
     item.designStatus = 'change_requested';
 
-    const revisedArtworkUrl = `/uploads/artwork_reviews/${req.file.filename}`;
+    let revisedArtworkUrl = `/uploads/artwork_reviews/${req.file.filename}`;
+    const cloudUrl = await storageService.uploadToCloud(req.file.path, 'artwork_reviews');
+    if (cloudUrl) {
+      revisedArtworkUrl = cloudUrl;
+    }
 
     // Update artwork review details in order
     const reviewDetails = order.artworkReview || [];
@@ -253,7 +257,11 @@ router.post('/:orderId/:itemId/submit-whatsapp-approval', authMiddleware, upload
     // Mark item design status as approved
     item.designStatus = 'approved';
 
-    const whatsappScreenshotUrl = `/uploads/artwork_reviews/${req.file.filename}`;
+    let whatsappScreenshotUrl = `/uploads/artwork_reviews/${req.file.filename}`;
+    const cloudUrl = await storageService.uploadToCloud(req.file.path, 'artwork_reviews');
+    if (cloudUrl) {
+      whatsappScreenshotUrl = cloudUrl;
+    }
 
     // Update artwork review details in order
     const reviewDetails = order.artworkReview || [];
@@ -298,12 +306,16 @@ router.post('/:orderId/:itemId/submit-whatsapp-approval', authMiddleware, upload
 });
 
 // POST /api/designs/upload-temp
-router.post('/upload-temp', uploadTemp.single('designFile'), (req, res) => {
+router.post('/upload-temp', uploadTemp.single('designFile'), async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ error: 'No file uploaded.' });
     }
-    const fileUrl = `/uploads/temp_designs/${req.file.filename}`;
+    let fileUrl = `/uploads/temp_designs/${req.file.filename}`;
+    const cloudUrl = await storageService.uploadToCloud(req.file.path, 'temp_designs');
+    if (cloudUrl) {
+      fileUrl = cloudUrl;
+    }
     res.json({ fileUrl });
   } catch (err) {
     console.error('Temp file upload error:', err);
