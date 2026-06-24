@@ -41,7 +41,7 @@ router.post('/:orderId', authMiddleware, async (req, res) => {
     
     // Fetch the order data first
     const order = await store.getOrderById(orderId);
-    if (!order) return res.status(404).json({ error: 'Order not found' });
+    if (!order || order.payment.status === 'pending') return res.status(404).json({ error: 'Order not found' });
 
     // Generate Custom Local invoice
     const invoiceResult = await invoiceService.createInvoice(order);
@@ -94,7 +94,7 @@ router.post('/upload/:orderId', authMiddleware, (req, res, next) => {
     }
 
     const order = await store.getOrderById(orderId);
-    if (!order) return res.status(404).json({ error: 'Order not found' });
+    if (!order || order.payment.status === 'pending') return res.status(404).json({ error: 'Order not found' });
 
     let invoiceUrl = `/uploads/invoices/${req.file.filename}`;
     const cloudUrl = await storageService.uploadToCloud(req.file.path, 'invoices');

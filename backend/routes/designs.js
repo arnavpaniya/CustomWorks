@@ -94,6 +94,10 @@ router.get('/pending', authMiddleware, async (req, res) => {
 router.patch('/:orderId/:itemId/approve', authMiddleware, async (req, res) => {
   try {
     const { orderId, itemId } = req.params;
+    const existingOrder = await store.getOrderById(orderId);
+    if (!existingOrder || existingOrder.payment.status === 'pending') {
+      return res.status(404).json({ error: 'Order not found' });
+    }
     const order = await store.approveDesignItem(orderId, itemId, req.admin ? req.admin.username : 'Mohith (Admin)');
     if (!order) return res.status(404).json({ error: 'Order or item not found' });
     res.json(order);
@@ -109,6 +113,10 @@ router.patch('/:orderId/:itemId/reject', authMiddleware, async (req, res) => {
     const { orderId, itemId } = req.params;
     const { reason } = req.body;
     if (!reason || !reason.trim()) return res.status(400).json({ error: 'Rejection reason is required' });
+    const existingOrder = await store.getOrderById(orderId);
+    if (!existingOrder || existingOrder.payment.status === 'pending') {
+      return res.status(404).json({ error: 'Order not found' });
+    }
     const order = await store.rejectDesignItem(orderId, itemId, reason.trim(), req.admin ? req.admin.username : 'Mohith (Admin)');
     if (!order) return res.status(404).json({ error: 'Order or item not found' });
     res.json(order);
@@ -126,7 +134,7 @@ router.post('/:orderId/:itemId/print-ready', authMiddleware, async (req, res) =>
     if (!designerName) return res.status(400).json({ error: 'Designer name is required.' });
 
     const order = await store.getOrderById(orderId);
-    if (!order) return res.status(404).json({ error: 'Order not found.' });
+    if (!order || order.payment.status === 'pending') return res.status(404).json({ error: 'Order not found.' });
 
     const item = order.items.find(i => i.id === itemId || i.productId === itemId);
     if (!item) return res.status(404).json({ error: 'Item not found in order.' });
@@ -186,7 +194,7 @@ router.post('/:orderId/:itemId/submit-revision', authMiddleware, upload.single('
     if (!designerName) return res.status(400).json({ error: 'Designer name is required.' });
 
     const order = await store.getOrderById(orderId);
-    if (!order) return res.status(404).json({ error: 'Order not found.' });
+    if (!order || order.payment.status === 'pending') return res.status(404).json({ error: 'Order not found.' });
 
     const item = order.items.find(i => i.id === itemId || i.productId === itemId);
     if (!item) return res.status(404).json({ error: 'Item not found in order.' });
@@ -249,7 +257,7 @@ router.post('/:orderId/:itemId/submit-whatsapp-approval', authMiddleware, upload
     if (!designerName) return res.status(400).json({ error: 'Designer name is required.' });
 
     const order = await store.getOrderById(orderId);
-    if (!order) return res.status(404).json({ error: 'Order not found.' });
+    if (!order || order.payment.status === 'pending') return res.status(404).json({ error: 'Order not found.' });
 
     const item = order.items.find(i => i.id === itemId || i.productId === itemId);
     if (!item) return res.status(404).json({ error: 'Item not found in order.' });

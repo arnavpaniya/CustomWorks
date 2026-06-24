@@ -178,7 +178,7 @@ router.get('/notifications', authMiddleware, async (req, res) => {
 router.get('/:id', authMiddleware, async (req, res) => {
   try {
     const order = await store.getOrderById(req.params.id);
-    if (!order) return res.status(404).json({ error: 'Order not found' });
+    if (!order || order.payment.status === 'pending') return res.status(404).json({ error: 'Order not found' });
     res.json(order);
   } catch (err) {
     console.error(err);
@@ -191,6 +191,11 @@ router.patch('/:id/status', authMiddleware, async (req, res) => {
   try {
     const { status, note, trackingNumber, trackingUrl } = req.body;
     
+    const existingOrder = await store.getOrderById(req.params.id);
+    if (!existingOrder || existingOrder.payment.status === 'pending') {
+      return res.status(404).json({ error: 'Order not found' });
+    }
+
     // Update tracking info if provided
     if (trackingNumber !== undefined || trackingUrl !== undefined) {
       await store.pool.query(
@@ -216,6 +221,12 @@ router.post('/:id/notes', authMiddleware, async (req, res) => {
   try {
     const { note } = req.body;
     if (!note || !note.trim()) return res.status(400).json({ error: 'Note text is required' });
+
+    const existingOrder = await store.getOrderById(req.params.id);
+    if (!existingOrder || existingOrder.payment.status === 'pending') {
+      return res.status(404).json({ error: 'Order not found' });
+    }
+
     const order = await store.addOrderNote(req.params.id, note.trim(), req.admin ? req.admin.username : undefined);
     if (!order) return res.status(404).json({ error: 'Order not found' });
     res.json(order);
@@ -228,6 +239,11 @@ router.post('/:id/notes', authMiddleware, async (req, res) => {
 // POST /api/orders/:id/payments
 router.post('/:id/payments', authMiddleware, async (req, res) => {
   try {
+    const existingOrder = await store.getOrderById(req.params.id);
+    if (!existingOrder || existingOrder.payment.status === 'pending') {
+      return res.status(404).json({ error: 'Order not found' });
+    }
+
     const order = await store.recordOrderPayment(req.params.id, req.admin ? req.admin.username : undefined);
     if (!order) return res.status(404).json({ error: 'Order not found' });
 
@@ -310,6 +326,11 @@ router.put('/:id', authMiddleware, async (req, res) => {
     
     if (!customerSnapshot || !shippingAddress || !items || !pricing || !status) {
       return res.status(400).json({ error: 'Missing required order details (customerSnapshot, shippingAddress, items, pricing, status)' });
+    }
+
+    const existingOrder = await store.getOrderById(id);
+    if (!existingOrder || existingOrder.payment.status === 'pending') {
+      return res.status(404).json({ error: 'Order not found' });
     }
 
     const updatedOrder = await store.updateOrderDetails(id, {

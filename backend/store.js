@@ -218,7 +218,7 @@ module.exports = {
   pool,
 
   getOrders: async () => {
-    const res = await pool.query('SELECT * FROM orders ORDER BY date DESC');
+    const res = await pool.query("SELECT * FROM orders WHERE payment->>'status' != 'pending' ORDER BY date DESC");
     return res.rows.map(mapOrderToClient);
   },
 
@@ -991,7 +991,7 @@ module.exports = {
     const totalPageViewsRes = await pool.query("SELECT COUNT(*) as count FROM page_views");
     const totalPageViews = Number(totalPageViewsRes.rows[0]?.count || 0);
 
-    const orders30DaysRes = await pool.query("SELECT COUNT(*) as count FROM orders WHERE date >= NOW() - INTERVAL '30 days'");
+    const orders30DaysRes = await pool.query("SELECT COUNT(*) as count FROM orders WHERE date >= NOW() - INTERVAL '30 days' AND payment->>'status' != 'pending'");
     const orders30Days = Number(orders30DaysRes.rows[0]?.count || 0);
 
     const visitors30DaysRes = await pool.query("SELECT COUNT(DISTINCT visitor_id) as count FROM page_views WHERE created_at >= NOW() - INTERVAL '30 days'");
