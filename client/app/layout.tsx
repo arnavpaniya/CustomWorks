@@ -59,6 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             gtag('js', new Date());
 
             gtag('config', 'G-ZCWY37Z2V5');
+            gtag('config', 'AW-18266030292');
           `}
         </Script>
       </body>
