@@ -39,6 +39,8 @@ export default function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [hoveredLink, setHoveredLink] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const pathname = usePathname();
   const itemCount = useCartStore((s) => s.itemCount());
@@ -107,22 +109,22 @@ export default function Header() {
         </div>
       )}
 
-    <div
+    <header
       className={cn(
-        "sticky z-50 w-full transition-all duration-300",
-        pathname === "/" && !scrolled ? "top-8 sm:top-10" : "top-0",
-        scrolled ? "bg-white/70 backdrop-blur-md border-b border-zinc-200/40 py-2 shadow-2xs" : "py-4"
+        "sticky z-50 w-full transition-all duration-300 border-b border-transparent bg-white/40",
+        pathname === "/" && !scrolled ? "top-8 sm:top-10 py-3" : "top-0 py-2.5",
+        scrolled && "bg-white/85 backdrop-blur-md border-zinc-200/45 shadow-2xs"
       )}
     >
-      <header
-        className={cn(
-          "clay-nav mx-auto w-[calc(100%-1rem)] sm:w-[calc(100%-2rem)] max-w-5xl rounded-full transition-all duration-300 overflow-hidden",
-          scrolled && "shadow-md border-black/5 dark:border-white/5",
-        )}
-      >
-        {/* Desktop Header */}
-        <div className="px-3 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-12 sm:h-14 gap-1 sm:gap-4 md:gap-8">
+      {/* Page Scroll Progress Tracker */}
+      <div
+        className="absolute top-0 left-0 h-[2px] bg-brand-orange transition-all duration-100 ease-out z-50"
+        style={{ width: `${scrollProgress}%` }}
+      />
+
+      {/* Centered Content Container */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-12 sm:h-14 gap-4">
             {/* Logo */}
             <Link href="/" className="shrink-0 flex items-center h-8 sm:h-10 w-24 sm:w-32 md:w-36" aria-label="CustomWorks Home">
               <Logo className="h-full w-full" />
@@ -263,9 +265,7 @@ export default function Header() {
             )}
           </AnimatePresence>
         </div>
-
       </header>
-    </div>
 
       {/* Mobile Drawer Overlay */}
       <AnimatePresence>

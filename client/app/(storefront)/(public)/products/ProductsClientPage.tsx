@@ -5,7 +5,7 @@ import { SlidersHorizontal, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import ProductCard from "@/components/product/ProductCard";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { cn, formatPrice } from "@/lib/utils";
 import { PRODUCTS_CATALOG } from "@/lib/products-catalog";
 
 const PRODUCTS = PRODUCTS_CATALOG;
@@ -48,37 +48,49 @@ export default function ProductsClientPage({
   }, [searchQuery, selectedCategory, sort, priceMax]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 bg-white relative">
+      {/* Decorative Brand Orange Glow */}
+      <div className="absolute top-[5%] right-[-5%] w-[40%] aspect-square rounded-full bg-brand-orange/5 blur-[100px] pointer-events-none" />
+
       {/* Page header */}
-      <div className="mb-8">
+      <div className="mb-12 text-center sm:text-left">
         {searchQuery ? (
-          <>
-            <p className="text-sm text-brand-muted mb-1">Search results for</p>
-            <h1 className="text-3xl font-black text-brand-black">
+          <div>
+            <span className="text-[10px] font-black uppercase tracking-widest text-brand-orange bg-brand-orange/5 border border-brand-orange/10 px-3 py-1 rounded-full select-none">
+              Search Results
+            </span>
+            <h1 className="text-4xl sm:text-6xl font-serif font-light text-brand-black mt-4 tracking-tight leading-none">
               &ldquo;{searchQuery}&rdquo;
-              <span className="ml-3 text-lg font-medium text-[#9A9A9A]">
-                ({filtered.length} products)
+              <span className="ml-3 text-lg font-sans font-medium text-zinc-400">
+                ({filtered.length} items)
               </span>
             </h1>
-          </>
+          </div>
         ) : (
-          <h1 className="text-3xl font-black text-brand-black">All Products</h1>
+          <div>
+            <span className="text-[10px] font-black uppercase tracking-widest text-brand-orange bg-brand-orange/5 border border-brand-orange/10 px-3 py-1 rounded-full select-none">
+              Catalog
+            </span>
+            <h1 className="text-4xl sm:text-6xl font-serif font-light text-brand-black mt-4 tracking-tight leading-none">
+              Discover <span className="italic font-normal">All Prints</span>
+            </h1>
+          </div>
         )}
       </div>
 
-      {/* Toolbar */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-8">
+      {/* Toolbar - Explicit border grid layout */}
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between border-y border-zinc-200/70 py-4 mb-10">
         {/* Category pills */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap sm:overflow-visible">
+        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none -mx-4 px-4 md:mx-0 md:px-0 md:flex-wrap md:overflow-visible md:pb-0">
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
               className={cn(
-                "px-3 py-1.5 rounded-full text-sm font-medium border transition-all whitespace-nowrap shrink-0",
+                "px-3.5 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest border transition-all whitespace-nowrap shrink-0 cursor-pointer select-none",
                 selectedCategory === cat
-                  ? "bg-brand-black text-white border-brand-black"
-                  : "bg-white text-brand-muted border-brand-border hover:border-brand-black hover:text-brand-black",
+                  ? "bg-zinc-950 text-white border-zinc-950 shadow-2xs"
+                  : "bg-transparent text-zinc-500 border-zinc-200 hover:border-zinc-950 hover:text-zinc-950",
               )}
             >
               {cat}
@@ -87,11 +99,11 @@ export default function ProductsClientPage({
         </div>
 
         {/* Sort + Filter */}
-        <div className="flex items-center gap-2 w-full sm:w-auto">
+        <div className="flex items-center gap-2 w-full md:w-auto">
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value)}
-            className="h-9 px-3 rounded-lg border border-brand-border text-brand-black bg-white focus:outline-none focus:ring-2 focus:ring-brand-black flex-1 sm:flex-initial sm:w-auto"
+            className="h-10 px-4 rounded-xl border border-zinc-200 text-[10px] font-black uppercase tracking-widest text-zinc-600 bg-white focus:outline-none focus:border-brand-black flex-1 md:flex-initial md:w-44 cursor-pointer"
             aria-label="Sort products"
           >
             {SORT_OPTIONS.map((o) => (
@@ -100,12 +112,15 @@ export default function ProductsClientPage({
           </select>
 
           <Button
-            variant="outline"
-            size="sm"
             onClick={() => setFilterOpen(!filterOpen)}
-            className="gap-1.5 flex-1 sm:flex-initial"
+            className={cn(
+              "h-10 px-4 rounded-xl border border-zinc-200 text-[10px] font-black uppercase tracking-widest gap-2 flex-1 md:flex-initial cursor-pointer transition-all",
+              filterOpen 
+                ? "bg-zinc-950 text-white border-zinc-950" 
+                : "bg-white text-zinc-600 hover:bg-zinc-50 hover:text-zinc-950"
+            )}
           >
-            <SlidersHorizontal size={14} />
+            <SlidersHorizontal size={12} className="stroke-[2.5]" />
             Filters
           </Button>
         </div>
@@ -118,19 +133,24 @@ export default function ProductsClientPage({
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden mb-6"
+            className="overflow-hidden mb-8"
           >
-            <div className="bg-white border border-brand-border rounded-xl p-5">
+            <div className="bg-zinc-50/40 border border-brand-border/60 rounded-2xl p-6 max-w-sm">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="font-semibold text-sm">Filters</h3>
-                <button onClick={() => setFilterOpen(false)} aria-label="Close filters">
-                  <X size={16} className="text-brand-muted" />
+                <h3 className="text-[10px] font-black uppercase tracking-wider text-zinc-400">Adjust Price Cap</h3>
+                <button 
+                  onClick={() => setFilterOpen(false)} 
+                  aria-label="Close filters"
+                  className="p-1 hover:bg-zinc-150 rounded-lg text-zinc-400 hover:text-brand-black transition-colors cursor-pointer"
+                >
+                  <X size={14} />
                 </button>
               </div>
-              <div className="flex flex-col gap-2">
-                <label className="text-sm font-medium text-brand-black">
-                  Max Price: ₹{priceMax.toLocaleString("en-IN")}
-                </label>
+              <div className="space-y-3">
+                <div className="flex items-baseline justify-between">
+                  <span className="text-xs font-bold text-brand-black">Max Unit Price:</span>
+                  <span className="text-sm font-black text-brand-orange">{formatPrice(priceMax)}</span>
+                </div>
                 <input
                   type="range"
                   min={0}
@@ -138,7 +158,7 @@ export default function ProductsClientPage({
                   step={50}
                   value={priceMax}
                   onChange={(e) => setPriceMax(Number(e.target.value))}
-                  className="w-full max-w-xs accent-black"
+                  className="w-full accent-brand-orange h-1 bg-zinc-200 rounded-lg cursor-pointer"
                   aria-label="Maximum price filter"
                 />
               </div>
