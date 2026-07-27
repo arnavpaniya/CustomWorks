@@ -1,71 +1,100 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ChevronLeft, ChevronRight, Star, Quote } from "lucide-react";
+import React from "react";
+import { Star } from "lucide-react";
 
 const testimonials = [
   {
-    name: "Aditya Goel",
-    role: "Founder, InnoTech Labs (Bangalore)",
+    name: "Dr. Sandeep Kumar",
+    role: "Faculty Advisor, IEEE SPS (BMSIT & M)",
     review:
-      "We ordered 80 custom matte black hoodies with embroidered logos for our product launch. Honestly, I was skeptical about the embroidery detail, but the precision is incredible. The 400 GSM cotton blend feels premium, thick, and holds its shape after multiple washes. The WhatsApp approval process for the layout before printing was extremely smooth.",
+      "Ordered custom collar tees for our tech symposium. The logo print was sharp and the fabric was really comfortable. Saved us a lot of back-and-forth!",
     rating: 5,
-    avatar: "AG",
-    gradient: "from-blue-600 to-cyan-500",
+    logoPath: "/customer list/1.png",
   },
   {
-    name: "Meera Iyer",
-    role: "Brand Designer, Studio Kraft (Mumbai)",
+    name: "Kunal Shah",
+    role: "Operations, BOUNCE Bangalore",
     review:
-      "CustomWorks is my go-to for client business cards. I recently ordered spot UV business cards with a linen texture for a high-end client. The alignment of the spot UV layer was absolutely spot-on (which other print shops often mess up). Their customizer tool was very helpful for uploading separate mask files. Highly recommend for designers.",
+      "Got our staff t-shirts and promotional mugs printed. The colors matched our branding perfectly and the print doesn't fade after washing. Highly recommend for bulk orders.",
     rating: 5,
-    avatar: "MI",
-    gradient: "from-purple-600 to-pink-500",
+    logoPath: "/customer list/2.png",
   },
   {
-    name: "Karan Malhotra",
-    role: "Head of Admin, Apex Logistics (Delhi NCR)",
+    name: "Ramesh Hegde",
+    role: "Trustee, Bright Life Educational Trust",
     review:
-      "Needed 500+ premium metal pens and soft-touch faux leather notebooks for our annual leadership meet. The CustomWorks team curated the gift boxes beautifully. Delivery was prompt, and the debossed branding on the notebooks looked extremely sophisticated. Very professional B2B experience.",
+      "Needed customized notebook bundles and pens for a distribution drive. The quality was great and they accommodated our tight budget and timeline.",
     rating: 5,
-    avatar: "KM",
-    gradient: "from-amber-500 to-orange-600",
+    logoPath: "/customer list/3.png",
   },
   {
-    name: "Shreya Rao",
-    role: "Owner, The Daily Brew (Hyderabad)",
+    name: "Anjali Sharma",
+    role: "Coordinator, MISTA",
     review:
-      "We print all our custom coffee cups, takeaway paper bag labels, and waterproof vinyl stickers here. The color calibration is excellent; our brand's pastel green matches perfectly in print, which is usually hard to achieve. The custom pricing calculator made ordering bulk quantities transparent and budget-friendly.",
+      "Designed custom oversized tees for our club members. The oversized fit is exactly what we wanted and the print quality is solid. Will definitely order again.",
     rating: 5,
-    avatar: "SR",
-    gradient: "from-emerald-500 to-teal-600",
+    logoPath: "/customer list/4.png",
   },
   {
-    name: "Vikram Aditya",
-    role: "Personal Customer (Pune)",
+    name: "Gaurav Gowda",
+    role: "Student Lead, IRIS Forum (NMIT)",
     review:
-      "I used their interactive customizer to design a custom canvas banner for my sister's wedding welcome sign. The drag-and-drop tool was fast, and the live preview was accurate. It arrived within 3 days in robust packaging, pristine and ready to display. Print color was rich and deep.",
+      "Our fest hoodies came out amazing! The print is thick, high-quality, and the fleece fabric is super soft. The group discount was a huge help too.",
     rating: 5,
-    avatar: "VA",
-    gradient: "from-rose-500 to-orange-500",
+    logoPath: "/customer list/5.png",
   },
 ];
 
+function SmallTestimonialCard({ t }: { t: typeof testimonials[0] }) {
+  return (
+    <div className="w-[280px] sm:w-[320px] p-5 shrink-0 bg-white border border-brand-border/65 rounded-2xl shadow-2xs hover:shadow-md hover:-translate-y-1 transition-all duration-300 select-none group flex flex-col justify-between h-[180px] whitespace-normal">
+      <div>
+        {/* Stars */}
+        <div className="flex gap-1 mb-2.5">
+          {Array.from({ length: t.rating }).map((_, s) => (
+            <Star
+              key={s}
+              size={12}
+              className="fill-amber-400 text-amber-400 stroke-[1.5]"
+            />
+          ))}
+        </div>
+        
+        {/* Quote text */}
+        <p className="text-brand-black/80 text-xs leading-relaxed line-clamp-3 font-medium tracking-tight">
+          &ldquo;{t.review}&rdquo;
+        </p>
+      </div>
+
+      {/* Identity */}
+      <div className="flex items-center gap-3 mt-3 pt-3 border-t border-zinc-100">
+        <div className="h-8 w-14 bg-zinc-50 border border-zinc-200/60 rounded-md flex items-center justify-center p-1 shadow-3xs shrink-0 select-none overflow-hidden">
+          <img
+            src={t.logoPath}
+            alt={t.role}
+            className="object-contain max-h-full max-w-full"
+          />
+        </div>
+        <div className="text-left overflow-hidden">
+          <p className="text-brand-black font-bold text-xs truncate">{t.name}</p>
+          <p className="text-brand-muted text-[10px] font-medium truncate leading-tight mt-0.5">{t.role}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Testimonials() {
-  const [current, setCurrent] = useState(0);
-
-  const prev = () => setCurrent((c) => (c - 1 + testimonials.length) % testimonials.length);
-  const next = () => setCurrent((c) => (c + 1) % testimonials.length);
-
-  const t = testimonials[current];
+  // Duplicate list to achieve continuous loop seamlessly
+  const marqueeList = [...testimonials, ...testimonials, ...testimonials];
 
   return (
-    <section className="py-24 bg-zinc-50/30 border-t border-brand-border/40 relative overflow-hidden" aria-labelledby="testimonials-heading">
+    <section className="py-20 bg-zinc-50/10 border-t border-brand-border/40 relative overflow-hidden" aria-labelledby="testimonials-heading">
       {/* Subtle background decoration */}
-      <div className="absolute top-1/2 left-0 right-0 h-px bg-linear-to-r from-transparent via-brand-border/30 to-transparent pointer-events-none" />
+      <div className="absolute top-1/2 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-border/30 to-transparent pointer-events-none" />
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
         <div className="inline-block mb-4">
           <span className="text-[10px] font-black uppercase tracking-widest text-brand-orange bg-brand-orange/5 border border-brand-orange/10 px-3.5 py-1.5 rounded-full select-none">
             Customer Love
@@ -74,81 +103,20 @@ export default function Testimonials() {
         <h2 id="testimonials-heading" className="text-4xl sm:text-5xl lg:text-6xl font-serif font-light text-brand-black mb-16 tracking-tight">
           What Our Customers <span className="italic font-normal">Say</span>
         </h2>
- 
-        <div className="relative max-w-2xl mx-auto">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={current}
-              initial={{ opacity: 0, scale: 0.98, y: 15 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.98, y: -15 }}
-              transition={{ duration: 0.4, ease: "easeOut" }}
-              className="bg-white/80 backdrop-blur-md border border-brand-border/60 rounded-3xl p-8 sm:p-14 shadow-xs hover:shadow-md transition-all duration-300"
-            >
-              {/* Quote Mark Icon with brand orange accent */}
-              <div className="w-12 h-12 rounded-full bg-brand-orange/5 flex items-center justify-center mx-auto mb-6">
-                <Quote size={20} className="text-brand-orange stroke-[2.5]" />
-              </div>
- 
-              <p className="text-brand-black/90 text-lg sm:text-xl leading-relaxed mb-8 font-semibold tracking-tight">
-                &ldquo;{t.review}&rdquo;
-              </p>
- 
-              {/* Rating Stars with animate-pulse-slow spacing */}
-              <div className="flex justify-center gap-1.5 mb-8">
-                {[1, 2, 3, 4, 5].map((s) => (
-                  <Star
-                    key={s}
-                    size={16}
-                    className="fill-amber-400 text-amber-400 stroke-[1.5]"
-                  />
-                ))}
-              </div>
- 
-              {/* User Identity Card */}
-              <div className="flex items-center justify-center gap-4 bg-brand-surface/40 px-5 py-3.5 rounded-2xl border border-brand-border/30 w-fit mx-auto shadow-2xs">
-                <div className={`h-11 w-11 rounded-full bg-linear-to-br ${t.gradient} text-white flex items-center justify-center text-sm font-black shadow-sm`}>
+      </div>
 
-                  {t.avatar}
-                </div>
-                <div className="text-left">
-                  <p className="text-brand-black font-black text-sm">{t.name}</p>
-                  <p className="text-brand-muted text-xs font-semibold">{t.role}</p>
-                </div>
-              </div>
-            </motion.div>
-          </AnimatePresence>
- 
-          {/* Custom controls with animated pill dots */}
-          <div className="flex items-center justify-center gap-6 mt-10">
-            <button
-              onClick={prev}
-              aria-label="Previous testimonial"
-              className="h-10 w-10 flex items-center justify-center rounded-full border border-brand-border/60 text-brand-black hover:text-brand-orange hover:bg-white hover:border-brand-orange/30 hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer shadow-2xs bg-white/50"
-            >
-              <ChevronLeft size={18} className="stroke-[2.5]" />
-            </button>
-            
-            <div className="flex gap-2">
-              {testimonials.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => setCurrent(i)}
-                  aria-label={`Go to testimonial ${i + 1}`}
-                  className={`h-2 rounded-full transition-all duration-500 cursor-pointer ${
-                    i === current ? "w-8 bg-brand-black" : "w-2 bg-brand-black/20 hover:bg-brand-black/45"
-                  }`}
-                />
-              ))}
-            </div>
+      {/* Marquee Wrapper Container */}
+      <div className="relative w-full overflow-hidden py-4">
+        {/* Edge masks with blur for premium fade-out */}
+        <div className="absolute inset-y-0 left-0 w-24 sm:w-44 bg-gradient-to-r from-[#FCFCFD] via-[#FCFCFD]/90 to-transparent backdrop-blur-[1px] pointer-events-none z-10" />
+        <div className="absolute inset-y-0 right-0 w-24 sm:w-44 bg-gradient-to-l from-[#FCFCFD] via-[#FCFCFD]/90 to-transparent backdrop-blur-[1px] pointer-events-none z-10" />
 
-            <button
-              onClick={next}
-              aria-label="Next testimonial"
-              className="h-10 w-10 flex items-center justify-center rounded-full border border-brand-border/60 text-brand-black hover:text-brand-orange hover:bg-white hover:border-brand-orange/30 hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer shadow-2xs bg-white/50"
-            >
-              <ChevronRight size={18} className="stroke-[2.5]" />
-            </button>
+        {/* Scrolling Inner Container */}
+        <div className="flex w-max items-center">
+          <div className="flex items-center gap-6 animate-marquee-loop-reverse whitespace-nowrap pr-6 hover:[animation-play-state:paused] cursor-grab active:cursor-grabbing">
+            {marqueeList.map((t, index) => (
+              <SmallTestimonialCard key={index} t={t} />
+            ))}
           </div>
         </div>
       </div>

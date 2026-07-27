@@ -24,6 +24,7 @@ import Logo from "@/components/common/Logo";
 import { useAuth } from "@/lib/useAuth";
 import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+import CartDrawer from "./CartDrawer";
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
@@ -37,6 +38,7 @@ export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const pathname = usePathname();
   const itemCount = useCartStore((s) => s.itemCount());
@@ -105,10 +107,16 @@ export default function Header() {
         </div>
       )}
 
+    <div
+      className={cn(
+        "sticky z-50 w-full transition-all duration-300",
+        pathname === "/" && !scrolled ? "top-8 sm:top-10" : "top-0",
+        scrolled ? "bg-white/70 backdrop-blur-md border-b border-zinc-200/40 py-2 shadow-2xs" : "py-4"
+      )}
+    >
       <header
         className={cn(
-          "sticky z-50 clay-nav mx-auto w-[calc(100%-1rem)] sm:w-[calc(100%-2rem)] max-w-5xl rounded-full transition-all duration-300 overflow-hidden",
-          pathname === "/" && !scrolled ? "top-12 sm:top-14" : "top-2 sm:top-4",
+          "clay-nav mx-auto w-[calc(100%-1rem)] sm:w-[calc(100%-2rem)] max-w-5xl rounded-full transition-all duration-300 overflow-hidden",
           scrolled && "shadow-md border-black/5 dark:border-white/5",
         )}
       >
@@ -185,9 +193,9 @@ export default function Header() {
               </Link>
  
               {/* Cart */}
-              <Link
-                href="/cart"
-                className="relative h-9 w-9 sm:h-10 sm:w-10 flex items-center justify-center rounded-lg text-brand-muted hover:text-brand-black hover:bg-brand-surface transition-colors"
+              <button
+                onClick={() => setCartDrawerOpen(true)}
+                className="relative h-9 w-9 sm:h-10 sm:w-10 flex items-center justify-center rounded-lg text-brand-muted hover:text-brand-black hover:bg-brand-surface transition-colors cursor-pointer"
                 aria-label={`Cart with ${itemCount} items`}
               >
                 <ShoppingBag size={18} />
@@ -196,7 +204,7 @@ export default function Header() {
                     {itemCount > 99 ? "99+" : itemCount}
                   </span>
                 )}
-              </Link>
+              </button>
  
               {/* Mobile menu button */}
               <button
@@ -257,6 +265,7 @@ export default function Header() {
         </div>
 
       </header>
+    </div>
 
       {/* Mobile Drawer Overlay */}
       <AnimatePresence>
@@ -395,6 +404,9 @@ export default function Header() {
           </motion.nav>
         )}
       </AnimatePresence>
+
+      {/* Slide-out Cart Drawer */}
+      <CartDrawer isOpen={cartDrawerOpen} onClose={() => setCartDrawerOpen(false)} />
     </>
   );
 }

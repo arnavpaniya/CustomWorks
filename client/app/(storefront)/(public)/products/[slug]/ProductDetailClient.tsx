@@ -280,6 +280,47 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                   </p>
                 </div>
 
+                {/* Horizontal Pricing Tier Highlights */}
+                {product.priceTiers && product.priceTiers.length > 0 && (
+                  <div className="space-y-1.5 pt-3 border-t border-brand-border/40">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400">Volume Discounts</span>
+                      <button
+                        type="button"
+                        onClick={() => setIsPricingModalOpen(true)}
+                        className="text-[10px] font-bold text-brand-orange hover:underline cursor-pointer"
+                      >
+                        View Full Chart
+                      </button>
+                    </div>
+                    <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+                      {product.priceTiers.map((tier, idx) => {
+                        const isActive = quantity >= tier.min && quantity <= (tier.max || Infinity);
+                        const tierPrice = getAdjustedTierPrice(tier.min);
+                        return (
+                          <div
+                            key={idx}
+                            className={cn(
+                              "flex flex-col items-center justify-center px-3 py-2 rounded-xl border text-center min-w-24 shrink-0 transition-all select-none",
+                              isActive
+                                ? "border-brand-orange/40 bg-orange-50/50 text-brand-orange font-bold shadow-3xs scale-102"
+                                : "border-brand-border bg-zinc-50/40 text-brand-muted"
+                            )}
+                          >
+                            <span className="text-[10px] font-black tracking-tight">{tier.min}{tier.max ? `-${tier.max}` : "+"} pcs</span>
+                            <span className={cn(
+                              "text-xs font-black mt-0.5 animate-in fade-in duration-300",
+                              isActive ? "text-brand-orange" : "text-brand-black"
+                            )}>
+                              {formatPrice(tierPrice)}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
                 {/* Dynamic Opening Sale Banner if applicable */}
                 {product.priceTiers && product.priceTiers.length > 0 && (
                   <div className="flex flex-wrap gap-2">
@@ -314,17 +355,32 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                           <button type="submit" className="text-brand-orange font-bold text-[10px] hover:underline">Apply</button>
                         </form>
                       ) : (
-                        <div className="flex items-center gap-1">
+                        <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-bold text-brand-black">{pincode}</span>
                           <button
                             onClick={() => {
                               setIsEditingPincode(true);
                               setPincodeInput(pincode);
                             }}
-                            className="text-brand-orange font-semibold hover:underline"
+                            className="text-brand-orange font-semibold hover:underline mr-1"
                           >
                             Change
                           </button>
+                          
+                          <span className={cn(
+                            "text-[9px] font-black px-2 py-0.5 rounded-full inline-flex items-center gap-0.5 select-none shrink-0 border",
+                            isSameDaySupported(pincode)
+                              ? "text-emerald-700 bg-emerald-50 border-emerald-200"
+                              : pincode.length === 6
+                              ? "text-blue-700 bg-blue-50 border-blue-200"
+                              : "text-red-700 bg-red-50 border-red-200"
+                          )}>
+                            {isSameDaySupported(pincode)
+                              ? "✓ Same-Day Available"
+                              : pincode.length === 6
+                              ? "✓ Standard Delivery"
+                              : "✗ Invalid Pincode"}
+                          </span>
                         </div>
                       )}
                     </div>
