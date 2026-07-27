@@ -75,13 +75,19 @@ export default function AboutPage() {
         </p>
       </div>
       {/* Legal Info */}
-      <div className="text-center mt-16 pt-8 border-t border-brand-border/50">
+      <div className="text-center mt-16 pt-8 border-t border-brand-border/50 space-y-3">
         <p className="text-sm text-brand-muted">
           <span className="font-bold text-brand-black">Legal Name:</span> MOHITH K ARALIKATTE
         </p>
         <p className="text-sm text-brand-muted mt-1">
           <span className="font-bold text-brand-black">Trade Name:</span> CustomWorks
         </p>
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-green-50 text-green-700 border border-green-200 rounded-full text-xs font-bold shadow-3xs select-none">
+          <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+          </svg>
+          GST Registered Business
+        </div>
       </div>
     </div>
   );

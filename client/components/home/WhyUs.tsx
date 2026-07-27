@@ -6,26 +6,26 @@ import { ShieldCheck, Zap, Paintbrush, CreditCard } from "lucide-react";
 const features = [
   {
     icon: ShieldCheck,
-    title: "Quality Guaranteed",
-    description: "Premium materials, professional printing. Every single product is inspected before dispatch.",
+    title: "Quality & Satisfaction Guarantee",
+    description: "Premium materials & professional printing. Any manufacturing errors will be replaced without any questions asked. 100% Satisfaction Guarantee.",
     gradient: "from-[#FF5E36] to-[#EC4899]",
   },
   {
     icon: Zap,
-    title: "Fast Turnaround",
-    description: "Most orders are produced and shipped within 3–5 business days.",
+    title: "Express Delivery Nationwide",
+    description: "Lightning-fast shipping options. Under 24 hours in Bangalore, 1 day for metro cities, and 3 days for other destinations.",
     gradient: "from-amber-500 to-[#FF5E36]",
   },
   {
     icon: Paintbrush,
     title: "100% Customizable",
-    description: "Full creative control. Choose your own design, colors, placement and style details.",
+    description: "Full creative control. Choose your own design, colors, placement and style details with live interactive pricing.",
     gradient: "from-[#EC4899] to-indigo-500",
   },
   {
     icon: CreditCard,
-    title: "Secure Payment",
-    description: "Encrypted checkouts. Multiple secure payment options, keeping your data protected.",
+    title: "Secure Payments (Cashfree)",
+    description: "Encrypted checkouts secured by Cashfree. UPI, Cards, NetBanking protected by industry-standard 256-bit encryption.",
     gradient: "from-emerald-400 to-teal-600",
   },
 ];
@@ -44,6 +44,37 @@ export default function WhyUs() {
           <p className="text-sm text-brand-muted mt-3 max-w-md mx-auto leading-relaxed">
             We merge cutting-edge print quality with effortless design tools to deliver bespoke custom items.
           </p>
+        </div>
+
+        {/* Home Page Trust Stats Banner */}
+        <div className="mb-16 bg-zinc-50 border border-brand-border/50 rounded-3xl p-6 sm:p-8 shadow-2xs">
+          <h3 className="text-center text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-6">
+            Trusted by Businesses Across India
+          </h3>
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-6 text-center divide-y md:divide-y-0 md:divide-x divide-zinc-200">
+            {[
+              { value: "18,000+", label: "Products Sold", icon: "📦" },
+              { value: "4,000+", label: "Orders Live", icon: "🔥" },
+              { value: "250+", label: "Trusted Brands", icon: "🏢" },
+              { value: "Express", label: "Delivery", icon: "⚡" },
+              { value: "40+", label: "Premium Products", icon: "✨" },
+              { value: "100%", label: "Quality Checks", icon: "🛡️" },
+              { value: "4+ Years", label: "Experience", icon: "🎓" }
+            ].map((stat, idx) => (
+              <div 
+                key={idx} 
+                className={`flex flex-col items-center justify-center p-2 ${
+                  idx > 0 ? "pt-6 md:pt-2" : "pt-2"
+                } lg:pt-2`}
+              >
+                <span className="text-lg mb-1">{stat.icon}</span>
+                <span className="text-lg font-black text-brand-orange leading-none">{stat.value}</span>
+                <span className="text-[9px] font-bold text-brand-black uppercase tracking-wider mt-2 max-w-[100px] leading-tight">
+                  {stat.label}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">

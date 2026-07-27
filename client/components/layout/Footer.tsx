@@ -112,6 +112,21 @@ export default function Footer() {
           </div>
         </div>
 
+        {/* Payment Methods and Security */}
+        <div className="border-t border-zinc-900 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-[10px] uppercase font-bold text-zinc-600 tracking-wider">Secured Payments by Cashfree:</span>
+            <span className="bg-zinc-900 text-zinc-300 px-2 py-1 rounded border border-zinc-800 font-semibold text-[9px] tracking-wider">UPI</span>
+            <span className="bg-zinc-900 text-zinc-300 px-2 py-1 rounded border border-zinc-800 font-semibold text-[9px] tracking-wider">VISA</span>
+            <span className="bg-zinc-900 text-zinc-300 px-2 py-1 rounded border border-zinc-800 font-semibold text-[9px] tracking-wider">MASTERCARD</span>
+            <span className="bg-zinc-900 text-zinc-300 px-2 py-1 rounded border border-zinc-800 font-semibold text-[9px] tracking-wider">RUPAY</span>
+            <span className="bg-zinc-900 text-zinc-300 px-2 py-1 rounded border border-zinc-800 font-semibold text-[9px] tracking-wider">NET BANKING</span>
+          </div>
+          <div className="flex items-center gap-1.5 bg-zinc-900/60 border border-zinc-800 px-3 py-1 rounded-full text-[10px] text-zinc-400">
+            <span>🔒 Secured 256-bit Encryption</span>
+          </div>
+        </div>
+
         {/* Bottom bar */}
         <div className="border-t border-zinc-900 py-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
           <div className="flex flex-col md:flex-row items-center gap-4 text-center md:text-left">

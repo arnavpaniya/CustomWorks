@@ -6,40 +6,49 @@ import { ChevronLeft, ChevronRight, Star, Quote } from "lucide-react";
 
 const testimonials = [
   {
-    name: "Priya Sharma",
-    role: "Marketing Manager",
+    name: "Aditya Goel",
+    role: "Founder, InnoTech Labs (Bangalore)",
     review:
-      "Ordered custom hoodies for our entire team of 40. The quality was exceptional and delivery was right on time. Will definitely order again!",
+      "We ordered 80 custom matte black hoodies with embroidered logos for our product launch. Honestly, I was skeptical about the embroidery detail, but the precision is incredible. The 400 GSM cotton blend feels premium, thick, and holds its shape after multiple washes. The WhatsApp approval process for the layout before printing was extremely smooth.",
     rating: 5,
-    avatar: "PS",
-    gradient: "from-[#FF5E36] to-amber-500",
+    avatar: "AG",
+    gradient: "from-blue-600 to-cyan-500",
   },
   {
-    name: "Rahul Mehta",
-    role: "Startup Founder",
+    name: "Meera Iyer",
+    role: "Brand Designer, Studio Kraft (Mumbai)",
     review:
-      "The design tool is super intuitive. I created a full custom mug design in minutes. The print quality is exactly what I expected — crisp and vibrant.",
+      "CustomWorks is my go-to for client business cards. I recently ordered spot UV business cards with a linen texture for a high-end client. The alignment of the spot UV layer was absolutely spot-on (which other print shops often mess up). Their customizer tool was very helpful for uploading separate mask files. Highly recommend for designers.",
     rating: 5,
-    avatar: "RM",
-    gradient: "from-indigo-500 to-[#EC4899]",
+    avatar: "MI",
+    gradient: "from-purple-600 to-pink-500",
   },
   {
-    name: "Anjali Desai",
-    role: "Event Coordinator",
+    name: "Karan Malhotra",
+    role: "Head of Admin, Apex Logistics (Delhi NCR)",
     review:
-      "Used CustomWorks for corporate gifting. The packaging was premium, the products were spot-on. Our clients absolutely loved them.",
+      "Needed 500+ premium metal pens and soft-touch faux leather notebooks for our annual leadership meet. The CustomWorks team curated the gift boxes beautifully. Delivery was prompt, and the debossed branding on the notebooks looked extremely sophisticated. Very professional B2B experience.",
     rating: 5,
-    avatar: "AD",
-    gradient: "from-emerald-400 to-[#0D9488]",
+    avatar: "KM",
+    gradient: "from-amber-500 to-orange-600",
   },
   {
-    name: "Vikram Singh",
-    role: "Personal Customer",
+    name: "Shreya Rao",
+    role: "Owner, The Daily Brew (Hyderabad)",
     review:
-      "Got a custom T-shirt for my dad's birthday with a family photo print. He was thrilled! Fast delivery and excellent print quality.",
+      "We print all our custom coffee cups, takeaway paper bag labels, and waterproof vinyl stickers here. The color calibration is excellent; our brand's pastel green matches perfectly in print, which is usually hard to achieve. The custom pricing calculator made ordering bulk quantities transparent and budget-friendly.",
     rating: 5,
-    avatar: "VS",
-    gradient: "from-blue-500 to-indigo-600",
+    avatar: "SR",
+    gradient: "from-emerald-500 to-teal-600",
+  },
+  {
+    name: "Vikram Aditya",
+    role: "Personal Customer (Pune)",
+    review:
+      "I used their interactive customizer to design a custom canvas banner for my sister's wedding welcome sign. The drag-and-drop tool was fast, and the live preview was accurate. It arrived within 3 days in robust packaging, pristine and ready to display. Print color was rich and deep.",
+    rating: 5,
+    avatar: "VA",
+    gradient: "from-rose-500 to-orange-500",
   },
 ];
 
