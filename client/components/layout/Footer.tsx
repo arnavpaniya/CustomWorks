@@ -133,6 +133,18 @@ export default function Footer() {
             <p>&copy; {new Date().getFullYear()} CustomWorks. All rights reserved.</p>
             <span className="hidden md:inline text-zinc-800">|</span>
             <p className="flex items-center gap-1">Made with premium care in India 🇮🇳</p>
+            <span className="hidden md:inline text-zinc-800">|</span>
+            <p>
+              Designed by{" "}
+              <a
+                href="https://arnavpaniya.netlify.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-zinc-400 hover:text-brand-orange transition-colors font-medium underline underline-offset-4 decoration-zinc-800 hover:decoration-brand-orange"
+              >
+                Arnav Paniya
+              </a>
+            </p>
           </div>
 
           {/* Social icons */}

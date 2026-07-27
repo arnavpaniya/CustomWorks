@@ -4,8 +4,8 @@ import OpeningSaleSection from "@/components/home/OpeningSaleSection";
 import FeaturedProducts from "@/components/home/FeaturedProducts";
 import MarqueeDivider from "@/components/home/MarqueeDivider";
 import HowItWorks from "@/components/home/HowItWorks";
-
 import WhyUs from "@/components/home/WhyUs";
+import CustomerShowcase from "@/components/home/CustomerShowcase";
 import CorporateBanner from "@/components/home/CorporateBanner";
 
 export const metadata: Metadata = {
@@ -23,6 +23,7 @@ export default function HomePage() {
       <MarqueeDivider />
       <HowItWorks />
       <WhyUs />
+      <CustomerShowcase />
       <CorporateBanner />
     </>
   );
