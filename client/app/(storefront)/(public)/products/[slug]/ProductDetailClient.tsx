@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { Heart, Star, Share2, ChevronRight, ChevronDown, Info, Mail, Package, MessageCircle, X, Tag } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Heart, Star, Share2, ChevronRight, ChevronDown, Info, Mail, Package, MessageCircle, X, Tag, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { formatPrice } from "@/lib/utils";
@@ -28,6 +28,97 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
   const [isPricingModalOpen, setIsPricingModalOpen] = useState(false);
   const { toggleItem, hasItem } = useWishlistStore();
   const [helpfulReviews, setHelpfulReviews] = useState<Record<number, boolean>>({});
+
+  const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const [reviewName, setReviewName] = useState("");
+  const [reviewRating, setReviewRating] = useState(5);
+  const [hoveredReviewRating, setHoveredReviewRating] = useState<number | null>(null);
+  const [reviewTitle, setReviewTitle] = useState("");
+  const [reviewBody, setReviewBody] = useState("");
+  const [reviewLoading, setReviewLoading] = useState(false);
+
+  const handleSubmitReview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!reviewName || !reviewTitle || !reviewBody) {
+      toast.error("Please fill out all fields.");
+      return;
+    }
+    setReviewLoading(true);
+    // Simulate network delay
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    setReviewLoading(false);
+    toast.success("Review submitted for verification! Thank you.");
+    setReviewModalOpen(false);
+    // Reset form
+    setReviewName("");
+    setReviewRating(5);
+    setReviewTitle("");
+    setReviewBody("");
+  };
+
+  const [pincode, setPincode] = useState("560001");
+  const [isEditingPincode, setIsEditingPincode] = useState(false);
+  const [pincodeInput, setPincodeInput] = useState("560001");
+  const [deliverySpeed, setDeliverySpeed] = useState<"standard" | "sameday">("standard");
+
+  const isSameDaySupported = (pin: string) => {
+    return pin.startsWith("560");
+  };
+
+  const getCityName = (pin: string) => {
+    if (pin.startsWith("560")) return "Bengaluru";
+    if (pin.startsWith("11")) return "Delhi";
+    if (pin.startsWith("400")) return "Mumbai";
+    if (pin.startsWith("500")) return "Hyderabad";
+    if (pin.startsWith("700")) return "Kolkata";
+    if (pin.startsWith("600")) return "Chennai";
+    return "";
+  };
+
+  const getFormattedDate = (daysOffset: number) => {
+    const date = new Date();
+    date.setDate(date.getDate() + daysOffset);
+    return date.toLocaleDateString("en-IN", { day: "numeric", month: "long" });
+  };
+
+  const getDeliveryDateText = () => {
+    if (deliverySpeed === "sameday" && isSameDaySupported(pincode)) {
+      return "Today, " + getFormattedDate(0);
+    }
+    let days = 3;
+    if (pincode.startsWith("560")) {
+      days = 1;
+    } else if (["11", "400", "560", "500", "700", "600"].some(prefix => pincode.startsWith(prefix))) {
+      days = 2;
+    }
+    return getFormattedDate(days);
+  };
+
+  const handlePincodeSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (pincodeInput.length === 6) {
+      setPincode(pincodeInput);
+      setIsEditingPincode(false);
+      
+      const city = getCityName(pincodeInput);
+      const isSupported = isSameDaySupported(pincodeInput);
+      
+      if (isSupported) {
+        toast.success(`Delivery pincode updated to ${pincodeInput} (${city}). Same Day Delivery is available!`);
+      } else {
+        setDeliverySpeed("standard");
+        if (city) {
+          toast.success(`Delivery pincode updated to ${pincodeInput} (${city}).`);
+        } else {
+          toast.success(`Delivery pincode updated to ${pincodeInput}.`);
+        }
+      }
+    } else {
+      toast.error("Please enter a valid 6-digit pincode.");
+    }
+  };
+
+  const shippingCharge = 0;
 
   const handleShare = async () => {
     try {
@@ -166,48 +257,146 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
           </div>
 
           {/* Price display */}
-          <div className="mb-6 p-4 rounded-xl bg-brand-surface border border-brand-border">
-            <p className="text-sm text-brand-muted mb-1">Price</p>
+          <div className="mb-6 p-5 rounded-2xl bg-white border border-brand-border/80 shadow-2xs">
+            <p className="text-xs font-bold uppercase tracking-wider text-brand-muted mb-2">Price Breakdown</p>
             {isEmailEnquiry ? (
               <p className="text-2xl font-black text-brand-orange">Quote on Request</p>
             ) : (
-              <div className="flex flex-col gap-1">
-                <div className="flex items-baseline gap-2">
-                  {priceResult.originalUnitPrice && (
-                    <span className="text-lg text-zinc-400 line-through font-semibold">
-                      {formatPrice(priceResult.originalUnitPrice)}
+              <div className="space-y-4">
+                {/* Big total price */}
+                <div>
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-3xl font-black text-brand-black">
+                      {formatPrice(totalPrice + shippingCharge)}
                     </span>
-                  )}
-                  <span className="text-3xl font-black text-brand-black">
-                    {formatPrice(unitPrice)}
-                  </span>
-                  <span className="text-sm text-brand-muted">per piece</span>
+                    {priceResult.originalTotalPrice && (
+                      <span className="text-lg text-zinc-400 line-through font-semibold">
+                        {formatPrice(priceResult.originalTotalPrice + shippingCharge)}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-brand-muted mt-1">
+                    {formatPrice(unitPrice)} each / {quantity} units
+                  </p>
                 </div>
-                <div className="text-sm text-brand-black font-semibold mt-1">
-                  Total:{" "}
-                  {priceResult.originalTotalPrice && (
-                    <span className="line-through text-zinc-400 font-semibold mr-1.5">
-                      {formatPrice(priceResult.originalTotalPrice)}
-                    </span>
-                  )}
-                  {formatPrice(totalPrice)} <span className="font-normal text-brand-muted text-xs">(exclusive of taxes)</span>
-                </div>
+
+                {/* Dynamic Opening Sale Banner if applicable */}
                 {product.priceTiers && product.priceTiers.length > 0 && (
-                  <div className="mt-2 flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-2">
                     {product.id === "visiting-card-300gsm" &&
                     (options.gsm === "300gsm" || !options.gsm) &&
                     (options.corners === "sharp" || !options.corners) &&
                     (options.printSides === "double-sided" || !options.printSides) ? (
-                      <span className="text-xs bg-orange-50 text-brand-orange border border-brand-orange/30 px-3 py-1 rounded-full font-bold inline-flex items-center gap-1 animate-pulse">
+                      <span className="text-xs bg-orange-50/70 text-brand-orange border border-brand-orange/20 px-3 py-1 rounded-full font-bold inline-flex items-center gap-1 animate-pulse">
                         🎉 Opening Sale: Flat ₹1.20/card for this configuration!
                       </span>
-                    ) : (
-                      <span className="text-xs bg-amber-50 text-brand-orange border border-amber-200 px-3 py-1 rounded-full font-bold inline-flex items-center gap-1">
-                        🔥 Buy more to unlock lower pricing!
-                      </span>
-                    )}
+                    ) : null}
                   </div>
                 )}
+
+                {/* Delivery Location & Speed Option */}
+                <div className="pt-4 border-t border-brand-border/50 space-y-4">
+                  
+                  {/* Pincode & Info Link */}
+                  <div className="flex items-center justify-between text-xs">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="text-brand-muted font-medium">Delivery to</span>
+                      {isEditingPincode ? (
+                        <form onSubmit={handlePincodeSubmit} className="flex items-center gap-1">
+                          <input
+                            type="text"
+                            maxLength={6}
+                            value={pincodeInput}
+                            onChange={(e) => setPincodeInput(e.target.value.replace(/\D/g, ""))}
+                            className="w-16 px-1.5 py-0.5 border border-brand-black rounded-md text-[11px] focus:outline-none"
+                            autoFocus
+                          />
+                          <button type="submit" className="text-brand-orange font-bold text-[10px] hover:underline">Apply</button>
+                        </form>
+                      ) : (
+                        <div className="flex items-center gap-1">
+                          <span className="font-bold text-brand-black">{pincode}</span>
+                          <button
+                            onClick={() => {
+                              setIsEditingPincode(true);
+                              setPincodeInput(pincode);
+                            }}
+                            className="text-brand-orange font-semibold hover:underline"
+                          >
+                            Change
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                    <Link href="/shipping-policy" className="text-brand-muted hover:text-brand-black underline decoration-zinc-300 underline-offset-4 hover:decoration-brand-black">
+                      More information
+                    </Link>
+                  </div>
+
+                  {/* Truck & Estimated Delivery Date */}
+                  <div className="flex items-center gap-2.5 text-xs">
+                    <Truck size={16} className="text-brand-black" />
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-bold text-brand-black">{getDeliveryDateText()}</span>
+                    </div>
+                  </div>
+
+                  {/* Delivery Speed Selector Option Buttons */}
+                  <div className="space-y-2">
+                    <p className="text-[10px] font-black uppercase tracking-wider text-zinc-400">Delivery Speed</p>
+                    <div className="grid grid-cols-2 gap-3">
+                      {/* Standard Speed */}
+                      <button
+                        type="button"
+                        onClick={() => setDeliverySpeed("standard")}
+                        className={cn(
+                          "flex flex-col items-center justify-center p-3 rounded-xl border text-center transition-all cursor-pointer select-none",
+                          deliverySpeed === "standard"
+                            ? "border-sky-500 bg-sky-50/50 text-[#0070f3] font-bold"
+                            : "border-brand-border bg-white text-brand-black hover:border-zinc-400"
+                        )}
+                      >
+                        <span className="text-xs font-extrabold">Standard</span>
+                        <span className="text-[9px] opacity-75 mt-0.5">2-4 Days</span>
+                      </button>
+
+                      {/* Same Day Speed */}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (isSameDaySupported(pincode)) {
+                            setDeliverySpeed("sameday");
+                          } else {
+                            toast.error(`Same Day Delivery is not available for ${getCityName(pincode) || "this location"}. Only Bengaluru is supported.`);
+                          }
+                        }}
+                        className={cn(
+                          "flex flex-col items-center justify-center p-3 rounded-xl border text-center transition-all cursor-pointer select-none relative",
+                          !isSameDaySupported(pincode)
+                            ? "border-zinc-200 bg-zinc-50/50 text-zinc-400 cursor-not-allowed opacity-60"
+                            : deliverySpeed === "sameday"
+                            ? "border-sky-500 bg-sky-50/50 text-[#0070f3] font-bold"
+                            : "border-brand-border bg-white text-brand-black hover:border-zinc-400"
+                        )}
+                      >
+                        <span className="text-xs font-extrabold line-clamp-1">Same Day Delivery</span>
+                        <span className="text-[9px] opacity-75 mt-0.5 line-clamp-1">
+                          {isSameDaySupported(pincode) ? "Today" : "Bengaluru only"}
+                        </span>
+                        {!isSameDaySupported(pincode) && (
+                          <span className="absolute -top-1.5 -right-1 bg-zinc-200 text-zinc-600 border border-zinc-300 text-[7px] font-bold px-1 py-0.2 rounded-full uppercase scale-90">
+                            Unavailable
+                          </span>
+                        )}
+                      </button>
+                    </div>
+                    {!isSameDaySupported(pincode) && (
+                      <p className="text-[9px] text-brand-muted leading-tight">
+                        * Same Day Delivery is supported in Bengaluru. Enter a Bengaluru pincode starting with 560 to enable.
+                      </p>
+                    )}
+                  </div>
+                </div>
               </div>
             )}
           </div>
@@ -559,7 +748,7 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                 variant="outline"
                 className="w-full mt-2 border-[#E5E5E5] text-brand-black hover:bg-white hover:border-brand-black rounded-xl text-xs font-bold py-2.5"
                 onClick={() => {
-                  toast.success("Thank you! Review submissions are currently open for verified purchase accounts.");
+                  setReviewModalOpen(true);
                 }}
               >
                 Write a customer review
@@ -664,6 +853,131 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
         />
       )}
 
+      {/* Write Review Modal */}
+      <AnimatePresence>
+        {reviewModalOpen && (
+          <div 
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+            onClick={() => setReviewModalOpen(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              transition={{ duration: 0.2 }}
+              className="bg-white rounded-3xl border border-zinc-200 p-6 sm:p-8 w-full max-w-md shadow-2xl overflow-hidden relative z-10 text-left text-brand-black"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between border-b border-zinc-100 pb-4 mb-6">
+                <div>
+                  <h3 className="font-black text-lg text-brand-black">Write a Review</h3>
+                  <p className="text-xs text-brand-muted mt-0.5 line-clamp-1">{product.name}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setReviewModalOpen(false)}
+                  className="p-1.5 text-zinc-400 hover:text-brand-black rounded-full hover:bg-zinc-100 transition-colors cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Form */}
+              <form onSubmit={handleSubmitReview} className="space-y-4">
+                {/* Rating selection */}
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-brand-black uppercase tracking-wider block">Rating</label>
+                  <div className="flex gap-1.5">
+                    {[1, 2, 3, 4, 5].map((star) => {
+                      const isHighlighted = (hoveredReviewRating !== null ? star <= hoveredReviewRating : star <= reviewRating);
+                      return (
+                        <button
+                          key={star}
+                          type="button"
+                          onMouseEnter={() => setHoveredReviewRating(star)}
+                          onMouseLeave={() => setHoveredReviewRating(null)}
+                          onClick={() => setReviewRating(star)}
+                          className="text-amber-400 p-0.5 transition-transform hover:scale-110 active:scale-95 cursor-pointer"
+                        >
+                          <Star 
+                            size={24} 
+                            className={cn(
+                              "stroke-[1.5]",
+                              isHighlighted ? "fill-amber-400 text-amber-400" : "fill-transparent text-zinc-300"
+                            )} 
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Name */}
+                <div className="space-y-1.5">
+                  <label htmlFor="reviewer-name" className="text-xs font-bold text-brand-black uppercase tracking-wider block">Your Name</label>
+                  <input
+                    id="reviewer-name"
+                    type="text"
+                    required
+                    value={reviewName}
+                    onChange={(e) => setReviewName(e.target.value)}
+                    placeholder="e.g. Rahul Mehta"
+                    className="w-full px-4 py-2.5 border border-zinc-200 rounded-xl text-sm focus:outline-none focus:border-brand-black shadow-3xs"
+                  />
+                </div>
+
+                {/* Title */}
+                <div className="space-y-1.5">
+                  <label htmlFor="review-title" className="text-xs font-bold text-brand-black uppercase tracking-wider block">Review Title</label>
+                  <input
+                    id="review-title"
+                    type="text"
+                    required
+                    value={reviewTitle}
+                    onChange={(e) => setReviewTitle(e.target.value)}
+                    placeholder="e.g. Excellent fit and material"
+                    className="w-full px-4 py-2.5 border border-zinc-200 rounded-xl text-sm focus:outline-none focus:border-brand-black shadow-3xs"
+                  />
+                </div>
+
+                {/* Review Body */}
+                <div className="space-y-1.5">
+                  <label htmlFor="review-body" className="text-xs font-bold text-brand-black uppercase tracking-wider block">Review</label>
+                  <textarea
+                    id="review-body"
+                    required
+                    rows={4}
+                    value={reviewBody}
+                    onChange={(e) => setReviewBody(e.target.value)}
+                    placeholder="Share your thoughts about this product's printing, material, or fit..."
+                    className="w-full px-4 py-2.5 border border-zinc-200 rounded-xl text-sm focus:outline-none focus:border-brand-black shadow-3xs resize-none"
+                  />
+                </div>
+
+                {/* Submit button */}
+                <div className="pt-2">
+                  <Button
+                    type="submit"
+                    disabled={reviewLoading}
+                    className="w-full h-11 flex items-center justify-center gap-2 bg-brand-orange text-white hover:bg-brand-orange/95 font-bold rounded-xl"
+                  >
+                    {reviewLoading ? (
+                      <>
+                        <span className="w-4 h-4 animate-spin border-2 border-white border-t-transparent rounded-full" />
+                        Submitting...
+                      </>
+                    ) : (
+                      "Submit Review"
+                    )}
+                  </Button>
+                </div>
+              </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+      
       {/* Pricing Modal */}
       {isPricingModalOpen && product.priceTiers && (
         <div 
