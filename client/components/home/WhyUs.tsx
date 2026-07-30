@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ShieldCheck, Zap, Paintbrush, CreditCard } from "lucide-react";
+import { ShieldCheck, Zap, Paintbrush, CreditCard, Package, Flame, Building2, Sparkles, GraduationCap } from "lucide-react";
 
 const features = [
   {
@@ -47,33 +47,36 @@ export default function WhyUs() {
         </div>
 
         {/* Home Page Trust Stats Banner */}
-        <div className="mb-16 bg-zinc-50 border border-brand-border/50 rounded-3xl p-6 sm:p-8 shadow-2xs">
-          <h3 className="text-center text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-6">
+        <div className="mb-16 bg-brand-surface border border-brand-border/50 rounded-3xl p-6 sm:p-8 shadow-3xs">
+          <h3 className="text-center text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-6 select-none">
             Trusted by Businesses Across India
           </h3>
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-6 text-center divide-y md:divide-y-0 md:divide-x divide-zinc-200">
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
             {[
-              { value: "18,000+", label: "Products Sold", icon: "📦" },
-              { value: "4,000+", label: "Orders Live", icon: "🔥" },
-              { value: "250+", label: "Trusted Brands", icon: "🏢" },
-              { value: "Express", label: "Delivery", icon: "⚡" },
-              { value: "40+", label: "Premium Products", icon: "✨" },
-              { value: "100%", label: "Quality Checks", icon: "🛡️" },
-              { value: "4+ Years", label: "Experience", icon: "🎓" }
-            ].map((stat, idx) => (
-              <div 
-                key={idx} 
-                className={`flex flex-col items-center justify-center p-2 ${
-                  idx > 0 ? "pt-6 md:pt-2" : "pt-2"
-                } lg:pt-2`}
-              >
-                <span className="text-lg mb-1">{stat.icon}</span>
-                <span className="text-lg font-black text-brand-orange leading-none">{stat.value}</span>
-                <span className="text-[9px] font-bold text-brand-black uppercase tracking-wider mt-2 max-w-[100px] leading-tight">
-                  {stat.label}
-                </span>
-              </div>
-            ))}
+              { value: "18,000+", label: "Products Sold", icon: Package, color: "text-brand-orange bg-brand-orange-light/50" },
+              { value: "4,000+", label: "Orders Live", icon: Flame, color: "text-amber-600 bg-amber-50" },
+              { value: "250+", label: "Trusted Brands", icon: Building2, color: "text-indigo-600 bg-indigo-50" },
+              { value: "Express", label: "Delivery", icon: Zap, color: "text-rose-600 bg-rose-50" },
+              { value: "40+", label: "Premium Products", icon: Sparkles, color: "text-violet-600 bg-violet-50" },
+              { value: "100%", label: "Quality Checks", icon: ShieldCheck, color: "text-emerald-600 bg-emerald-50" },
+              { value: "4+ Years", label: "Experience", icon: GraduationCap, color: "text-sky-600 bg-sky-50" }
+            ].map((stat, idx) => {
+              const Icon = stat.icon;
+              return (
+                <div 
+                  key={idx} 
+                  className="flex flex-col items-center justify-center p-4 bg-white border border-brand-border/30 rounded-2xl shadow-3xs transition-all hover:shadow-2xs duration-200 hover:-translate-y-0.5 group"
+                >
+                  <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${stat.color} mb-2.5 transition-transform duration-300 group-hover:scale-110`}>
+                    <Icon size={16} className="stroke-[2.5]" />
+                  </div>
+                  <span className="text-base font-extrabold text-brand-black leading-none">{stat.value}</span>
+                  <span className="text-[9px] font-bold text-brand-muted uppercase tracking-wider mt-2 max-w-[100px] leading-tight text-center">
+                    {stat.label}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         </div>
 

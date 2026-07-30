@@ -6,45 +6,66 @@ import { Star } from "lucide-react";
 const testimonials = [
   {
     name: "Dr. Sandeep Kumar",
-    role: "Faculty Advisor, IEEE SPS (BMSIT & M)",
+    role: "Faculty Coordinator",
     review:
       "Ordered custom collar tees for our tech symposium. The logo print was sharp and the fabric was really comfortable. Saved us a lot of back-and-forth!",
     rating: 5,
-    logoPath: "/customer list/1.png",
+    gender: "man",
   },
   {
     name: "Kunal Shah",
-    role: "Operations, BOUNCE Bangalore",
+    role: "Operations Manager",
     review:
       "Got our staff t-shirts and promotional mugs printed. The colors matched our branding perfectly and the print doesn't fade after washing. Highly recommend for bulk orders.",
     rating: 5,
-    logoPath: "/customer list/2.png",
+    gender: "man",
   },
   {
     name: "Ramesh Hegde",
-    role: "Trustee, Bright Life Educational Trust",
+    role: "NGO Trustee",
     review:
       "Needed customized notebook bundles and pens for a distribution drive. The quality was great and they accommodated our tight budget and timeline.",
     rating: 5,
-    logoPath: "/customer list/3.png",
+    gender: "man",
   },
   {
     name: "Anjali Sharma",
-    role: "Coordinator, MISTA",
+    role: "Cultural Coordinator",
     review:
       "Designed custom oversized tees for our club members. The oversized fit is exactly what we wanted and the print quality is solid. Will definitely order again.",
     rating: 5,
-    logoPath: "/customer list/4.png",
+    gender: "woman",
   },
   {
     name: "Gaurav Gowda",
-    role: "Student Lead, IRIS Forum (NMIT)",
+    role: "Student Union President",
     review:
       "Our fest hoodies came out amazing! The print is thick, high-quality, and the fleece fabric is super soft. The group discount was a huge help too.",
     rating: 5,
-    logoPath: "/customer list/5.png",
+    gender: "man",
   },
 ];
+
+function Avatar({ gender }: { gender: "man" | "woman" }) {
+  if (gender === "woman") {
+    return (
+      <div className="h-8 w-8 rounded-full bg-pink-50 border border-pink-100 flex items-center justify-center shrink-0 overflow-hidden shadow-3xs">
+        <svg className="w-4.5 h-4.5 text-pink-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+      </div>
+    );
+  }
+  return (
+    <div className="h-8 w-8 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0 overflow-hidden shadow-3xs">
+      <svg className="w-4.5 h-4.5 text-blue-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+        <circle cx="12" cy="7" r="4" />
+      </svg>
+    </div>
+  );
+}
 
 function SmallTestimonialCard({ t }: { t: typeof testimonials[0] }) {
   return (
@@ -69,16 +90,10 @@ function SmallTestimonialCard({ t }: { t: typeof testimonials[0] }) {
 
       {/* Identity */}
       <div className="flex items-center gap-3 mt-3 pt-3 border-t border-zinc-100">
-        <div className="h-8 w-14 bg-zinc-50 border border-zinc-200/60 rounded-md flex items-center justify-center p-1 shadow-3xs shrink-0 select-none overflow-hidden">
-          <img
-            src={t.logoPath}
-            alt={t.role}
-            className="object-contain max-h-full max-w-full"
-          />
-        </div>
+        <Avatar gender={t.gender as "man" | "woman"} />
         <div className="text-left overflow-hidden">
           <p className="text-brand-black font-bold text-xs truncate">{t.name}</p>
-          <p className="text-brand-muted text-[10px] font-medium truncate leading-tight mt-0.5">{t.role}</p>
+          <p className="text-brand-muted text-[10px] font-semibold truncate leading-tight mt-0.5">{t.role}</p>
         </div>
       </div>
     </div>

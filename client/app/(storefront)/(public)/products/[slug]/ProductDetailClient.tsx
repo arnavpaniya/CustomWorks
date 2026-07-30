@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Heart, Star, Share2, ChevronRight, ChevronDown, Info, Mail, Package, MessageCircle, X, Tag, Truck } from "lucide-react";
+import { Heart, Star, Share2, ChevronRight, ChevronDown, Info, Mail, Package, MessageCircle, X, Tag, Truck, ShieldCheck, Award, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { formatPrice } from "@/lib/utils";
@@ -280,44 +280,23 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                   </p>
                 </div>
 
-                {/* Horizontal Pricing Tier Highlights */}
+                {/* Highlighted volume discount button row */}
                 {product.priceTiers && product.priceTiers.length > 0 && (
-                  <div className="space-y-1.5 pt-3 border-t border-brand-border/40">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400">Volume Discounts</span>
-                      <button
-                        type="button"
-                        onClick={() => setIsPricingModalOpen(true)}
-                        className="text-[10px] font-bold text-brand-orange hover:underline cursor-pointer"
-                      >
-                        View Full Chart
-                      </button>
-                    </div>
-                    <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
-                      {product.priceTiers.map((tier, idx) => {
-                        const isActive = quantity >= tier.min && quantity <= (tier.max || Infinity);
-                        const tierPrice = getAdjustedTierPrice(tier.min);
-                        return (
-                          <div
-                            key={idx}
-                            className={cn(
-                              "flex flex-col items-center justify-center px-3 py-2 rounded-xl border text-center min-w-24 shrink-0 transition-all select-none",
-                              isActive
-                                ? "border-brand-orange/40 bg-orange-50/50 text-brand-orange font-bold shadow-3xs scale-102"
-                                : "border-brand-border bg-zinc-50/40 text-brand-muted"
-                            )}
-                          >
-                            <span className="text-[10px] font-black tracking-tight">{tier.min}{tier.max ? `-${tier.max}` : "+"} pcs</span>
-                            <span className={cn(
-                              "text-xs font-black mt-0.5 animate-in fade-in duration-300",
-                              isActive ? "text-brand-orange" : "text-brand-black"
-                            )}>
-                              {formatPrice(tierPrice)}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
+                  <div className="pt-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setIsPricingModalOpen(true)}
+                      className="w-full flex items-center justify-between gap-2 bg-brand-orange-light/60 hover:bg-brand-orange-light text-brand-orange border border-brand-orange/20 px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all duration-300 shadow-3xs cursor-pointer select-none hover:-translate-y-0.5"
+                    >
+                      <div className="flex items-center gap-2">
+                        <Tag size={13} className="stroke-[2.5] animate-pulse" />
+                        <span>Volume discounts available for bulk orders</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <span className="underline decoration-2">View Price Chart</span>
+                        <ChevronRight size={14} className="stroke-[2.5]" />
+                      </div>
+                    </button>
                   </div>
                 )}
 
@@ -636,20 +615,24 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
           </div>
 
           {/* Trust Elements & Secure Checkout Badge */}
-          <div className="my-6 p-5 rounded-2xl bg-zinc-50 border border-brand-border space-y-4">
-            <div className="grid grid-cols-2 gap-4">
+          <div className="my-6 p-5 sm:p-6 rounded-2xl bg-white border border-brand-border/60 shadow-sm space-y-5 hover:shadow-md transition-shadow duration-300">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-5">
               {/* Quality Guarantee */}
-              <div className="flex items-start gap-2.5">
-                <span className="text-lg mt-0.5">🛡️</span>
+              <div className="flex items-start gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-brand-orange border border-orange-100/50 shrink-0">
+                  <ShieldCheck size={18} className="stroke-[2]" />
+                </div>
                 <div>
                   <h4 className="text-xs font-bold text-brand-black">10+ Quality Checks</h4>
-                  <p className="text-[10px] text-brand-muted leading-tight mt-0.5">Strict inspection checklist before dispatch.</p>
+                  <p className="text-[10px] text-brand-muted leading-tight mt-0.5">Strict quality controls before dispatch.</p>
                 </div>
               </div>
 
               {/* Express Delivery */}
-              <div className="flex items-start gap-2.5">
-                <span className="text-lg mt-0.5">⚡</span>
+              <div className="flex items-start gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600 border border-amber-100/50 shrink-0">
+                  <Truck size={18} className="stroke-[2]" />
+                </div>
                 <div>
                   <h4 className="text-xs font-bold text-brand-black">Express Delivery*</h4>
                   <p className="text-[10px] text-brand-muted leading-tight mt-0.5">
@@ -659,17 +642,27 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
               </div>
 
               {/* Quality Replace Guarantee */}
-              <div className="flex items-start gap-2.5">
-                <span className="text-lg mt-0.5">🤝</span>
+              <div className="flex items-start gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-sky-600 border border-sky-100/50 shrink-0">
+                  <Award size={18} className="stroke-[2]" />
+                </div>
                 <div>
                   <h4 className="text-xs font-bold text-brand-black">Quality Guarantee</h4>
-                  <p className="text-[10px] text-brand-muted leading-tight mt-0.5">Errors replaced no-questions-asked.</p>
+                  <p className="text-[10px] text-brand-muted leading-tight mt-0.5">Free replacement for any printing errors.</p>
                 </div>
               </div>
 
               {/* Made in India */}
-              <div className="flex items-start gap-2.5">
-                <span className="text-lg mt-0.5">🇮🇳</span>
+              <div className="flex items-start gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-50 border border-zinc-100 shrink-0">
+                  <div className="w-5 h-5 rounded-full overflow-hidden flex flex-col justify-between border border-zinc-200/50 shadow-3xs shrink-0">
+                    <div className="h-[7px] bg-[#FF9933] w-full" />
+                    <div className="h-[6px] bg-white w-full flex items-center justify-center">
+                      <div className="w-1.5 h-1.5 rounded-full bg-[#000080]" />
+                    </div>
+                    <div className="h-[7px] bg-[#128807] w-full" />
+                  </div>
+                </div>
                 <div>
                   <h4 className="text-xs font-bold text-brand-black">Made in India</h4>
                   <p className="text-[10px] text-brand-muted leading-tight mt-0.5">Proudly manufactured & shipped locally.</p>
@@ -678,31 +671,52 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
             </div>
 
             {/* Satisfaction Guarantee Badge */}
-            <div className="pt-3 border-t border-brand-border/60 flex items-center gap-2">
-              <span className="text-sm">⭐</span>
-              <p className="text-[10px] font-bold text-brand-black">
-                100% Satisfaction Guarantee: We prioritize product excellence above all else.
+            <div className="pt-4 border-t border-brand-border/60 flex items-center gap-2.5">
+              <div className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-50 text-amber-500 border border-amber-200/40 shrink-0">
+                <Star size={12} className="fill-amber-500 text-amber-500" />
+              </div>
+              <p className="text-[10.5px] font-semibold text-brand-black">
+                100% Satisfaction Guarantee: We stand by our work. Free replacements for any printing defects.
               </p>
             </div>
 
             {/* Secure Payments (Cashfree) */}
-            <div className="pt-3 border-t border-brand-border/60 space-y-2">
+            <div className="pt-4 border-t border-brand-border/60 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-black text-brand-muted uppercase tracking-widest flex items-center gap-1">
-                  🔒 Secure Payments via Cashfree
-                </span>
-                <span className="text-[9px] font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded border border-green-200">
-                  256-bit SSL
+                <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-brand-black uppercase tracking-wider">
+                  <Lock size={12} className="text-zinc-500" />
+                  <span>Secure Payments via Cashfree</span>
+                </div>
+                <span className="text-[9px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/50 tracking-wider">
+                  256-BIT SSL
                 </span>
               </div>
-              <div className="flex items-center gap-2.5 opacity-80 saturate-50 hover:saturate-100 transition-all duration-300">
-                {/* UPI Icon */}
-                <span className="text-[10px] font-black text-brand-black border border-brand-border bg-white px-2 py-1 rounded-md shadow-3xs leading-none">UPI</span>
-                {/* Cards Icons */}
-                <span className="text-[10px] font-black text-brand-black border border-brand-border bg-white px-2 py-1 rounded-md shadow-3xs leading-none">VISA</span>
-                <span className="text-[10px] font-black text-brand-black border border-brand-border bg-white px-2 py-1 rounded-md shadow-3xs leading-none">MC</span>
-                <span className="text-[10px] font-black text-brand-black border border-brand-border bg-white px-2 py-1 rounded-md shadow-3xs leading-none">RUPAY</span>
-                <span className="text-[10px] font-black text-brand-black border border-brand-border bg-white px-2 py-1 rounded-md shadow-3xs leading-none">NET BANKING</span>
+              <div className="flex flex-wrap items-center gap-2">
+                {/* UPI Badge */}
+                <div className="flex items-center justify-center bg-white border border-brand-border px-2.5 py-1 rounded-lg shadow-3xs text-[10px] font-black tracking-wider text-[#0F8387] select-none h-7">
+                  UPI
+                </div>
+                {/* Visa Badge */}
+                <div className="flex items-center justify-center bg-white border border-brand-border px-2.5 py-1 rounded-lg shadow-3xs select-none h-7">
+                  <svg className="h-2.5 w-auto" viewBox="0 0 48 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M19.1 0.3l-2.4 14.4h-3L11.3 2.9C11.1 2.3 10.9 2 10.4 1.7 9.8 1.4 8.7 1.1 7.6 0.9L7.7 0.3h5.4c0.7 0 1.3 0.5 1.4 1.2l1 6.5L18.4 0.3H21.2v0zM35.6 9.8c0-3.6-5-3.8-5-5.4 0-0.5 0.5-1 1.6-1.2 0.5-0.1 2-0.2 3.6 0.5l0.6-3C35.4 0.4 34.1 0 32.4 0c-3.5 0-6 1.9-6 4.5 0 2 1.8 3.1 3.2 3.8 1.4 0.7 1.9 1.1 1.9 1.8 0 1-1.2 1.5-2.4 1.5-1.6 0-2.5-0.4-3.2-0.7l-0.7 3.2c0.9 0.4 2.6 0.8 4.3 0.8 3.7 0 6.1-1.8 6.1-5.1zM47.7 0.3h-2.3c-0.7 0-1.3 0.4-1.6 1L38.4 14.7H41.5l0.6-1.8h3.8l0.4 1.8H49L47.7 0.3zm-4.8 9.9l1.8-4.9 1 4.9H42.9zm-29.6-9.9h-4.8L4.2 11.2C4.1 11.4 4 11.5 3.9 11.6c-0.8 1-1.8 1.8-2.9 2.3L4.2 14.7c0.4 0 0.9-0.2 1.1-0.6l0.8-2.6h6l0.6 3.2H16l-2.7-14.4z" fill="#1A1F71"/>
+                  </svg>
+                </div>
+                {/* Mastercard Badge */}
+                <div className="flex items-center justify-center bg-white border border-brand-border px-2.5 py-1 rounded-lg shadow-3xs select-none h-7">
+                  <svg className="h-3.5 w-auto" viewBox="0 0 36 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="12" cy="12" r="10" fill="#EB001B" />
+                    <circle cx="24" cy="12" r="10" fill="#F79E1B" fillOpacity="0.85" />
+                  </svg>
+                </div>
+                {/* RuPay Badge */}
+                <div className="flex items-center justify-center bg-white border border-brand-border px-2.5 py-1 rounded-lg shadow-3xs text-[10px] font-extrabold tracking-tight text-[#0F2C59] italic select-none h-7">
+                  RuPay
+                </div>
+                {/* Net Banking Badge */}
+                <div className="flex items-center justify-center bg-white border border-brand-border px-2.5 py-1 rounded-lg shadow-3xs text-[9px] font-semibold text-zinc-500 uppercase tracking-wider select-none h-7">
+                  Net Banking
+                </div>
               </div>
             </div>
           </div>

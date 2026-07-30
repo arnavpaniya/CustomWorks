@@ -6,103 +6,31 @@ import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 
 const LOGOS = Array.from({ length: 18 }, (_, i) => `/customer list/${i + 1}.png`);
 
-// Individual card with magnetic hover + 3D tilt effect
-function MagneticGridCard({ src, index }: { src: string; index: number }) {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [hovered, setHovered] = useState(false);
-
-  // Motion values for magnetic pull
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-
-  // Smooth springs for pull
-  const springX = useSpring(x, { stiffness: 120, damping: 12 });
-  const springY = useSpring(y, { stiffness: 120, damping: 12 });
-
-  // 3D Tilt values derived from the pull
-  const rotateX = useTransform(springY, [-30, 30], [12, -12]);
-  const rotateY = useTransform(springX, [-30, 30], [-12, 12]);
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!cardRef.current) return;
-    const { left, top, width, height } = cardRef.current.getBoundingClientRect();
-    const centerX = left + width / 2;
-    const centerY = top + height / 2;
-    const distanceX = e.clientX - centerX;
-    const distanceY = e.clientY - centerY;
-
-    // Limit maximum pull to 25px
-    const maxPull = 25;
-    const pullX = Math.max(-maxPull, Math.min(maxPull, distanceX * 0.3));
-    const pullY = Math.max(-maxPull, Math.min(maxPull, distanceY * 0.3));
-
-    x.set(pullX);
-    y.set(pullY);
-  };
-
-  const handleMouseLeave = () => {
-    setHovered(false);
-    x.set(0);
-    y.set(0);
-  };
-
-  // Randomized float duration and delay so cards bob independently
-  const floatDuration = 4.5 + (index % 4) * 1.2;
-  const floatDelay = (index % 5) * 0.3;
-  const floatOffset = 6 + (index % 3) * 3;
-
+// Individual card with smooth hover effect
+function ShowcaseCard({ src, index }: { src: string; index: number }) {
   return (
-    <motion.div
-      ref={cardRef}
-      onMouseMove={handleMouseMove}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={handleMouseLeave}
-      animate={
-        hovered
-          ? { y: 0 }
-          : {
-              y: [0, -floatOffset, 0],
-              transition: {
-                duration: floatDuration,
-                repeat: Infinity,
-                ease: "easeInOut",
-                delay: floatDelay,
-              },
-            }
-      }
-      style={{
-        x: springX,
-        y: springY,
-        rotateX,
-        rotateY,
-        transformStyle: "preserve-3d",
-      }}
-      whileHover={{
-        scale: 1.08,
-        zIndex: 20,
-        boxShadow: "0 20px 40px rgba(0, 0, 0, 0.08)",
-      }}
-      whileTap={{ scale: 0.96 }}
-      className="aspect-square flex items-center justify-center bg-white border border-brand-border/60 rounded-2xl shadow-2xs hover:border-brand-orange/30 p-2 sm:p-3 relative select-none cursor-pointer group transition-colors duration-300"
-    >
+    <div className="w-32 h-32 sm:w-36 sm:h-36 flex-shrink-0 flex items-center justify-center bg-white border border-brand-border/60 rounded-2xl shadow-3xs hover:border-brand-orange/30 p-4 select-none cursor-pointer group relative transition-all duration-300 hover:scale-105 hover:shadow-2xs">
       {/* Background glow overlay */}
       <div className="absolute inset-0 bg-gradient-to-tr from-brand-orange/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-2xl" />
 
       {/* Brand logo image */}
-      <div className="relative w-full h-full flex items-center justify-center transform translate-z-10 pointer-events-none">
+      <div className="relative w-full h-full flex items-center justify-center pointer-events-none">
         <Image
           src={src}
           alt={`Customer Brand ${index + 1}`}
-          width={130}
-          height={130}
-          className="object-contain max-h-[85%] max-w-[90%] opacity-75 group-hover:opacity-100 transition-all duration-300 filter grayscale group-hover:grayscale-0"
+          width={110}
+          height={110}
+          className="object-contain max-h-[85%] max-w-[90%] opacity-100 transition-all duration-300"
         />
       </div>
-    </motion.div>
+    </div>
   );
 }
 
 export default function CustomerShowcase() {
+  const row1 = LOGOS.slice(0, 9);
+  const row2 = LOGOS.slice(9, 18);
+
   return (
     <section className="py-24 bg-zinc-50/20 border-t border-brand-border/30 relative overflow-hidden" aria-labelledby="partners-heading">
       {/* Dynamic background element overlays */}
@@ -122,19 +50,36 @@ export default function CustomerShowcase() {
             We collaborate with businesses across India to bring premium print items and corporate identities to life.
           </p>
         </div>
+      </div>
 
-        {/* Showcase Grid */}
-        <div className="relative">
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4 sm:gap-6"
+      {/* Showcase Scrolling Marquee Container */}
+      <div className="relative space-y-6 w-full py-4 overflow-hidden">
+        {/* Gradient overlays for smooth fading edges */}
+        <div className="absolute inset-y-0 left-0 w-16 sm:w-36 bg-gradient-to-r from-[#FCFCFD] via-[#FCFCFD]/90 to-transparent z-20 pointer-events-none" />
+        <div className="absolute inset-y-0 right-0 w-16 sm:w-36 bg-gradient-to-l from-[#FCFCFD] via-[#FCFCFD]/90 to-transparent z-20 pointer-events-none" />
+
+        {/* Row 1: Right to Left (Faster) */}
+        <div className="flex w-full overflow-hidden">
+          <div 
+            className="flex w-max gap-6 animate-marquee-loop hover:[animation-play-state:paused] pr-6 select-none"
+            style={{ animationDuration: "25s" }}
           >
-            {LOGOS.map((src, index) => (
-              <MagneticGridCard key={src} src={src} index={index} />
+            {[...row1, ...row1].map((src, index) => (
+              <ShowcaseCard key={`row1-${index}`} src={src} index={index} />
             ))}
-          </motion.div>
+          </div>
+        </div>
+
+        {/* Row 2: Left to Right (Faster) */}
+        <div className="flex w-full overflow-hidden">
+          <div 
+            className="flex w-max gap-6 animate-marquee-loop-reverse hover:[animation-play-state:paused] pr-6 select-none"
+            style={{ animationDuration: "25s" }}
+          >
+            {[...row2, ...row2].map((src, index) => (
+              <ShowcaseCard key={`row2-${index}`} src={src} index={index + 9} />
+            ))}
+          </div>
         </div>
       </div>
     </section>
