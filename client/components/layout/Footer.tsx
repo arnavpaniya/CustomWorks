@@ -58,7 +58,7 @@ export default function Footer() {
   const [emailInput, setEmailInput] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
-  if (pathname?.startsWith("/admin")) return null;
+  if (pathname?.startsWith("/admin") || pathname === "/login" || pathname === "/register") return null;
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();

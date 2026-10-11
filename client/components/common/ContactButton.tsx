@@ -19,7 +19,7 @@ const CONTACT_EMAIL = "orders.customworks@gmail.com";
 
 export default function ContactButton() {
   const pathname = usePathname();
-  if (pathname?.startsWith("/admin")) return null;
+  if (pathname?.startsWith("/admin") || pathname === "/login" || pathname === "/register") return null;
 
   return (
     <motion.a

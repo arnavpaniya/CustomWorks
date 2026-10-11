@@ -3,6 +3,7 @@ import "../globals.css";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import ContactButton from "@/components/common/ContactButton";
+import StudioPreloader from "@/components/common/StudioPreloader";
 
 export const metadata: Metadata = {
   title: {
@@ -44,6 +45,7 @@ export const viewport: Viewport = {
 export default function StorefrontLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
+      <StudioPreloader />
       <Header />
       <main id="main-content" className="flex-1">
         {children}

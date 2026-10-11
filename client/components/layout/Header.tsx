@@ -49,7 +49,7 @@ export default function Header() {
   const searchRef = useRef<HTMLInputElement>(null);
   const { user } = useAuth();
 
-  if (pathname?.startsWith("/admin")) return null;
+  if (pathname?.startsWith("/admin") || pathname === "/login" || pathname === "/register") return null;
 
   const handleAccountClick = () => {
     if (user) {
