@@ -464,7 +464,7 @@ export default function CheckoutPage() {
       }
 
       const options = {
-        key: data.keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_live_TmiQAqSo1Kfa3A",
+        key: data.keyId || "rzp_live_TmiQAqSo1Kfa3A",
         amount: data.amount,
         currency: data.currency || "INR",
         name: "CustomWorks",
