@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { useCartStore } from "@/store/cart.store";
 import { formatPrice } from "@/lib/utils";
 import { cn } from "@/lib/utils";
-import { load } from "@cashfreepayments/cashfree-js";
 import { toast } from "sonner";
 
 import { useAuth } from "@/lib/useAuth";
@@ -22,6 +21,21 @@ const STEPS = [
   { id: 2, label: "Payment", icon: CreditCard },
   { id: 3, label: "Review", icon: ShoppingBag },
 ];
+
+const loadRazorpayScript = (): Promise<boolean> => {
+  return new Promise((resolve) => {
+    if (typeof window !== "undefined" && (window as any).Razorpay) {
+      resolve(true);
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+};
 
 interface ParsedSummary {
   options: string;
@@ -443,23 +457,63 @@ export default function CheckoutPage() {
 
 
 
-      // Initialize Cashfree and open hosted checkout (handles UPI, Card, NetBanking, Wallets)
-      const cashfree = await load({
-        mode: "production"
-      });
+      // Load Razorpay Checkout SDK
+      const scriptLoaded = await loadRazorpayScript();
+      if (!scriptLoaded) {
+        throw new Error("Failed to load Razorpay payment gateway. Please check your internet connection.");
+      }
 
-      const checkoutOptions: any = {
-        paymentSessionId: data.paymentSessionId,
-        returnUrl: `${window.location.origin.replace("http://", "https://")}/order-success?order_id=${data.orderId}`,
+      const options = {
+        key: data.keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_live_TmiQAqSo1Kfa3A",
+        amount: data.amount,
+        currency: data.currency || "INR",
+        name: "CustomWorks",
+        description: `Order #${data.orderId}`,
+        image: "/images/Customworks light theme logo-v2.png",
+        order_id: data.razorpayOrderId,
+        prefill: {
+          name: address.name,
+          email: user?.email || "",
+          contact: address.phone,
+        },
+        theme: {
+          color: "#0A0A0A",
+        },
+        handler: async function (response: any) {
+          clearCart();
+          try {
+            const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+            await fetch(
+              `${apiUrl}/orders/${data.orderId}/verify-payment?razorpay_payment_id=${response.razorpay_payment_id}&razorpay_order_id=${response.razorpay_order_id}&razorpay_signature=${response.razorpay_signature}`,
+              {
+                headers,
+                credentials: "include"
+              }
+            );
+          } catch (e) {
+            console.error("Verification fetch error:", e);
+          }
+          window.location.href = `/order-success?order_id=${data.orderId}&payment_id=${response.razorpay_payment_id}`;
+        },
+        modal: {
+          ondismiss: function () {
+            setIsProcessing(false);
+            toast.info("Payment window closed. You can retry when ready.");
+          }
+        }
       };
 
-      clearCart();
-      cashfree.checkout(checkoutOptions);
+      const rzp = new (window as any).Razorpay(options);
+      rzp.on("payment.failed", function (response: any) {
+        console.error("Razorpay payment failed:", response.error);
+        toast.error(response.error?.description || "Payment failed. Please try another method.");
+        setIsProcessing(false);
+      });
+      rzp.open();
 
     } catch (err: any) {
       console.error(err);
       toast.error(err.message || "An error occurred during checkout");
-    } finally {
       setIsProcessing(false);
     }
   };
@@ -621,7 +675,7 @@ export default function CheckoutPage() {
                           <Landmark size={16} className="text-[#6B6B6B]" />
                         </div>
                       </div>
-                      <p className="text-xs text-[#6B6B6B] mt-3 ml-8">You'll be redirected to Cashfree's secure payment page to complete your payment.</p>
+                      <p className="text-xs text-[#6B6B6B] mt-3 ml-8">Complete your payment securely via Razorpay (UPI, Cards, NetBanking, Wallets).</p>
                     </div>
                   </div>
 

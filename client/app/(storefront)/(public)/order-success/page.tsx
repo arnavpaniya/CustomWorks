@@ -10,6 +10,10 @@ import { useCartStore } from "@/store/cart.store";
 function SuccessContent() {
   const searchParams = useSearchParams();
   const orderId = searchParams.get("order_id") || "";
+  const paymentId = searchParams.get("payment_id") || searchParams.get("razorpay_payment_id") || "";
+  const rzpOrderId = searchParams.get("razorpay_order_id") || "";
+  const rzpSignature = searchParams.get("razorpay_signature") || "";
+
   const [status, setStatus] = useState<"verifying" | "success" | "failed">("verifying");
   const [errorMessage, setErrorMessage] = useState("");
   const retryCountRef = useRef(0);
@@ -37,7 +41,13 @@ function SuccessContent() {
       }
 
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
-      const res = await fetch(`${apiUrl}/orders/${orderId}/verify-payment`, {
+      const queryParams = new URLSearchParams();
+      if (paymentId) queryParams.set("razorpay_payment_id", paymentId);
+      if (rzpOrderId) queryParams.set("razorpay_order_id", rzpOrderId);
+      if (rzpSignature) queryParams.set("razorpay_signature", rzpSignature);
+
+      const url = `${apiUrl}/orders/${orderId}/verify-payment${queryParams.toString() ? `?${queryParams.toString()}` : ""}`;
+      const res = await fetch(url, {
         headers,
         credentials: "include"
       });
@@ -79,7 +89,7 @@ function SuccessContent() {
         <Loader2 className="animate-spin text-zinc-900 mb-6" size={56} />
         <h1 className="text-3xl font-black text-[#0A0A0A] mb-3">Verifying Payment...</h1>
         <p className="text-[#6B6B6B] max-w-md text-sm sm:text-base">
-          Please wait while we confirm your payment transaction with Cashfree. Do not refresh or close this page.
+          Please wait while we confirm your payment transaction with Razorpay. Do not refresh or close this page.
         </p>
         <p className="text-[#9A9A9A] text-xs mt-4 font-mono">Order ID: {orderId}</p>
       </div>

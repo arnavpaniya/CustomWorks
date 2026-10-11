@@ -156,7 +156,7 @@ async function seed() {
         status: paymentStatus,
         amountPaid,
         amountDue,
-        method: getRandomElement(['razorpay', 'cashfree', 'upi', 'cod']),
+        method: getRandomElement(['razorpay', 'upi', 'card', 'netbanking']),
         gatewayId: paymentStatus !== 'pending' ? `pay_${getRandomInt(100000, 999999)}` : null
       };
 
@@ -212,12 +212,12 @@ async function seed() {
       if (amountPaid > 0) {
         await client.query(`
           INSERT INTO payments (
-            order_id, cashfree_order_id, cf_payment_id, payment_status, payment_method, amount, created_at
+            order_id, razorpay_order_id, razorpay_payment_id, payment_status, payment_method, amount, created_at
           ) VALUES ($1, $2, $3, $4, $5, $6, $7)
         `, [
           orderId,
-          `cf_order_${orderNum}`,
-          payment.gatewayId || `cf_pay_${orderNum}`,
+          `order_${orderNum}`,
+          payment.gatewayId || `pay_${orderNum}`,
           paymentStatus,
           payment.method,
           amountPaid,

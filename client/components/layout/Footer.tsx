@@ -156,7 +156,7 @@ export default function Footer() {
         {/* Secured Payments Layer */}
         <div className="border-t border-zinc-900 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[9px] uppercase font-bold text-zinc-600 tracking-wider">Secured Payments by Cashfree:</span>
+            <span className="text-[9px] uppercase font-bold text-zinc-600 tracking-wider">Secured Payments by Razorpay:</span>
             <span className="bg-zinc-900 text-zinc-300 px-2 py-0.5 rounded border border-zinc-800 font-semibold text-[8px] tracking-wider select-none">UPI</span>
             <span className="bg-zinc-900 text-zinc-300 px-2 py-0.5 rounded border border-zinc-800 font-semibold text-[8px] tracking-wider select-none">VISA</span>
             <span className="bg-zinc-900 text-zinc-300 px-2 py-0.5 rounded border border-zinc-800 font-semibold text-[8px] tracking-wider select-none">MASTERCARD</span>

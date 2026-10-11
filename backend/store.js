@@ -102,7 +102,10 @@ async function initDb() {
       CREATE TABLE IF NOT EXISTS payments (
         id SERIAL PRIMARY KEY,
         order_id VARCHAR(50) NOT NULL REFERENCES orders(id),
-        cashfree_order_id VARCHAR(100) NOT NULL,
+        razorpay_order_id VARCHAR(100),
+        razorpay_payment_id VARCHAR(100),
+        razorpay_signature VARCHAR(255),
+        cashfree_order_id VARCHAR(100),
         cf_payment_id VARCHAR(100),
         payment_status VARCHAR(50) NOT NULL,
         payment_method VARCHAR(50),
@@ -111,6 +114,12 @@ async function initDb() {
         created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
       )
     `);
+
+    // Ensure Razorpay columns exist if table already exists
+    await client.query('ALTER TABLE payments ADD COLUMN IF NOT EXISTS razorpay_order_id VARCHAR(100);');
+    await client.query('ALTER TABLE payments ADD COLUMN IF NOT EXISTS razorpay_payment_id VARCHAR(100);');
+    await client.query('ALTER TABLE payments ADD COLUMN IF NOT EXISTS razorpay_signature VARCHAR(255);');
+    await client.query('ALTER TABLE payments ALTER COLUMN cashfree_order_id DROP NOT NULL;');
 
     // Alter orders table to add artwork_review column if it doesn't exist
     await client.query('ALTER TABLE orders ADD COLUMN IF NOT EXISTS artwork_review JSONB DEFAULT \'[]\'::jsonb;');
@@ -238,7 +247,7 @@ module.exports = {
     const nextVal = seqRes.rows[0].nextval;
     const formattedNum = String(nextVal).padStart(6, '0');
     const id = `CW-${formattedNum}`;
-    const paymentMethod = "cashfree";
+    const paymentMethod = "razorpay";
     const status = "pending_payment";
     const statusNote = "Order created. Awaiting payment.";
     
@@ -402,20 +411,26 @@ module.exports = {
     return res.rows[0] ? mapOrderToClient(res.rows[0]) : null;
   },
 
-  completeOrderPayment: async (id, cashfreeDetails) => {
+  completeOrderPayment: async (id, paymentDetails) => {
     const order = await module.exports.getOrderById(id);
     if (!order) return null;
 
+    const amountPaid = Number(paymentDetails.order_amount || paymentDetails.amount || order.pricing.totalAmount);
+    const paymentId = paymentDetails.razorpay_payment_id || paymentDetails.cf_payment_id || paymentDetails.id || 'N/A';
+    const orderGatewayId = paymentDetails.razorpay_order_id || paymentDetails.cf_order_id || paymentDetails.order_id;
+    const method = paymentDetails.payment_method || 'razorpay';
+    const paidAt = paymentDetails.payment_time || new Date().toISOString();
+
     if (order.payment.status !== 'paid') {
       order.payment.status = 'paid';
-      order.payment.amountPaid = Number(cashfreeDetails.order_amount);
+      order.payment.amountPaid = amountPaid;
       order.payment.amountDue = 0;
-      order.payment.gatewayId = cashfreeDetails.cf_payment_id || cashfreeDetails.cf_order_id;
+      order.payment.gatewayId = paymentId !== 'N/A' ? paymentId : orderGatewayId;
       order.payment.paymentHistory.push({
-        amount: Number(cashfreeDetails.order_amount),
-        method: cashfreeDetails.payment_method || 'cashfree',
-        paidAt: cashfreeDetails.payment_time || new Date().toISOString(),
-        note: `Payment verified via Cashfree (CF Payment ID: ${cashfreeDetails.cf_payment_id || 'N/A'}).`
+        amount: amountPaid,
+        method: method,
+        paidAt: paidAt,
+        note: `Payment verified via Razorpay (Payment ID: ${paymentId}).`
       });
 
       let status = order.status;
@@ -436,27 +451,48 @@ module.exports = {
       );
     }
 
-    await pool.query(
-      `INSERT INTO payments (order_id, cashfree_order_id, cf_payment_id, payment_status, payment_method, amount, gateway_response)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-      [
-        id,
-        cashfreeDetails.cf_order_id,
-        cashfreeDetails.cf_payment_id || null,
-        cashfreeDetails.payment_status || 'SUCCESS',
-        cashfreeDetails.payment_method || null,
-        Number(cashfreeDetails.order_amount),
-        JSON.stringify(cashfreeDetails)
-      ]
-    );
+    try {
+      await pool.query(
+        `INSERT INTO payments (order_id, razorpay_order_id, razorpay_payment_id, razorpay_signature, payment_status, payment_method, amount, gateway_response)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+        [
+          id,
+          paymentDetails.razorpay_order_id || null,
+          paymentDetails.razorpay_payment_id || null,
+          paymentDetails.razorpay_signature || null,
+          paymentDetails.payment_status || 'SUCCESS',
+          method,
+          amountPaid,
+          JSON.stringify(paymentDetails)
+        ]
+      );
+    } catch (insertErr) {
+      // In case older database table still has legacy column constraints
+      await pool.query(
+        `INSERT INTO payments (order_id, razorpay_order_id, razorpay_payment_id, razorpay_signature, cashfree_order_id, cf_payment_id, payment_status, payment_method, amount, gateway_response)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+        [
+          id,
+          paymentDetails.razorpay_order_id || null,
+          paymentDetails.razorpay_payment_id || null,
+          paymentDetails.razorpay_signature || null,
+          paymentDetails.razorpay_order_id || 'N/A',
+          paymentDetails.razorpay_payment_id || null,
+          paymentDetails.payment_status || 'SUCCESS',
+          method,
+          amountPaid,
+          JSON.stringify(paymentDetails)
+        ]
+      );
+    }
 
-    // Trigger transactional email for verified Cashfree payment
+    // Trigger transactional email for verified Razorpay payment
     try {
       const { triggerEmailNotification } = require("./utils/mailer");
-      if ((cashfreeDetails.payment_status || 'SUCCESS') === 'SUCCESS') {
-        triggerEmailNotification(id, 'payment_verified', {}, 'System (Cashfree)');
+      if ((paymentDetails.payment_status || 'SUCCESS') === 'SUCCESS') {
+        triggerEmailNotification(id, 'payment_verified', {}, 'System (Razorpay)');
       } else {
-        triggerEmailNotification(id, 'payment_rejected', {}, 'System (Cashfree)');
+        triggerEmailNotification(id, 'payment_rejected', {}, 'System (Razorpay)');
       }
     } catch (mailErr) {
       console.error("Failed to trigger email notification in completeOrderPayment:", mailErr);

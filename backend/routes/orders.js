@@ -2,7 +2,7 @@ const router = require('express').Router();
 const authMiddleware = require('../middleware/auth');
 const customerAuth = require('../middleware/customerAuth');
 const store = require('../store');
-const cashfreeService = require('../services/cashfreeService');
+const razorpayService = require('../services/razorpayService');
 
 // GET /api/orders
 router.get('/', authMiddleware, async (req, res) => {
@@ -56,14 +56,15 @@ router.post('/checkout', customerAuth, async (req, res) => {
       throw new Error("Failed to create order in database");
     }
 
-
-
-    // Create Cashfree session
-    const cashfreeSession = await cashfreeService.createPaymentSession(newOrder);
+    // Create Razorpay order
+    const razorpayOrder = await razorpayService.createOrder(newOrder);
 
     res.json({
       orderId: newOrder.id,
-      paymentSessionId: cashfreeSession.payment_session_id,
+      razorpayOrderId: razorpayOrder.id,
+      amount: razorpayOrder.amount,
+      currency: razorpayOrder.currency,
+      keyId: razorpayService.getKeyId(),
       paymentMethod: "ONLINE"
     });
   } catch (err) {
@@ -278,28 +279,73 @@ router.get('/:id/verify-payment', verifyCustomerOrAdmin, async (req, res) => {
       return res.json({ success: true, status: 'PAID', order });
     }
 
-    // Call service to fetch details from Cashfree
-    let cashfreeDetails;
-    try {
-      cashfreeDetails = await cashfreeService.verifyPayment(orderId);
-    } catch (cfErr) {
-      console.error(`Cashfree verification error for order ${orderId}:`, cfErr.message);
-      return res.status(400).json({ error: 'Failed to verify payment with Cashfree API' });
+    // Check if client supplied Razorpay verification params
+    const { razorpay_payment_id, razorpay_order_id, razorpay_signature } = req.query;
+
+    let paymentDetails = null;
+
+    if (razorpay_signature && razorpay_payment_id && razorpay_order_id) {
+      const isValid = razorpayService.verifyPaymentSignature({
+        razorpay_order_id,
+        razorpay_payment_id,
+        razorpay_signature
+      });
+
+      if (!isValid) {
+        console.warn(`Invalid Razorpay signature for order ${orderId}`);
+        return res.status(400).json({ error: 'Invalid payment signature' });
+      }
+
+      // Fetch payment details from Razorpay to confirm capture
+      let paymentEntity = null;
+      try {
+        paymentEntity = await razorpayService.fetchPayment(razorpay_payment_id);
+      } catch (e) {
+        console.warn(`Could not fetch payment ${razorpay_payment_id} from Razorpay:`, e.message);
+      }
+
+      paymentDetails = {
+        razorpay_order_id,
+        razorpay_payment_id,
+        razorpay_signature,
+        order_amount: paymentEntity ? (paymentEntity.amount / 100) : order.pricing.totalAmount,
+        payment_status: 'PAID',
+        payment_method: paymentEntity?.method || 'razorpay',
+        payment_time: paymentEntity ? new Date(paymentEntity.created_at * 1000).toISOString() : new Date().toISOString()
+      };
+    } else {
+      // Fallback: If verifying by order ID alone, check order payments via Razorpay API
+      try {
+        const razorpayOrderId = order.payment.gatewayId;
+        if (razorpayOrderId && razorpayOrderId.startsWith('order_')) {
+          const paymentsRes = await razorpayService.fetchOrderPayments(razorpayOrderId);
+          const capturedPayment = paymentsRes.items?.find(p => p.status === 'captured');
+          if (capturedPayment) {
+            paymentDetails = {
+              razorpay_order_id: razorpayOrderId,
+              razorpay_payment_id: capturedPayment.id,
+              order_amount: (capturedPayment.amount / 100),
+              payment_status: 'PAID',
+              payment_method: capturedPayment.method || 'razorpay',
+              payment_time: new Date(capturedPayment.created_at * 1000).toISOString()
+            };
+          }
+        }
+      } catch (fetchErr) {
+        console.error(`Razorpay verification check error for order ${orderId}:`, fetchErr.message);
+      }
     }
 
-    if (cashfreeDetails.payment_status === 'PAID') {
+    if (paymentDetails && paymentDetails.payment_status === 'PAID') {
       // Mark order as paid in DB
-      const updatedOrder = await store.completeOrderPayment(orderId, cashfreeDetails);
-      
-      // Note: Email notification for payment verification is handled inside store.completeOrderPayment()
-      
+      const updatedOrder = await store.completeOrderPayment(orderId, paymentDetails);
       return res.json({ success: true, status: 'PAID', order: updatedOrder });
     }
 
     res.json({
       success: false,
-      status: cashfreeDetails.payment_status,
-      message: `Payment status is currently ${cashfreeDetails.payment_status}`
+      status: order.payment.status,
+      message: 'Payment verification pending. If money was deducted, order will be marked automatically once confirmed.'
     });
   } catch (err) {
     console.error("Order verification error:", err);
@@ -360,51 +406,43 @@ router.put('/:id', authMiddleware, async (req, res) => {
 // POST /api/orders/webhook
 router.post('/webhook', async (req, res) => {
   try {
-    const signature = req.headers['x-webhook-signature'];
-    const timestamp = req.headers['x-webhook-timestamp'];
-    
-    // Replay attack prevention: verify timestamp is within 5 minutes of current server time
-    const now = Date.now();
-    const webhookTime = parseInt(timestamp);
-    if (isNaN(webhookTime) || Math.abs(now - webhookTime) > 5 * 60 * 1000) {
-      console.warn("Webhook timestamp validation failed (potential replay attack)");
-      return res.status(400).json({ error: 'Webhook timestamp expired or invalid' });
-    }
+    const signature = req.headers['x-razorpay-signature'];
+    const rawBody = typeof req.rawBody !== 'undefined' ? req.rawBody : JSON.stringify(req.body);
 
-    const rawBody = JSON.stringify(req.body);
-
-    const isValid = cashfreeService.verifyWebhookSignature(signature, rawBody, timestamp);
-    if (!isValid) {
-      console.warn("Invalid webhook signature received");
-      return res.status(400).json({ error: 'Invalid signature' });
+    if (signature) {
+      const isValid = razorpayService.verifyWebhookSignature(rawBody, signature);
+      if (!isValid) {
+        console.warn("Invalid Razorpay webhook signature received");
+        return res.status(400).json({ error: 'Invalid signature' });
+      }
     }
 
     const event = req.body;
-    console.log("Cashfree Webhook received:", event);
+    console.log("Razorpay Webhook received event:", event?.event);
 
-    if (event.event_time && event.data && event.data.order && event.data.payment) {
-      const orderId = event.data.order.order_id;
-      const paymentStatus = event.data.payment.payment_status;
+    if (event?.event === 'order.paid' || event?.event === 'payment.captured') {
+      const paymentEntity = event.payload?.payment?.entity;
+      const orderEntity = event.payload?.order?.entity;
       
-      if (paymentStatus === 'SUCCESS') {
-        const cashfreeDetails = {
-          cf_order_id: event.data.order.cf_order_id,
-          order_amount: event.data.order.order_amount,
+      const orderId = paymentEntity?.notes?.orderId || orderEntity?.receipt || paymentEntity?.notes?.order_id;
+      
+      if (orderId && paymentEntity) {
+        const paymentDetails = {
+          razorpay_order_id: paymentEntity.order_id,
+          razorpay_payment_id: paymentEntity.id,
+          order_amount: (paymentEntity.amount / 100),
           payment_status: 'PAID',
-          payment_method: event.data.payment.payment_group || 'cashfree',
-          cf_payment_id: event.data.payment.cf_payment_id,
-          payment_time: event.data.payment.payment_completion_time
+          payment_method: paymentEntity.method || 'razorpay',
+          payment_time: new Date(paymentEntity.created_at * 1000).toISOString()
         };
-        await store.completeOrderPayment(orderId, cashfreeDetails);
-        console.log(`Order ${orderId} successfully marked as PAID via webhook`);
-        
-        // Note: Email notification for payment verification is handled inside store.completeOrderPayment()
+        await store.completeOrderPayment(orderId, paymentDetails);
+        console.log(`Order ${orderId} successfully marked as PAID via Razorpay webhook`);
       }
     }
 
     res.json({ received: true });
   } catch (err) {
-    console.error("Webhook processing failed:", err);
+    console.error("Razorpay webhook processing failed:", err);
     res.status(500).json({ error: 'Webhook processing failed' });
   }
 });

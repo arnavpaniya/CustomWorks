@@ -680,12 +680,12 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
               </p>
             </div>
 
-            {/* Secure Payments (Cashfree) */}
+            {/* Secure Payments (Razorpay) */}
             <div className="pt-4 border-t border-brand-border/60 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-brand-black uppercase tracking-wider">
                   <Lock size={12} className="text-zinc-500" />
-                  <span>Secure Payments via Cashfree</span>
+                  <span>Secure Payments via Razorpay</span>
                 </div>
                 <span className="text-[9px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/50 tracking-wider">
                   256-BIT SSL

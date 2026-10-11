@@ -24,8 +24,8 @@ const features = [
   },
   {
     icon: CreditCard,
-    title: "Secure Payments (Cashfree)",
-    description: "Encrypted checkouts secured by Cashfree. UPI, Cards, NetBanking protected by industry-standard 256-bit encryption.",
+    title: "Secure Payments (Razorpay)",
+    description: "Encrypted checkouts secured by Razorpay. UPI, Cards, NetBanking protected by industry-standard 256-bit encryption.",
     gradient: "from-emerald-400 to-teal-600",
   },
 ];
