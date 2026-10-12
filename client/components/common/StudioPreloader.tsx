@@ -416,21 +416,19 @@ export default function StudioPreloader() {
         className="fixed inset-0 z-[99999] flex flex-col justify-between overflow-hidden bg-[#F8F7F3] text-[#0A0A0A] select-none shadow-[0_30px_70px_rgba(0,0,0,0.35)]"
         style={{ willChange: "transform" }}
       >
-        {/* ── SUBTLE TACTILE PRINT BACKGROUND TEXTURES ── */}
-        {/* Fine paper grain / halftone screened dots */}
-        <div className="absolute inset-0 pointer-events-none opacity-[0.035] bg-[radial-gradient(#0A0A0A_1px,transparent_1px)] [background-size:18px_18px]" />
-
-        {/* Oversized abstract print plate watermark in background */}
-        <motion.div
-          animate={{
-            rotate: scene === "s04_make_it_yours" ? 15 : scene === "s02_think_different" ? -10 : 0,
-            scale: scene === "s04_make_it_yours" ? 1.08 : 1,
-            opacity: scene === "s05_brand_reveal" ? 0 : 0.03,
-          }}
-          transition={{ duration: 1.2, ease: "easeOut" }}
-          className="absolute -right-32 -top-32 w-[620px] h-[620px] rounded-full border-[28px] border-[#0A0A0A] pointer-events-none"
-          aria-hidden="true"
-        />
+        {/* ── AUTHENTIC PRINTMAKING STUDIO PAPER CANVAS BACKGROUND ── */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden select-none -z-0">
+          <Image
+            src="/images/preloader-bg.jpg"
+            alt="CustomWorks Studio Print Canvas Texture"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center select-none"
+          />
+          {/* Subtle warm wash for optimal typography contrast */}
+          <div className="absolute inset-0 bg-[#F8F7F3]/10 pointer-events-none" />
+        </div>
 
         {/* ── MINIMAL L-SHAPED CAMERA-FRAME CORNER BRACKETS ── */}
         {/* Mobile-tailored dimensions: spacious (92% width on mobile) to protect text from edge collisions */}
