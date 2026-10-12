@@ -144,10 +144,10 @@ function LoginContent() {
             initial={{ opacity: 0, height: 0, y: -6 }}
             animate={{ opacity: 1, height: "auto", y: 0 }}
             exit={{ opacity: 0, height: 0 }}
-            className="overflow-hidden mb-4"
+            className="overflow-hidden mb-2.5 sm:mb-4"
           >
-            <div className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-dm-sans">
-              <AlertCircle size={15} className="shrink-0 mt-0.5 text-rose-600" />
+            <div className="flex items-start gap-2 p-2.5 sm:p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-dm-sans">
+              <AlertCircle size={14} className="shrink-0 mt-0.5 text-rose-600" />
               <span>{error}</span>
             </div>
           </motion.div>
@@ -155,10 +155,10 @@ function LoginContent() {
       </AnimatePresence>
 
       {/* ── EMAIL & PASSWORD FORM ── */}
-      <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-2.5 sm:space-y-3.5">
         {/* Email Field */}
-        <div className="space-y-1 text-left">
-          <label htmlFor="login-email" className="block text-xs font-semibold text-[#0A0A0A] font-dm-sans">
+        <div className="space-y-0.5 sm:space-y-1 text-left">
+          <label htmlFor="login-email" className="sr-only sm:not-sr-only sm:block text-xs font-semibold text-[#0A0A0A] font-dm-sans">
             Email address
           </label>
           <div className="relative">
@@ -172,15 +172,15 @@ function LoginContent() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="name@company.com"
-              className="w-full h-[42px] sm:h-[46px] pl-10 pr-4 rounded-xl border border-[#E5E3DC] bg-white text-sm text-[#0A0A0A] placeholder-[#A1A1AA] font-dm-sans focus:outline-none focus:border-[#0A0A0A] focus:ring-2 focus:ring-[#0A0A0A]/10 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.9),inset_-1px_-1px_2px_rgba(0,0,0,0.03),0_2px_6px_rgba(0,0,0,0.02)] transition-all"
+              placeholder="Email address"
+              className="w-full h-10 sm:h-[44px] lg:h-[46px] pl-10 pr-4 rounded-xl border border-[#E5E3DC] bg-white text-sm text-[#0A0A0A] placeholder-[#8E8E93] font-dm-sans focus:outline-none focus:border-[#0A0A0A] focus:ring-2 focus:ring-[#0A0A0A]/10 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.9),inset_-1px_-1px_2px_rgba(0,0,0,0.03),0_2px_6px_rgba(0,0,0,0.02)] transition-all"
             />
           </div>
         </div>
 
         {/* Password Field */}
-        <div className="space-y-1 text-left">
-          <label htmlFor="login-password" className="block text-xs font-semibold text-[#0A0A0A] font-dm-sans">
+        <div className="space-y-0.5 sm:space-y-1 text-left">
+          <label htmlFor="login-password" className="sr-only sm:not-sr-only sm:block text-xs font-semibold text-[#0A0A0A] font-dm-sans">
             Password
           </label>
           <div className="relative">
@@ -194,8 +194,8 @@ function LoginContent() {
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••••••"
-              className="w-full h-[42px] sm:h-[46px] pl-10 pr-11 rounded-xl border border-[#E5E3DC] bg-white text-sm text-[#0A0A0A] placeholder-[#A1A1AA] font-dm-sans focus:outline-none focus:border-[#0A0A0A] focus:ring-2 focus:ring-[#0A0A0A]/10 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.9),inset_-1px_-1px_2px_rgba(0,0,0,0.03),0_2px_6px_rgba(0,0,0,0.02)] transition-all"
+              placeholder="Password"
+              className="w-full h-10 sm:h-[44px] lg:h-[46px] pl-10 pr-11 rounded-xl border border-[#E5E3DC] bg-white text-sm text-[#0A0A0A] placeholder-[#8E8E93] font-dm-sans focus:outline-none focus:border-[#0A0A0A] focus:ring-2 focus:ring-[#0A0A0A]/10 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.9),inset_-1px_-1px_2px_rgba(0,0,0,0.03),0_2px_6px_rgba(0,0,0,0.02)] transition-all"
             />
             <button
               type="button"
@@ -209,8 +209,8 @@ function LoginContent() {
         </div>
 
         {/* Utility Row: Keep Me Signed In & Forgot Password */}
-        <div className="flex items-center justify-between text-xs font-dm-sans pt-0.5">
-          <label className="flex items-center gap-2 cursor-pointer select-none">
+        <div className="flex items-center justify-between text-[11px] sm:text-xs font-dm-sans pt-0.5">
+          <label className="flex items-center gap-1.5 sm:gap-2 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={keepSignedIn}
@@ -218,13 +218,13 @@ function LoginContent() {
               className="sr-only"
             />
             <span
-              className={`w-4 h-4 rounded-md border flex items-center justify-center transition-all ${
+              className={`w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-md border flex items-center justify-center transition-all ${
                 keepSignedIn
                   ? "bg-[#0A0A0A] border-[#0A0A0A] text-white"
                   : "bg-white border-[#E5E3DC] hover:border-[#71717A]"
               }`}
             >
-              {keepSignedIn && <Check size={11} strokeWidth={3} />}
+              {keepSignedIn && <Check size={10} strokeWidth={3} />}
             </span>
             <span className="text-[#52525B]">Keep me signed in</span>
           </label>
@@ -242,11 +242,11 @@ function LoginContent() {
         </div>
 
         {/* Primary Action Button */}
-        <div className="pt-1 sm:pt-2">
+        <div className="pt-1 sm:pt-1.5">
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-11 sm:h-12 rounded-xl bg-[#0A0A0A] hover:bg-[#1E1E24] text-white font-dm-sans font-bold text-sm tracking-wide flex items-center justify-center gap-2 transition-all duration-150 shadow-[0_4px_14px_rgba(10,10,10,0.18),inset_1px_1px_1.5px_rgba(255,255,255,0.25)] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+            className="w-full h-10 sm:h-11 lg:h-12 rounded-xl bg-[#0A0A0A] hover:bg-[#1E1E24] text-white font-dm-sans font-bold text-sm tracking-wide flex items-center justify-center gap-2 transition-all duration-150 shadow-[0_4px_14px_rgba(10,10,10,0.18),inset_1px_1px_1.5px_rgba(255,255,255,0.25)] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
           >
             {loading ? (
               <>
@@ -267,7 +267,7 @@ function LoginContent() {
       </form>
 
       {/* ── OR SEPARATOR ── */}
-      <div className="flex items-center gap-3 my-3.5 sm:my-5">
+      <div className="flex items-center gap-3 my-2.5 sm:my-3.5 lg:my-4.5">
         <div className="flex-1 h-px bg-[#E5E3DC]" />
         <span className="text-[10px] sm:text-[11px] font-mono font-bold tracking-widest text-[#A1A1AA] uppercase">
           OR
@@ -280,7 +280,7 @@ function LoginContent() {
         type="button"
         onClick={handleGoogle}
         disabled={loading}
-        className="w-full h-11 sm:h-12 rounded-xl bg-white border border-[#E5E3DC] hover:border-[#0A0A0A]/30 text-[#0A0A0A] font-dm-sans font-semibold text-sm flex items-center justify-center gap-3 transition-all duration-150 shadow-[0_2px_8px_rgba(10,10,10,0.04),-2px_-2px_6px_rgba(255,255,255,0.9)] hover:bg-[#FAF9F5] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+        className="w-full h-10 sm:h-11 lg:h-12 rounded-xl bg-white border border-[#E5E3DC] hover:border-[#0A0A0A]/30 text-[#0A0A0A] font-dm-sans font-semibold text-sm flex items-center justify-center gap-2.5 sm:gap-3 transition-all duration-150 shadow-[0_2px_8px_rgba(10,10,10,0.04),-2px_-2px_6px_rgba(255,255,255,0.9)] hover:bg-[#FAF9F5] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
       >
         <GoogleIcon />
         <span>Continue with Google</span>

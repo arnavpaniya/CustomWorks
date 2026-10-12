@@ -4,7 +4,7 @@ import { useState, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { User, Mail, Lock, Phone, Eye, EyeOff, ArrowRight, Check, AlertCircle } from "lucide-react";
+import { User, Mail, Lock, Eye, EyeOff, ArrowRight, Check, AlertCircle } from "lucide-react";
 import { auth } from "@/lib/firebase";
 import { 
   createUserWithEmailAndPassword, 
@@ -32,7 +32,6 @@ function RegisterContent() {
   const [form, setForm] = useState({
     name: "",
     email: "",
-    phone: "",
     password: "",
   });
   const [showPassword, setShowPassword] = useState(false);
@@ -70,16 +69,6 @@ function RegisterContent() {
       errs.email = "Please enter a valid email address.";
     }
 
-    if (form.phone.trim()) {
-      let phoneDigits = form.phone.trim().replace(/\D/g, "");
-      if (phoneDigits.length === 12 && phoneDigits.startsWith("91")) {
-        phoneDigits = phoneDigits.slice(2);
-      }
-      if (phoneDigits.length !== 10) {
-        errs.phone = "Please enter a valid 10-digit mobile number.";
-      }
-    }
-
     if (!form.password) {
       errs.password = "Password is required.";
     } else if (form.password.length < 8) {
@@ -87,7 +76,7 @@ function RegisterContent() {
     }
 
     if (!agreedToTerms) {
-      errs.terms = "Please accept the Terms & Conditions to proceed.";
+      errs.terms = "Please accept the Terms to proceed.";
     }
 
     return errs;
@@ -169,77 +158,50 @@ function RegisterContent() {
             initial={{ opacity: 0, height: 0, y: -6 }}
             animate={{ opacity: 1, height: "auto", y: 0 }}
             exit={{ opacity: 0, height: 0 }}
-            className="overflow-hidden mb-4"
+            className="overflow-hidden mb-2.5 sm:mb-4"
           >
-            <div className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-dm-sans">
-              <AlertCircle size={15} className="shrink-0 mt-0.5 text-rose-600" />
+            <div className="flex items-start gap-2 p-2.5 sm:p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-dm-sans">
+              <AlertCircle size={14} className="shrink-0 mt-0.5 text-rose-600" />
               <span>{errors.submit}</span>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* ── SIGN UP FORM ── */}
-      <form onSubmit={handleSubmit} className="space-y-3 text-left">
-        {/* Full Name & Phone in Responsive Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {/* Full Name */}
-          <div className="space-y-1">
-            <label htmlFor="reg-name" className="block text-xs font-semibold text-[#0A0A0A] font-dm-sans">
-              Full name
-            </label>
-            <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#71717A] pointer-events-none">
-                <User size={15} />
-              </span>
-              <input
-                id="reg-name"
-                type="text"
-                required
-                autoComplete="name"
-                value={form.name}
-                onChange={(e) => update("name", e.target.value)}
-                placeholder="John Doe"
-                className={`w-full h-[42px] pl-9 pr-3 rounded-xl border bg-white text-sm text-[#0A0A0A] placeholder-[#A1A1AA] font-dm-sans focus:outline-none focus:border-[#0A0A0A] focus:ring-2 focus:ring-[#0A0A0A]/10 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.9),inset_-1px_-1px_2px_rgba(0,0,0,0.03),0_2px_6px_rgba(0,0,0,0.02)] transition-all ${
-                  errors.name ? "border-rose-300 bg-rose-50/20" : "border-[#E5E3DC]"
-                }`}
-              />
-            </div>
-            {errors.name && <p className="text-[11px] text-rose-600 font-dm-sans">{errors.name}</p>}
+      {/* ── SIGN UP FORM (3 Professional Fields: Name, Email, Password) ── */}
+      <form onSubmit={handleSubmit} className="space-y-2.5 sm:space-y-3 text-left">
+        {/* Full Name */}
+        <div className="space-y-0.5 sm:space-y-1">
+          <label htmlFor="reg-name" className="sr-only sm:not-sr-only sm:block text-xs font-semibold text-[#0A0A0A] font-dm-sans">
+            Full name
+          </label>
+          <div className="relative">
+            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#71717A] pointer-events-none">
+              <User size={15} />
+            </span>
+            <input
+              id="reg-name"
+              type="text"
+              required
+              autoComplete="name"
+              value={form.name}
+              onChange={(e) => update("name", e.target.value)}
+              placeholder="Full name"
+              className={`w-full h-10 sm:h-[44px] lg:h-[46px] pl-10 pr-3.5 rounded-xl border bg-white text-sm text-[#0A0A0A] placeholder-[#8E8E93] font-dm-sans focus:outline-none focus:border-[#0A0A0A] focus:ring-2 focus:ring-[#0A0A0A]/10 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.9),inset_-1px_-1px_2px_rgba(0,0,0,0.03),0_2px_6px_rgba(0,0,0,0.02)] transition-all ${
+                errors.name ? "border-rose-300 bg-rose-50/20" : "border-[#E5E3DC]"
+              }`}
+            />
           </div>
-
-          {/* Phone Number */}
-          <div className="space-y-1">
-            <label htmlFor="reg-phone" className="block text-xs font-semibold text-[#0A0A0A] font-dm-sans">
-              Phone number
-            </label>
-            <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#71717A] pointer-events-none">
-                <Phone size={15} />
-              </span>
-              <input
-                id="reg-phone"
-                type="tel"
-                autoComplete="tel"
-                value={form.phone}
-                onChange={(e) => update("phone", e.target.value)}
-                placeholder="98765 43210"
-                className={`w-full h-[42px] pl-9 pr-3 rounded-xl border bg-white text-sm text-[#0A0A0A] placeholder-[#A1A1AA] font-dm-sans focus:outline-none focus:border-[#0A0A0A] focus:ring-2 focus:ring-[#0A0A0A]/10 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.9),inset_-1px_-1px_2px_rgba(0,0,0,0.03),0_2px_6px_rgba(0,0,0,0.02)] transition-all ${
-                  errors.phone ? "border-rose-300 bg-rose-50/20" : "border-[#E5E3DC]"
-                }`}
-              />
-            </div>
-            {errors.phone && <p className="text-[11px] text-rose-600 font-dm-sans">{errors.phone}</p>}
-          </div>
+          {errors.name && <p className="text-[10px] text-rose-600 font-dm-sans">{errors.name}</p>}
         </div>
 
         {/* Email Address */}
-        <div className="space-y-1">
-          <label htmlFor="reg-email" className="block text-xs font-semibold text-[#0A0A0A] font-dm-sans">
+        <div className="space-y-0.5 sm:space-y-1">
+          <label htmlFor="reg-email" className="sr-only sm:not-sr-only sm:block text-xs font-semibold text-[#0A0A0A] font-dm-sans">
             Email address
           </label>
           <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#71717A] pointer-events-none">
+            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#71717A] pointer-events-none">
               <Mail size={15} />
             </span>
             <input
@@ -249,23 +211,23 @@ function RegisterContent() {
               autoComplete="email"
               value={form.email}
               onChange={(e) => update("email", e.target.value)}
-              placeholder="name@company.com"
-              className={`w-full h-[42px] pl-9 pr-3 rounded-xl border bg-white text-sm text-[#0A0A0A] placeholder-[#A1A1AA] font-dm-sans focus:outline-none focus:border-[#0A0A0A] focus:ring-2 focus:ring-[#0A0A0A]/10 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.9),inset_-1px_-1px_2px_rgba(0,0,0,0.03),0_2px_6px_rgba(0,0,0,0.02)] transition-all ${
+              placeholder="Email address"
+              className={`w-full h-10 sm:h-[44px] lg:h-[46px] pl-10 pr-3.5 rounded-xl border bg-white text-sm text-[#0A0A0A] placeholder-[#8E8E93] font-dm-sans focus:outline-none focus:border-[#0A0A0A] focus:ring-2 focus:ring-[#0A0A0A]/10 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.9),inset_-1px_-1px_2px_rgba(0,0,0,0.03),0_2px_6px_rgba(0,0,0,0.02)] transition-all ${
                 errors.email ? "border-rose-300 bg-rose-50/20" : "border-[#E5E3DC]"
               }`}
             />
           </div>
-          {errors.email && <p className="text-[11px] text-rose-600 font-dm-sans">{errors.email}</p>}
+          {errors.email && <p className="text-[10px] text-rose-600 font-dm-sans">{errors.email}</p>}
         </div>
 
         {/* Password */}
-        <div className="space-y-1.5">
-          <label htmlFor="reg-password" className="block text-xs font-semibold text-[#0A0A0A] font-dm-sans">
+        <div className="space-y-0.5 sm:space-y-1">
+          <label htmlFor="reg-password" className="sr-only sm:not-sr-only sm:block text-xs font-semibold text-[#0A0A0A] font-dm-sans">
             Password
           </label>
           <div className="relative">
             <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#71717A] pointer-events-none">
-              <Lock size={16} />
+              <Lock size={15} />
             </span>
             <input
               id="reg-password"
@@ -274,8 +236,8 @@ function RegisterContent() {
               autoComplete="new-password"
               value={form.password}
               onChange={(e) => update("password", e.target.value)}
-              placeholder="Min. 8 characters"
-              className={`w-full h-[46px] pl-10 pr-11 rounded-xl border bg-white text-sm text-[#0A0A0A] placeholder-[#A1A1AA] font-dm-sans focus:outline-none focus:border-[#0A0A0A] focus:ring-2 focus:ring-[#0A0A0A]/10 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.9),inset_-1px_-1px_2px_rgba(0,0,0,0.03),0_2px_6px_rgba(0,0,0,0.02)] transition-all ${
+              placeholder="Password (min. 8 characters)"
+              className={`w-full h-10 sm:h-[44px] lg:h-[46px] pl-10 pr-11 rounded-xl border bg-white text-sm text-[#0A0A0A] placeholder-[#8E8E93] font-dm-sans focus:outline-none focus:border-[#0A0A0A] focus:ring-2 focus:ring-[#0A0A0A]/10 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.9),inset_-1px_-1px_2px_rgba(0,0,0,0.03),0_2px_6px_rgba(0,0,0,0.02)] transition-all ${
                 errors.password ? "border-rose-300 bg-rose-50/20" : "border-[#E5E3DC]"
               }`}
             />
@@ -285,15 +247,15 @@ function RegisterContent() {
               aria-label={showPassword ? "Hide password" : "Show password"}
               className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#71717A] hover:text-[#0A0A0A] transition-colors p-1"
             >
-              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
             </button>
           </div>
-          {errors.password && <p className="text-[11px] text-rose-600 font-dm-sans">{errors.password}</p>}
+          {errors.password && <p className="text-[10px] text-rose-600 font-dm-sans">{errors.password}</p>}
         </div>
 
         {/* T&C Agreement */}
-        <div className="pt-1 space-y-1">
-          <label className="flex items-start gap-2.5 cursor-pointer select-none">
+        <div className="pt-0.5 space-y-1">
+          <label className="flex items-start gap-2 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={agreedToTerms}
@@ -301,7 +263,7 @@ function RegisterContent() {
               className="sr-only"
             />
             <span
-              className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 mt-0.5 transition-all ${
+              className={`w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-md border flex items-center justify-center shrink-0 mt-0.5 transition-all ${
                 agreedToTerms
                   ? "bg-[#0A0A0A] border-[#0A0A0A] text-white"
                   : errors.terms
@@ -309,12 +271,12 @@ function RegisterContent() {
                   : "bg-white border-[#E5E3DC] hover:border-[#71717A]"
               }`}
             >
-              {agreedToTerms && <Check size={11} strokeWidth={3} />}
+              {agreedToTerms && <Check size={10} strokeWidth={3} />}
             </span>
-            <span className="text-[11px] sm:text-xs text-[#52525B] leading-relaxed font-dm-sans">
+            <span className="text-[10px] sm:text-xs text-[#52525B] leading-tight sm:leading-relaxed font-dm-sans">
               I agree to the{" "}
               <Link href="/terms" target="_blank" className="text-[#0A0A0A] font-semibold underline underline-offset-2 hover:text-[#FF5E36] transition-colors">
-                Terms & Conditions
+                Terms
               </Link>{" "}
               and{" "}
               <Link href="/privacy-policy" target="_blank" className="text-[#0A0A0A] font-semibold underline underline-offset-2 hover:text-[#FF5E36] transition-colors">
@@ -322,15 +284,15 @@ function RegisterContent() {
               </Link>
             </span>
           </label>
-          {errors.terms && <p className="text-[11px] text-rose-600 font-dm-sans pl-6">{errors.terms}</p>}
+          {errors.terms && <p className="text-[10px] text-rose-600 font-dm-sans pl-5.5">{errors.terms}</p>}
         </div>
 
         {/* Primary Action Button */}
-        <div className="pt-2">
+        <div className="pt-1 sm:pt-1.5">
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-12 rounded-xl bg-[#0A0A0A] hover:bg-[#1E1E24] text-white font-dm-sans font-bold text-sm tracking-wide flex items-center justify-center gap-2 transition-all duration-150 shadow-[0_4px_14px_rgba(10,10,10,0.18),inset_1px_1px_1.5px_rgba(255,255,255,0.25)] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+            className="w-full h-10 sm:h-11 lg:h-12 rounded-xl bg-[#0A0A0A] hover:bg-[#1E1E24] text-white font-dm-sans font-bold text-sm tracking-wide flex items-center justify-center gap-2 transition-all duration-150 shadow-[0_4px_14px_rgba(10,10,10,0.18),inset_1px_1px_1.5px_rgba(255,255,255,0.25)] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
           >
             {loading ? (
               <>
@@ -351,9 +313,9 @@ function RegisterContent() {
       </form>
 
       {/* ── OR SEPARATOR ── */}
-      <div className="flex items-center gap-3 my-5">
+      <div className="flex items-center gap-3 my-2.5 sm:my-3.5 lg:my-4.5">
         <div className="flex-1 h-px bg-[#E5E3DC]" />
-        <span className="text-[11px] font-mono font-bold tracking-widest text-[#A1A1AA] uppercase">
+        <span className="text-[10px] sm:text-[11px] font-mono font-bold tracking-widest text-[#A1A1AA] uppercase">
           OR
         </span>
         <div className="flex-1 h-px bg-[#E5E3DC]" />
@@ -364,7 +326,7 @@ function RegisterContent() {
         type="button"
         onClick={handleGoogle}
         disabled={loading}
-        className="w-full h-12 rounded-xl bg-white border border-[#E5E3DC] hover:border-[#0A0A0A]/30 text-[#0A0A0A] font-dm-sans font-semibold text-sm flex items-center justify-center gap-3 transition-all duration-150 shadow-[0_2px_8px_rgba(10,10,10,0.04),-2px_-2px_6px_rgba(255,255,255,0.9)] hover:bg-[#FAF9F5] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+        className="w-full h-10 sm:h-11 lg:h-12 rounded-xl bg-white border border-[#E5E3DC] hover:border-[#0A0A0A]/30 text-[#0A0A0A] font-dm-sans font-semibold text-sm flex items-center justify-center gap-2.5 sm:gap-3 transition-all duration-150 shadow-[0_2px_8px_rgba(10,10,10,0.04),-2px_-2px_6px_rgba(255,255,255,0.9)] hover:bg-[#FAF9F5] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
       >
         <GoogleIcon />
         <span>Continue with Google</span>

@@ -20,49 +20,45 @@ export default function AuthLayout({
   footerPrompt,
 }: AuthLayoutProps) {
   return (
-    <div className="min-h-[100svh] lg:h-[100svh] lg:max-h-[100svh] w-full flex flex-col lg:flex-row bg-[#F8F7F3] text-[#0A0A0A] overflow-x-hidden lg:overflow-hidden selection:bg-[#FF5E36] selection:text-white">
+    <div className="h-[100svh] max-h-[100svh] w-full flex flex-col lg:flex-row bg-[#0A0A0A] lg:bg-[#F8F7F3] text-[#0A0A0A] overflow-hidden selection:bg-[#FF5E36] selection:text-white relative">
       {/* ─────────────────────────────────────────────────────────────
-          MOBILE HEADER (Clean, Professional E-Commerce Navigation < 1024px)
+          MOBILE BLURRED BACKGROUND ARTWORK & OVERLAY (< 1024px)
       ────────────────────────────────────────────────────────────── */}
-      <header className="lg:hidden w-full flex items-center justify-between px-5 sm:px-6 py-3.5 bg-[#F8F7F3] z-20">
-        <Link href="/" className="inline-block relative w-[140px] sm:w-[160px] h-9" aria-label="CustomWorks Home">
+      <div className="lg:hidden absolute inset-0 -z-0 overflow-hidden pointer-events-none">
+        <Image
+          src="/images/auth/auth-collage-portrait.jpg"
+          alt="CustomWorks Studio Artwork"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center filter blur-[10px] scale-110 brightness-90"
+        />
+        {/* Deep translucent studio scrim */}
+        <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" />
+      </div>
+
+      {/* ─────────────────────────────────────────────────────────────
+          MOBILE TOP BAR (Clean White Branding over Dark Scrim < 1024px)
+      ────────────────────────────────────────────────────────────── */}
+      <header className="lg:hidden w-full flex items-center justify-between px-5 py-3 z-20 shrink-0">
+        <Link href="/" className="shrink-0 flex items-center h-7 sm:h-8 w-24 sm:w-28" aria-label="CustomWorks Home">
           <Image
-            src="/images/Customworks light theme logo-v2.png"
+            src="/images/logo-white-v2.png"
             alt="CustomWorks Logo"
-            fill
+            width={540}
+            height={380}
             priority
-            className="object-contain object-left"
+            className="object-contain w-full h-full object-left drop-shadow-sm"
           />
         </Link>
         <Link
           href="/"
-          className="clay-pill px-3 py-1.5 text-xs font-dm-sans font-semibold text-[#52525B] hover:text-[#0A0A0A] flex items-center gap-1.5 transition-colors"
+          className="px-3 py-1.5 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/30 text-xs font-dm-sans font-semibold text-white flex items-center gap-1.5 transition-all shadow-sm"
         >
           <ArrowLeft size={13} />
           <span>Studio</span>
         </Link>
       </header>
-
-      {/* ─────────────────────────────────────────────────────────────
-          MOBILE ARTWORK CARD (Framed Studio Artwork Card < 1024px)
-      ────────────────────────────────────────────────────────────── */}
-      <div className="lg:hidden w-full px-5 sm:px-6 pb-2 shrink-0">
-        <div className="w-full h-[170px] sm:h-[210px] relative rounded-2xl overflow-hidden shadow-[0_4px_16px_rgba(0,0,0,0.06)] border border-[#E5E3DC]/80 bg-[#0A0A0A]">
-          <Image
-            src="/images/auth/auth-collage-portrait.jpg"
-            alt="CustomWorks Printmaking Studio Artwork"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-[center_24%] select-none"
-          />
-          {/* Subtle 2D Print Crop Marks at Card Corners */}
-          <div className="absolute top-2.5 left-2.5 w-3.5 h-3.5 border-t border-l border-white/60 pointer-events-none" />
-          <div className="absolute top-2.5 right-2.5 w-3.5 h-3.5 border-t border-r border-white/60 pointer-events-none" />
-          <div className="absolute bottom-2.5 left-2.5 w-3.5 h-3.5 border-b border-l border-white/60 pointer-events-none" />
-          <div className="absolute bottom-2.5 right-2.5 w-3.5 h-3.5 border-b border-r border-white/60 pointer-events-none" />
-        </div>
-      </div>
 
       {/* ─────────────────────────────────────────────────────────────
           DESKTOP LEFT PANEL: LANDSCAPE ARTWORK CANVAS (>= 1024px)
@@ -92,19 +88,21 @@ export default function AuthLayout({
       </motion.aside>
 
       {/* ─────────────────────────────────────────────────────────────
-          RIGHT PANEL: AUTHENTICATION CANVAS (Desktop & Mobile)
-          Overlay sheet with rounded top/bottom corners on desktop
+          MAIN CONTENT SECTION
+          - Mobile: Centers the elevated pop-up card over the blurred backdrop
+          - Desktop: Elegant full-height right panel sheet
       ────────────────────────────────────────────────────────────── */}
-      <section className="w-full lg:w-[48%] xl:w-[47%] lg:-ml-8 xl:-ml-10 flex-1 flex flex-col justify-between px-5 py-4 sm:px-8 sm:py-6 lg:p-10 xl:p-14 min-h-full lg:h-full lg:overflow-y-auto relative z-20 bg-[#F8F7F3] lg:rounded-l-[36px] xl:rounded-l-[44px] lg:shadow-[-16px_0_40px_rgba(0,0,0,0.12),-2px_0_8px_rgba(0,0,0,0.04)]">
+      <section className="flex-1 flex flex-col justify-center items-center lg:items-stretch lg:justify-between px-4 pb-4 lg:px-10 lg:py-10 xl:p-14 lg:w-[48%] xl:w-[47%] lg:-ml-8 xl:-ml-10 overflow-y-auto relative z-20 lg:bg-[#F8F7F3] lg:rounded-l-[36px] xl:rounded-l-[44px] lg:shadow-[-16px_0_40px_rgba(0,0,0,0.12),-2px_0_8px_rgba(0,0,0,0.04)]">
         {/* DESKTOP TOP BAR: Brand Logo + Studio Home link */}
-        <div className="hidden lg:flex items-center justify-between w-full mb-6">
-          <Link href="/" className="inline-block relative w-[210px] h-14 xl:w-[240px] xl:h-16" aria-label="CustomWorks Home">
+        <div className="hidden lg:flex items-center justify-between w-full mb-6 shrink-0">
+          <Link href="/" className="shrink-0 flex items-center h-10 xl:h-12 w-32 xl:w-40" aria-label="CustomWorks Home">
             <Image
               src="/images/Customworks light theme logo-v2.png"
               alt="CustomWorks Logo"
-              fill
+              width={540}
+              height={380}
               priority
-              className="object-contain object-left"
+              className="object-contain w-full h-full object-left"
             />
           </Link>
 
@@ -117,19 +115,25 @@ export default function AuthLayout({
           </Link>
         </div>
 
-        {/* FORM CONTAINER (Max width 400px, optically balanced) */}
+        {/* AUTH CONTAINER: FLOATING POPUP CARD ON MOBILE / FLAT EDITORIAL ON DESKTOP */}
         <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0, scale: 0.95, y: 14 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          className="w-full max-w-[400px] mx-auto my-auto py-1 sm:py-6"
+          className="w-full max-w-[390px] lg:max-w-[400px] mx-auto my-auto bg-[#F8F7F3] rounded-[24px] sm:rounded-[28px] lg:rounded-none p-5 sm:p-6 lg:p-0 shadow-[0_20px_50px_rgba(0,0,0,0.45),0_2px_8px_rgba(0,0,0,0.12)] lg:shadow-none border border-white/90 lg:border-none relative shrink-0"
         >
+          {/* Subtle 2D Print Crop Marks at Mobile Popup Corners */}
+          <div className="lg:hidden absolute top-2.5 left-2.5 w-3 h-3 border-t border-l border-[#0A0A0A]/20 pointer-events-none" />
+          <div className="lg:hidden absolute top-2.5 right-2.5 w-3 h-3 border-t border-r border-[#0A0A0A]/20 pointer-events-none" />
+          <div className="lg:hidden absolute bottom-2.5 left-2.5 w-3 h-3 border-b border-l border-[#0A0A0A]/20 pointer-events-none" />
+          <div className="lg:hidden absolute bottom-2.5 right-2.5 w-3 h-3 border-b border-r border-[#0A0A0A]/20 pointer-events-none" />
+
           {/* Header Typography */}
-          <div className="mb-4 sm:mb-8 text-left">
-            <h1 className="font-syne text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#0A0A0A] leading-[1.15]">
+          <div className="mb-2.5 sm:mb-4 lg:mb-6 text-left">
+            <h1 className="font-syne text-xl sm:text-2xl lg:text-4xl font-bold tracking-tight text-[#0A0A0A] leading-[1.15]">
               {title}
             </h1>
-            <p className="font-dm-sans text-xs sm:text-sm text-[#71717A] mt-1.5 sm:mt-2 font-normal leading-relaxed">
+            <p className="font-dm-sans text-[11px] sm:text-xs lg:text-sm text-[#71717A] mt-1 sm:mt-1.5 font-normal leading-normal">
               {subtitle}
             </p>
           </div>
@@ -140,7 +144,7 @@ export default function AuthLayout({
           </div>
 
           {/* Account Switcher Footer Link */}
-          <div className="mt-5 sm:mt-7 pt-4 sm:pt-5 border-t border-[#E5E3DC]/70 text-center font-dm-sans text-xs text-[#71717A]">
+          <div className="mt-3 sm:mt-4 lg:mt-6 pt-2.5 sm:pt-3 lg:pt-4 border-t border-[#E5E3DC]/80 text-center font-dm-sans text-xs text-[#71717A]">
             {footerPrompt}
           </div>
         </motion.div>

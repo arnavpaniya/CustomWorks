@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useCallback, useMemo } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -8,13 +8,13 @@ import { motion, AnimatePresence } from "framer-motion";
 /**
  * CustomWorks Kinetic Typography Preloader
  *
- * Choreography (~6.4s total, 5–7s target):
- *  1. Scene 1 (0.0s – 1.2s): Opening Hook — "NOT ORDINARY." + Animated Pencil Underline
- *  2. Scene 2 (1.2s – 2.4s): Dynamic Shift — "THINK DIFFERENT." + Hand-Drawn Arrow & Blue Stroke
- *  3. Scene 3 (2.4s – 3.7s): Staggered Stack — "YOUR IDEA. YOUR RULES." + Neon Lime Stroke & Hand-Drawn Pencil Circle
- *  4. Scene 4 (3.7s – 4.9s): Visual Climax — "MAKE IT YOURS." + Orange-Red Marker Swath & Expanding Brackets
- *  5. Scene 5 (4.9s – 5.9s): Brand Resolution — Direct CustomWorks Wordmark on Clean Canvas (No Cards)
- *  6. Scene 6 (5.9s – 6.4s): Seamless Curtain Reveal into Homepage
+ * Cinematic Pacing (~9.6s total):
+ *  1. Scene 1 (0.0s – 1.8s): Opening Hook — "NOT ORDINARY." + Animated Pencil Underline & Studio Proof Tag
+ *  2. Scene 2 (1.8s – 3.6s): Dynamic Shift — "THINK DIFFERENT." + Hand-Drawn Arrow, Blue Stroke & Starburst Doodle
+ *  3. Scene 3 (3.6s – 5.4s): Staggered Stack — "YOUR IDEA. YOUR RULES." + Neon Lime Block, Hand-Drawn Loop & CMYK Process Swatches
+ *  4. Scene 4 (5.4s – 7.2s): Visual Climax — "MAKE IT YOURS." + Orange-Red Marker Swath, Graphic Brackets & Expanding Viewfinder
+ *  5. Scene 5 (7.2s – 8.8s): Brand Resolution — Authentic CustomWorks Wordmark + Editorial Studio Stamp Hold
+ *  6. Scene 6 (8.8s – 9.6s): Silkscreen Press Lift Reveal into Homepage (Smooth upward curtain wipe)
  */
 export type PreloaderScene =
   | "s01_not_ordinary"
@@ -29,9 +29,9 @@ export type PreloaderScene =
 
 /**
  * Hand-Drawn Rough Pencil Underline
- * Visibly sketches a primary organic line followed by a quick graphite return pass.
+ * Multi-pass organic graphite stroke with natural wobble and varied stroke pressure.
  */
-const AnimatedPencilUnderline = ({ className = "w-full h-5" }: { className?: string }) => (
+const AnimatedPencilUnderline = ({ className = "w-full max-w-[280px] sm:max-w-md h-5 sm:h-6" }: { className?: string }) => (
   <svg
     viewBox="0 0 380 24"
     fill="none"
@@ -47,7 +47,7 @@ const AnimatedPencilUnderline = ({ className = "w-full h-5" }: { className?: str
       strokeLinejoin="round"
       initial={{ pathLength: 0, opacity: 0 }}
       animate={{ pathLength: 1, opacity: 0.95 }}
-      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
+      transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
     />
     {/* Second sketchy graphite return pass */}
     <motion.path
@@ -57,16 +57,16 @@ const AnimatedPencilUnderline = ({ className = "w-full h-5" }: { className?: str
       strokeLinecap="round"
       initial={{ pathLength: 0, opacity: 0 }}
       animate={{ pathLength: 1, opacity: 0.55 }}
-      transition={{ duration: 0.4, ease: "easeOut", delay: 0.38 }}
+      transition={{ duration: 0.5, ease: "easeOut", delay: 0.55 }}
     />
   </svg>
 );
 
 /**
  * Hand-Drawn Sketch Arrow
- * Visibly draws the curved stem and both arrowhead barbs pointing towards the headline.
+ * Curved stem and both arrowhead barbs sketching in with realistic timing.
  */
-const AnimatedHandDrawnArrow = ({ className = "w-20 sm:w-28 h-10 sm:h-14" }: { className?: string }) => (
+const AnimatedHandDrawnArrow = ({ className = "w-16 sm:w-24 h-8 sm:h-12" }: { className?: string }) => (
   <svg
     viewBox="0 0 120 60"
     fill="none"
@@ -82,7 +82,7 @@ const AnimatedHandDrawnArrow = ({ className = "w-20 sm:w-28 h-10 sm:h-14" }: { c
       strokeLinejoin="round"
       initial={{ pathLength: 0, opacity: 0 }}
       animate={{ pathLength: 1, opacity: 1 }}
-      transition={{ duration: 0.42, ease: "easeInOut", delay: 0.2 }}
+      transition={{ duration: 0.55, ease: "easeInOut", delay: 0.25 }}
     />
     {/* Top arrowhead barb */}
     <motion.path
@@ -92,7 +92,7 @@ const AnimatedHandDrawnArrow = ({ className = "w-20 sm:w-28 h-10 sm:h-14" }: { c
       strokeLinecap="round"
       initial={{ pathLength: 0, opacity: 0 }}
       animate={{ pathLength: 1, opacity: 1 }}
-      transition={{ duration: 0.18, ease: "easeOut", delay: 0.52 }}
+      transition={{ duration: 0.22, ease: "easeOut", delay: 0.7 }}
     />
     {/* Bottom arrowhead barb */}
     <motion.path
@@ -102,14 +102,47 @@ const AnimatedHandDrawnArrow = ({ className = "w-20 sm:w-28 h-10 sm:h-14" }: { c
       strokeLinecap="round"
       initial={{ pathLength: 0, opacity: 0 }}
       animate={{ pathLength: 1, opacity: 1 }}
-      transition={{ duration: 0.18, ease: "easeOut", delay: 0.56 }}
+      transition={{ duration: 0.22, ease: "easeOut", delay: 0.76 }}
+    />
+  </svg>
+);
+
+/**
+ * Hand-Drawn Downward Arrow
+ * Guides the viewer from "YOUR IDEA." down to "YOUR RULES."
+ */
+const AnimatedDownArrow = ({ className = "w-5 sm:w-6 h-7 sm:h-8" }: { className?: string }) => (
+  <svg
+    viewBox="0 0 40 50"
+    fill="none"
+    className={`overflow-visible pointer-events-none ${className}`}
+    aria-hidden="true"
+  >
+    <motion.path
+      d="M 20 4 Q 24 24, 20 42"
+      stroke="#0A0A0A"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      initial={{ pathLength: 0, opacity: 0 }}
+      animate={{ pathLength: 1, opacity: 0.8 }}
+      transition={{ duration: 0.45, delay: 0.3 }}
+    />
+    <motion.path
+      d="M 12 34 L 20 44 L 28 34"
+      stroke="#0A0A0A"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      initial={{ pathLength: 0, opacity: 0 }}
+      animate={{ pathLength: 1, opacity: 0.8 }}
+      transition={{ duration: 0.3, delay: 0.65 }}
     />
   </svg>
 );
 
 /**
  * Hand-Drawn Pencil Circle / Loop
- * Visibly sketches an organic, imperfect double-loop around selected words.
+ * Organic, imperfect double-loop around selected words.
  */
 const AnimatedPencilLoop = ({ className = "w-full h-full" }: { className?: string }) => (
   <svg
@@ -126,16 +159,41 @@ const AnimatedPencilLoop = ({ className = "w-full h-full" }: { className?: strin
       strokeLinejoin="round"
       initial={{ pathLength: 0, opacity: 0 }}
       animate={{ pathLength: 1, opacity: 0.9 }}
-      transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1], delay: 0.25 }}
+      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
+    />
+  </svg>
+);
+
+/**
+ * Hand-Drawn Pencil Starburst / Asterisk Doodle
+ */
+const AnimatedHandDrawnAsterisk = ({ className = "w-5 h-5 text-[#0A0A0A]" }: { className?: string }) => (
+  <svg viewBox="0 0 36 36" fill="none" className={`pointer-events-none ${className}`} aria-hidden="true">
+    <motion.line
+      x1="18" y1="4" x2="18" y2="32"
+      stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"
+      initial={{ pathLength: 0 }} animate={{ pathLength: 1 }}
+      transition={{ duration: 0.35, delay: 0.25 }}
+    />
+    <motion.line
+      x1="6" y1="11" x2="30" y2="25"
+      stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"
+      initial={{ pathLength: 0 }} animate={{ pathLength: 1 }}
+      transition={{ duration: 0.35, delay: 0.35 }}
+    />
+    <motion.line
+      x1="6" y1="25" x2="30" y2="11"
+      stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"
+      initial={{ pathLength: 0 }} animate={{ pathLength: 1 }}
+      transition={{ duration: 0.35, delay: 0.45 }}
     />
   </svg>
 );
 
 /**
  * Electric Blue Hand-Drawn Marker Stroke
- * Sweeps across cleanly beneath text.
  */
-const AnimatedBlueStroke = ({ className = "w-full h-4 sm:h-5" }: { className?: string }) => (
+const AnimatedBlueStroke = ({ className = "w-full max-w-[280px] sm:max-w-md h-4 sm:h-5" }: { className?: string }) => (
   <svg
     viewBox="0 0 360 22"
     fill="none"
@@ -149,14 +207,13 @@ const AnimatedBlueStroke = ({ className = "w-full h-4 sm:h-5" }: { className?: s
       strokeLinecap="round"
       initial={{ pathLength: 0, opacity: 0 }}
       animate={{ pathLength: 1, opacity: 0.95 }}
-      transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1], delay: 0.18 }}
+      transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1], delay: 0.25 }}
     />
   </svg>
 );
 
 /**
  * Neon Lime Hand-Drawn Marker Block
- * Paints across horizontally behind text.
  */
 const AnimatedLimeBlock = ({ className = "w-full h-full" }: { className?: string }) => (
   <svg
@@ -172,14 +229,13 @@ const AnimatedLimeBlock = ({ className = "w-full h-full" }: { className?: string
       strokeLinecap="round"
       initial={{ pathLength: 0, opacity: 0 }}
       animate={{ pathLength: 1, opacity: 0.95 }}
-      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1], delay: 0.12 }}
+      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.18 }}
     />
   </svg>
 );
 
 /**
  * Vivid Orange-Red Paint Swath
- * Energetic, bold marker sweep behind headline at the climax.
  */
 const AnimatedOrangeSwath = ({ className = "w-full h-full" }: { className?: string }) => (
   <svg
@@ -195,7 +251,7 @@ const AnimatedOrangeSwath = ({ className = "w-full h-full" }: { className?: stri
       strokeLinecap="round"
       initial={{ pathLength: 0, opacity: 0 }}
       animate={{ pathLength: 1, opacity: 0.96 }}
-      transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1], delay: 0.14 }}
+      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
     />
   </svg>
 );
@@ -203,7 +259,7 @@ const AnimatedOrangeSwath = ({ className = "w-full h-full" }: { className?: stri
 /**
  * Quick Organic Graphite Scribble Accent
  */
-const AnimatedGraphiteScribble = ({ className = "w-16 h-6" }: { className?: string }) => (
+const AnimatedGraphiteScribble = ({ className = "w-14 sm:w-16 h-5 sm:h-6" }: { className?: string }) => (
   <svg
     viewBox="0 0 90 32"
     fill="none"
@@ -217,7 +273,7 @@ const AnimatedGraphiteScribble = ({ className = "w-16 h-6" }: { className?: stri
       strokeLinecap="round"
       initial={{ pathLength: 0, opacity: 0 }}
       animate={{ pathLength: 1, opacity: 0.6 }}
-      transition={{ duration: 0.35, ease: "easeOut", delay: 0.3 }}
+      transition={{ duration: 0.45, ease: "easeOut", delay: 0.35 }}
     />
   </svg>
 );
@@ -271,31 +327,31 @@ export default function StudioPreloader() {
       return;
     }
 
-    // Start 5-Scene Kinetic Timeline (~6.4s total)
+    // Start 5-Scene Kinetic Timeline (~9.6s deliberate cinematic pacing)
     setShouldRender(true);
     setScene("s01_not_ordinary");
 
     // Timeline pacing:
-    // 0.0s – 1.2s: Scene 1 (NOT ORDINARY)
-    // 1.2s – 2.4s: Scene 2 (THINK DIFFERENT)
-    // 2.4s – 3.7s: Scene 3 (YOUR IDEA. YOUR RULES.)
-    // 3.7s – 4.9s: Scene 4 (MAKE IT YOURS - Climax)
-    // 4.9s – 5.9s: Scene 5 (Direct Wordmark Reveal & Hold)
-    // 5.9s – 6.4s: Curtain Exit & Reveal Homepage
-    const t1 = setTimeout(() => setScene("s02_think_different"), 1200);
-    const t2 = setTimeout(() => setScene("s03_your_rules"), 2400);
-    const t3 = setTimeout(() => setScene("s04_make_it_yours"), 3700);
-    const t4 = setTimeout(() => setScene("s05_brand_reveal"), 4900);
+    // 0.0s – 1.8s (1800ms): Scene 1 (NOT ORDINARY.)
+    // 1.8s – 3.6s (1800ms): Scene 2 (THINK DIFFERENT.)
+    // 3.6s – 5.4s (1800ms): Scene 3 (YOUR IDEA. YOUR RULES.)
+    // 5.4s – 7.2s (1800ms): Scene 4 (MAKE IT YOURS. - Climax)
+    // 7.2s – 8.8s (1600ms): Scene 5 (Brand Wordmark Reveal & Hold)
+    // 8.8s – 9.6s (800ms): Scene 6 (Silkscreen Press Lift Reveal into Homepage)
+    const t1 = setTimeout(() => setScene("s02_think_different"), 1800);
+    const t2 = setTimeout(() => setScene("s03_your_rules"), 3600);
+    const t3 = setTimeout(() => setScene("s04_make_it_yours"), 5400);
+    const t4 = setTimeout(() => setScene("s05_brand_reveal"), 7200);
     const t5 = setTimeout(() => {
       try {
         sessionStorage.setItem("cw_preloader_seen", "true");
       } catch {}
       setScene("s06_exit");
-    }, 5900);
+    }, 8800);
     const t6 = setTimeout(() => {
       setScene("complete");
       setShouldRender(false);
-    }, 6400);
+    }, 9600);
 
     // Silent ESC key shortcut for developers/power users
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -307,7 +363,7 @@ export default function StudioPreloader() {
         setTimeout(() => {
           setScene("complete");
           setShouldRender(false);
-        }, 300);
+        }, 500);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -326,10 +382,10 @@ export default function StudioPreloader() {
   // Synchronized Progress Percentage reflecting true animation progression
   const progressPercent = useMemo(() => {
     switch (scene) {
-      case "s01_not_ordinary": return 20;
-      case "s02_think_different": return 45;
-      case "s03_your_rules": return 70;
-      case "s04_make_it_yours": return 90;
+      case "s01_not_ordinary": return 22;
+      case "s02_think_different": return 48;
+      case "s03_your_rules": return 72;
+      case "s04_make_it_yours": return 92;
       case "s05_brand_reveal":
       case "s06_exit":
       case "complete": return 100;
@@ -347,14 +403,18 @@ export default function StudioPreloader() {
         key="customworks-preloader-canvas"
         role="region"
         aria-label="CustomWorks Studio Introduction"
-        initial={{ opacity: 1, scale: 1 }}
+        initial={{ y: "0%", opacity: 1 }}
         animate={{
-          opacity: scene === "s06_exit" ? 0 : 1,
-          scale: scene === "s06_exit" ? 1.025 : 1,
+          // Physical Silkscreen Press Lift Reveal: Canvas smoothly raises upward off the screen
+          y: scene === "s06_exit" ? "-100%" : "0%",
+          opacity: 1,
         }}
-        transition={{ duration: 0.5, ease: [0.76, 0, 0.24, 1] }}
-        className="fixed inset-0 z-[99999] flex flex-col justify-between overflow-hidden bg-[#F8F7F3] text-[#0A0A0A] select-none"
-        style={{ willChange: "transform, opacity" }}
+        transition={{
+          duration: 0.75,
+          ease: [0.76, 0, 0.24, 1], // Custom tactile curve
+        }}
+        className="fixed inset-0 z-[99999] flex flex-col justify-between overflow-hidden bg-[#F8F7F3] text-[#0A0A0A] select-none shadow-[0_30px_70px_rgba(0,0,0,0.35)]"
+        style={{ willChange: "transform" }}
       >
         {/* ── SUBTLE TACTILE PRINT BACKGROUND TEXTURES ── */}
         {/* Fine paper grain / halftone screened dots */}
@@ -365,83 +425,93 @@ export default function StudioPreloader() {
           animate={{
             rotate: scene === "s04_make_it_yours" ? 15 : scene === "s02_think_different" ? -10 : 0,
             scale: scene === "s04_make_it_yours" ? 1.08 : 1,
-            opacity: scene === "s05_brand_reveal" ? 0 : 0.035,
+            opacity: scene === "s05_brand_reveal" ? 0 : 0.03,
           }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
+          transition={{ duration: 1.2, ease: "easeOut" }}
           className="absolute -right-32 -top-32 w-[620px] h-[620px] rounded-full border-[28px] border-[#0A0A0A] pointer-events-none"
           aria-hidden="true"
         />
 
         {/* ── MINIMAL L-SHAPED CAMERA-FRAME CORNER BRACKETS ── */}
-        {/* Only 4 clean L-brackets that adapt dimensions to frame the active scene */}
-        <div className="absolute inset-0 pointer-events-none z-10 flex items-center justify-center p-6 sm:p-12">
+        {/* Mobile-tailored dimensions: spacious (92% width on mobile) to protect text from edge collisions */}
+        <div className="absolute inset-0 pointer-events-none z-10 flex items-center justify-center p-3 sm:p-10">
           <motion.div
             animate={{
               width:
-                scene === "s01_not_ordinary" ? "76%" :
-                scene === "s02_think_different" ? "82%" :
-                scene === "s03_your_rules" ? "75%" :
-                scene === "s04_make_it_yours" ? "88%" :
-                scene === "s05_brand_reveal" ? "54%" : "105%",
+                scene === "s01_not_ordinary" ? "92%" :
+                scene === "s02_think_different" ? "93%" :
+                scene === "s03_your_rules" ? "92%" :
+                scene === "s04_make_it_yours" ? "94%" :
+                scene === "s05_brand_reveal" ? "80%" : "105%",
               height:
-                scene === "s01_not_ordinary" ? "64%" :
-                scene === "s02_think_different" ? "58%" :
-                scene === "s03_your_rules" ? "72%" :
-                scene === "s04_make_it_yours" ? "76%" :
-                scene === "s05_brand_reveal" ? "42%" : "105%",
-              opacity: scene === "s06_exit" ? 0 : 1,
-              scale: scene === "s06_exit" ? 1.15 : 1,
+                scene === "s01_not_ordinary" ? "82%" :
+                scene === "s02_think_different" ? "80%" :
+                scene === "s03_your_rules" ? "84%" :
+                scene === "s04_make_it_yours" ? "86%" :
+                scene === "s05_brand_reveal" ? "52%" : "105%",
+              scale: scene === "s06_exit" ? 1.08 : 1,
             }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
             className="relative max-w-5xl max-h-[640px] flex items-center justify-center"
           >
             {/* Viewfinder Top-Left Bracket */}
-            <div className="absolute top-0 left-0 w-6 sm:w-9 h-6 sm:h-9 border-t-2 border-l-2 border-[#0A0A0A]/40" />
+            <div className="absolute top-0 left-0 w-5 sm:w-8 h-5 sm:h-8 border-t-2 border-l-2 border-[#0A0A0A]/40" />
             {/* Viewfinder Top-Right Bracket */}
-            <div className="absolute top-0 right-0 w-6 sm:w-9 h-6 sm:h-9 border-t-2 border-r-2 border-[#0A0A0A]/40" />
+            <div className="absolute top-0 right-0 w-5 sm:w-8 h-5 sm:h-8 border-t-2 border-r-2 border-[#0A0A0A]/40" />
             {/* Viewfinder Bottom-Left Bracket */}
-            <div className="absolute bottom-0 left-0 w-6 sm:w-9 h-6 sm:h-9 border-b-2 border-l-2 border-[#0A0A0A]/40" />
+            <div className="absolute bottom-0 left-0 w-5 sm:w-8 h-5 sm:h-8 border-b-2 border-l-2 border-[#0A0A0A]/40" />
             {/* Viewfinder Bottom-Right Bracket */}
-            <div className="absolute bottom-0 right-0 w-6 sm:w-9 h-6 sm:h-9 border-b-2 border-r-2 border-[#0A0A0A]/40" />
+            <div className="absolute bottom-0 right-0 w-5 sm:w-8 h-5 sm:h-8 border-b-2 border-r-2 border-[#0A0A0A]/40" />
           </motion.div>
         </div>
 
-        {/* Spacer to optically balance the center typography */}
+        {/* Top spacer to optically center the composition */}
         <div className="w-full h-8 sm:h-12 pointer-events-none" />
 
         {/* ── CENTER KINETIC TYPOGRAPHY & HAND-DRAWN SCENES ── */}
-        <main className="relative z-10 flex-1 flex items-center justify-center px-4 sm:px-8 my-auto w-full max-w-6xl mx-auto overflow-hidden">
+        <main className="relative z-10 flex-1 flex items-center justify-center px-4 sm:px-8 my-auto w-full max-w-5xl mx-auto overflow-hidden">
           <AnimatePresence mode="wait">
             {/* ── SCENE 1: OPENING HOOK ("NOT ORDINARY.") ── */}
             {scene === "s01_not_ordinary" && (
               <motion.div
                 key="scene-01"
-                initial={{ opacity: 0, y: 28, scale: 0.96 }}
+                initial={{ opacity: 0, y: 24, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -20, scale: 1.02 }}
-                transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
-                className="relative text-left flex flex-col items-start w-full max-w-3xl px-4 sm:px-8"
+                exit={{ opacity: 0, y: -18, scale: 1.02 }}
+                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                className="relative text-left flex flex-col items-start w-full max-w-2xl px-2 sm:px-6"
               >
+                {/* Print Studio Editorial Tag */}
+                <div className="flex items-center gap-2 mb-2 sm:mb-3">
+                  <span className="font-mono text-[10px] sm:text-xs font-bold tracking-widest uppercase text-[#71717A]">
+                    [ 210 × 297mm ] &bull; STUDIO PROOF 01
+                  </span>
+                  <AnimatedHandDrawnAsterisk className="w-4 h-4 text-[#FF4D26]" />
+                </div>
+
                 <div className="relative inline-block">
-                  <h1 className="font-syne text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-extrabold tracking-tight sm:tracking-tighter uppercase leading-[0.9] text-[#0A0A0A]">
+                  <h1 className="font-syne text-[2.7rem] sm:text-6xl md:text-8xl lg:text-9xl font-extrabold tracking-tight uppercase leading-[0.92] text-[#0A0A0A]">
                     NOT
                   </h1>
                 </div>
 
                 <div className="relative inline-block mt-1 sm:mt-2">
-                  <h1 className="font-syne text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-extrabold tracking-tight sm:tracking-tighter uppercase leading-[0.9] text-[#0A0A0A]">
+                  <h1 className="font-syne text-[2.7rem] sm:text-6xl md:text-8xl lg:text-9xl font-extrabold tracking-tight uppercase leading-[0.92] text-[#0A0A0A]">
                     ORDINARY.
                   </h1>
 
                   {/* Real hand-drawn rough pencil underline drawing underneath */}
-                  <div className="mt-1 sm:mt-2 w-full max-w-md">
+                  <div className="mt-1 sm:mt-2 w-full">
                     <AnimatedPencilUnderline />
                   </div>
                 </div>
 
-                {/* Subtle graphite scribble accent */}
-                <div className="mt-3 pl-2 opacity-75">
+                {/* Graphite scribble accent + print status */}
+                <div className="mt-3 flex items-center gap-3 pl-1">
                   <AnimatedGraphiteScribble />
+                  <span className="font-dm-sans text-[11px] sm:text-xs font-bold tracking-wider uppercase text-[#71717A]">
+                    BESPOKE PRINT LAB
+                  </span>
                 </div>
               </motion.div>
             )}
@@ -450,29 +520,40 @@ export default function StudioPreloader() {
             {scene === "s02_think_different" && (
               <motion.div
                 key="scene-02"
-                initial={{ opacity: 0, x: -35, skewX: -3 }}
+                initial={{ opacity: 0, x: -30, skewX: -2 }}
                 animate={{ opacity: 1, x: 0, skewX: 0 }}
-                exit={{ opacity: 0, x: 30 }}
-                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                className="relative text-right flex flex-col items-end w-full max-w-3xl px-4 sm:px-8"
+                exit={{ opacity: 0, x: 26 }}
+                transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+                className="relative text-right flex flex-col items-end w-full max-w-2xl px-2 sm:px-6"
               >
-                {/* Hand-drawn arrow sketching in pointing directly towards "THINK DIFFERENT." */}
-                <div className="mb-2 self-start pl-8 sm:pl-16">
+                {/* Hand-drawn arrow sketching in pointing directly towards headline */}
+                <div className="mb-1 self-start pl-4 sm:pl-12 flex items-center gap-2">
                   <AnimatedHandDrawnArrow />
+                  <span className="font-mono text-[10px] sm:text-xs font-bold tracking-widest uppercase text-[#1A60FF]">
+                    // SHIFT PERSPECTIVE
+                  </span>
                 </div>
 
-                <span className="font-syne text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-extrabold tracking-tight uppercase leading-[0.9] text-[#0A0A0A]">
-                  THINK
-                </span>
+                <div className="flex items-center gap-2">
+                  <AnimatedHandDrawnAsterisk className="w-5 h-5 text-[#0A0A0A]" />
+                  <span className="font-syne text-[2.5rem] sm:text-6xl md:text-8xl lg:text-9xl font-extrabold tracking-tight uppercase leading-[0.92] text-[#0A0A0A]">
+                    THINK
+                  </span>
+                </div>
 
                 <div className="relative inline-block mt-1 sm:mt-2">
-                  <span className="font-syne text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-extrabold tracking-tight uppercase leading-[0.9] text-[#0A0A0A]">
+                  <span className="font-syne text-[2.5rem] sm:text-6xl md:text-8xl lg:text-9xl font-extrabold tracking-tight uppercase leading-[0.92] text-[#0A0A0A]">
                     DIFFERENT.
                   </span>
                   {/* Electric blue marker stroke drawing across underneath */}
                   <div className="mt-1 sm:mt-2 w-full">
                     <AnimatedBlueStroke />
                   </div>
+                </div>
+
+                {/* Sub-editorial print specs */}
+                <div className="mt-3 text-[10px] sm:text-xs font-mono text-[#71717A] tracking-wider uppercase">
+                  OFFSET &bull; DIGITAL &bull; EMBOSS &bull; FOIL
                 </div>
               </motion.div>
             )}
@@ -481,28 +562,46 @@ export default function StudioPreloader() {
             {scene === "s03_your_rules" && (
               <motion.div
                 key="scene-03"
-                initial={{ opacity: 0, scale: 0.93 }}
+                initial={{ opacity: 0, scale: 0.94 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 1.04 }}
-                transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
-                className="relative flex flex-col items-center text-center max-w-4xl px-2"
+                transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+                className="relative flex flex-col items-center text-center max-w-2xl px-2 sm:px-4"
               >
-                <h3 className="font-syne text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold tracking-tight uppercase leading-[0.95] text-[#0A0A0A]">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="font-mono text-[10px] sm:text-xs font-bold tracking-widest uppercase text-[#71717A]">
+                    [ CMYK PROCESS REGISTERED ]
+                  </span>
+                  {/* Subtle CMYK dot indicators */}
+                  <div className="flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-[#00B2FF]" />
+                    <span className="w-2 h-2 rounded-full bg-[#FF2A85]" />
+                    <span className="w-2 h-2 rounded-full bg-[#FFD600]" />
+                    <span className="w-2 h-2 rounded-full bg-[#0A0A0A]" />
+                  </div>
+                </div>
+
+                <h3 className="font-syne text-[2.2rem] sm:text-5xl md:text-7xl lg:text-8xl font-extrabold tracking-tight uppercase leading-[0.95] text-[#0A0A0A]">
                   YOUR IDEA.
                 </h3>
 
-                <div className="relative inline-block mt-3 sm:mt-5">
+                {/* Downward guiding sketch arrow */}
+                <div className="my-1">
+                  <AnimatedDownArrow />
+                </div>
+
+                <div className="relative inline-block">
                   {/* Neon Lime Marker Block painting across behind "YOUR RULES." */}
-                  <div className="absolute -inset-x-6 sm:-inset-x-8 -top-2 -bottom-2 pointer-events-none">
+                  <div className="absolute -inset-x-4 sm:-inset-x-8 -top-1.5 -bottom-1.5 pointer-events-none">
                     <AnimatedLimeBlock />
                   </div>
 
-                  <h3 className="relative z-10 font-syne text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold tracking-tight uppercase leading-[0.95] text-[#0A0A0A] px-3">
+                  <h3 className="relative z-10 font-syne text-[2.2rem] sm:text-5xl md:text-7xl lg:text-8xl font-extrabold tracking-tight uppercase leading-[0.95] text-[#0A0A0A] px-2.5">
                     YOUR RULES.
                   </h3>
 
                   {/* Organic hand-drawn pencil circle sketching around the phrase */}
-                  <div className="absolute -inset-x-8 -inset-y-4 pointer-events-none">
+                  <div className="absolute -inset-x-6 sm:-inset-x-8 -inset-y-3 sm:-inset-y-4 pointer-events-none">
                     <AnimatedPencilLoop />
                   </div>
                 </div>
@@ -513,25 +612,40 @@ export default function StudioPreloader() {
             {scene === "s04_make_it_yours" && (
               <motion.div
                 key="scene-04"
-                initial={{ opacity: 0, y: 22, scale: 0.92 }}
+                initial={{ opacity: 0, y: 20, scale: 0.93 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, scale: 1.05 }}
-                transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
-                className="relative text-center flex flex-col items-center max-w-4xl px-2"
+                transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+                className="relative text-center flex flex-col items-center max-w-2xl px-2 sm:px-4"
               >
-                <h2 className="font-syne text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-extrabold tracking-tight uppercase leading-[0.9] text-[#0A0A0A]">
+                <div className="flex items-center gap-2 mb-2 sm:mb-3">
+                  <AnimatedHandDrawnAsterisk className="w-5 h-5 text-[#FF4D26]" />
+                  <span className="font-mono text-[10px] sm:text-xs font-bold tracking-widest uppercase text-[#52525B]">
+                    WHERE IDEAS TAKE SHAPE
+                  </span>
+                  <AnimatedHandDrawnAsterisk className="w-5 h-5 text-[#FF4D26]" />
+                </div>
+
+                <h2 className="font-syne text-[2.8rem] sm:text-6xl md:text-8xl lg:text-9xl font-extrabold tracking-tight uppercase leading-[0.92] text-[#0A0A0A]">
                   MAKE IT
                 </h2>
 
-                <div className="relative inline-block mt-3 sm:mt-4">
+                <div className="relative inline-block mt-2 sm:mt-4">
                   {/* Energetic orange-red marker swath painting across */}
-                  <div className="absolute -inset-x-8 -top-2 -bottom-2 pointer-events-none">
+                  <div className="absolute -inset-x-6 sm:-inset-x-8 -top-2 -bottom-2 pointer-events-none">
                     <AnimatedOrangeSwath />
                   </div>
 
-                  <h2 className="relative z-10 font-syne text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-extrabold tracking-tight uppercase leading-[0.9] text-white px-4">
+                  <h2 className="relative z-10 font-syne text-[2.8rem] sm:text-6xl md:text-8xl lg:text-9xl font-extrabold tracking-tight uppercase leading-[0.92] text-white px-3 sm:px-4">
                     YOURS.
                   </h2>
+                </div>
+
+                <div className="mt-4 flex items-center gap-3">
+                  <AnimatedGraphiteScribble />
+                  <span className="font-dm-sans text-[11px] sm:text-xs font-bold tracking-widest uppercase text-[#52525B]">
+                    INDIVIDUAL &bull; BESPOKE &bull; UNCOMPROMISING
+                  </span>
                 </div>
               </motion.div>
             )}
@@ -542,12 +656,12 @@ export default function StudioPreloader() {
                 key="scene-brand-reveal"
                 initial={{ opacity: 0, scale: 0.94 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 1, scale: 1.02 }}
-                transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
-                className="w-full max-w-lg flex flex-col items-center justify-center text-center px-4"
+                exit={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                className="w-full max-w-md flex flex-col items-center justify-center text-center px-4"
               >
-                {/* Authentic CustomWorks Wordmark Logo directly on the canvas */}
-                <div className="relative w-64 sm:w-80 md:w-96 h-20 sm:h-24 md:h-28">
+                {/* Authentic CustomWorks Wordmark Logo directly on the clean canvas */}
+                <div className="relative w-56 sm:w-80 md:w-96 h-16 sm:h-22 md:h-26">
                   <Image
                     src="/images/Customworks light theme logo-v2.png"
                     alt="CustomWorks"
@@ -556,24 +670,30 @@ export default function StudioPreloader() {
                     className="object-contain"
                   />
                 </div>
+
+                {/* Elegant Studio Tagline */}
+                <div className="mt-4 pt-3 border-t border-[#0A0A0A]/10 w-full flex items-center justify-center gap-2 text-[10px] sm:text-xs font-mono text-[#52525B]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#FF4D26]" />
+                  <span>EST. 2026 &bull; INDEPENDENT PRINT STUDIO</span>
+                </div>
               </motion.div>
             )}
           </AnimatePresence>
         </main>
 
         {/* ── PERSISTENT UTILITY UI: MINIMAL PROGRESS BAR & PERCENTAGE ONLY ── */}
-        <footer className="relative z-20 flex flex-col items-center justify-center pb-6 sm:pb-8 px-6 pointer-events-none">
+        <footer className="relative z-20 flex flex-col items-center justify-center pb-5 sm:pb-8 px-4 pointer-events-none">
           <div className="flex items-center gap-3">
             {/* Slim continuous progress track */}
-            <div className="w-28 sm:w-36 h-1 bg-[#E5E3DC] rounded-full overflow-hidden">
+            <div className="w-24 sm:w-36 h-1 bg-[#E5E3DC] rounded-full overflow-hidden">
               <motion.div
                 animate={{ width: `${progressPercent}%` }}
-                transition={{ duration: 0.35, ease: "easeOut" }}
+                transition={{ duration: 0.45, ease: "easeOut" }}
                 className="h-full bg-[#FF4D26] rounded-full"
               />
             </div>
             {/* Synchronized percentage */}
-            <span className="font-mono text-[11px] font-bold tracking-widest text-[#71717A] min-w-[32px]">
+            <span className="font-mono text-[10px] sm:text-[11px] font-bold tracking-widest text-[#71717A] min-w-[32px]">
               {progressPercent}%
             </span>
           </div>
