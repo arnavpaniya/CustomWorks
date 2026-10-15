@@ -105,7 +105,12 @@ export default function Testimonials() {
   const marqueeList = [...testimonials, ...testimonials, ...testimonials];
 
   return (
-    <section className="py-20 bg-zinc-50/10 border-t border-brand-border/40 relative overflow-hidden" aria-labelledby="testimonials-heading">
+    <section
+      id="testimonials"
+      className="scroll-mt-20 py-20 bg-zinc-50/10 border-t border-brand-border/40 relative overflow-hidden"
+      aria-labelledby="testimonials-heading"
+    >
+      <div id="customer-love" className="absolute -top-24" aria-hidden="true" />
       {/* Subtle background decoration */}
       <div className="absolute top-1/2 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-border/30 to-transparent pointer-events-none" />
 

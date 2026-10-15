@@ -15,83 +15,83 @@ interface WordmarkLetter {
   href: string;
 }
 
-// 11-letter wordmark with authentic CustomWorks products
+// 11-letter wordmark with authentic CustomWorks products (using optimized WebP thumbnails)
 const WORDMARK_LETTERS: WordmarkLetter[] = [
   {
     char: "C",
     name: "Business Cards",
     category: "Corporate Identity",
-    image: "/images/hero_stationery_mockup.png",
+    image: "/images/footer/thumb-2-hero_stationery_mockup.webp",
     href: "/products?category=Business+Cards",
   },
   {
     char: "U",
     name: "Team Uniforms",
     category: "Apparel & Uniforms",
-    image: "/images/hero_apparel_mockup.png",
+    image: "/images/footer/thumb-1-hero_apparel_mockup.webp",
     href: "/products?category=Apparel+%26+Uniforms",
   },
   {
     char: "S",
     name: "Die-Cut Stickers",
     category: "Stickers & Tags",
-    image: "/images/hero/sticker.png",
+    image: "/images/footer/thumb-15-sticker.webp",
     href: "/products?category=Stickers+%26+Tags",
   },
   {
     char: "T",
     name: "Screenprinted Tote",
     category: "Bags & Totes",
-    image: "/images/hero/tote.jpg",
+    image: "/images/footer/thumb-14-tote.webp",
     href: "/products",
   },
   {
     char: "O",
     name: "Ceramic Mugs",
     category: "Drinkware",
-    image: "/images/corporate_drinkware.png",
+    image: "/images/footer/thumb-3-corporate_drinkware.webp",
     href: "/products?category=Corporate+Gifting",
   },
   {
     char: "M",
     name: "Insulated Bottles",
     category: "Drinkware",
-    image: "/images/hero/bottle.jpg",
+    image: "/images/footer/thumb-13-bottle_cutout.webp",
     href: "/products?category=Corporate+Gifting",
   },
   {
     char: "W",
     name: "Kraft Notebooks",
     category: "Office & Stationery",
-    image: "/images/hero/notebook.jpg",
+    image: "/images/footer/thumb-12-notebook.webp",
     href: "/products?category=Office+%26+Stationery",
   },
   {
     char: "O",
     name: "Printed T-Shirt",
     category: "Apparel & Uniforms",
-    image: "/images/hero/tshirt.jpg",
+    image: "/images/footer/thumb-10-tshirt.webp",
     href: "/products?category=Apparel+%26+Uniforms",
   },
   {
     char: "R",
     name: "Embroidered Caps",
     category: "Headwear & Accessories",
-    image: "/images/hero/cap.jpg",
+    image: "/images/footer/thumb-11-cap.webp",
     href: "/products",
   },
   {
     char: "K",
     name: "Corporate Boxes",
     category: "Packaging & Gifting",
-    image: "/images/corporate_box.png",
+    image: "/images/footer/thumb-5-corporate_box.webp",
     href: "/corporate",
   },
   {
     char: "S",
     name: "Speciality Print",
     category: "Embossed & Foil",
-    image: "/images/premium_packaging.jpg",
+    image: "/images/footer/thumb-8-premium_packaging.webp",
     href: "/products?category=Office+%26+Speciality+Printing",
   },
 ];
@@ -124,24 +124,24 @@ const WhatsAppLogo = ({ className = "w-4 h-4" }: { className?: string }) => (
   </svg>
 );
 
-// Rich library of authentic CustomWorks product photos for dynamic image cycling
+// High-speed, lightweight WebP photo pool for instantaneous pop-up rendering
 const PRODUCT_IMAGE_POOL: string[] = [
-  "/images/hero_apparel_mockup.png",
-  "/images/hero_stationery_mockup.png",
-  "/images/corporate_drinkware.png",
-  "/images/corporate_packaging.png",
-  "/images/corporate_box.png",
-  "/images/corporate_stationery.png",
-  "/images/corporate_team.jpg",
-  "/images/premium_packaging.jpg",
-  "/images/design_workspace.jpg",
-  "/images/hero/tshirt.png",
-  "/images/hero/cap.png",
-  "/images/hero/notebook.png",
-  "/images/hero/bottle_cutout.png",
-  "/images/hero/tote.png",
-  "/images/hero/sticker.png",
-  "/images/corporate_apparel.png",
+  "/images/footer/thumb-1-hero_apparel_mockup.webp",
+  "/images/footer/thumb-2-hero_stationery_mockup.webp",
+  "/images/footer/thumb-3-corporate_drinkware.webp",
+  "/images/footer/thumb-4-corporate_packaging.webp",
+  "/images/footer/thumb-5-corporate_box.webp",
+  "/images/footer/thumb-6-corporate_stationery.webp",
+  "/images/footer/thumb-7-corporate_team.webp",
+  "/images/footer/thumb-8-premium_packaging.webp",
+  "/images/footer/thumb-9-design_workspace.webp",
+  "/images/footer/thumb-10-tshirt.webp",
+  "/images/footer/thumb-11-cap.webp",
+  "/images/footer/thumb-12-notebook.webp",
+  "/images/footer/thumb-13-bottle_cutout.webp",
+  "/images/footer/thumb-14-tote.webp",
+  "/images/footer/thumb-15-sticker.webp",
+  "/images/footer/thumb-16-corporate_apparel.webp",
 ];
 
 /**
@@ -218,6 +218,15 @@ export default function Footer() {
     return () => clearInterval(interval);
   }, [activeCycleIndex]);
 
+  // Preload all footer product images immediately into browser cache on mount so hover is instantaneous
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    PRODUCT_IMAGE_POOL.forEach((src) => {
+      const img = new window.Image();
+      img.src = src;
+    });
+  }, []);
+
   // Suppress footer on admin portal or isolated authentication views
   if (pathname?.startsWith("/admin") || pathname === "/login" || pathname === "/register") {
     return null;
@@ -282,7 +291,7 @@ export default function Footer() {
               Testimonials
             </Link>
             <Link
-              href="/#faq"
+              href="/contact#faq"
               className="hover:text-[#4A4843] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#171715] rounded-sm"
             >
               FAQ
@@ -449,6 +458,8 @@ export default function Footer() {
                         <img
                           src={activeImage}
                           alt={letter.name}
+                          loading="eager"
+                          decoding="async"
                           className="w-full h-full object-cover select-none pointer-events-none block"
                         />
                       </motion.div>
@@ -512,6 +523,8 @@ export default function Footer() {
                           <img
                             src={activeImage}
                             alt={letter.name}
+                            loading="eager"
+                            decoding="async"
                             className="w-full h-full object-cover select-none pointer-events-none block"
                           />
                         </motion.div>
@@ -573,6 +586,8 @@ export default function Footer() {
                           <img
                             src={activeImage}
                             alt={letter.name}
+                            loading="eager"
+                            decoding="async"
                             className="w-full h-full object-cover select-none pointer-events-none block"
                           />
                         </motion.div>

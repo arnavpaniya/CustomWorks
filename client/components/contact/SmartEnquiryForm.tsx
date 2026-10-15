@@ -1,0 +1,647 @@
+"use client";
+
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  CheckCircle2,
+  AlertCircle,
+  ArrowRight,
+  RefreshCw,
+  Sparkles,
+} from "lucide-react";
+import { CONTACT_CONFIG } from "@/config/contact";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
+
+type EnquiryType =
+  | "General Enquiry"
+  | "Custom Printing"
+  | "Corporate & Bulk Orders"
+  | "Existing Order"
+  | "Other";
+
+const ENQUIRY_TYPES: { key: EnquiryType; label: string; desc: string }[] = [
+  { key: "Custom Printing", label: "Custom Print", desc: "Bespoke print run, small batch or custom specs" },
+  { key: "Corporate & Bulk Orders", label: "Corporate & Bulk", desc: "Volume team merchandise, swag or packaging" },
+  { key: "General Enquiry", label: "General Studio Inquiry", desc: "General questions, advice or studio consultation" },
+  { key: "Existing Order", label: "Existing Order", desc: "Order status, revision or shipment tracking" },
+  { key: "Other", label: "Other Project", desc: "Collaborations, press or special production" },
+];
+
+const PRODUCT_CATEGORIES = [
+  "Apparel & Uniforms (T-Shirts, Hoodies, Polos)",
+  "Business & Visiting Cards (Speciality Finishes)",
+  "Die-Cut Stickers, Labels & Decals",
+  "Drinkware, Insulated Bottles & Tumblers",
+  "Office & Kraft Stationery (Notebooks, Planners)",
+  "Custom Packaging, Mailer Boxes & Kits",
+  "Other / Mixed Print Requirement",
+];
+
+const BUDGET_TIERS = [
+  "Under ₹5,000",
+  "₹5,000 – ₹20,000",
+  "₹20,000 – ₹50,000",
+  "₹50,000 – ₹1,50,000",
+  "₹1,50,000+",
+  "Flexible / Need Studio Estimate",
+];
+
+export default function SmartEnquiryForm() {
+  // Core Fields
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [enquiryType, setEnquiryType] = useState<EnquiryType>("Custom Printing");
+  const [message, setMessage] = useState("");
+
+  // Conditional Project Scope Fields
+  const [productRequirement, setProductRequirement] = useState(PRODUCT_CATEGORIES[0]);
+  const [quantity, setQuantity] = useState("50");
+  const [deliveryDate, setDeliveryDate] = useState("");
+  const [budgetRange, setBudgetRange] = useState(BUDGET_TIERS[1]);
+
+  // Conditional Existing Order Field
+  const [orderNumber, setOrderNumber] = useState("");
+
+  // Lifecycle States
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const validate = (): boolean => {
+    const errs: Record<string, string> = {};
+
+    const name = fullName.trim();
+    if (!name || name.length < 2) {
+      errs.fullName = "Please enter your name (min 2 characters).";
+    }
+
+    const em = email.trim();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!em) {
+      errs.email = "Email address is required.";
+    } else if (!emailRegex.test(em)) {
+      errs.email = "Please enter a valid email address.";
+    }
+
+    const ph = phone.trim().replace(/\D/g, "");
+    if (ph.length > 0) {
+      const clean10 = ph.length === 12 && ph.startsWith("91") ? ph.slice(2) : ph;
+      if (clean10.length !== 10) {
+        errs.phone = "Phone must be a valid 10-digit number.";
+      }
+    }
+
+    const msg = message.trim();
+    if (!msg || msg.length < 8) {
+      errs.message = "Please write a short brief of your project (min 8 characters).";
+    }
+
+    if (enquiryType === "Existing Order" && !orderNumber.trim()) {
+      errs.orderNumber = "Please enter your order reference or invoice number.";
+    }
+
+    setErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setErrorMessage(null);
+
+    if (!validate()) {
+      toast.error("Please fill in the required project fields.");
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const apiUrl =
+        process.env.NEXT_PUBLIC_API_URL ||
+        (typeof window !== "undefined" && window.location.hostname === "localhost"
+          ? "http://localhost:4000/api"
+          : "https://customworks.onrender.com/api");
+
+      const isCustomOrBulk =
+        enquiryType === "Custom Printing" || enquiryType === "Corporate & Bulk Orders";
+
+      const payload = {
+        name: fullName.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        enquiryType,
+        message: message.trim(),
+        ...(isCustomOrBulk
+          ? {
+              productRequirement,
+              quantity: Number(quantity) || 1,
+              deliveryDate: deliveryDate || undefined,
+              budgetRange,
+            }
+          : {}),
+        ...(enquiryType === "Existing Order"
+          ? {
+              orderNumber: orderNumber.trim(),
+              productRequirement: `Order Inquiry: ${orderNumber.trim()}`,
+            }
+          : {}),
+      };
+
+      const res = await fetch(`${apiUrl}/leads`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.error || "Failed to submit enquiry. Please try again.");
+      }
+
+      setSubmitSuccess(true);
+      toast.success("Commission brief logged with the studio!");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Network error. Please try again.";
+      setErrorMessage(msg);
+      toast.error(msg);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleReset = () => {
+    setSubmitSuccess(false);
+    setErrorMessage(null);
+    setFullName("");
+    setEmail("");
+    setPhone("");
+    setEnquiryType("Custom Printing");
+    setMessage("");
+    setOrderNumber("");
+    setErrors({});
+  };
+
+  const isCustomOrBulk =
+    enquiryType === "Custom Printing" || enquiryType === "Corporate & Bulk Orders";
+
+  return (
+    <div className="w-full">
+      {/* ─────────────────────────────────────────────────────────────
+          SUCCESS CONFIRMATION: STUDIO COMMISSION DOCKET ACKNOWLEDGEMENT
+      ────────────────────────────────────────────────────────────── */}
+      <AnimatePresence>
+        {submitSuccess && (
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 12 }}
+            className="p-8 sm:p-12 border-2 border-[#171715] bg-[#FAF5EA] relative"
+          >
+            <div className="flex items-center gap-2 mb-3">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#C9FF00] border border-[#171715]" />
+              <span className="font-mono text-xs uppercase tracking-widest text-[#171715]">
+                DOCKET LOGGED // ACKNOWLEDGED
+              </span>
+            </div>
+
+            <h3 className="font-anton uppercase text-3xl sm:text-4xl text-[#171715] leading-[0.95] mb-4">
+              Your brief has been delivered to the studio.
+            </h3>
+
+            <div className="space-y-2 text-sm font-dm-sans text-[#171715]/80 max-w-xl leading-relaxed mb-8">
+              <p>
+                Thank you, <strong className="text-[#171715]">{fullName}</strong>. Our print and
+                production team reviews incoming briefs as they arrive.
+              </p>
+              <p>
+                We have recorded your email as{" "}
+                <strong className="text-[#171715] underline decoration-[#C9FF00] decoration-2">
+                  {email}
+                </strong>
+                . You will receive an initial response and production advice promptly.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-[#171715]/20">
+              <a
+                href={CONTACT_CONFIG.direct.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 bg-[#C9FF00] text-[#171715] hover:bg-[#d5ff1a] font-dm-sans font-bold text-xs uppercase tracking-wider px-5 py-3 rounded-none border border-[#171715] transition-transform active:scale-95 shadow-[2px_2px_0px_#171715]"
+              >
+                <span>Direct WhatsApp Dispatch</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </a>
+
+              <button
+                type="button"
+                onClick={handleReset}
+                className="font-dm-sans font-bold text-xs uppercase tracking-wider text-[#171715] hover:underline underline-offset-4 py-3 px-2"
+              >
+                Submit another project brief →
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ─────────────────────────────────────────────────────────────
+          EDITORIAL COMMISSIONING FORM
+      ────────────────────────────────────────────────────────────── */}
+      {!submitSuccess && (
+        <form onSubmit={handleSubmit} noValidate className="space-y-10">
+          {/* Recoverable Error Banner */}
+          {errorMessage && (
+            <div className="flex items-start gap-3 p-4 bg-red-50 border-l-4 border-red-600 text-red-950 text-xs">
+              <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-bold uppercase tracking-wider">Submission Notice</p>
+                <p className="mt-0.5">{errorMessage}</p>
+              </div>
+            </div>
+          )}
+
+          {/* ══════════════════════════════════════════════════════════
+              STAGE 01 // PURPOSE & REASON
+          ══════════════════════════════════════════════════════════ */}
+          <div className="space-y-4">
+            <div className="flex items-baseline justify-between border-b border-[#171715] pb-2">
+              <span className="font-mono text-xs uppercase tracking-widest text-[#171715]">
+                01 // PROJECT TYPE
+              </span>
+              <span className="text-[11px] font-mono text-[#171715]/60">Select One</span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {ENQUIRY_TYPES.map((type) => {
+                const isSelected = enquiryType === type.key;
+                return (
+                  <button
+                    key={type.key}
+                    type="button"
+                    onClick={() => {
+                      setEnquiryType(type.key);
+                      setErrors((prev) => ({ ...prev, orderNumber: "" }));
+                    }}
+                    className={cn(
+                      "p-3.5 text-left border transition-all cursor-pointer select-none rounded-none",
+                      isSelected
+                        ? "bg-[#171715] text-[#FAF5EA] border-[#171715] shadow-[3px_3px_0px_#C9FF00]"
+                        : "bg-[#FAF5EA]/50 hover:bg-[#FAF5EA] text-[#171715] border-[#DED8CC] hover:border-[#171715]"
+                    )}
+                  >
+                    <div className="font-dm-sans font-bold text-xs tracking-tight">
+                      {type.label}
+                    </div>
+                    <div
+                      className={cn(
+                        "text-[10px] font-dm-sans leading-tight mt-1",
+                        isSelected ? "text-[#FAF5EA]/70" : "text-[#171715]/60"
+                      )}
+                    >
+                      {type.desc}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* ══════════════════════════════════════════════════════════
+              STAGE 02 // SENDER INFORMATION
+          ══════════════════════════════════════════════════════════ */}
+          <div className="space-y-6">
+            <div className="border-b border-[#171715] pb-2">
+              <span className="font-mono text-xs uppercase tracking-widest text-[#171715]">
+                02 // SENDER CONTACT
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              {/* Full Name */}
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="contact-full-name"
+                  className="block font-mono text-xs uppercase tracking-wider text-[#171715]"
+                >
+                  Full Name <span className="text-[#171715] font-bold">*</span>
+                </label>
+                <input
+                  id="contact-full-name"
+                  type="text"
+                  required
+                  value={fullName}
+                  onChange={(e) => {
+                    setFullName(e.target.value);
+                    if (errors.fullName) setErrors((prev) => ({ ...prev, fullName: "" }));
+                  }}
+                  placeholder="e.g. Arnav Paniya"
+                  className={cn(
+                    "w-full h-12 px-0 py-2 border-b-2 bg-transparent font-dm-sans text-base text-[#171715] placeholder:text-[#171715]/30 focus:outline-none focus:border-[#171715] transition-colors rounded-none",
+                    errors.fullName ? "border-red-500" : "border-[#171715]/30"
+                  )}
+                />
+                {errors.fullName && (
+                  <p className="text-[11px] font-mono text-red-600 mt-1">{errors.fullName}</p>
+                )}
+              </div>
+
+              {/* Email Address */}
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="contact-email"
+                  className="block font-mono text-xs uppercase tracking-wider text-[#171715]"
+                >
+                  Email Address <span className="text-[#171715] font-bold">*</span>
+                </label>
+                <input
+                  id="contact-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (errors.email) setErrors((prev) => ({ ...prev, email: "" }));
+                  }}
+                  placeholder="e.g. arnav@customworks.in"
+                  className={cn(
+                    "w-full h-12 px-0 py-2 border-b-2 bg-transparent font-dm-sans text-base text-[#171715] placeholder:text-[#171715]/30 focus:outline-none focus:border-[#171715] transition-colors rounded-none",
+                    errors.email ? "border-red-500" : "border-[#171715]/30"
+                  )}
+                />
+                {errors.email && (
+                  <p className="text-[11px] font-mono text-red-600 mt-1">{errors.email}</p>
+                )}
+              </div>
+            </div>
+
+            {/* Phone Number */}
+            <div className="space-y-1.5 max-w-md">
+              <div className="flex items-center justify-between">
+                <label
+                  htmlFor="contact-phone"
+                  className="block font-mono text-xs uppercase tracking-wider text-[#171715]"
+                >
+                  Phone / WhatsApp
+                </label>
+                <span className="text-[10px] font-mono uppercase text-[#171715]/50">
+                  Optional (for WhatsApp dispatch)
+                </span>
+              </div>
+              <input
+                id="contact-phone"
+                type="tel"
+                value={phone}
+                onChange={(e) => {
+                  setPhone(e.target.value);
+                  if (errors.phone) setErrors((prev) => ({ ...prev, phone: "" }));
+                }}
+                placeholder="e.g. +91 96320 22529"
+                className={cn(
+                  "w-full h-12 px-0 py-2 border-b-2 bg-transparent font-dm-sans text-base text-[#171715] placeholder:text-[#171715]/30 focus:outline-none focus:border-[#171715] transition-colors rounded-none",
+                  errors.phone ? "border-red-500" : "border-[#171715]/30"
+                )}
+              />
+              {errors.phone && (
+                <p className="text-[11px] font-mono text-red-600 mt-1">{errors.phone}</p>
+              )}
+            </div>
+          </div>
+
+          {/* ══════════════════════════════════════════════════════════
+              STAGE 03 // CONDITIONAL SPECIFICATIONS (PRINT & BULK)
+          ══════════════════════════════════════════════════════════ */}
+          <AnimatePresence>
+            {isCustomOrBulk && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.28, ease: "easeOut" }}
+                className="space-y-6 overflow-hidden"
+              >
+                <div className="border-b border-[#171715] pb-2">
+                  <span className="font-mono text-xs uppercase tracking-widest text-[#171715]">
+                    03 // PRODUCTION SPECIFICATIONS
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  {/* Category */}
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="contact-category"
+                      className="block font-mono text-xs uppercase tracking-wider text-[#171715]"
+                    >
+                      Product Class
+                    </label>
+                    <select
+                      id="contact-category"
+                      value={productRequirement}
+                      onChange={(e) => setProductRequirement(e.target.value)}
+                      className="w-full h-12 px-2 py-2 border-b-2 border-[#171715]/30 focus:border-[#171715] bg-transparent font-dm-sans text-sm text-[#171715] focus:outline-none rounded-none cursor-pointer"
+                    >
+                      {PRODUCT_CATEGORIES.map((cat) => (
+                        <option key={cat} value={cat}>
+                          {cat}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Quantity */}
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="contact-quantity"
+                      className="block font-mono text-xs uppercase tracking-wider text-[#171715]"
+                    >
+                      Approximate Pieces / Volume
+                    </label>
+                    <input
+                      id="contact-quantity"
+                      type="number"
+                      min="1"
+                      value={quantity}
+                      onChange={(e) => setQuantity(e.target.value)}
+                      placeholder="50"
+                      className="w-full h-12 px-0 py-2 border-b-2 border-[#171715]/30 focus:border-[#171715] bg-transparent font-dm-sans text-base text-[#171715] focus:outline-none rounded-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  {/* Required delivery date */}
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="contact-delivery-date"
+                      className="block font-mono text-xs uppercase tracking-wider text-[#171715]"
+                    >
+                      Target Completion Date (Optional)
+                    </label>
+                    <input
+                      id="contact-delivery-date"
+                      type="date"
+                      value={deliveryDate}
+                      onChange={(e) => setDeliveryDate(e.target.value)}
+                      className="w-full h-12 px-0 py-2 border-b-2 border-[#171715]/30 focus:border-[#171715] bg-transparent font-dm-sans text-sm text-[#171715] focus:outline-none rounded-none"
+                    />
+                  </div>
+
+                  {/* Estimated budget */}
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="contact-budget"
+                      className="block font-mono text-xs uppercase tracking-wider text-[#171715]"
+                    >
+                      Budget Allocation
+                    </label>
+                    <select
+                      id="contact-budget"
+                      value={budgetRange}
+                      onChange={(e) => setBudgetRange(e.target.value)}
+                      className="w-full h-12 px-2 py-2 border-b-2 border-[#171715]/30 focus:border-[#171715] bg-transparent font-dm-sans text-sm text-[#171715] focus:outline-none rounded-none cursor-pointer"
+                    >
+                      {BUDGET_TIERS.map((b) => (
+                        <option key={b} value={b}>
+                          {b}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {/* Editorial Artwork Note */}
+                <div className="p-3.5 bg-[#171715]/5 border border-[#171715]/20 text-xs font-dm-sans text-[#171715]/80 leading-relaxed">
+                  <span className="font-mono font-bold uppercase tracking-wider block mb-1">
+                    [ ARTWORK & ASSET SPECIFICATIONS ]
+                  </span>
+                  State design requirements or dimensions in the brief below. Vector files
+                  (.AI, .PDF, .EPS, .SVG, .PSD) can be sent directly via WhatsApp or email reply
+                  upon receiving your docket confirmation.
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* ══════════════════════════════════════════════════════════
+              STAGE 03B // EXISTING ORDER IDENTIFIER
+          ══════════════════════════════════════════════════════════ */}
+          <AnimatePresence>
+            {enquiryType === "Existing Order" && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.22, ease: "easeOut" }}
+                className="space-y-4 overflow-hidden"
+              >
+                <div className="border-b border-[#171715] pb-2">
+                  <span className="font-mono text-xs uppercase tracking-widest text-[#171715]">
+                    03 // ORDER RECORD IDENTIFIER
+                  </span>
+                </div>
+
+                <div className="space-y-1.5 max-w-md">
+                  <label
+                    htmlFor="contact-order-id"
+                    className="block font-mono text-xs uppercase tracking-wider text-[#171715]"
+                  >
+                    Order Reference / Invoice ID <span className="text-[#171715] font-bold">*</span>
+                  </label>
+                  <input
+                    id="contact-order-id"
+                    type="text"
+                    required
+                    value={orderNumber}
+                    onChange={(e) => {
+                      setOrderNumber(e.target.value);
+                      if (errors.orderNumber) setErrors((prev) => ({ ...prev, orderNumber: "" }));
+                    }}
+                    placeholder="e.g. CW-1049 or receipt number"
+                    className={cn(
+                      "w-full h-12 px-0 py-2 border-b-2 bg-transparent font-dm-sans text-base text-[#171715] placeholder:text-[#171715]/30 focus:outline-none focus:border-[#171715] transition-colors rounded-none",
+                      errors.orderNumber ? "border-red-500" : "border-[#171715]/30"
+                    )}
+                  />
+                  {errors.orderNumber && (
+                    <p className="text-[11px] font-mono text-red-600 mt-1">{errors.orderNumber}</p>
+                  )}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* ══════════════════════════════════════════════════════════
+              STAGE 04 // PROJECT BRIEF & INSTRUCTIONS
+          ══════════════════════════════════════════════════════════ */}
+          <div className="space-y-4">
+            <div className="flex items-baseline justify-between border-b border-[#171715] pb-2">
+              <span className="font-mono text-xs uppercase tracking-widest text-[#171715]">
+                {isCustomOrBulk || enquiryType === "Existing Order" ? "04" : "03"} // PROJECT BRIEF
+              </span>
+              <span className="text-[11px] font-mono text-[#171715]/60">Required</span>
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="contact-message"
+                className="block font-mono text-xs uppercase tracking-wider text-[#171715]"
+              >
+                Describe what you want to create or ask <span className="text-[#171715] font-bold">*</span>
+              </label>
+              <textarea
+                id="contact-message"
+                name="message"
+                required
+                rows={5}
+                value={message}
+                onChange={(e) => {
+                  setMessage(e.target.value);
+                  if (errors.message) setErrors((prev) => ({ ...prev, message: "" }));
+                }}
+                placeholder={
+                  enquiryType === "Corporate & Bulk Orders"
+                    ? "Tell us about your team size, materials, branding placements (embroidery, foil, screenprint), and packaging requirements..."
+                    : enquiryType === "Existing Order"
+                    ? "Explain what question or change you have regarding your order..."
+                    : "Describe the product, dimensions, stock finishes, custom ideas or general studio questions..."
+                }
+                className={cn(
+                  "w-full px-0 py-3 border-b-2 bg-transparent font-dm-sans text-base text-[#171715] placeholder:text-[#171715]/30 focus:outline-none focus:border-[#171715] transition-colors rounded-none resize-y leading-relaxed",
+                  errors.message ? "border-red-500" : "border-[#171715]/30"
+                )}
+              />
+              {errors.message && (
+                <p className="text-[11px] font-mono text-red-600 mt-1">{errors.message}</p>
+              )}
+            </div>
+          </div>
+
+          {/* ══════════════════════════════════════════════════════════
+              ACTION: SUBMIT COMMISSION BRIEF
+          ══════════════════════════════════════════════════════════ */}
+          <div className="pt-4">
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="group relative inline-flex items-center justify-between w-full bg-[#171715] hover:bg-[#C9FF00] text-[#FAF5EA] hover:text-[#171715] font-anton uppercase text-xl sm:text-2xl px-6 sm:px-8 py-5 transition-all duration-200 border-2 border-[#171715] shadow-[5px_5px_0px_#C9FF00] hover:shadow-[5px_5px_0px_#171715] active:translate-x-0.5 active:translate-y-0.5 disabled:opacity-60 disabled:pointer-events-none cursor-pointer rounded-none"
+            >
+              <span>
+                {isSubmitting ? "TRANSMITTING BRIEF TO STUDIO..." : "SUBMIT COMMISSION BRIEF"}
+              </span>
+
+              {isSubmitting ? (
+                <RefreshCw className="w-5 h-5 animate-spin" />
+              ) : (
+                <ArrowRight className="w-6 h-6 stroke-[2.5] transition-transform group-hover:translate-x-1" />
+              )}
+            </button>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+}

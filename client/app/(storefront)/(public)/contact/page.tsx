@@ -1,416 +1,294 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { Mail, MessageCircle, MapPin, Clock, Send, ArrowRight, Phone, FileText, CheckCircle2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { toast } from "sonner";
+import Link from "next/link";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Plus,
+  Minus,
+  MapPin,
+  Mail,
+  Navigation,
+} from "lucide-react";
+import { CONTACT_CONFIG } from "@/config/contact";
+import SmartEnquiryForm from "@/components/contact/SmartEnquiryForm";
+import ShopLocationMap from "@/components/contact/ShopLocationMap";
 
-const CONTACT_EMAIL = "orders.customworks@gmail.com";
+// Custom authentic WhatsApp SVG Icon
+const WhatsAppIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.746.953 3.71 1.456 5.709 1.457h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z" />
+  </svg>
+);
+
+// Custom authentic Instagram SVG Icon
+const InstagramIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+    aria-hidden="true"
+  >
+    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+  </svg>
+);
 
 export default function ContactPage() {
-  const [activeTab, setActiveTab] = useState<"general" | "quote">("quote");
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    subject: "",
-    message: "",
-  });
-  const [loading, setLoading] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-
-  const [quoteForm, setQuoteForm] = useState({
-    name: "",
-    phone: "",
-    productRequirement: "Square Cut Visiting Card",
-    quantity: 100,
-    additionalNotes: "",
-  });
-  const [quoteLoading, setQuoteLoading] = useState(false);
-  const [quoteSubmitted, setQuoteSubmitted] = useState(false);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    const subject = form.subject.trim() || "CustomWorks inquiry";
-    const body = [
-      `Name: ${form.name}`,
-      `Email: ${form.email}`,
-      "",
-      form.message,
-    ].join("\n");
-
-    setTimeout(() => {
-      window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      setLoading(false);
-      setSubmitted(true);
-      setForm({ name: "", email: "", subject: "", message: "" });
-    }, 500);
-  };
-
-  const handleQuoteSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    const nameTrimmed = quoteForm.name.trim();
-    if (nameTrimmed.length < 2) {
-      toast.error("Name must be at least 2 characters.");
-      return;
-    }
-    if (!/^[a-zA-Z\s]+$/.test(nameTrimmed)) {
-      toast.error("Name can only contain letters and spaces.");
-      return;
-    }
-
-    let phoneDigits = quoteForm.phone.trim().replace(/\D/g, "");
-    if (phoneDigits.length === 12 && phoneDigits.startsWith("91")) {
-      phoneDigits = phoneDigits.slice(2);
-    }
-    if (phoneDigits.length !== 10) {
-      toast.error("Please enter a valid 10-digit phone number.");
-      return;
-    }
-
-    setQuoteLoading(true);
-    try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
-      const res = await fetch(`${apiUrl}/leads`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          name: quoteForm.name,
-          phone: quoteForm.phone,
-          productRequirement: quoteForm.productRequirement,
-          quantity: Number(quoteForm.quantity),
-          additionalNotes: quoteForm.additionalNotes,
-        }),
-      });
-
-      if (res.ok) {
-        setQuoteSubmitted(true);
-        toast.success("Quote request submitted successfully!");
-        setQuoteForm({
-          name: "",
-          phone: "",
-          productRequirement: "Square Cut Visiting Card",
-          quantity: 100,
-          additionalNotes: "",
-        });
-      } else {
-        const data = await res.json();
-        toast.error(data.error || "Failed to submit quote request.");
-      }
-    } catch (err) {
-      console.error(err);
-      toast.error("Failed to connect to the server.");
-    } finally {
-      setQuoteLoading(false);
-    }
-  };
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
-
-  const handleQuoteChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    setQuoteForm({ ...quoteForm, [e.target.name]: e.target.value });
-  };
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-      {/* Hero */}
-      <div className="text-center mb-16">
-        <div className="inline-block mb-3">
-          <span className="text-[10px] font-black uppercase tracking-widest text-brand-black bg-brand-black/5 px-2.5 py-0.5 rounded-full border border-brand-black/10">
-            Contact Us
-          </span>
-        </div>
-        <h1 className="text-4xl sm:text-5xl font-black text-brand-black mb-6">
-          We&apos;re Here to Help
-        </h1>
-        <p className="text-brand-muted text-lg leading-relaxed max-w-2xl mx-auto">
-          Have a question about an order, need help with a custom design, or want to discuss a bulk purchase? Our team is ready to assist you.
-        </p>
-      </div>
+    <div className="w-full min-h-screen bg-[#F5F0E6] text-[#171715] pt-4 sm:pt-6 lg:pt-8 pb-20 px-5 sm:px-8 lg:px-12 xl:px-16 selection:bg-[#C9FF00] selection:text-[#171715]">
+      <div className="max-w-[1440px] mx-auto space-y-16 sm:space-y-24">
+        {/* ─────────────────────────────────────────────────────────────
+            1. HERO: OVERSIZED EDITORIAL TYPOGRAPHY
+        ────────────────────────────────────────────────────────────── */}
+        <section className="relative pt-0 pb-8 border-b-2 border-[#171715]">
+          {/* Header Metadata Bar */}
+          <div className="flex items-center justify-end font-mono text-xs uppercase tracking-widest text-[#171715]/70 pb-3 sm:pb-4 border-b border-[#171715]/20">
+            <span>BENGALURU, INDIA</span>
+          </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-12">
-        {/* Contact Info */}
-        <div className="lg:col-span-2 space-y-8">
-          <div>
-            <h2 className="text-2xl font-black text-brand-black mb-6">Get in Touch</h2>
+          <div className="pt-4 sm:pt-6">
+            {/* Hand-drawn studio note */}
+            <div className="inline-flex items-center gap-2 font-caveat font-extrabold text-lg sm:text-2xl text-[#171715]/85 rotate-[-2deg] mb-3 select-none">
+              <span>have something in mind? let&apos;s build it</span>
+              <span className="text-xl">↴</span>
+            </div>
+
+            {/* Oversized Anton Display Typography with Staggered Composition */}
+            <h1 className="font-anton uppercase text-[12vw] sm:text-[10vw] lg:text-[8.5vw] 2xl:text-[132px] leading-[0.88] tracking-[-0.035em] text-[#171715] mb-6">
+              HAVE AN IDEA?
+              <br />
+              <span className="inline-flex items-baseline flex-wrap gap-x-3 sm:gap-x-5">
+                <span>LET&apos;S</span>
+                <span className="relative inline-block bg-[#C9FF00] text-[#171715] px-3 sm:px-6 py-0.5 -rotate-1 border-2 border-[#171715] shadow-[4px_4px_0px_#171715]">
+                  MAKE IT REAL.
+                </span>
+              </span>
+            </h1>
+
+            {/* Supporting Copy */}
+            <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6 pt-4">
+              <p className="font-dm-sans text-base sm:text-xl text-[#171715]/85 max-w-2xl leading-relaxed">
+                Tell us what you&apos;re looking to print, customise, or create. We&apos;ll help you
+                figure out the next step.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* ─────────────────────────────────────────────────────────────
+            2. ASYMMETRICAL EDITORIAL SPREAD:
+               LEFT: STUDIO MASTHEAD & DIRECT DISPATCH (+ DESKTOP MAP)
+               RIGHT: STUDIO COMMISSIONING DOCKET (FORM)
+        ────────────────────────────────────────────────────────────── */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          {/* ══════════════════════════════════════════════════════════
+              LEFT COLUMN (lg: 5 cols): DIRECT CHANNELS & DESKTOP MAP
+          ══════════════════════════════════════════════════════════ */}
+          <div className="lg:col-span-5 space-y-12 lg:sticky lg:top-28">
+            {/* Direct Studio Channels List */}
             <div className="space-y-6">
-              <div className="flex items-start gap-4">
-                <div className="h-12 w-12 rounded-2xl bg-brand-orange-light flex items-center justify-center shrink-0">
-                  <MessageCircle size={20} className="text-brand-orange" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-brand-black">Order Support</h3>
-                  <p className="text-sm text-brand-muted mt-1 mb-2">Use email for order help, quote requests, and detailed inquiries.</p>
-                  <a href={`mailto:${CONTACT_EMAIL}`} className="text-brand-orange font-semibold hover:underline text-sm flex items-center gap-1">
-                    {CONTACT_EMAIL} <ArrowRight size={14} />
+              <div className="border-b border-[#171715] pb-2">
+                <span className="font-mono text-xs uppercase tracking-widest text-[#171715]">
+                  CONTACT DETAILS
+                </span>
+              </div>
+
+              {/* Telegraphic Link List with Arrow Glides */}
+              <div className="divide-y divide-[#171715]/20 font-dm-sans">
+                {/* 1. Email */}
+                <a
+                  href={`mailto:${CONTACT_CONFIG.direct.email}`}
+                  className="group py-4 flex items-center justify-between text-[#171715] hover:text-[#4A4843] transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <Mail className="w-4 h-4 text-[#171715]" />
+                    <span className="font-mono text-xs uppercase tracking-wider text-[#171715]/60">
+                      Email
+                    </span>
+                    <span className="font-bold text-sm sm:text-base">
+                      {CONTACT_CONFIG.direct.email}
+                    </span>
+                  </div>
+                  <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
+                </a>
+
+                {/* 2. WhatsApp */}
+                <a
+                  href={CONTACT_CONFIG.direct.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group py-4 flex items-center justify-between text-[#171715] hover:text-[#4A4843] transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <WhatsAppIcon className="w-4 h-4 text-[#171715]" />
+                    <span className="font-mono text-xs uppercase tracking-wider text-[#171715]/60">
+                      WhatsApp
+                    </span>
+                    <span className="font-bold text-sm sm:text-base">
+                      {CONTACT_CONFIG.direct.phoneDisplay}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-caveat font-bold text-sm text-[#171715]/75 -rotate-2 hidden sm:inline">
+                      (we reply fast 💬)
+                    </span>
+                    <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
+                  </div>
+                </a>
+
+                {/* 3. Instagram */}
+                <a
+                  href={CONTACT_CONFIG.direct.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group py-4 flex items-center justify-between text-[#171715] hover:text-[#4A4843] transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <InstagramIcon className="w-4 h-4 text-[#171715]" />
+                    <span className="font-mono text-xs uppercase tracking-wider text-[#171715]/60">
+                      Instagram
+                    </span>
+                    <span className="font-bold text-sm sm:text-base">
+                      {CONTACT_CONFIG.direct.instagramHandle}
+                    </span>
+                  </div>
+                  <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
+                </a>
+
+                {/* 4. Physical Studio Address */}
+                <div className="py-5 space-y-3">
+                  <div className="flex items-start gap-3">
+                    <MapPin className="w-4 h-4 text-[#171715] shrink-0 mt-0.5" />
+                    <div>
+                      <div className="font-mono text-xs uppercase tracking-wider text-[#171715]/60">
+                        Physical Studio
+                      </div>
+                      <div className="font-anton uppercase text-xl text-[#171715] mt-1">
+                        {CONTACT_CONFIG.location.name}
+                      </div>
+                      <div className="font-dm-sans text-sm text-[#171715]/80 mt-0.5 leading-relaxed">
+                        {CONTACT_CONFIG.location.formattedAddress}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Direct Directions Action Link */}
+                  <a
+                    href={CONTACT_CONFIG.location.directionsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 bg-[#171715] hover:bg-[#C9FF00] text-[#FAF5EA] hover:text-[#171715] font-dm-sans font-bold text-xs uppercase tracking-wider py-2.5 px-4 transition-all duration-150 border border-[#171715]"
+                  >
+                    <span>Open in Google Maps / Directions</span>
+                    <Navigation className="w-3.5 h-3.5" />
                   </a>
                 </div>
               </div>
 
-              <div className="flex items-start gap-4">
-                <div className="h-12 w-12 rounded-2xl bg-brand-surface border border-brand-border flex items-center justify-center shrink-0">
-                  <Phone size={20} className="text-brand-muted" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-brand-black">Call Us</h3>
-                  <p className="text-sm text-brand-muted mt-1 mb-2">Available during business hours.</p>
-                  <a href="tel:+919632022529" className="text-brand-black font-semibold hover:underline text-sm">
-                    +91 96320 22529
-                  </a>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-4">
-                <div className="h-12 w-12 rounded-2xl bg-brand-surface border border-brand-border flex items-center justify-center shrink-0">
-                  <Clock size={20} className="text-brand-muted" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-brand-black">Business Hours</h3>
-                  <p className="text-sm text-brand-muted mt-1">
-                    Monday – Saturday<br />
-                    10:00 AM – 7:00 PM IST
-                  </p>
-                </div>
-              </div>
-              
-              <div className="flex items-start gap-4">
-                <div className="h-12 w-12 rounded-2xl bg-brand-surface border border-brand-border flex items-center justify-center shrink-0">
-                  <MapPin size={20} className="text-brand-muted" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-brand-black">Headquarters</h3>
-                  <p className="text-sm text-brand-muted mt-1">
-                    CustomWorks Studio<br />
-                    Bengaluru, Karnataka<br />
-                    India
-                  </p>
-                </div>
+              {/* Studio Philosophy Quotation Banner */}
+              <div className="p-4 bg-[#C9FF00]/25 border-l-4 border-[#171715] font-dm-sans text-xs sm:text-sm text-[#171715] leading-relaxed">
+                We turn <strong className="bg-[#C9FF00] px-1 font-bold">“CAN YOU MAKE THIS?”</strong> into{" "}
+                <strong className="underline decoration-[#171715] decoration-2">
+                  “WHERE DID YOU GET THAT?”
+                </strong>
               </div>
             </div>
+
+            {/* ─────────────────────────────────────────────────────────────
+                SECTION C: SPECIAL ANIMATED SHOP LOCATION MAP (Desktop Only)
+                Strictly hidden on mobile screens (< 1024px)
+            ────────────────────────────────────────────────────────────── */}
+            <div className="hidden lg:block space-y-3">
+              <div className="border-b border-[#171715] pb-2">
+                <span className="font-mono text-xs uppercase tracking-widest text-[#171715]">
+                  JP NAGAR BENGALURU
+                </span>
+              </div>
+              <ShopLocationMap />
+            </div>
+          </div>
+
+          {/* ══════════════════════════════════════════════════════════
+              RIGHT COLUMN (lg: 7 cols): STUDIO COMMISSIONING DOCKET
+          ══════════════════════════════════════════════════════════ */}
+          <div className="lg:col-span-7">
+            <SmartEnquiryForm />
           </div>
         </div>
 
-        {/* Contact Form & Quote Request */}
-        <div className="lg:col-span-3">
-          <div className="bg-white rounded-3xl border border-brand-border shadow-xl p-8 sm:p-10">
-            {/* Tabs */}
-            <div className="flex border-b border-brand-border mb-6">
-              <button
-                type="button"
-                onClick={() => setActiveTab("quote")}
-                className={`flex-1 pb-3 text-sm font-bold border-b-2 transition-all cursor-pointer ${
-                  activeTab === "quote"
-                    ? "border-brand-black text-brand-black"
-                    : "border-transparent text-brand-muted hover:text-brand-black"
-                }`}
-              >
-                Request a Quote
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("general")}
-                className={`flex-1 pb-3 text-sm font-bold border-b-2 transition-all cursor-pointer ${
-                  activeTab === "general"
-                    ? "border-brand-black text-brand-black"
-                    : "border-transparent text-brand-muted hover:text-brand-black"
-                }`}
-              >
-                General Inquiry
-              </button>
+        {/* ─────────────────────────────────────────────────────────────
+            3. COMPACT EDITORIAL FAQ (QUIET & EXPANDABLE)
+        ────────────────────────────────────────────────────────────── */}
+        <section id="faq" className="scroll-mt-24 pt-12 sm:pt-16 border-t-2 border-[#171715]">
+          <div className="max-w-4xl space-y-8">
+            <div className="border-b border-[#171715] pb-3">
+              <span className="font-mono text-xs uppercase tracking-widest text-[#171715]">
+                FREQUENT STUDIO INQUIRIES
+              </span>
             </div>
 
-            {activeTab === "general" ? (
-              submitted ? (
-                <motion.div 
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="bg-green-50 border border-green-100 rounded-2xl p-8 text-center"
-                >
-                  <div className="h-16 w-16 mx-auto bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-4">
-                    <Send size={24} />
-                  </div>
-                  <h3 className="text-xl font-bold text-brand-black mb-2">Email Draft Opened</h3>
-                  <p className="text-brand-muted mb-6 text-sm">
-                    Send the draft to reach our team at {CONTACT_EMAIL}.
-                  </p>
-                  <Button variant="outline" onClick={() => setSubmitted(false)}>
-                    Send Another Message
-                  </Button>
-                </motion.div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-5">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div className="space-y-1.5">
-                      <label htmlFor="name" className="text-sm font-medium text-brand-black">Your Name</label>
-                      <input
-                        id="name"
-                        name="name"
-                        type="text"
-                        required
-                        value={form.name}
-                        onChange={handleChange}
-                        placeholder="John Doe"
-                        className="w-full h-11 px-4 rounded-xl border border-brand-border bg-brand-surface focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-black transition-all"
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <label htmlFor="email" className="text-sm font-medium text-brand-black">Email Address</label>
-                      <input
-                        id="email"
-                        name="email"
-                        type="email"
-                        required
-                        value={form.email}
-                        onChange={handleChange}
-                        placeholder="john@example.com"
-                        className="w-full h-11 px-4 rounded-xl border border-brand-border bg-brand-surface focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-black transition-all"
-                      />
-                    </div>
-                  </div>
+            <div className="divide-y divide-[#171715]/20">
+              {CONTACT_CONFIG.faq.map((item, idx) => {
+                const isOpen = openFaqIndex === idx;
+                const paddedIndex = `0${idx + 1}`;
 
-                  <div className="space-y-1.5">
-                    <label htmlFor="subject" className="text-sm font-medium text-brand-black">Subject</label>
-                    <input
-                      id="subject"
-                      name="subject"
-                      type="text"
-                      required
-                      value={form.subject}
-                      onChange={handleChange}
-                      placeholder="Order Inquiry / Custom Design / General"
-                      className="w-full h-11 px-4 rounded-xl border border-brand-border bg-brand-surface focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-black transition-all"
-                    />
-                  </div>
+                return (
+                  <div key={item.question} className="py-5 sm:py-6">
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaqIndex((prev) => (prev === idx ? null : idx))}
+                      className="w-full flex items-start justify-between text-left gap-4 group cursor-pointer"
+                      aria-expanded={isOpen}
+                    >
+                      <div className="flex items-start gap-3 sm:gap-5">
+                        <span className="font-mono text-xs sm:text-sm text-[#171715]/50 shrink-0 mt-0.5">
+                          {paddedIndex}
+                        </span>
+                        <h3 className="font-anton uppercase text-xl sm:text-2xl text-[#171715] group-hover:text-[#4A4843] transition-colors leading-snug">
+                          {item.question}
+                        </h3>
+                      </div>
 
-                  <div className="space-y-1.5">
-                    <label htmlFor="message" className="text-sm font-medium text-brand-black">Message</label>
-                    <textarea
-                      id="message"
-                      name="message"
-                      required
-                      rows={5}
-                      value={form.message}
-                      onChange={handleChange}
-                      placeholder="How can we help you today?"
-                      className="w-full px-4 py-3 rounded-xl border border-brand-border bg-brand-surface focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-black transition-all resize-y"
-                    />
-                  </div>
+                      <div className="w-8 h-8 rounded-none border border-[#171715] flex items-center justify-center shrink-0 group-hover:bg-[#C9FF00] transition-colors mt-0.5">
+                        {isOpen ? (
+                          <Minus className="w-4 h-4 stroke-[2.5]" />
+                        ) : (
+                          <Plus className="w-4 h-4 stroke-[2.5]" />
+                        )}
+                      </div>
+                    </button>
 
-                  <Button type="submit" variant="accent" size="lg" className="w-full" loading={loading}>
-                    Send Email
-                  </Button>
-                </form>
-              )
-            ) : (
-              quoteSubmitted ? (
-                <motion.div 
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="bg-green-50/50 border border-green-200 rounded-2xl p-8 text-center"
-                >
-                  <div className="h-16 w-16 mx-auto bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-4">
-                    <CheckCircle2 size={24} />
+                    <AnimatePresence>
+                      {isOpen && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.22, ease: "easeOut" }}
+                          className="overflow-hidden"
+                        >
+                          <div className="pl-7 sm:pl-11 pt-4 text-sm sm:text-base font-dm-sans text-[#171715]/80 leading-relaxed max-w-2xl">
+                            {item.answer}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
-                  <h3 className="text-xl font-bold text-brand-black mb-2">Quote Request Submitted</h3>
-                  <p className="text-brand-muted mb-6 text-sm">
-                    Thank you! Our design and sales team will review your requirements and get back to you shortly.
-                  </p>
-                  <Button variant="outline" onClick={() => setQuoteSubmitted(false)}>
-                    Submit Another Request
-                  </Button>
-                </motion.div>
-              ) : (
-                <form onSubmit={handleQuoteSubmit} className="space-y-5">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div className="space-y-1.5">
-                      <label htmlFor="quoteName" className="text-sm font-medium text-brand-black">Your Name</label>
-                      <input
-                        id="quoteName"
-                        name="name"
-                        type="text"
-                        required
-                        value={quoteForm.name}
-                        onChange={handleQuoteChange}
-                        placeholder="John Doe"
-                        className="w-full h-11 px-4 rounded-xl border border-brand-border bg-brand-surface focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-black transition-all"
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <label htmlFor="quotePhone" className="text-sm font-medium text-brand-black">Phone Number</label>
-                      <input
-                        id="quotePhone"
-                        name="phone"
-                        type="tel"
-                        required
-                        value={quoteForm.phone}
-                        onChange={handleQuoteChange}
-                        placeholder="9876543210"
-                        className="w-full h-11 px-4 rounded-xl border border-brand-border bg-brand-surface focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-black transition-all"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div className="space-y-1.5">
-                      <label htmlFor="quoteProduct" className="text-sm font-medium text-brand-black">Product Requirement</label>
-                      <select
-                        id="quoteProduct"
-                        name="productRequirement"
-                        required
-                        value={quoteForm.productRequirement}
-                        onChange={handleQuoteChange}
-                        className="w-full h-11 px-4 rounded-xl border border-brand-border bg-brand-surface focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-black transition-all cursor-pointer"
-                      >
-                        <option value="Square Cut Visiting Card">Square Cut Visiting Card</option>
-                        <option value="Mini Business Card">Mini Business Card</option>
-                        <option value="Bifold Brochures">Bifold Brochures</option>
-                        <option value="Z-fold Brochures">Z-fold Brochures</option>
-                        <option value="Custom Print Product">Custom Print Product (Specify in notes)</option>
-                      </select>
-                    </div>
-                    <div className="space-y-1.5">
-                      <label htmlFor="quoteQuantity" className="text-sm font-medium text-brand-black">Estimated Quantity</label>
-                      <input
-                        id="quoteQuantity"
-                        name="quantity"
-                        type="number"
-                        min={1}
-                        required
-                        value={quoteForm.quantity}
-                        onChange={handleQuoteChange}
-                        placeholder="100"
-                        className="w-full h-11 px-4 rounded-xl border border-brand-border bg-brand-surface focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-black transition-all"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label htmlFor="quoteNotes" className="text-sm font-medium text-brand-black">Additional Notes / Specifications</label>
-                    <textarea
-                      id="quoteNotes"
-                      name="additionalNotes"
-                      rows={4}
-                      value={quoteForm.additionalNotes}
-                      onChange={handleQuoteChange}
-                      placeholder="Specify sizes, card stock, laminations, or custom design needs..."
-                      className="w-full px-4 py-3 rounded-xl border border-brand-border bg-brand-surface focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-black transition-all resize-y"
-                    />
-                  </div>
-
-                  <Button type="submit" variant="accent" size="lg" className="w-full" loading={quoteLoading}>
-                    Submit Quote Request
-                  </Button>
-                </form>
-              )
-            )}
+                );
+              })}
+            </div>
           </div>
-        </div>
+        </section>
       </div>
     </div>
   );

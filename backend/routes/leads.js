@@ -2,29 +2,68 @@ const router = require('express').Router();
 const authMiddleware = require('../middleware/auth');
 const store = require('../store');
 
-// POST /api/leads (Public quote request form submission)
+// POST /api/leads (Public quote request & contact enquiry form submission)
 router.post('/', async (req, res) => {
   try {
-    const { name, phone, productRequirement, quantity, additionalNotes } = req.body;
-    if (!name || !phone || !productRequirement || !quantity) {
-      return res.status(400).json({ error: 'Name, phone, product requirement, and quantity are required.' });
-    }
-
-    const newLead = await store.createLead({
+    const {
       name,
+      email,
       phone,
+      enquiryType,
       productRequirement,
       quantity,
+      deliveryDate,
+      budgetRange,
+      orderNumber,
+      message,
       additionalNotes
+    } = req.body;
+
+    const trimmedName = (name || '').trim();
+    const trimmedEmail = (email || '').trim();
+    const trimmedPhone = (phone || '').trim();
+
+    if (!trimmedName) {
+      return res.status(400).json({ error: 'Full name is required.' });
+    }
+    if (!trimmedEmail && !trimmedPhone) {
+      return res.status(400).json({ error: 'Please provide an email address or phone number.' });
+    }
+
+    // Compile comprehensive notes for the Admin Leads desk
+    const noteSections = [];
+    if (enquiryType) noteSections.push(`[${enquiryType}]`);
+    if (trimmedEmail) noteSections.push(`Email: ${trimmedEmail}`);
+    if (orderNumber) noteSections.push(`Referenced Order: ${orderNumber}`);
+    if (deliveryDate) noteSections.push(`Target Delivery: ${deliveryDate}`);
+    if (budgetRange) noteSections.push(`Budget: ${budgetRange}`);
+    if (message) noteSections.push(`Message:\n${message}`);
+    if (additionalNotes) noteSections.push(`Additional Notes: ${additionalNotes}`);
+
+    const finalNotes = noteSections.join('\n');
+    const finalRequirement = productRequirement || enquiryType || 'General Enquiry';
+    const finalQuantity = Number(quantity) > 0 ? Number(quantity) : 1;
+    const finalPhone = trimmedPhone || (trimmedEmail ? `Email: ${trimmedEmail}` : 'N/A');
+
+    const newLead = await store.createLead({
+      name: trimmedName,
+      phone: finalPhone,
+      productRequirement: finalRequirement,
+      quantity: finalQuantity,
+      additionalNotes: finalNotes
     });
 
     if (!newLead) {
-      return res.status(500).json({ error: 'Failed to create lead.' });
+      return res.status(500).json({ error: 'Failed to record enquiry.' });
     }
 
-    res.status(201).json(newLead);
+    res.status(201).json({
+      success: true,
+      message: 'Enquiry received successfully. Our studio team will get back to you shortly.',
+      lead: newLead
+    });
   } catch (err) {
-    console.error(err);
+    console.error('Lead submission error:', err);
     res.status(500).json({ error: 'Internal Server Error' });
   }
 });

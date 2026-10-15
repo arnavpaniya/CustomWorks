@@ -198,8 +198,33 @@ const StudioRegistrationMark = ({ className = "" }: { className?: string }) => (
 export default function HeroBanner() {
   const shouldReduceMotion = useReducedMotion() ?? false;
 
+  // Synchronize entrance animations with preloader completion so animations play in full view
+  const [isReady, setIsReady] = React.useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      if (sessionStorage.getItem("cw_preloader_seen")) return true;
+    } catch {}
+    return !!(window as any).__cw_preloader_done;
+  });
+
+  React.useEffect(() => {
+    if (isReady) return;
+
+    const onExit = () => setIsReady(true);
+    window.addEventListener("cw_preloader_exit", onExit);
+
+    // Safety fallback timeout in case event is missed or preloader is skipped
+    const timeout = setTimeout(() => setIsReady(true), 9000);
+
+    return () => {
+      window.removeEventListener("cw_preloader_exit", onExit);
+      clearTimeout(timeout);
+    };
+  }, [isReady]);
+
   return (
     <section
+      key={isReady ? "hero-ready" : "hero-standby"}
       className="relative w-full min-h-[100dvh] flex items-center justify-center overflow-hidden bg-[#F5F0E6] text-[#171715] select-none -mt-[64px] sm:-mt-[72px] lg:-mt-[80px] pt-[72px] sm:pt-[84px] lg:pt-[96px] pb-5 xs:pb-7 sm:pb-12 md:pb-16 px-4 sm:px-8 md:px-12"
       aria-label="CustomWorks Creative Merch Campaign"
     >

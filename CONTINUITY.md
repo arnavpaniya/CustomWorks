@@ -1,7 +1,7 @@
 # Project Continuity Snapshot
 
 **Last Updated**: 2026-10-15  
-**Last Task**: Refined footer `CUSTOMWORKS` wordmark pop-up: reduced image dimensions, slowed emerging transition with smooth cubic-bezier curve (`[0.16, 1, 0.3, 1]`), and added dynamic bilateral letter-shifting on both sides as image emerges.
+**Last Task**: Redesigned Contact page from the ground up with studio art direction: oversized staggered Anton typography (`HAVE AN IDEA? LET'S MAKE IT REAL.`), asymmetrical studio commissioning docket (`01 / PROJECT TYPE`, `02 / SENDER`, `03 / SPECS`, `04 / BRIEF`), architectural registration-marked desktop map with animated zoom and neon pulse (strictly excluded on mobile), telegraphic direct dispatch links without store opening timings, and quiet numbered editorial FAQ.
 
 ## Architecture & Subsystems
 - **`client/`**: Next.js 16 (Turbopack, Tailwind CSS v4, Framer Motion, Zustand). Port `3000`.
@@ -77,14 +77,31 @@
     - **Oversized Typography**: Massive `CUSTOMWORKS` wordmark in Anton font.
     - **Hover-Only Image Reveal**: Product cards emerge OUT of letters **only** when hovering directly over a specific letter; disappears immediately on mouse leave.
     - **Dynamic Product Cycling**: Images keep on changing every 1.5s while hovering a letter.
-    - **Tagline**: Official company tagline: `YOUR IDEA. OUR PRINT.` / `DESIGN YOUR OWN PRODUCTS.`
-    - **Top Row Navigation**: Distinct destinations: `Shop` (`/products`), `Company` (`/about`), `Help` (`/faq`), `Contact` (`/contact`), `Make It Yours ↗` (`/corporate`). Textual doodle removed.
-    - **Social Channels**: Only Instagram (`https://www.instagram.com/customworks.in...`) and WhatsApp (`https://wa.me/919632022529`). YouTube and LinkedIn excised.
+  - **Footer Image Optimization**:
+    - Replaced heavy unoptimized raw PNG assets (15MB total, individual files up to 1.8MB) with high-density WebP thumbnails (`450x600px`, 5KB–40KB each, >95% payload reduction) generated into `client/public/images/footer/`.
+    - Added eager memory preloading in `Footer.tsx` on mount (`new window.Image().src = src` for all 16 items in `PRODUCT_IMAGE_POOL`) so popups render instantaneously with 0ms delay.
+    - Added `loading="eager"` and `decoding="async"` across desktop and mobile image popups.
+  - **Contact Page Map Tile Fix**:
+    - Replaced deprecated unauthenticated CartoDB tile endpoint (which watermarked tiles with "API KEY REQUIRED") with official OpenStreetMap tiles (`https://tile.openstreetmap.org/${zoom}/${t.x}/${t.y}.png`).
+    - Applied CustomWorks warm monochrome architectural filter (`grayscale(100%) contrast(88%) brightness(105%) sepia(20%)`) for zero watermarks, crisp street layout, and cohesive brand palette.
+  - **Contact Page Cleanup**:
+    - Removed `[ PRODUCTION DOCKET // NO MINIMUMS ON SELECT PRODUCTS ]` above the spread.
+    - Removed `Need deeper production guidelines? Read complete FAQ documentation ──►` below the FAQ.
+    - Fixed FAQ map loop closing tag syntax.
+  - **Hero Section Animation Synchronization**:
+    - Resolved issue where hero animations previously played and completed behind the 9.6s full-screen preloader before the user could see them (which previously required a page refresh to view).
+    - `StudioPreloader.tsx` now dispatches `cw_preloader_exit` upon `s06_exit` (silkscreen press lift).
+    - `HeroBanner.tsx` syncs with `cw_preloader_exit` so all entrance animations (headline reveal, lime highlighter, orange loop, product cutouts) trigger in full view right as the homepage is revealed.
+    - Subsequent visits / page refreshes skip the wait and animate immediately on mount.
 
 ## Active State
 - TypeScript compilation: 0 errors (`npx tsc --noEmit` clean).
+- Hero Section: Entrance animations synchronized with preloader lift, playing in full view without refresh.
+- Contact Page: Clean typography headers, reliable architectural map with verified coordinates and lime pulse.
+- Footer Navigation: FAQ points to `/contact#faq`, Testimonials points to `/#testimonials` (Customer Love section).
+- Footer: Lightweight WebP thumbnails, instantaneous 0ms pop-up with eager preloading.
+- Preloader: Standardized to CustomWorks signature Anton headline font, zero clipping.
 - Navbar: Clean white floating bar (`max-w-5xl`), `Customise` -> `/contact`, `Shop` with dropdown.
-- Footer: Editorial studio footer, image emerges only on letter hover and cycles images, Instagram + WhatsApp only.
 - Desktop layout: Strictly locked.
 - Mobile layout: Intact and responsive.
 

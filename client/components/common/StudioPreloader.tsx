@@ -302,10 +302,18 @@ export default function StudioPreloader() {
       pathname?.startsWith("/orders") ||
       pathname?.startsWith("/dashboard");
 
+    const notifyPreloaderExit = () => {
+      if (typeof window !== "undefined") {
+        (window as any).__cw_preloader_done = true;
+        window.dispatchEvent(new CustomEvent("cw_preloader_exit"));
+      }
+    };
+
     if (isExcludedRoute && !forceReplay) {
       try {
         sessionStorage.setItem("cw_preloader_seen", "true");
       } catch {}
+      notifyPreloaderExit();
       setScene("complete");
       setShouldRender(false);
       return;
@@ -318,6 +326,7 @@ export default function StudioPreloader() {
     } catch {}
 
     if (hasSeen && !forceReplay) {
+      notifyPreloaderExit();
       setScene("complete");
       setShouldRender(false);
       return;
@@ -329,6 +338,7 @@ export default function StudioPreloader() {
       try {
         sessionStorage.setItem("cw_preloader_seen", "true");
       } catch {}
+      notifyPreloaderExit();
       setScene("complete");
       setShouldRender(false);
       return;
@@ -353,6 +363,7 @@ export default function StudioPreloader() {
       try {
         sessionStorage.setItem("cw_preloader_seen", "true");
       } catch {}
+      notifyPreloaderExit();
       setScene("s06_exit");
     }, 8800);
     const t6 = setTimeout(() => {
@@ -366,6 +377,7 @@ export default function StudioPreloader() {
         try {
           sessionStorage.setItem("cw_preloader_seen", "true");
         } catch {}
+        notifyPreloaderExit();
         setScene("s06_exit");
         setTimeout(() => {
           setScene("complete");
@@ -496,13 +508,13 @@ export default function StudioPreloader() {
                 </div>
 
                 <div className="relative inline-block">
-                  <h1 className="font-syne text-[2.7rem] sm:text-6xl md:text-8xl lg:text-9xl font-extrabold tracking-tight uppercase leading-[0.92] text-[#0A0A0A]">
+                  <h1 className="font-anton text-[2.7rem] sm:text-6xl md:text-8xl lg:text-9xl font-normal tracking-normal uppercase leading-[0.92] text-[#0A0A0A]">
                     NOT
                   </h1>
                 </div>
 
                 <div className="relative inline-block mt-1 sm:mt-2">
-                  <h1 className="font-syne text-[2.7rem] sm:text-6xl md:text-8xl lg:text-9xl font-extrabold tracking-tight uppercase leading-[0.92] text-[#0A0A0A]">
+                  <h1 className="font-anton text-[2.7rem] sm:text-6xl md:text-8xl lg:text-9xl font-normal tracking-normal uppercase leading-[0.92] text-[#0A0A0A]">
                     ORDINARY.
                   </h1>
 
@@ -526,9 +538,9 @@ export default function StudioPreloader() {
             {scene === "s02_think_different" && (
               <motion.div
                 key="scene-02"
-                initial={{ opacity: 0, x: -30, skewX: -2 }}
-                animate={{ opacity: 1, x: 0, skewX: 0 }}
-                exit={{ opacity: 0, x: 26 }}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 20 }}
                 transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
                 className="relative text-right flex flex-col items-end w-full max-w-2xl px-2 sm:px-6"
               >
@@ -542,13 +554,13 @@ export default function StudioPreloader() {
 
                 <div className="flex items-center gap-2">
                   <AnimatedHandDrawnAsterisk className="w-5 h-5 text-[#0A0A0A]" />
-                  <span className="font-syne text-[2.5rem] sm:text-6xl md:text-8xl lg:text-9xl font-extrabold tracking-tight uppercase leading-[0.92] text-[#0A0A0A]">
+                  <span className="font-anton text-[2.5rem] sm:text-6xl md:text-8xl lg:text-9xl font-normal tracking-normal uppercase leading-[0.92] text-[#0A0A0A]">
                     THINK
                   </span>
                 </div>
 
                 <div className="relative inline-block mt-1 sm:mt-2">
-                  <span className="font-syne text-[2.5rem] sm:text-6xl md:text-8xl lg:text-9xl font-extrabold tracking-tight uppercase leading-[0.92] text-[#0A0A0A]">
+                  <span className="font-anton text-[2.5rem] sm:text-6xl md:text-8xl lg:text-9xl font-normal tracking-normal uppercase leading-[0.92] text-[#0A0A0A]">
                     DIFFERENT.
                   </span>
                   {/* Electric blue marker stroke drawing across underneath */}
@@ -587,7 +599,7 @@ export default function StudioPreloader() {
                   </div>
                 </div>
 
-                <h3 className="font-syne text-[2.2rem] sm:text-5xl md:text-7xl lg:text-8xl font-extrabold tracking-tight uppercase leading-[0.95] text-[#0A0A0A]">
+                <h3 className="font-anton text-[2.2rem] sm:text-5xl md:text-7xl lg:text-8xl font-normal tracking-normal uppercase leading-[0.95] text-[#0A0A0A]">
                   YOUR IDEA.
                 </h3>
 
@@ -602,7 +614,7 @@ export default function StudioPreloader() {
                     <AnimatedLimeBlock />
                   </div>
 
-                  <h3 className="relative z-10 font-syne text-[2.2rem] sm:text-5xl md:text-7xl lg:text-8xl font-extrabold tracking-tight uppercase leading-[0.95] text-[#0A0A0A] px-2.5">
+                  <h3 className="relative z-10 font-anton text-[2.2rem] sm:text-5xl md:text-7xl lg:text-8xl font-normal tracking-normal uppercase leading-[0.95] text-[#0A0A0A] px-2.5">
                     YOUR RULES.
                   </h3>
 
@@ -632,7 +644,7 @@ export default function StudioPreloader() {
                   <AnimatedHandDrawnAsterisk className="w-5 h-5 text-[#FF4D26]" />
                 </div>
 
-                <h2 className="font-syne text-[2.8rem] sm:text-6xl md:text-8xl lg:text-9xl font-extrabold tracking-tight uppercase leading-[0.92] text-[#0A0A0A]">
+                <h2 className="font-anton text-[2.8rem] sm:text-6xl md:text-8xl lg:text-9xl font-normal tracking-normal uppercase leading-[0.92] text-[#0A0A0A]">
                   MAKE IT
                 </h2>
 
@@ -642,7 +654,7 @@ export default function StudioPreloader() {
                     <AnimatedOrangeSwath />
                   </div>
 
-                  <h2 className="relative z-10 font-syne text-[2.8rem] sm:text-6xl md:text-8xl lg:text-9xl font-extrabold tracking-tight uppercase leading-[0.92] text-white px-3 sm:px-4">
+                  <h2 className="relative z-10 font-anton text-[2.8rem] sm:text-6xl md:text-8xl lg:text-9xl font-normal tracking-normal uppercase leading-[0.92] text-white px-3 sm:px-4">
                     YOURS.
                   </h2>
                 </div>
