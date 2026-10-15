@@ -369,7 +369,7 @@ export default function HeroBanner() {
         initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.9, y: 30, x: -25, rotate: 2 }}
         animate={{ opacity: 1, scale: 1, y: 0, x: 0, rotate: 4 }}
         transition={{ duration: 0.85, delay: shouldReduceMotion ? 0 : 0.3, ease: [0.16, 1, 0.3, 1] }}
-        className="sm:hidden absolute bottom-[95px] xs:bottom-[115px] -left-24 xs:-left-32 w-[320px] xs:w-[380px] z-10 select-none pointer-events-none"
+        className="sm:hidden absolute bottom-[95px] xs:bottom-[115px] -left-24 xs:-left-32 w-[320px] xs:w-[380px] z-10 select-none pointer-events-none transform-gpu"
       >
         <Image
           src="/images/hero/tshirt.svg"
@@ -387,7 +387,7 @@ export default function HeroBanner() {
         initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.4, y: 15, rotate: -8 }}
         animate={{ opacity: 1, scale: 1, y: 0, rotate: 14 }}
         transition={{ duration: 0.6, delay: shouldReduceMotion ? 0 : 0.45, type: "spring", stiffness: 240, damping: 16 }}
-        className="sm:hidden absolute bottom-[115px] xs:bottom-[128px] left-[38%] xs:left-[42%] w-[115px] xs:w-[140px] z-12 select-none pointer-events-none"
+        className="sm:hidden absolute bottom-[115px] xs:bottom-[128px] left-[38%] xs:left-[42%] w-[115px] xs:w-[140px] z-12 select-none pointer-events-none transform-gpu"
       >
         <Image
           src="/images/hero/sticker.png"
@@ -405,7 +405,7 @@ export default function HeroBanner() {
         initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.85, x: 30, y: 15, rotate: -12 }}
         animate={{ opacity: 1, scale: 1, x: 0, y: 0, rotate: -7 }}
         transition={{ duration: 0.8, delay: shouldReduceMotion ? 0 : 0.35, ease: [0.16, 1, 0.3, 1] }}
-        className="sm:hidden absolute top-[36%] xs:top-[38%] -right-28 xs:-right-32 w-[280px] xs:w-[335px] z-10 select-none pointer-events-none"
+        className="sm:hidden absolute top-[36%] xs:top-[38%] -right-28 xs:-right-32 w-[280px] xs:w-[335px] z-10 select-none pointer-events-none transform-gpu"
       >
         <Image
           src="/images/hero/bottle_cutout.png"
@@ -423,7 +423,7 @@ export default function HeroBanner() {
         initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.85, x: -30, y: 25, rotate: -22 }}
         animate={{ opacity: 1, scale: 1, x: 0, y: 0, rotate: -15 }}
         transition={{ duration: 0.8, delay: shouldReduceMotion ? 0 : 0.35, ease: [0.16, 1, 0.3, 1] }}
-        className="sm:hidden absolute bottom-[45px] xs:bottom-[55px] -left-14 xs:-left-18 w-[260px] xs:w-[310px] z-10 select-none pointer-events-none"
+        className="sm:hidden absolute bottom-[45px] xs:bottom-[55px] -left-14 xs:-left-18 w-[260px] xs:w-[310px] z-10 select-none pointer-events-none transform-gpu"
       >
         <Image
           src="/images/hero/notebook.svg"
@@ -441,7 +441,7 @@ export default function HeroBanner() {
         initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.85, x: 30, y: 25, rotate: 20 }}
         animate={{ opacity: 1, scale: 1, x: 0, y: 0, rotate: 13 }}
         transition={{ duration: 0.8, delay: shouldReduceMotion ? 0 : 0.45, ease: [0.16, 1, 0.3, 1] }}
-        className="sm:hidden absolute bottom-[60px] xs:bottom-[70px] -right-16 xs:-right-20 w-[280px] xs:w-[335px] z-10 select-none pointer-events-none"
+        className="sm:hidden absolute bottom-[60px] xs:bottom-[70px] -right-16 xs:-right-20 w-[280px] xs:w-[335px] z-10 select-none pointer-events-none transform-gpu"
       >
         <Image
           src="/images/hero/tote.svg"

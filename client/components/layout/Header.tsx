@@ -119,14 +119,42 @@ export default function Header() {
   const wishlistCount = mounted ? rawWishlistCount : 0;
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolledPastHero(window.scrollY > 260);
-      setScrolled(window.scrollY > 8);
+    let ticking = false;
+    let lastScrolledPastHero = window.scrollY > 260;
+    let lastScrolled = window.scrollY > 8;
+
+    const updateScroll = () => {
+      const y = window.scrollY;
+      const nextScrolledPastHero = y > 260;
+      const nextScrolled = y > 8;
+
+      if (nextScrolledPastHero !== lastScrolledPastHero) {
+        lastScrolledPastHero = nextScrolledPastHero;
+        setScrolledPastHero(nextScrolledPastHero);
+      }
+      if (nextScrolled !== lastScrolled) {
+        lastScrolled = nextScrolled;
+        setScrolled(nextScrolled);
+      }
+      ticking = false;
     };
+
+    const onScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateScroll);
+        ticking = true;
+      }
+    };
+
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  const navigateMobile = (href: string) => {
+    setMobileOpen(false);
+    router.push(href);
+  };
 
   useEffect(() => {
     setMobileOpen(false);
@@ -195,7 +223,7 @@ export default function Header() {
       >
         <div
           className={cn(
-            "w-full bg-[#FAF5EA]/92 backdrop-blur-md text-[#171715] transition-all duration-300 ease-out pointer-events-auto",
+            "w-full bg-[#FAF5EA] md:bg-[#FAF5EA]/92 md:backdrop-blur-md text-[#171715] transition-all duration-300 ease-out pointer-events-auto",
             isHeroPill
               ? "max-w-5xl mx-auto border border-[#DED6C8] rounded-2xl sm:rounded-full shadow-[0_4px_20px_rgba(23,23,21,0.06)]"
               : "max-w-none border-b border-[#DED6C8] rounded-none shadow-[0_2px_12px_rgba(23,23,21,0.05)]"
@@ -492,7 +520,7 @@ export default function Header() {
               {/* Transparent click catcher to dismiss mobile menu on tap outside (no dark overlay) */}
               <div
                 onClick={() => setMobileOpen(false)}
-                className="fixed inset-0 z-30 md:hidden pointer-events-auto"
+                className="fixed inset-0 z-40 md:hidden pointer-events-auto"
                 aria-hidden="true"
               />
 
@@ -501,7 +529,8 @@ export default function Header() {
                 animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
                 exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98 }}
                 transition={{ duration: 0.18, ease: "easeOut" }}
-                className="w-full max-w-5xl mx-auto mt-2 bg-[#FAF5EA] border border-[#DED6C8] rounded-2xl shadow-xl z-40 md:hidden px-4 py-4 max-h-[calc(100dvh-5rem)] overflow-y-auto pointer-events-auto"
+                onClick={(e) => e.stopPropagation()}
+                className="relative z-50 w-full max-w-5xl mx-auto mt-2 bg-[#FAF5EA] border border-[#DED6C8] rounded-2xl shadow-xl md:hidden px-4 py-4 max-h-[calc(100dvh-5rem)] overflow-y-auto pointer-events-auto"
                 aria-label="Mobile navigation"
               >
                 <div className="flex flex-col space-y-1">
@@ -519,7 +548,10 @@ export default function Header() {
                           <div className="flex items-center justify-between">
                             <Link
                               href={link.href}
-                              onClick={() => setMobileOpen(false)}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                navigateMobile(link.href);
+                              }}
                               className={cn(
                                 "flex-1 px-3.5 py-2.5 rounded-xl font-dm-sans text-sm transition-colors select-none",
                                 isActive
@@ -553,7 +585,10 @@ export default function Header() {
                                   <Link
                                     key={cat.title}
                                     href={cat.href}
-                                    onClick={() => setMobileOpen(false)}
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      navigateMobile(cat.href);
+                                    }}
                                     className="flex items-center gap-2.5 px-3 py-1.5 rounded-lg font-dm-sans text-xs text-zinc-700 hover:text-black hover:bg-white transition-colors"
                                   >
                                     <Icon className="w-3.5 h-3.5 text-zinc-500 shrink-0" strokeWidth={1.8} />
@@ -563,7 +598,10 @@ export default function Header() {
                               })}
                               <Link
                                 href="/products"
-                                onClick={() => setMobileOpen(false)}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  navigateMobile("/products");
+                                }}
                                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-dm-sans font-bold text-xs text-black hover:bg-[#C9FF00] transition-colors pt-2 border-t border-zinc-200/60"
                               >
                                 <span>View All Products</span>
@@ -579,7 +617,10 @@ export default function Header() {
                       <Link
                         key={link.label}
                         href={link.href}
-                        onClick={() => setMobileOpen(false)}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          navigateMobile(link.href);
+                        }}
                         className={cn(
                           "flex items-center justify-between px-3.5 py-2.5 rounded-xl font-dm-sans text-sm transition-colors select-none",
                           isActive
@@ -600,7 +641,10 @@ export default function Header() {
                   {/* Account / Dashboard */}
                   <Link
                     href={user ? "/dashboard" : "/login"}
-                    onClick={() => setMobileOpen(false)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigateMobile(user ? "/dashboard" : "/login");
+                    }}
                     className="flex items-center justify-between px-3.5 py-2.5 rounded-xl font-dm-sans text-sm font-medium text-zinc-700 hover:text-black hover:bg-zinc-50 transition-colors select-none"
                   >
                     <span className="flex items-center gap-2.5">
@@ -612,7 +656,10 @@ export default function Header() {
                   {/* Wishlist */}
                   <Link
                     href="/wishlist"
-                    onClick={() => setMobileOpen(false)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigateMobile("/wishlist");
+                    }}
                     className="flex items-center justify-between px-3.5 py-2.5 rounded-xl font-dm-sans text-sm font-medium text-zinc-700 hover:text-black hover:bg-zinc-50 transition-colors select-none"
                   >
                     <span className="flex items-center gap-2.5">
