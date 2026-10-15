@@ -4,6 +4,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import ContactButton from "@/components/common/ContactButton";
 import StudioPreloader from "@/components/common/StudioPreloader";
+import CookieBanner from "@/components/common/CookieBanner";
 
 export const metadata: Metadata = {
   title: {
@@ -51,7 +52,8 @@ export default function StorefrontLayout({ children }: { children: React.ReactNo
         {children}
       </main>
       <Footer />
-      <ContactButton />
+      <CookieBanner />
+      {/* <ContactButton /> - removed per step 2 */}
     </>
   );
 }

@@ -1,23 +1,111 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useCallback, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Mail, CheckCircle2 } from "lucide-react";
-import Logo from "@/components/common/Logo";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-const InstagramIcon = ({ size = 18, ...props }: { size?: number } & React.SVGProps<SVGSVGElement>) => (
+interface WordmarkLetter {
+  char: string;
+  name: string;
+  category: string;
+  image: string;
+  href: string;
+}
+
+// 11-letter wordmark with authentic CustomWorks products
+const WORDMARK_LETTERS: WordmarkLetter[] = [
+  {
+    char: "C",
+    name: "Business Cards",
+    category: "Corporate Identity",
+    image: "/images/hero_stationery_mockup.png",
+    href: "/products?category=Business+Cards",
+  },
+  {
+    char: "U",
+    name: "Team Uniforms",
+    category: "Apparel & Uniforms",
+    image: "/images/hero_apparel_mockup.png",
+    href: "/products?category=Apparel+%26+Uniforms",
+  },
+  {
+    char: "S",
+    name: "Die-Cut Stickers",
+    category: "Stickers & Tags",
+    image: "/images/hero/sticker.png",
+    href: "/products?category=Stickers+%26+Tags",
+  },
+  {
+    char: "T",
+    name: "Screenprinted Tote",
+    category: "Bags & Totes",
+    image: "/images/hero/tote.jpg",
+    href: "/products",
+  },
+  {
+    char: "O",
+    name: "Ceramic Mugs",
+    category: "Drinkware",
+    image: "/images/corporate_drinkware.png",
+    href: "/products?category=Corporate+Gifting",
+  },
+  {
+    char: "M",
+    name: "Insulated Bottles",
+    category: "Drinkware",
+    image: "/images/hero/bottle.jpg",
+    href: "/products?category=Corporate+Gifting",
+  },
+  {
+    char: "W",
+    name: "Kraft Notebooks",
+    category: "Office & Stationery",
+    image: "/images/hero/notebook.jpg",
+    href: "/products?category=Office+%26+Stationery",
+  },
+  {
+    char: "O",
+    name: "Printed T-Shirt",
+    category: "Apparel & Uniforms",
+    image: "/images/hero/tshirt.jpg",
+    href: "/products?category=Apparel+%26+Uniforms",
+  },
+  {
+    char: "R",
+    name: "Embroidered Caps",
+    category: "Headwear & Accessories",
+    image: "/images/hero/cap.jpg",
+    href: "/products",
+  },
+  {
+    char: "K",
+    name: "Corporate Boxes",
+    category: "Packaging & Gifting",
+    image: "/images/corporate_box.png",
+    href: "/corporate",
+  },
+  {
+    char: "S",
+    name: "Speciality Print",
+    category: "Embossed & Foil",
+    image: "/images/premium_packaging.jpg",
+    href: "/products?category=Office+%26+Speciality+Printing",
+  },
+];
+
+const InstagramLogo = ({ className = "w-4 h-4" }: { className?: string }) => (
   <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width={size}
-    height={size}
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
     strokeWidth="2"
     strokeLinecap="round"
     strokeLinejoin="round"
-    {...props}
+    className={className}
+    aria-hidden="true"
   >
     <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
     <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
@@ -25,180 +113,573 @@ const InstagramIcon = ({ size = 18, ...props }: { size?: number } & React.SVGPro
   </svg>
 );
 
-const footerLinks = {
-  Products: [
-    { label: "Business Cards", href: "/products?category=Business%20Cards" },
-    { label: "Corporate Identity", href: "/products?category=Corporate%20Identity" },
-    { label: "Marketing & Promotions", href: "/products?category=Marketing%20%26%20Promotions" },
-    { label: "Corporate Gifting", href: "/products?category=Corporate%20Gifting" },
-    { label: "Apparel & Uniforms", href: "/products?category=Apparel%20%26%20Uniforms" },
-    { label: "Stickers & Tags", href: "/products?category=Stickers%20%26%20Tags" },
-    { label: "Office Printing", href: "/products?category=Office%20%26%20Speciality%20Printing" },
-  ],
-  Company: [
-    { label: "About Us", href: "/about" },
-    { label: "Corporate Orders", href: "/corporate" },
-    { label: "Contact Us", href: "/contact" },
-    { label: "FAQs & Help", href: "/faq" },
-  ],
-  Legal: [
-    { label: "Privacy Policy", href: "/privacy-policy" },
-    { label: "Refund Policy", href: "/refund-policy" },
-    { label: "Shipping Policy", href: "/shipping-policy" },
-    { label: "Terms of Service", href: "/terms" },
-  ],
-};
+const WhatsAppLogo = ({ className = "w-4 h-4" }: { className?: string }) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    className={className}
+    aria-hidden="true"
+  >
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.746.953 3.71 1.456 5.709 1.457h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z" />
+  </svg>
+);
 
-const socialLinks = [
-  { icon: InstagramIcon, label: "Instagram", href: "https://www.instagram.com/customworks.in?igsh=YXFoNDR2cXNnNDlz", hoverClass: "hover:bg-gradient-to-tr hover:from-amber-500 hover:via-red-500 hover:to-purple-600 hover:text-white" },
+// Rich library of authentic CustomWorks product photos for dynamic image cycling
+const PRODUCT_IMAGE_POOL: string[] = [
+  "/images/hero_apparel_mockup.png",
+  "/images/hero_stationery_mockup.png",
+  "/images/corporate_drinkware.png",
+  "/images/corporate_packaging.png",
+  "/images/corporate_box.png",
+  "/images/corporate_stationery.png",
+  "/images/corporate_team.jpg",
+  "/images/premium_packaging.jpg",
+  "/images/design_workspace.jpg",
+  "/images/hero/tshirt.png",
+  "/images/hero/cap.png",
+  "/images/hero/notebook.png",
+  "/images/hero/bottle_cutout.png",
+  "/images/hero/tote.png",
+  "/images/hero/sticker.png",
+  "/images/corporate_apparel.png",
 ];
+
+/**
+ * Calculates horizontal offset (px) for desktop letters when one is hovered.
+ * Neighboring letters shift outward on both sides to make space for the emerging image.
+ */
+function getDesktopLetterShift(idx: number, activeIdx: number | null): number {
+  if (activeIdx === null || idx === activeIdx) return 0;
+  const diff = idx - activeIdx;
+  const dir = Math.sign(diff); // -1 for left, +1 for right
+  const dist = Math.abs(diff);
+
+  // Immediate neighbor shifts 30px, next 24px, next 18px, then 12px, 8px
+  if (dist === 1) return dir * 30;
+  if (dist === 2) return dir * 24;
+  if (dist === 3) return dir * 18;
+  if (dist === 4) return dir * 12;
+  return dir * 8;
+}
+
+/**
+ * Calculates horizontal offset (px) for mobile letters within the active row.
+ */
+function getMobileLetterShift(
+  idx: number,
+  activeIdx: number | null,
+  rowStart: number,
+  rowEnd: number
+): number {
+  if (activeIdx === null || idx === activeIdx) return 0;
+  if (activeIdx < rowStart || activeIdx > rowEnd) return 0;
+  if (idx < rowStart || idx > rowEnd) return 0;
+
+  const diff = idx - activeIdx;
+  const dir = Math.sign(diff);
+  const dist = Math.abs(diff);
+
+  if (dist === 1) return dir * 16;
+  if (dist === 2) return dir * 11;
+  return dir * 6;
+}
 
 export default function Footer() {
   const pathname = usePathname();
-  const [emailInput, setEmailInput] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
+  const shouldReduceMotion = useReducedMotion() ?? false;
 
-  if (pathname?.startsWith("/admin") || pathname === "/login" || pathname === "/register") return null;
+  // Active hovered letter index (null when not hovering)
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!emailInput.trim()) return;
-    setSubscribed(true);
-    setEmailInput("");
+  // Dynamic cycling image index for each letter
+  const [letterImageIndexes, setLetterImageIndexes] = useState<Record<number, number>>(() => {
+    const initial: Record<number, number> = {};
+    for (let i = 0; i < 11; i++) {
+      initial[i] = i % PRODUCT_IMAGE_POOL.length;
+    }
+    return initial;
+  });
+
+  // Mobile touched letter state (null by default)
+  const [mobileActiveIndex, setMobileActiveIndex] = useState<number | null>(null);
+
+  // Active cycling target (desktop hover or mobile tap)
+  const activeCycleIndex = hoveredIndex ?? mobileActiveIndex;
+
+  // If user stays hovered on a letter for some time, cycle to another fresh image
+  useEffect(() => {
+    if (activeCycleIndex === null) return;
+    const interval = setInterval(() => {
+      setLetterImageIndexes((prev) => ({
+        ...prev,
+        [activeCycleIndex]: ((prev[activeCycleIndex] ?? activeCycleIndex) + 1) % PRODUCT_IMAGE_POOL.length,
+      }));
+    }, 2200);
+    return () => clearInterval(interval);
+  }, [activeCycleIndex]);
+
+  // Suppress footer on admin portal or isolated authentication views
+  if (pathname?.startsWith("/admin") || pathname === "/login" || pathname === "/register") {
+    return null;
+  }
+
+  const handleLetterHover = (idx: number) => {
+    setHoveredIndex(idx);
+    // Cycle to a new different image each time the letter is hovered
+    setLetterImageIndexes((prev) => ({
+      ...prev,
+      [idx]: ((prev[idx] ?? idx) + 1) % PRODUCT_IMAGE_POOL.length,
+    }));
+  };
+
+  const handleLetterLeave = () => {
+    setHoveredIndex(null);
+  };
+
+  const handleMobileLetterTap = (idx: number) => {
+    setMobileActiveIndex((prev) => {
+      if (prev === idx) return null;
+      setLetterImageIndexes((imgPrev) => ({
+        ...imgPrev,
+        [idx]: ((imgPrev[idx] ?? idx) + 1) % PRODUCT_IMAGE_POOL.length,
+      }));
+      return idx;
+    });
   };
 
   return (
-    <footer className="relative mt-24 mb-8 mx-4 sm:mx-6 md:mx-8 rounded-[2.5rem] bg-zinc-950 text-zinc-300 border border-zinc-900 shadow-2xl overflow-hidden animate-in fade-in duration-500" aria-label="Footer">
-      {/* Decorative Warm Backlighting Mesh */}
-      <div className="absolute -top-40 -left-40 w-96 h-96 bg-brand-orange/5 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-brand-orange/5 rounded-full blur-[120px] pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-6 sm:px-8 md:px-10 relative z-10">
-        
-        {/* Main Footer Content */}
-        <div className="py-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-10 lg:gap-12">
-          
-          {/* Brand Presentation Column */}
-          <div className="lg:col-span-2 space-y-6">
-            <Link href="/" className="inline-block h-12 w-32 md:w-36 transition-transform hover:scale-[1.01]" aria-label="CustomWorks Home">
-              <Logo className="h-full w-full" light />
+    <footer
+      role="contentinfo"
+      aria-label="Site Footer"
+      className="w-full bg-[#F5F0E6] text-[#171715] border-t border-[#DED8CC] pt-8 sm:pt-10 lg:pt-12 px-5 sm:px-8 lg:px-12 xl:px-16 overflow-hidden select-none"
+    >
+      <div className="w-full max-w-[1480px] mx-auto flex flex-col">
+        {/* ─────────────────────────────────────────────────────────────
+            1. TOP NAVIGATION ROW & MAKE IT YOURS CTA (User Reference)
+        ────────────────────────────────────────────────────────────── */}
+        <div className="w-full flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 pb-6 border-b border-[#DED8CC]">
+          {/* Quick Navigation Links */}
+          <nav
+            aria-label="Footer quick navigation"
+            className="flex flex-wrap items-center gap-x-6 sm:gap-x-8 gap-y-2.5 font-dm-sans font-bold text-sm sm:text-[15px] text-[#171715]"
+          >
+            <Link
+              href="/products"
+              className="hover:text-[#4A4843] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#171715] rounded-sm"
+            >
+              Shop
             </Link>
-            <p className="text-zinc-400 text-xs sm:text-sm leading-relaxed max-w-sm font-semibold">
-              Design customized premium print, signage, apparel, and corporate accessories. Crafted with rich premium elements, manufactured with care, and delivered to your doorstep.
-            </p>
-            <div className="pt-2">
-              <a
-                href="mailto:orders.customworks@gmail.com"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-semibold text-zinc-300 hover:text-white hover:bg-zinc-800 transition-all shadow-sm group"
+            <Link
+              href="/corporate"
+              className="hover:text-[#4A4843] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#171715] rounded-sm"
+            >
+              Corporate
+            </Link>
+            <Link
+              href="/#testimonials"
+              className="hover:text-[#4A4843] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#171715] rounded-sm"
+            >
+              Testimonials
+            </Link>
+            <Link
+              href="/#faq"
+              className="hover:text-[#4A4843] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#171715] rounded-sm"
+            >
+              FAQ
+            </Link>
+            <Link
+              href="/contact"
+              className="hover:text-[#4A4843] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#171715] rounded-sm"
+            >
+              Contact
+            </Link>
+          </nav>
+
+          {/* Handwritten nudge next to button */}
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="hidden lg:flex items-center gap-1.5 font-caveat font-bold text-base text-[#171715]/75 rotate-[-3deg] select-none pointer-events-none">
+              <span>let&apos;s print</span>
+              <svg viewBox="0 0 30 18" fill="none" className="w-5 h-3 text-[#171715]/70" aria-hidden="true">
+                <path d="M 4 9 C 12 7, 18 9, 26 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                <path d="M 20 4 L 26 9 L 20 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+
+            {/* High-Contrast Lime CTA Pill Button: Make It Yours ↗ */}
+            <Link
+              href="/products"
+              className="group inline-flex items-center gap-2 bg-[#C9FF00] hover:bg-[#d4ff1a] text-[#171715] font-dm-sans font-bold text-sm sm:text-[15px] px-6 sm:px-7 py-2.5 sm:py-3 rounded-full transition-all duration-150 hover:scale-[1.03] active:scale-95 shadow-[0_2px_10px_rgba(201,255,0,0.35)]"
+            >
+              <span>Make It Yours</span>
+              <ArrowUpRight className="w-4 h-4 stroke-[2.5] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
+          </div>
+        </div>
+
+        {/* ─────────────────────────────────────────────────────────────
+            2. SUPPORTING SHOULDER: HANDWRITTEN QUOTES & SKETCH ARROWS
+        ────────────────────────────────────────────────────────────── */}
+        <div className="w-full flex items-center justify-between pt-5 pb-1 sm:pb-2">
+          {/* Quote 1 (Left, above 'C'): Marketing Slogan - Your Idea. Our Print. */}
+          <div className="flex items-center gap-2 select-none pointer-events-none pl-1 sm:pl-2">
+            <svg
+              viewBox="0 0 50 56"
+              fill="none"
+              className="w-8 h-9 sm:w-9 sm:h-10 text-[#171715]/75 -rotate-6 overflow-visible"
+              aria-hidden="true"
+            >
+              <path
+                d="M 38 6 C 24 6, 8 18, 14 46"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+              />
+              <path
+                d="M 6 36 L 14 46 L 24 40"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <div className="font-caveat font-extrabold text-lg sm:text-xl text-[#171715]/85 uppercase leading-[0.88] tracking-tight -rotate-3 select-none">
+              Your<br />Idea.<br />Our<br />Print.
+            </div>
+          </div>
+
+          {/* Quote 2 (Center, above 'M / W'): Marketing Quote for CustomWorks */}
+          <div className="hidden lg:flex items-center gap-2 select-none pointer-events-none text-[#171715]/85 font-caveat text-lg sm:text-xl -rotate-1">
+            <span className="font-extrabold tracking-tight">turn your ideas into merch ✦</span>
+            <svg viewBox="0 0 32 32" fill="none" className="w-5 h-5 text-[#171715]/70 overflow-visible" aria-hidden="true">
+              <path d="M 8 8 C 16 6, 22 16, 20 26" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+              <path d="M 14 20 L 20 26 L 26 20" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
+
+          {/* Quote 3 (Right, above 'K / S'): NO MINIMUMS EVER */}
+          <div className="hidden sm:flex items-center gap-2 select-none pointer-events-none pr-1 sm:pr-2">
+            <div className="font-caveat font-extrabold text-lg sm:text-xl text-[#171715]/85 uppercase leading-[0.88] tracking-tight rotate-2 text-right select-none">
+              No<br />Minimums<br />Ever.
+            </div>
+            <svg
+              viewBox="0 0 50 56"
+              fill="none"
+              className="w-8 h-9 sm:w-9 sm:h-10 text-[#171715]/75 rotate-6 overflow-visible"
+              aria-hidden="true"
+            >
+              <path
+                d="M 12 6 C 26 6, 42 18, 36 46"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+              />
+              <path
+                d="M 44 36 L 36 46 L 26 40"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </div>
+        </div>
+
+        {/* ─────────────────────────────────────────────────────────────
+            CENTRAL FEATURE: OVERSIZED WORDMARK WITH LETTER-SHAPED MASK
+        ────────────────────────────────────────────────────────────── */}
+
+        {/* Desktop & Tablet Single-Line Wordmark (≥ 768px) */}
+        <div
+          onMouseLeave={handleLetterLeave}
+          className="hidden md:flex relative z-20 w-full items-center justify-between font-anton uppercase text-[15.8vw] 2xl:text-[230px] leading-none tracking-[-0.035em] py-4 sm:py-6 lg:py-8 select-none"
+        >
+          {WORDMARK_LETTERS.map((letter, idx) => {
+            const isHovered = hoveredIndex === idx;
+            const shiftX = shouldReduceMotion ? 0 : getDesktopLetterShift(idx, hoveredIndex);
+            const activeImage =
+              PRODUCT_IMAGE_POOL[
+                (letterImageIndexes[idx] ?? idx) % PRODUCT_IMAGE_POOL.length
+              ];
+
+            return (
+              <motion.div
+                key={`${letter.char}-${idx}`}
+                animate={{ x: shiftX }}
+                transition={{
+                  type: "spring",
+                  stiffness: 200,
+                  damping: 24,
+                  mass: 0.8,
+                }}
+                className="relative inline-flex items-center justify-center"
               >
-                <Mail size={15} className="text-brand-orange group-hover:scale-110 transition-transform" />
-                <span>orders.customworks@gmail.com</span>
-              </a>
-            </div>
-          </div>
-
-          {/* Dynamic Category Columns */}
-          {Object.entries(footerLinks).map(([heading, links]) => (
-            <div key={heading} className="lg:col-span-1 space-y-4 text-left">
-              <h3 className="text-[10px] font-black uppercase tracking-widest text-zinc-500 font-serif">
-                {heading}
-              </h3>
-              <ul className="space-y-2.5">
-                {links.map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      className="text-xs text-zinc-400 hover:text-white font-semibold transition-colors duration-200"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-
-          {/* Newsletter Input Box Column */}
-          <div className="lg:col-span-1 space-y-4 text-left">
-            <h3 className="text-[10px] font-black uppercase tracking-widest text-zinc-500 font-serif">
-              Newsletter
-            </h3>
-            <p className="text-xs text-zinc-400 leading-relaxed font-semibold">
-              Receive updates on discount pricing tiers and printing tips.
-            </p>
-            
-            {subscribed ? (
-              <div className="h-10 px-3 bg-zinc-900 border border-emerald-950 text-emerald-500 rounded-xl text-[10px] font-bold flex items-center gap-1.5 animate-in fade-in duration-300">
-                <CheckCircle2 size={13} />
-                <span>Subscribed successfully!</span>
-              </div>
-            ) : (
-              <form onSubmit={handleSubscribe} className="flex flex-col gap-2">
-                <input
-                  type="email"
-                  required
-                  value={emailInput}
-                  onChange={(e) => setEmailInput(e.target.value)}
-                  placeholder="Enter email..."
-                  className="w-full h-10 px-3 bg-zinc-900 border border-zinc-800 focus:border-brand-orange focus:outline-none rounded-xl text-xs font-semibold transition-colors text-white placeholder-zinc-500"
-                />
-                <button 
-                  type="submit" 
-                  className="h-10 w-full bg-brand-orange hover:bg-brand-orange/95 text-white font-bold rounded-xl text-xs flex items-center justify-center transition-all cursor-pointer shrink-0"
+                <Link
+                  href={letter.href}
+                  onMouseEnter={() => handleLetterHover(idx)}
+                  onMouseLeave={handleLetterLeave}
+                  onFocus={() => handleLetterHover(idx)}
+                  onBlur={handleLetterLeave}
+                  className="relative inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171715] rounded-none cursor-pointer"
+                  aria-label={`${letter.char} — ${letter.name}`}
                 >
-                  Subscribe
-                </button>
-              </form>
-            )}
+                  {/* Base Solid Typography (near-black #171715) */}
+                  <span
+                    className={cn(
+                      "select-none transition-opacity duration-200 ease-out",
+                      isHovered ? "opacity-25" : "opacity-100 text-[#171715]"
+                    )}
+                  >
+                    {letter.char}
+                  </span>
+
+                  {/* Pop-up Image from Center: Slower emerging speed, refined size, no curves (rounded-none), no border */}
+                  <AnimatePresence>
+                    {isHovered && (
+                      <motion.div
+                        key={`popup-${idx}-${activeImage}`}
+                        initial={shouldReduceMotion ? { opacity: 0 } : { scale: 0.15, opacity: 0 }}
+                        animate={shouldReduceMotion ? { opacity: 1 } : { scale: 1, opacity: 1 }}
+                        exit={shouldReduceMotion ? { opacity: 0 } : { scale: 0.2, opacity: 0 }}
+                        transition={{
+                          duration: 0.45,
+                          ease: [0.16, 1, 0.3, 1],
+                        }}
+                        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 pointer-events-none w-[115px] sm:w-[145px] lg:w-[185px] 2xl:w-[225px] h-[155px] sm:h-[195px] lg:h-[250px] 2xl:h-[300px] shadow-[0_22px_50px_rgba(0,0,0,0.42)] rounded-none border-0 overflow-hidden bg-[#171715]"
+                      >
+                        <img
+                          src={activeImage}
+                          alt={letter.name}
+                          className="w-full h-full object-cover select-none pointer-events-none block"
+                        />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </Link>
+              </motion.div>
+            );
+          })}
+        </div>
+
+        {/* Mobile 2-Line Stacked Wordmark (< 768px: CUSTOM / WORKS) */}
+        <div className="flex flex-col items-center justify-center gap-1 font-anton uppercase text-[clamp(4.2rem,22vw,6.5rem)] leading-none tracking-[-0.035em] py-6 md:hidden">
+          {/* Mobile Line 1: CUSTOM */}
+          <div className="w-full flex items-center justify-between">
+            {WORDMARK_LETTERS.slice(0, 6).map((letter, i) => {
+              const idx = i;
+              const isActive = mobileActiveIndex === idx;
+              const shiftX = shouldReduceMotion ? 0 : getMobileLetterShift(idx, mobileActiveIndex, 0, 5);
+              const activeImage =
+                PRODUCT_IMAGE_POOL[
+                  (letterImageIndexes[idx] ?? idx) % PRODUCT_IMAGE_POOL.length
+                ];
+
+              return (
+                <motion.div
+                  key={`m-${letter.char}-${idx}`}
+                  animate={{ x: shiftX }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 200,
+                    damping: 24,
+                    mass: 0.8,
+                  }}
+                  className="relative inline-flex items-center justify-center"
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleMobileLetterTap(idx)}
+                    className="relative inline-flex items-center justify-center select-none active:scale-95 transition-transform"
+                    aria-label={`${letter.char} — ${letter.name}`}
+                  >
+                    <span
+                      className={cn(
+                        "select-none transition-opacity duration-200",
+                        isActive ? "opacity-25" : "opacity-100 text-[#171715]"
+                      )}
+                    >
+                      {letter.char}
+                    </span>
+                    <AnimatePresence>
+                      {isActive && (
+                        <motion.div
+                          key={`m-popup-${idx}-${activeImage}`}
+                          initial={shouldReduceMotion ? { opacity: 0 } : { scale: 0.15, opacity: 0 }}
+                          animate={shouldReduceMotion ? { opacity: 1 } : { scale: 1, opacity: 1 }}
+                          exit={shouldReduceMotion ? { opacity: 0 } : { scale: 0.2, opacity: 0 }}
+                          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 pointer-events-none w-[85px] sm:w-[110px] h-[115px] sm:h-[150px] shadow-[0_18px_40px_rgba(0,0,0,0.38)] rounded-none border-0 overflow-hidden bg-[#171715]"
+                        >
+                          <img
+                            src={activeImage}
+                            alt={letter.name}
+                            className="w-full h-full object-cover select-none pointer-events-none block"
+                          />
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </button>
+                </motion.div>
+              );
+            })}
+          </div>
+
+          {/* Mobile Line 2: WORKS */}
+          <div className="w-full flex items-center justify-between">
+            {WORDMARK_LETTERS.slice(6).map((letter, i) => {
+              const idx = i + 6;
+              const isActive = mobileActiveIndex === idx;
+              const shiftX = shouldReduceMotion ? 0 : getMobileLetterShift(idx, mobileActiveIndex, 6, 10);
+              const activeImage =
+                PRODUCT_IMAGE_POOL[
+                  (letterImageIndexes[idx] ?? idx) % PRODUCT_IMAGE_POOL.length
+                ];
+
+              return (
+                <motion.div
+                  key={`m-${letter.char}-${idx}`}
+                  animate={{ x: shiftX }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 200,
+                    damping: 24,
+                    mass: 0.8,
+                  }}
+                  className="relative inline-flex items-center justify-center"
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleMobileLetterTap(idx)}
+                    className="relative inline-flex items-center justify-center select-none active:scale-95 transition-transform"
+                    aria-label={`${letter.char} — ${letter.name}`}
+                  >
+                    <span
+                      className={cn(
+                        "select-none transition-opacity duration-200",
+                        isActive ? "opacity-25" : "opacity-100 text-[#171715]"
+                      )}
+                    >
+                      {letter.char}
+                    </span>
+                    <AnimatePresence>
+                      {isActive && (
+                        <motion.div
+                          key={`m-popup-${idx}-${activeImage}`}
+                          initial={shouldReduceMotion ? { opacity: 0 } : { scale: 0.15, opacity: 0 }}
+                          animate={shouldReduceMotion ? { opacity: 1 } : { scale: 1, opacity: 1 }}
+                          exit={shouldReduceMotion ? { opacity: 0 } : { scale: 0.2, opacity: 0 }}
+                          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 pointer-events-none w-[85px] sm:w-[110px] h-[115px] sm:h-[150px] shadow-[0_18px_40px_rgba(0,0,0,0.38)] rounded-none border-0 overflow-hidden bg-[#171715]"
+                        >
+                          <img
+                            src={activeImage}
+                            alt={letter.name}
+                            className="w-full h-full object-cover select-none pointer-events-none block"
+                          />
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </button>
+                </motion.div>
+              );
+            })}
           </div>
         </div>
 
-        {/* Secured Payments Layer */}
-        <div className="border-t border-zinc-900 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[9px] uppercase font-bold text-zinc-600 tracking-wider">Secured Payments by Razorpay:</span>
-            <span className="bg-zinc-900 text-zinc-300 px-2 py-0.5 rounded border border-zinc-800 font-semibold text-[8px] tracking-wider select-none">UPI</span>
-            <span className="bg-zinc-900 text-zinc-300 px-2 py-0.5 rounded border border-zinc-800 font-semibold text-[8px] tracking-wider select-none">VISA</span>
-            <span className="bg-zinc-900 text-zinc-300 px-2 py-0.5 rounded border border-zinc-800 font-semibold text-[8px] tracking-wider select-none">MASTERCARD</span>
-            <span className="bg-zinc-900 text-zinc-300 px-2 py-0.5 rounded border border-zinc-800 font-semibold text-[8px] tracking-wider select-none">RUPAY</span>
+        {/* ─────────────────────────────────────────────────────────────
+            3. TWO COMPACT BOTTOM ROWS
+        ────────────────────────────────────────────────────────────── */}
+
+        {/* Row 1: Social Links (Instagram & WhatsApp) & Brand Statement */}
+        <div
+          onMouseEnter={handleLetterLeave}
+          className="relative z-20 w-full flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pt-6 sm:pt-8 pb-5"
+        >
+          {/* Left: Authentic Social Channels */}
+          <div
+            onMouseEnter={handleLetterLeave}
+            className="flex items-center gap-6 sm:gap-8 font-dm-sans font-bold text-xs uppercase tracking-[0.18em] text-[#171715]"
+          >
+            <a
+              href="https://www.instagram.com/customworks.in?utm_source=ig_web_button_share_sheet&xtok=ZDNlZDc0MzIxNw=="
+              target="_blank"
+              rel="noopener noreferrer"
+              onMouseEnter={handleLetterLeave}
+              onFocus={handleLetterLeave}
+              className="inline-flex items-center gap-2 hover:text-[#4A4843] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#171715] rounded-sm"
+            >
+              <InstagramLogo className="w-4 h-4 text-[#171715]" />
+              <span>Instagram</span>
+            </a>
+            <a
+              href="https://wa.me/919632022529"
+              target="_blank"
+              rel="noopener noreferrer"
+              onMouseEnter={handleLetterLeave}
+              onFocus={handleLetterLeave}
+              className="inline-flex items-center gap-2 hover:text-[#4A4843] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#171715] rounded-sm"
+            >
+              <WhatsAppLogo className="w-4 h-4 text-[#171715]" />
+              <span>WhatsApp</span>
+            </a>
+
+            {/* Handwritten note next to WhatsApp */}
+            <span className="hidden sm:inline-flex items-center font-caveat font-bold text-sm text-[#171715]/70 rotate-[-2deg] select-none pointer-events-none -ml-2">
+              (we reply fast 💬)
+            </span>
           </div>
-          <div className="flex items-center gap-1 bg-zinc-900/60 border border-zinc-800 px-3 py-1 rounded-full text-[9px] text-zinc-400 font-semibold">
-            <span>🔒 Secured 256-bit SSL Encryption</span>
+
+          {/* Right: Signature Brand Statement / Company Tagline */}
+          <div className="font-dm-sans text-xs sm:text-[13px] tracking-wide text-[#171715] text-left sm:text-right font-medium">
+            We turn <span className="bg-[#C9FF00] text-black px-1.5 py-0.5 rounded-xs font-bold">&ldquo;CAN YOU MAKE THIS?&rdquo;</span> into{" "}
+            <span className="font-extrabold text-[#171715]">&ldquo;WHERE DID YOU GET THAT?&rdquo;</span>
           </div>
         </div>
 
-        {/* Bottom Credits and Social Row */}
-        <div className="border-t border-zinc-900 py-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
-          <div className="flex flex-col md:flex-row items-center gap-3 text-center md:text-left font-semibold">
-            <p>&copy; {new Date().getFullYear()} CustomWorks. All rights reserved.</p>
-            <span className="hidden md:inline text-zinc-800">|</span>
-            <p>Made with premium care in India 🇮🇳</p>
-            <span className="hidden md:inline text-zinc-800">|</span>
-            <p>
+        {/* Row 2: Copyright & Legal Links (Separated by thin divider) */}
+        <div className="w-full pt-4 pb-8 border-t border-[#DED8CC] flex flex-col sm:flex-row items-center justify-between gap-4 font-dm-sans text-xs text-[#4A4843]">
+          {/* Left: Copyright & Designer Credit */}
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <span>&copy; {new Date().getFullYear()} CustomWorks. All rights reserved.</span>
+            <span className="hidden sm:inline text-[#171715]/30">•</span>
+            <span>
               Designed by{" "}
               <a
                 href="https://arnavpaniya.netlify.app/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-zinc-400 hover:text-brand-orange transition-colors font-medium underline underline-offset-4 decoration-zinc-800 hover:decoration-brand-orange"
+                className="text-[#171715] font-semibold underline underline-offset-2 hover:text-[#4A4843] transition-colors"
               >
                 Arnav Paniya
               </a>
-            </p>
+            </span>
           </div>
 
-          {/* Social Icons */}
-          <div className="flex items-center gap-3">
-            {socialLinks.map(({ icon: Icon, label, href, hoverClass }) => (
-              <a
-                key={label}
-                href={href}
-                aria-label={label}
-                className={`h-9 w-9 flex items-center justify-center rounded-xl bg-zinc-900 border border-zinc-800/80 text-zinc-400 transition-all duration-300 shadow-sm ${hoverClass}`}
-              >
-                <Icon size={16} />
-              </a>
-            ))}
+          {/* Right: Valid Legal Routes */}
+          <div className="flex flex-wrap items-center gap-4 sm:gap-6 font-medium">
+            <Link
+              href="/privacy-policy"
+              className="hover:text-[#171715] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#171715] rounded-sm"
+            >
+              Privacy Policy
+            </Link>
+            <Link
+              href="/terms"
+              className="hover:text-[#171715] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#171715] rounded-sm"
+            >
+              Terms & Conditions
+            </Link>
+            <Link
+              href="/refund-policy"
+              className="hover:text-[#171715] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#171715] rounded-sm"
+            >
+              Refund Policy
+            </Link>
+            <Link
+              href="/shipping-policy"
+              className="hover:text-[#171715] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#171715] rounded-sm"
+            >
+              Shipping Policy
+            </Link>
           </div>
         </div>
       </div>

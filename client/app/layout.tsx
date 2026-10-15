@@ -44,6 +44,15 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className="h-full antialiased">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Syne:wght@700;800&display=swap"
+          rel="stylesheet"
+        />
+        <link rel="preload" href="/images/preloader-bg.webp" as="image" type="image/webp" />
+      </head>
       <body className="min-h-full flex flex-col bg-brand-surface text-brand-black">
         <AnalyticsTracker />
         {children}

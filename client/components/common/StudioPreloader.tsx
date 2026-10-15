@@ -303,13 +303,20 @@ export default function StudioPreloader() {
       pathname?.startsWith("/dashboard");
 
     if (isExcludedRoute && !forceReplay) {
+      try {
+        sessionStorage.setItem("cw_preloader_seen", "true");
+      } catch {}
       setScene("complete");
       setShouldRender(false);
       return;
     }
 
-    // Check session storage
-    const hasSeen = sessionStorage.getItem("cw_preloader_seen");
+    // Check session storage safely
+    let hasSeen = false;
+    try {
+      hasSeen = !!sessionStorage.getItem("cw_preloader_seen");
+    } catch {}
+
     if (hasSeen && !forceReplay) {
       setScene("complete");
       setShouldRender(false);
@@ -419,10 +426,11 @@ export default function StudioPreloader() {
         {/* ── AUTHENTIC PRINTMAKING STUDIO PAPER CANVAS BACKGROUND ── */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden select-none -z-0">
           <Image
-            src="/images/preloader-bg.jpg"
+            src="/images/preloader-bg.webp"
             alt="CustomWorks Studio Print Canvas Texture"
             fill
             priority
+            unoptimized
             sizes="100vw"
             className="object-cover object-center select-none"
           />
@@ -440,17 +448,17 @@ export default function StudioPreloader() {
                 scene === "s02_think_different" ? "93%" :
                 scene === "s03_your_rules" ? "92%" :
                 scene === "s04_make_it_yours" ? "94%" :
-                scene === "s05_brand_reveal" ? "80%" : "105%",
+                scene === "s05_brand_reveal" ? "92%" : "105%",
               height:
                 scene === "s01_not_ordinary" ? "82%" :
                 scene === "s02_think_different" ? "80%" :
                 scene === "s03_your_rules" ? "84%" :
                 scene === "s04_make_it_yours" ? "86%" :
-                scene === "s05_brand_reveal" ? "52%" : "105%",
+                scene === "s05_brand_reveal" ? "74%" : "105%",
               scale: scene === "s06_exit" ? 1.08 : 1,
             }}
             transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-            className="relative max-w-5xl max-h-[640px] flex items-center justify-center"
+            className="relative max-w-5xl max-h-[700px] flex items-center justify-center"
           >
             {/* Viewfinder Top-Left Bracket */}
             <div className="absolute top-0 left-0 w-5 sm:w-8 h-5 sm:h-8 border-t-2 border-l-2 border-[#0A0A0A]/40" />
@@ -508,7 +516,7 @@ export default function StudioPreloader() {
                 <div className="mt-3 flex items-center gap-3 pl-1">
                   <AnimatedGraphiteScribble />
                   <span className="font-dm-sans text-[11px] sm:text-xs font-bold tracking-wider uppercase text-[#71717A]">
-                    BESPOKE PRINT LAB
+                    BESPOKE PRINT STUDIO
                   </span>
                 </div>
               </motion.div>
@@ -652,25 +660,26 @@ export default function StudioPreloader() {
             {scene === "s05_brand_reveal" && (
               <motion.div
                 key="scene-brand-reveal"
-                initial={{ opacity: 0, scale: 0.94 }}
+                initial={{ opacity: 0, scale: 0.92 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-                className="w-full max-w-md flex flex-col items-center justify-center text-center px-4"
+                className="w-full max-w-3xl flex flex-col items-center justify-center text-center px-4"
               >
-                {/* Authentic CustomWorks Wordmark Logo directly on the clean canvas */}
-                <div className="relative w-56 sm:w-80 md:w-96 h-16 sm:h-22 md:h-26">
+                {/* Authentic CustomWorks Wordmark Logo directly on the clean canvas (Enlarged) */}
+                <div className="relative w-[18rem] xs:w-[22rem] sm:w-[28rem] md:w-[36rem] lg:w-[44rem] h-32 xs:h-38 sm:h-48 md:h-60 lg:h-72 max-w-full">
                   <Image
                     src="/images/Customworks light theme logo-v2.png"
                     alt="CustomWorks"
                     fill
                     priority
+                    sizes="(max-width: 640px) 90vw, (max-width: 1024px) 576px, 704px"
                     className="object-contain"
                   />
                 </div>
 
                 {/* Elegant Studio Tagline */}
-                <div className="mt-4 pt-3 border-t border-[#0A0A0A]/10 w-full flex items-center justify-center gap-2 text-[10px] sm:text-xs font-mono text-[#52525B]">
+                <div className="mt-4 sm:mt-6 pt-3 sm:pt-4 border-t border-[#0A0A0A]/10 w-full max-w-xs sm:max-w-md md:max-w-lg flex items-center justify-center gap-2 text-[10px] sm:text-xs md:text-sm font-mono text-[#52525B]">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#FF4D26]" />
                   <span>EST. 2026 &bull; INDEPENDENT PRINT STUDIO</span>
                 </div>

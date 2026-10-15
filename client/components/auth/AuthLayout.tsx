@@ -26,10 +26,11 @@ export default function AuthLayout({
       ────────────────────────────────────────────────────────────── */}
       <div className="lg:hidden absolute inset-0 -z-0 overflow-hidden pointer-events-none">
         <Image
-          src="/images/auth/auth-collage-portrait.jpg"
+          src="/images/auth/auth-collage-portrait.webp"
           alt="CustomWorks Studio Artwork"
           fill
           priority
+          unoptimized
           sizes="100vw"
           className="object-cover object-center filter blur-[10px] scale-110 brightness-90"
         />
@@ -40,20 +41,36 @@ export default function AuthLayout({
       {/* ─────────────────────────────────────────────────────────────
           MOBILE TOP BAR (Clean White Branding over Dark Scrim < 1024px)
       ────────────────────────────────────────────────────────────── */}
-      <header className="lg:hidden w-full flex items-center justify-between px-5 py-3 z-20 shrink-0">
-        <Link href="/" className="shrink-0 flex items-center h-7 sm:h-8 w-24 sm:w-28" aria-label="CustomWorks Home">
+      <header className="lg:hidden w-full flex items-center justify-between px-5 py-3.5 sm:px-6 sm:py-4 z-20 shrink-0">
+        <Link
+          href="/"
+          prefetch={false}
+          onClick={() => {
+            try {
+              sessionStorage.setItem("cw_preloader_seen", "true");
+            } catch {}
+          }}
+          className="shrink-0 flex items-center h-11 sm:h-13 w-36 sm:w-44"
+          aria-label="CustomWorks Home"
+        >
           <Image
             src="/images/logo-white-v2.png"
             alt="CustomWorks Logo"
-            width={540}
-            height={380}
+            width={661}
+            height={377}
             priority
-            className="object-contain w-full h-full object-left drop-shadow-sm"
+            className="object-contain w-full h-full object-left drop-shadow-md"
           />
         </Link>
         <Link
           href="/"
-          className="px-3 py-1.5 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/30 text-xs font-dm-sans font-semibold text-white flex items-center gap-1.5 transition-all shadow-sm"
+          prefetch={false}
+          onClick={() => {
+            try {
+              sessionStorage.setItem("cw_preloader_seen", "true");
+            } catch {}
+          }}
+          className="px-3.5 py-1.5 rounded-full bg-white/20 hover:bg-white/30 active:scale-95 backdrop-blur-md border border-white/30 text-xs font-dm-sans font-semibold text-white flex items-center gap-1.5 transition-all shadow-sm"
         >
           <ArrowLeft size={13} />
           <span>Studio</span>
@@ -71,10 +88,11 @@ export default function AuthLayout({
         aria-label="CustomWorks Studio Artwork"
       >
         <Image
-          src="/images/auth/auth-collage-landscape.jpg"
+          src="/images/auth/auth-collage-landscape.webp"
           alt="CustomWorks Studio Artwork — Ideas People Print Stories Yours"
           fill
           priority
+          unoptimized
           sizes="55vw"
           className="object-cover object-left select-none"
         />
@@ -95,12 +113,22 @@ export default function AuthLayout({
       <section className="flex-1 flex flex-col justify-center items-center lg:items-stretch lg:justify-between px-4 pb-4 lg:px-10 lg:py-10 xl:p-14 lg:w-[48%] xl:w-[47%] lg:-ml-8 xl:-ml-10 overflow-y-auto relative z-20 lg:bg-[#F8F7F3] lg:rounded-l-[36px] xl:rounded-l-[44px] lg:shadow-[-16px_0_40px_rgba(0,0,0,0.12),-2px_0_8px_rgba(0,0,0,0.04)]">
         {/* DESKTOP TOP BAR: Brand Logo + Studio Home link */}
         <div className="hidden lg:flex items-center justify-between w-full mb-6 shrink-0">
-          <Link href="/" className="shrink-0 flex items-center h-10 xl:h-12 w-32 xl:w-40" aria-label="CustomWorks Home">
+          <Link
+            href="/"
+            prefetch={false}
+            onClick={() => {
+              try {
+                sessionStorage.setItem("cw_preloader_seen", "true");
+              } catch {}
+            }}
+            className="shrink-0 flex items-center h-14 xl:h-16 w-48 xl:w-56"
+            aria-label="CustomWorks Home"
+          >
             <Image
               src="/images/Customworks light theme logo-v2.png"
               alt="CustomWorks Logo"
-              width={540}
-              height={380}
+              width={1024}
+              height={584}
               priority
               className="object-contain w-full h-full object-left"
             />
@@ -108,7 +136,13 @@ export default function AuthLayout({
 
           <Link
             href="/"
-            className="clay-pill px-3.5 py-1.5 text-xs font-dm-sans font-medium text-[#52525B] hover:text-[#0A0A0A] hover:scale-95 transition-all flex items-center gap-1.5"
+            prefetch={false}
+            onClick={() => {
+              try {
+                sessionStorage.setItem("cw_preloader_seen", "true");
+              } catch {}
+            }}
+            className="clay-pill px-4 py-2 text-xs font-dm-sans font-medium text-[#52525B] hover:text-[#0A0A0A] hover:scale-95 active:scale-90 transition-all flex items-center gap-1.5"
           >
             <ArrowLeft size={13} />
             <span>Back to Studio</span>
