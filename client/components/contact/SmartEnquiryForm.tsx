@@ -252,7 +252,7 @@ export default function SmartEnquiryForm() {
           EDITORIAL COMMISSIONING FORM
       ────────────────────────────────────────────────────────────── */}
       {!submitSuccess && (
-        <form onSubmit={handleSubmit} noValidate className="space-y-10">
+        <form onSubmit={handleSubmit} noValidate className="space-y-7 sm:space-y-10">
           {/* Recoverable Error Banner */}
           {errorMessage && (
             <div className="flex items-start gap-3 p-4 bg-red-50 border-l-4 border-red-600 text-red-950 text-xs">
@@ -267,7 +267,7 @@ export default function SmartEnquiryForm() {
           {/* ══════════════════════════════════════════════════════════
               STAGE 01 // PURPOSE & REASON
           ══════════════════════════════════════════════════════════ */}
-          <div className="space-y-4">
+          <div className="space-y-3 sm:space-y-4">
             <div className="flex items-baseline justify-between border-b border-[#171715] pb-2">
               <span className="font-mono text-xs uppercase tracking-widest text-[#171715]">
                 01 // PROJECT TYPE
@@ -275,7 +275,7 @@ export default function SmartEnquiryForm() {
               <span className="text-[11px] font-mono text-[#171715]/60">Select One</span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
               {ENQUIRY_TYPES.map((type) => {
                 const isSelected = enquiryType === type.key;
                 return (
@@ -287,18 +287,18 @@ export default function SmartEnquiryForm() {
                       setErrors((prev) => ({ ...prev, orderNumber: "" }));
                     }}
                     className={cn(
-                      "p-3.5 text-left border transition-all cursor-pointer select-none rounded-none",
+                      "min-h-[64px] p-3 text-left border transition-all cursor-pointer select-none rounded-none",
                       isSelected
                         ? "bg-[#171715] text-[#FAF5EA] border-[#171715] shadow-[3px_3px_0px_#C9FF00]"
                         : "bg-[#FAF5EA]/50 hover:bg-[#FAF5EA] text-[#171715] border-[#DED8CC] hover:border-[#171715]"
                     )}
                   >
-                    <div className="font-dm-sans font-bold text-xs tracking-tight">
+                    <div className="font-dm-sans font-bold text-sm sm:text-xs tracking-tight">
                       {type.label}
                     </div>
                     <div
                       className={cn(
-                        "text-[10px] font-dm-sans leading-tight mt-1",
+                        "text-xs sm:text-[10px] font-dm-sans leading-tight mt-1",
                         isSelected ? "text-[#FAF5EA]/70" : "text-[#171715]/60"
                       )}
                     >
@@ -313,16 +313,16 @@ export default function SmartEnquiryForm() {
           {/* ══════════════════════════════════════════════════════════
               STAGE 02 // SENDER INFORMATION
           ══════════════════════════════════════════════════════════ */}
-          <div className="space-y-6">
+          <div className="space-y-4 sm:space-y-6">
             <div className="border-b border-[#171715] pb-2">
               <span className="font-mono text-xs uppercase tracking-widest text-[#171715]">
                 02 // SENDER CONTACT
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
               {/* Full Name */}
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 <label
                   htmlFor="contact-full-name"
                   className="block font-mono text-xs uppercase tracking-wider text-[#171715]"
@@ -421,7 +421,7 @@ export default function SmartEnquiryForm() {
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
                 transition={{ duration: 0.28, ease: "easeOut" }}
-                className="space-y-6 overflow-hidden"
+                className="space-y-4 sm:space-y-6 overflow-hidden"
               >
                 <div className="border-b border-[#171715] pb-2">
                   <span className="font-mono text-xs uppercase tracking-widest text-[#171715]">
@@ -429,7 +429,7 @@ export default function SmartEnquiryForm() {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                   {/* Category */}
                   <div className="space-y-1.5">
                     <label
@@ -472,7 +472,7 @@ export default function SmartEnquiryForm() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                   {/* Required delivery date */}
                   <div className="space-y-1.5">
                     <label
@@ -536,7 +536,7 @@ export default function SmartEnquiryForm() {
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
                 transition={{ duration: 0.22, ease: "easeOut" }}
-                className="space-y-4 overflow-hidden"
+                className="space-y-3 sm:space-y-4 overflow-hidden"
               >
                 <div className="border-b border-[#171715] pb-2">
                   <span className="font-mono text-xs uppercase tracking-widest text-[#171715]">
@@ -577,7 +577,7 @@ export default function SmartEnquiryForm() {
           {/* ══════════════════════════════════════════════════════════
               STAGE 04 // PROJECT BRIEF & INSTRUCTIONS
           ══════════════════════════════════════════════════════════ */}
-          <div className="space-y-4">
+          <div className="space-y-3 sm:space-y-4">
             <div className="flex items-baseline justify-between border-b border-[#171715] pb-2">
               <span className="font-mono text-xs uppercase tracking-widest text-[#171715]">
                 {isCustomOrBulk || enquiryType === "Existing Order" ? "04" : "03"} // PROJECT BRIEF
@@ -610,7 +610,7 @@ export default function SmartEnquiryForm() {
                     : "Describe the product, dimensions, stock finishes, custom ideas or general studio questions..."
                 }
                 className={cn(
-                  "w-full px-0 py-3 border-b-2 bg-transparent font-dm-sans text-base text-[#171715] placeholder:text-[#171715]/30 focus:outline-none focus:border-[#171715] transition-colors rounded-none resize-y leading-relaxed",
+                  "w-full px-0 py-2.5 sm:py-3 border-b-2 bg-transparent font-dm-sans text-base text-[#171715] placeholder:text-[#171715]/30 focus:outline-none focus:border-[#171715] transition-colors rounded-none resize-y leading-relaxed min-h-[128px] sm:min-h-0",
                   errors.message ? "border-red-500" : "border-[#171715]/30"
                 )}
               />
@@ -623,11 +623,11 @@ export default function SmartEnquiryForm() {
           {/* ══════════════════════════════════════════════════════════
               ACTION: SUBMIT COMMISSION BRIEF
           ══════════════════════════════════════════════════════════ */}
-          <div className="pt-4">
+          <div className="pt-1 sm:pt-4">
             <button
               type="submit"
               disabled={isSubmitting}
-              className="group relative inline-flex items-center justify-between w-full bg-[#171715] hover:bg-[#C9FF00] text-[#FAF5EA] hover:text-[#171715] font-anton uppercase text-xl sm:text-2xl px-6 sm:px-8 py-5 transition-all duration-200 border-2 border-[#171715] shadow-[5px_5px_0px_#C9FF00] hover:shadow-[5px_5px_0px_#171715] active:translate-x-0.5 active:translate-y-0.5 disabled:opacity-60 disabled:pointer-events-none cursor-pointer rounded-none"
+              className="group relative inline-flex min-h-[64px] items-center justify-between w-full bg-[#171715] hover:bg-[#C9FF00] text-[#FAF5EA] hover:text-[#171715] font-anton uppercase text-xl sm:text-2xl px-5 sm:px-8 py-4 sm:py-5 transition-all duration-200 border-2 border-[#171715] shadow-[4px_4px_0px_#C9FF00] sm:shadow-[5px_5px_0px_#C9FF00] hover:shadow-[5px_5px_0px_#171715] active:translate-x-0.5 active:translate-y-0.5 disabled:opacity-60 disabled:pointer-events-none cursor-pointer rounded-none"
             >
               <span>
                 {isSubmitting ? "TRANSMITTING BRIEF TO STUDIO..." : "SUBMIT COMMISSION BRIEF"}

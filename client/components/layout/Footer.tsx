@@ -260,7 +260,7 @@ export default function Footer() {
     <footer
       role="contentinfo"
       aria-label="Site Footer"
-      className="w-full bg-[#F5F0E6] text-[#171715] border-t border-[#DED8CC] pt-8 sm:pt-10 lg:pt-12 px-5 sm:px-8 lg:px-12 xl:px-16 overflow-hidden select-none"
+      className="w-full bg-[#F5F0E6] text-[#171715] border-t border-[#DED8CC] pt-6 sm:pt-10 lg:pt-12 px-4 sm:px-8 lg:px-12 xl:px-16 overflow-hidden select-none"
     >
       <div className="w-full max-w-[1480px] mx-auto flex flex-col">
         {/* ─────────────────────────────────────────────────────────────
@@ -270,7 +270,7 @@ export default function Footer() {
           {/* Quick Navigation Links */}
           <nav
             aria-label="Footer quick navigation"
-            className="flex flex-wrap items-center gap-x-6 sm:gap-x-8 gap-y-2.5 font-dm-sans font-bold text-sm sm:text-[15px] text-[#171715]"
+            className="flex flex-wrap items-center gap-x-4 sm:gap-x-8 gap-y-2 font-dm-sans font-bold text-sm sm:text-[15px] text-[#171715]"
           >
             <Link
               href="/products"
@@ -472,7 +472,7 @@ export default function Footer() {
         </div>
 
         {/* Mobile 2-Line Stacked Wordmark (< 768px: CUSTOM / WORKS) */}
-        <div className="flex flex-col items-center justify-center gap-1 font-anton uppercase text-[clamp(4.2rem,22vw,6.5rem)] leading-none tracking-[-0.035em] py-6 md:hidden">
+        <div className="flex flex-col items-center justify-center gap-1 font-anton uppercase text-[clamp(3.7rem,21vw,6.5rem)] leading-none tracking-[-0.045em] py-4 sm:py-6 md:hidden">
           {/* Mobile Line 1: CUSTOM */}
           <div className="w-full flex items-center justify-between">
             {WORDMARK_LETTERS.slice(0, 6).map((letter, i) => {
@@ -607,7 +607,7 @@ export default function Footer() {
         {/* Row 1: Social Links (Instagram & WhatsApp) & Brand Statement */}
         <div
           onMouseEnter={handleLetterLeave}
-          className="relative z-20 w-full flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pt-6 sm:pt-8 pb-5"
+          className="relative z-20 w-full flex flex-col md:flex-row items-start md:items-center justify-between gap-3 sm:gap-4 pt-4 sm:pt-8 pb-4 sm:pb-5"
         >
           {/* Left: Authentic Social Channels */}
           <div
@@ -651,7 +651,7 @@ export default function Footer() {
         </div>
 
         {/* Row 2: Copyright & Legal Links (Separated by thin divider) */}
-        <div className="w-full pt-4 pb-8 border-t border-[#DED8CC] flex flex-col sm:flex-row items-center justify-between gap-4 font-dm-sans text-xs text-[#4A4843]">
+        <div className="w-full pt-3 sm:pt-4 pb-6 sm:pb-8 border-t border-[#DED8CC] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 font-dm-sans text-xs text-[#4A4843]">
           {/* Left: Copyright & Designer Credit */}
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
             <span>&copy; {new Date().getFullYear()} CustomWorks. All rights reserved.</span>

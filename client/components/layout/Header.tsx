@@ -451,7 +451,7 @@ export default function Header() {
           ────────────────────────────────────────────────────────────── */}
           <div
             className={cn(
-              "flex md:hidden h-[56px] w-full items-center justify-between transition-all duration-300",
+              "flex md:hidden h-[60px] w-full items-center justify-between transition-all duration-300",
               isHeroPill ? "px-4" : "px-5 sm:px-6"
             )}
           >
@@ -479,7 +479,7 @@ export default function Header() {
                   if (mobileOpen) setMobileOpen(false);
                 }}
                 aria-label={`Shopping Cart with ${itemCount} items`}
-                className="relative w-9 h-9 flex items-center justify-center rounded-full text-zinc-700 hover:text-black hover:bg-zinc-100 transition-colors select-none cursor-pointer active:scale-95"
+                className="relative w-11 h-11 flex items-center justify-center rounded-full text-zinc-700 hover:text-black hover:bg-zinc-100 transition-colors select-none cursor-pointer active:scale-95"
               >
                 <ShoppingBag className="w-4.5 h-4.5" strokeWidth={1.8} />
                 {itemCount > 0 && (
@@ -495,7 +495,7 @@ export default function Header() {
                 aria-label={mobileOpen ? "Close menu" : "Open menu"}
                 aria-expanded={mobileOpen}
                 className={cn(
-                  "w-9 h-9 flex items-center justify-center rounded-full transition-colors select-none cursor-pointer active:scale-95",
+                  "w-11 h-11 flex items-center justify-center rounded-full transition-colors select-none cursor-pointer active:scale-95",
                   mobileOpen
                     ? "bg-[#171715] text-white"
                     : "text-zinc-700 hover:text-black hover:bg-zinc-100"

@@ -45,39 +45,39 @@ export default function ContactPage() {
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
   return (
-    <div className="w-full min-h-screen bg-[#F5F0E6] text-[#171715] pt-4 sm:pt-6 lg:pt-8 pb-20 px-5 sm:px-8 lg:px-12 xl:px-16 selection:bg-[#C9FF00] selection:text-[#171715]">
-      <div className="max-w-[1440px] mx-auto space-y-16 sm:space-y-24">
+    <div className="w-full min-h-screen bg-[#F5F0E6] text-[#171715] pt-3 sm:pt-6 lg:pt-8 pb-12 sm:pb-20 px-4 sm:px-8 lg:px-12 xl:px-16 selection:bg-[#C9FF00] selection:text-[#171715] overflow-x-hidden">
+      <div className="max-w-[1440px] mx-auto space-y-10 sm:space-y-24">
         {/* ─────────────────────────────────────────────────────────────
             1. HERO: OVERSIZED EDITORIAL TYPOGRAPHY
         ────────────────────────────────────────────────────────────── */}
-        <section className="relative pt-0 pb-8 border-b-2 border-[#171715]">
+        <section className="relative pt-0 pb-5 sm:pb-8 border-b-2 border-[#171715]">
           {/* Header Metadata Bar */}
           <div className="flex items-center justify-end font-mono text-xs uppercase tracking-widest text-[#171715]/70 pb-3 sm:pb-4 border-b border-[#171715]/20">
             <span>BENGALURU, INDIA</span>
           </div>
 
-          <div className="pt-4 sm:pt-6">
+          <div className="pt-3 sm:pt-6">
             {/* Hand-drawn studio note */}
-            <div className="inline-flex items-center gap-2 font-caveat font-extrabold text-lg sm:text-2xl text-[#171715]/85 rotate-[-2deg] mb-3 select-none">
+            <div className="inline-flex items-center gap-1.5 font-caveat font-extrabold text-base sm:text-2xl text-[#171715]/85 rotate-[-2deg] mb-1.5 sm:mb-3 select-none">
               <span>have something in mind? let&apos;s build it</span>
               <span className="text-xl">↴</span>
             </div>
 
             {/* Oversized Anton Display Typography with Staggered Composition */}
-            <h1 className="font-anton uppercase text-[12vw] sm:text-[10vw] lg:text-[8.5vw] 2xl:text-[132px] leading-[0.88] tracking-[-0.035em] text-[#171715] mb-6">
+            <h1 className="font-anton uppercase text-[clamp(2.8rem,11vw,4.2rem)] sm:text-[10vw] lg:text-[8.5vw] 2xl:text-[132px] leading-[0.84] tracking-[-0.045em] text-[#171715] mb-3 sm:mb-6">
               HAVE AN IDEA?
               <br />
               <span className="inline-flex items-baseline flex-wrap gap-x-3 sm:gap-x-5">
                 <span>LET&apos;S</span>
-                <span className="relative inline-block bg-[#C9FF00] text-[#171715] px-3 sm:px-6 py-0.5 -rotate-1 border-2 border-[#171715] shadow-[4px_4px_0px_#171715]">
+                <span className="relative inline-block bg-[#C9FF00] text-[#171715] px-2.5 sm:px-6 py-0.5 -rotate-1 border-2 border-[#171715] shadow-[3px_3px_0px_#171715] sm:shadow-[4px_4px_0px_#171715]">
                   MAKE IT REAL.
                 </span>
               </span>
             </h1>
 
             {/* Supporting Copy */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6 pt-4">
-              <p className="font-dm-sans text-base sm:text-xl text-[#171715]/85 max-w-2xl leading-relaxed">
+            <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-3 sm:gap-6 pt-1 sm:pt-4">
+              <p className="font-dm-sans text-[18px] sm:text-xl text-[#171715]/85 max-w-2xl leading-[1.45] sm:leading-relaxed">
                 Tell us what you&apos;re looking to print, customise, or create. We&apos;ll help you
                 figure out the next step.
               </p>
@@ -90,13 +90,13 @@ export default function ContactPage() {
                LEFT: STUDIO MASTHEAD & DIRECT DISPATCH (+ DESKTOP MAP)
                RIGHT: STUDIO COMMISSIONING DOCKET (FORM)
         ────────────────────────────────────────────────────────────── */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 lg:gap-16 items-start">
           {/* ══════════════════════════════════════════════════════════
               LEFT COLUMN (lg: 5 cols): DIRECT CHANNELS & DESKTOP MAP
           ══════════════════════════════════════════════════════════ */}
-          <div className="lg:col-span-5 space-y-12 lg:sticky lg:top-28">
+          <div className="lg:col-span-5 space-y-8 sm:space-y-12 lg:sticky lg:top-28">
             {/* Direct Studio Channels List */}
-            <div className="space-y-6">
+            <div className="space-y-4 sm:space-y-6">
               <div className="border-b border-[#171715] pb-2">
                 <span className="font-mono text-xs uppercase tracking-widest text-[#171715]">
                   CONTACT DETAILS
@@ -108,14 +108,14 @@ export default function ContactPage() {
                 {/* 1. Email */}
                 <a
                   href={`mailto:${CONTACT_CONFIG.direct.email}`}
-                  className="group py-4 flex items-center justify-between text-[#171715] hover:text-[#4A4843] transition-colors"
+                  className="group min-h-[64px] py-3 flex items-center justify-between gap-2 text-[#171715] hover:text-[#4A4843] transition-colors"
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex min-w-0 flex-1 items-center gap-2.5">
                     <Mail className="w-4 h-4 text-[#171715]" />
                     <span className="font-mono text-xs uppercase tracking-wider text-[#171715]/60">
                       Email
                     </span>
-                    <span className="font-bold text-sm sm:text-base">
+                    <span className="min-w-0 break-all font-bold text-sm sm:text-base">
                       {CONTACT_CONFIG.direct.email}
                     </span>
                   </div>
@@ -127,14 +127,14 @@ export default function ContactPage() {
                   href={CONTACT_CONFIG.direct.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group py-4 flex items-center justify-between text-[#171715] hover:text-[#4A4843] transition-colors"
+                  className="group min-h-[64px] py-3 flex items-center justify-between gap-2 text-[#171715] hover:text-[#4A4843] transition-colors"
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex min-w-0 flex-1 items-center gap-2.5">
                     <WhatsAppIcon className="w-4 h-4 text-[#171715]" />
                     <span className="font-mono text-xs uppercase tracking-wider text-[#171715]/60">
                       WhatsApp
                     </span>
-                    <span className="font-bold text-sm sm:text-base">
+                    <span className="min-w-0 break-words font-bold text-sm sm:text-base">
                       {CONTACT_CONFIG.direct.phoneDisplay}
                     </span>
                   </div>
@@ -151,14 +151,14 @@ export default function ContactPage() {
                   href={CONTACT_CONFIG.direct.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group py-4 flex items-center justify-between text-[#171715] hover:text-[#4A4843] transition-colors"
+                  className="group min-h-[64px] py-3 flex items-center justify-between gap-2 text-[#171715] hover:text-[#4A4843] transition-colors"
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex min-w-0 flex-1 items-center gap-2.5">
                     <InstagramIcon className="w-4 h-4 text-[#171715]" />
                     <span className="font-mono text-xs uppercase tracking-wider text-[#171715]/60">
                       Instagram
                     </span>
-                    <span className="font-bold text-sm sm:text-base">
+                    <span className="min-w-0 break-words font-bold text-sm sm:text-base">
                       {CONTACT_CONFIG.direct.instagramHandle}
                     </span>
                   </div>
@@ -166,18 +166,18 @@ export default function ContactPage() {
                 </a>
 
                 {/* 4. Physical Studio Address */}
-                <div className="py-5 space-y-3">
+                <div className="py-4 sm:py-5 space-y-2 sm:space-y-3">
                   <div className="flex items-start gap-3">
                     <MapPin className="w-4 h-4 text-[#171715] shrink-0 mt-0.5" />
                     <div>
                       <div className="font-mono text-xs uppercase tracking-wider text-[#171715]/60">
                         Physical Studio
                       </div>
-                      <div className="font-anton uppercase text-xl text-[#171715] mt-1">
+                      <div className="font-anton uppercase text-lg sm:text-xl text-[#171715] mt-1">
                         {CONTACT_CONFIG.location.name}
                       </div>
                       <div className="font-dm-sans text-sm text-[#171715]/80 mt-0.5 leading-relaxed">
-                        {CONTACT_CONFIG.location.formattedAddress}
+                        <span className="block max-w-[30ch]">{CONTACT_CONFIG.location.formattedAddress}</span>
                       </div>
                     </div>
                   </div>
@@ -187,7 +187,7 @@ export default function ContactPage() {
                     href={CONTACT_CONFIG.location.directionsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 bg-[#171715] hover:bg-[#C9FF00] text-[#FAF5EA] hover:text-[#171715] font-dm-sans font-bold text-xs uppercase tracking-wider py-2.5 px-4 transition-all duration-150 border border-[#171715]"
+                    className="min-h-[54px] inline-flex items-center gap-2 bg-[#171715] hover:bg-[#C9FF00] text-[#FAF5EA] hover:text-[#171715] font-dm-sans font-bold text-xs uppercase tracking-wider py-2.5 px-4 transition-all duration-150 border border-[#171715]"
                   >
                     <span>Open in Google Maps / Directions</span>
                     <Navigation className="w-3.5 h-3.5" />
@@ -229,8 +229,8 @@ export default function ContactPage() {
         {/* ─────────────────────────────────────────────────────────────
             3. COMPACT EDITORIAL FAQ (QUIET & EXPANDABLE)
         ────────────────────────────────────────────────────────────── */}
-        <section id="faq" className="scroll-mt-24 pt-12 sm:pt-16 border-t-2 border-[#171715]">
-          <div className="max-w-4xl space-y-8">
+        <section id="faq" className="scroll-mt-24 pt-8 sm:pt-16 border-t-2 border-[#171715]">
+          <div className="max-w-4xl space-y-5 sm:space-y-8">
             <div className="border-b border-[#171715] pb-3">
               <span className="font-mono text-xs uppercase tracking-widest text-[#171715]">
                 FREQUENT STUDIO INQUIRIES
@@ -243,23 +243,23 @@ export default function ContactPage() {
                 const paddedIndex = `0${idx + 1}`;
 
                 return (
-                  <div key={item.question} className="py-5 sm:py-6">
+                  <div key={item.question} className="py-4 sm:py-6">
                     <button
                       type="button"
                       onClick={() => setOpenFaqIndex((prev) => (prev === idx ? null : idx))}
                       className="w-full flex items-start justify-between text-left gap-4 group cursor-pointer"
                       aria-expanded={isOpen}
                     >
-                      <div className="flex items-start gap-3 sm:gap-5">
+                      <div className="flex min-w-0 items-start gap-3 sm:gap-5">
                         <span className="font-mono text-xs sm:text-sm text-[#171715]/50 shrink-0 mt-0.5">
                           {paddedIndex}
                         </span>
-                        <h3 className="font-anton uppercase text-xl sm:text-2xl text-[#171715] group-hover:text-[#4A4843] transition-colors leading-snug">
+                        <h3 className="min-w-0 font-anton uppercase text-[20px] sm:text-2xl text-[#171715] group-hover:text-[#4A4843] transition-colors leading-[1.05] sm:leading-snug">
                           {item.question}
                         </h3>
                       </div>
 
-                      <div className="w-8 h-8 rounded-none border border-[#171715] flex items-center justify-center shrink-0 group-hover:bg-[#C9FF00] transition-colors mt-0.5">
+                      <div className="w-10 h-10 rounded-none border border-[#171715] flex items-center justify-center shrink-0 group-hover:bg-[#C9FF00] transition-colors mt-0.5">
                         {isOpen ? (
                           <Minus className="w-4 h-4 stroke-[2.5]" />
                         ) : (
