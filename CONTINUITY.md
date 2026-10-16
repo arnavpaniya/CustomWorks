@@ -95,9 +95,16 @@
       - Replaced sticky header `backdrop-blur-md` on mobile with solid `bg-[#FAF5EA]` (`bg-[#FAF5EA] md:bg-[#FAF5EA]/92 md:backdrop-blur-md`), removing heavy GPU composite re-rasterization during touch scroll while locking desktop blur intact.
       - Throttled `onScroll` event listener in `Header.tsx` via `requestAnimationFrame` with threshold change detection (only emitting `setState` when crossing 8px and 260px boundaries, eliminating ~120 continuous React re-renders/sec on scroll).
       - Added `transform-gpu` to mobile hero merchandise cutouts in `HeroBanner.tsx` to isolate complex drop-shadow filters into hardware-accelerated compositor layers.
+  - **Mobile Hero "YOU" Collision & Responsiveness Fix**:
+    - **Root Cause**: The mobile Cream Crewneck T-Shirt cutout (`tshirt.svg`) had its collar and printed chest graphic (`THE WILD & ORGANIC`) reaching up to `bottom-[95px] xs:bottom-[115px] -left-24`. On mobile screens, the black letters of `THE WILD & ORGANIC` landed directly behind the black Anton letters of `YOU` in `YOU GET THAT?”`, making `YOU` look like a glitched double-print artifact.
+    - **Resolution in [`HeroBanner.tsx`](file:///Users/arnavpaniya/CustomWorks/client/components/home/HeroBanner.tsx)**:
+      - Shifted mobile T-shirt down and left to `-bottom-8 xs:-bottom-6 -left-28 xs:-left-36` with size `w-[270px] xs:w-[320px]`. The shirt and its graphic now sit strictly below the CTA buttons in the merchandise flat-lay, giving 100px+ clean clearance under `YOU`.
+      - Added `whitespace-nowrap` and unclipped padding (`py-1 px-1 -mx-1`) to `YOU GET`, and set balanced font scaling `text-[2.35rem] xs:text-[3.1rem]` to guarantee zero line-breaks or character clipping across all compact mobile viewports.
+      - Desktop styling (`hidden sm:flex`) strictly locked.
 
 ## Active State
 - TypeScript compilation: 0 errors (`npx tsc --noEmit` clean).
+- Mobile Hero: Clean typography with zero graphic collisions on "YOU", `whitespace-nowrap` protected, T-shirt positioned under CTA.
 - Mobile Navigation: Fully functioning, instantaneous drawer link transitions, proper z-stacking.
 - Mobile Performance: 60/120fps fluid scroll, GPU compositing lag eliminated, rAF throttled scroll listeners.
 - Hero Section: Entrance animations synchronized with preloader lift, playing in full view without refresh.

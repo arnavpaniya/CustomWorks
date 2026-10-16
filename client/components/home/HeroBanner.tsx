@@ -364,12 +364,12 @@ export default function HeroBanner() {
 
       {/* ── MOBILE MERCHANDISE SHOWCASE (Products Under CTA, Cap Removed, Sizes Significantly Increased) ── */}
 
-      {/* 1. Mobile Cream Crewneck T-Shirt (Extra Large, Placed Under CTA & Cleared from Text) */}
+      {/* 1. Mobile Cream Crewneck T-Shirt (Under CTA & Cleared from Headline) */}
       <motion.div
         initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.9, y: 30, x: -25, rotate: 2 }}
         animate={{ opacity: 1, scale: 1, y: 0, x: 0, rotate: 4 }}
         transition={{ duration: 0.85, delay: shouldReduceMotion ? 0 : 0.3, ease: [0.16, 1, 0.3, 1] }}
-        className="sm:hidden absolute bottom-[95px] xs:bottom-[115px] -left-24 xs:-left-32 w-[320px] xs:w-[380px] z-10 select-none pointer-events-none transform-gpu"
+        className="sm:hidden absolute -bottom-8 xs:-bottom-6 -left-28 xs:-left-36 w-[270px] xs:w-[320px] z-10 select-none pointer-events-none transform-gpu"
       >
         <Image
           src="/images/hero/tshirt.svg"
@@ -377,7 +377,7 @@ export default function HeroBanner() {
           width={500}
           height={500}
           priority
-          sizes="(max-width: 640px) 380px, 0px"
+          sizes="(max-width: 640px) 320px, 0px"
           className="w-full h-auto object-contain drop-shadow-[0_16px_22px_rgba(0,0,0,0.36)]"
         />
       </motion.div>
@@ -606,12 +606,12 @@ export default function HeroBanner() {
               <HorizontalIntoArrow reducedMotion={shouldReduceMotion} />
             </motion.div>
 
-            <div className="overflow-hidden leading-none py-0.5">
+            <div className="overflow-hidden leading-none py-1 px-1 -mx-1">
               <motion.span
                 initial={shouldReduceMotion ? false : { y: "115%", opacity: 0 }}
                 animate={{ y: "0%", opacity: 1 }}
                 transition={{ duration: 0.65, delay: shouldReduceMotion ? 0 : 0.9, ease: [0.16, 1, 0.3, 1] }}
-                className="block font-anton uppercase text-[2.5rem] xs:text-[3.1rem] tracking-tight text-[#171715] drop-shadow-[0_2px_2px_rgba(23,23,21,0.15)] leading-none"
+                className="block font-anton uppercase text-[2.35rem] xs:text-[3.1rem] tracking-tight text-[#171715] drop-shadow-[0_2px_2px_rgba(23,23,21,0.15)] leading-none whitespace-nowrap"
               >
                 “WHERE DID
               </motion.span>
@@ -619,13 +619,13 @@ export default function HeroBanner() {
           </div>
 
           {/* Row 2: YOU GET THAT?” */}
-          <div className="flex items-center justify-center gap-x-2 xs:gap-x-3 mt-1.5 xs:mt-2">
-            <div className="overflow-hidden leading-none py-0.5">
+          <div className="flex items-center justify-center gap-x-1.5 xs:gap-x-2.5 sm:gap-x-3 mt-1.5 xs:mt-2">
+            <div className="overflow-hidden leading-none py-1 px-1 -mx-1">
               <motion.span
                 initial={shouldReduceMotion ? false : { y: "115%", opacity: 0 }}
                 animate={{ y: "0%", opacity: 1 }}
                 transition={{ duration: 0.65, delay: shouldReduceMotion ? 0 : 1.05, ease: [0.16, 1, 0.3, 1] }}
-                className="block font-anton uppercase text-[2.5rem] xs:text-[3.1rem] tracking-tight text-[#171715] drop-shadow-[0_2px_2px_rgba(23,23,21,0.15)] leading-none"
+                className="block font-anton uppercase text-[2.35rem] xs:text-[3.1rem] tracking-tight text-[#171715] drop-shadow-[0_2px_2px_rgba(23,23,21,0.15)] leading-none whitespace-nowrap"
               >
                 YOU GET
               </motion.span>
@@ -636,7 +636,7 @@ export default function HeroBanner() {
               initial={shouldReduceMotion ? false : { scale: 0.8, y: 18, opacity: 0 }}
               animate={{ scale: 1, y: 0, opacity: 1 }}
               transition={{ duration: 0.55, delay: shouldReduceMotion ? 0 : 1.2, ease: [0.16, 1, 0.3, 1] }}
-              className="relative inline-block font-anton uppercase text-[2.5rem] xs:text-[3.1rem] tracking-tight text-[#171715] px-2.5 xs:px-3 leading-none"
+              className="relative inline-block font-anton uppercase text-[2.35rem] xs:text-[3.1rem] tracking-tight text-[#171715] px-2 xs:px-2.5 leading-none whitespace-nowrap"
             >
               THAT?
               <OrangeRedLoop reducedMotion={shouldReduceMotion} />
@@ -647,7 +647,7 @@ export default function HeroBanner() {
               initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.5 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.4, delay: shouldReduceMotion ? 0 : 1.3, type: "spring" }}
-              className="font-anton uppercase text-[2.5rem] xs:text-[3.1rem] tracking-tight text-[#171715] -ml-1 select-none drop-shadow-[0_2px_2px_rgba(23,23,21,0.15)] leading-none"
+              className="font-anton uppercase text-[2.35rem] xs:text-[3.1rem] tracking-tight text-[#171715] -ml-1 select-none drop-shadow-[0_2px_2px_rgba(23,23,21,0.15)] leading-none"
             >
               ”
             </motion.span>
