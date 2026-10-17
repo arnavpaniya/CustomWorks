@@ -46,19 +46,31 @@ const BUDGET_TIERS = [
   "Flexible / Need Studio Estimate",
 ];
 
-export default function SmartEnquiryForm() {
+type SmartEnquiryFormProps = {
+  initialEnquiryType?: EnquiryType;
+  initialProductRequirement?: string;
+  includeCorporateFields?: boolean;
+};
+
+export default function SmartEnquiryForm({
+  initialEnquiryType = "Custom Printing",
+  initialProductRequirement,
+  includeCorporateFields = false,
+}: SmartEnquiryFormProps) {
   // Core Fields
   const [fullName, setFullName] = useState("");
+  const [companyName, setCompanyName] = useState("");
+  const [artworkStatus, setArtworkStatus] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [enquiryType, setEnquiryType] = useState<EnquiryType>("Custom Printing");
+  const [enquiryType, setEnquiryType] = useState<EnquiryType>(initialEnquiryType);
   const [message, setMessage] = useState("");
 
   // Conditional Project Scope Fields
-  const [productRequirement, setProductRequirement] = useState(PRODUCT_CATEGORIES[0]);
-  const [quantity, setQuantity] = useState("50");
+  const [productRequirement, setProductRequirement] = useState(initialProductRequirement || (includeCorporateFields ? PRODUCT_CATEGORIES[6] : PRODUCT_CATEGORIES[0]));
+  const [quantity, setQuantity] = useState(includeCorporateFields ? "" : "50");
   const [deliveryDate, setDeliveryDate] = useState("");
-  const [budgetRange, setBudgetRange] = useState(BUDGET_TIERS[1]);
+  const [budgetRange, setBudgetRange] = useState(includeCorporateFields ? "" : BUDGET_TIERS[1]);
 
   // Conditional Existing Order Field
   const [orderNumber, setOrderNumber] = useState("");
@@ -133,12 +145,20 @@ export default function SmartEnquiryForm() {
         phone: phone.trim(),
         enquiryType,
         message: message.trim(),
+        ...((companyName.trim() || artworkStatus) && includeCorporateFields
+          ? {
+              additionalNotes: [
+                companyName.trim() ? `Company / organisation: ${companyName.trim()}` : "",
+                artworkStatus ? `Artwork and design: ${artworkStatus}` : "",
+              ].filter(Boolean).join("\n"),
+            }
+          : {}),
         ...(isCustomOrBulk
           ? {
               productRequirement,
-              quantity: Number(quantity) || 1,
+              ...(Number(quantity) > 0 ? { quantity: Number(quantity) } : {}),
               deliveryDate: deliveryDate || undefined,
-              budgetRange,
+              ...(budgetRange ? { budgetRange } : {}),
             }
           : {}),
         ...(enquiryType === "Existing Order"
@@ -175,11 +195,17 @@ export default function SmartEnquiryForm() {
     setSubmitSuccess(false);
     setErrorMessage(null);
     setFullName("");
+    setCompanyName("");
+    setArtworkStatus("");
     setEmail("");
     setPhone("");
-    setEnquiryType("Custom Printing");
+    setEnquiryType(initialEnquiryType);
     setMessage("");
     setOrderNumber("");
+    setProductRequirement(initialProductRequirement || (includeCorporateFields ? PRODUCT_CATEGORIES[6] : PRODUCT_CATEGORIES[0]));
+    setQuantity(includeCorporateFields ? "" : "50");
+    setDeliveryDate("");
+    setBudgetRange(includeCorporateFields ? "" : BUDGET_TIERS[1]);
     setErrors({});
   };
 
@@ -401,6 +427,23 @@ export default function SmartEnquiryForm() {
               </div>
             </div>
 
+            {includeCorporateFields && (
+              <div className="space-y-1.5 max-w-md">
+                <label htmlFor="contact-company" className="block font-mono text-xs uppercase tracking-wider text-[#171715]">
+                  Company / Organisation <span className="text-[#171715]/50 normal-case">(optional)</span>
+                </label>
+                <input
+                  id="contact-company"
+                  type="text"
+                  autoComplete="organization"
+                  value={companyName}
+                  onChange={(e) => setCompanyName(e.target.value)}
+                  placeholder="Your organisation"
+                  className="w-full h-12 px-0 py-2 border-b-2 border-[#171715]/30 bg-transparent font-dm-sans text-base text-[#171715] placeholder:text-[#171715]/30 focus:outline-none focus:border-[#171715] transition-colors rounded-none"
+                />
+              </div>
+            )}
+
             {/* Phone Number */}
             <div className="space-y-1.5 max-w-md">
               <div className="flex items-center justify-between">
@@ -489,7 +532,7 @@ export default function SmartEnquiryForm() {
                       min="1"
                       value={quantity}
                       onChange={(e) => setQuantity(e.target.value)}
-                      placeholder="50"
+                      placeholder={includeCorporateFields ? "If known" : "50"}
                       className="w-full h-12 px-0 py-2 border-b-2 border-[#171715]/30 focus:border-[#171715] bg-transparent font-dm-sans text-base text-[#171715] focus:outline-none rounded-none"
                     />
                   </div>
@@ -502,7 +545,7 @@ export default function SmartEnquiryForm() {
                       htmlFor="contact-delivery-date"
                       className="block font-mono text-xs uppercase tracking-wider text-[#171715]"
                     >
-                      Target Completion Date (Optional)
+                      {includeCorporateFields ? "Preferred Delivery Date (Optional)" : "Target Completion Date (Optional)"}
                     </label>
                     <input
                       id="contact-delivery-date"
@@ -519,7 +562,7 @@ export default function SmartEnquiryForm() {
                       htmlFor="contact-budget"
                       className="block font-mono text-xs uppercase tracking-wider text-[#171715]"
                     >
-                      Budget Allocation
+                      Budget {includeCorporateFields ? "(Optional)" : "Allocation"}
                     </label>
                     <select
                       id="contact-budget"
@@ -527,6 +570,7 @@ export default function SmartEnquiryForm() {
                       onChange={(e) => setBudgetRange(e.target.value)}
                       className="w-full h-12 px-2 py-2 border-b-2 border-[#171715]/30 focus:border-[#171715] bg-transparent font-dm-sans text-sm text-[#171715] focus:outline-none rounded-none cursor-pointer"
                     >
+                      {includeCorporateFields && <option value="">Select if known</option>}
                       {BUDGET_TIERS.map((b) => (
                         <option key={b} value={b}>
                           {b}
@@ -535,6 +579,25 @@ export default function SmartEnquiryForm() {
                     </select>
                   </div>
                 </div>
+
+                {includeCorporateFields && (
+                  <div className="space-y-1.5 max-w-md">
+                    <label htmlFor="contact-artwork-status" className="block font-mono text-xs uppercase tracking-wider text-[#171715]">
+                      Artwork / Design Help <span className="text-[#171715]/50 normal-case">(optional)</span>
+                    </label>
+                    <select
+                      id="contact-artwork-status"
+                      value={artworkStatus}
+                      onChange={(e) => setArtworkStatus(e.target.value)}
+                      className="w-full h-12 px-2 py-2 border-b-2 border-[#171715]/30 focus:border-[#171715] bg-transparent font-dm-sans text-sm text-[#171715] focus:outline-none rounded-none cursor-pointer"
+                    >
+                      <option value="">Choose if known</option>
+                      <option value="I have artwork ready">I have artwork ready</option>
+                      <option value="I would like design assistance">I would like design assistance</option>
+                      <option value="I am still deciding">I am still deciding</option>
+                    </select>
+                  </div>
+                )}
 
                 {/* Editorial Artwork Note */}
                 <div className="p-3.5 bg-[#171715]/5 border border-[#171715]/20 text-xs font-dm-sans text-[#171715]/80 leading-relaxed">
@@ -627,7 +690,9 @@ export default function SmartEnquiryForm() {
                 }}
                 placeholder={
                   enquiryType === "Corporate & Bulk Orders"
-                    ? "Tell us about your team size, materials, branding placements (embroidery, foil, screenprint), and packaging requirements..."
+                    ? includeCorporateFields
+                    ? "Share the products you are considering, branding or personalisation needs, estimated quantity, and preferred timing..."
+                    : "Tell us about your team size, materials, branding placements (embroidery, foil, screenprint), and packaging requirements..."
                     : enquiryType === "Existing Order"
                     ? "Explain what question or change you have regarding your order..."
                     : "Describe the product, dimensions, stock finishes, custom ideas or general studio questions..."
