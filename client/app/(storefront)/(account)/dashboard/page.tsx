@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { User, Package, Heart, Bookmark, LogOut, ChevronRight, Loader2, Edit2, Check, X, AlertCircle } from "lucide-react";
+import { User, Package, Heart, Bookmark, LogOut, ChevronRight, Loader2, Edit2, X, AlertCircle, ShoppingBag, RefreshCw, ArrowUpRight, Truck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { signOut, updateProfile } from "firebase/auth";
@@ -12,14 +12,8 @@ import { useAuth } from "@/lib/useAuth";
 import { getUserProfile, saveUserProfile, UserProfile } from "@/lib/profile-service";
 import { toast } from "sonner";
 import { formatPrice } from "@/lib/utils";
-
-interface MockOrder {
-  id: string;
-  date: string;
-  total: number;
-  status: string;
-  items: number;
-}
+import Image from "next/image";
+import { PRODUCTS_CATALOG } from "@/lib/products-catalog";
 
 const statusConfig = {
   pending_payment: { label: "Pending Payment", variant: "warning" as const },
@@ -34,6 +28,26 @@ const statusConfig = {
   cancelled: { label: "Cancelled", variant: "error" as const },
   processing_order: { label: "Processing Order", variant: "warning" as const }
 };
+
+interface DashboardOrderItem {
+  productId?: string;
+  productName?: string;
+  name?: string;
+  quantity?: number;
+}
+
+interface DashboardOrder {
+  id: string;
+  status?: string;
+  date?: string;
+  items?: DashboardOrderItem[];
+  pricing?: { totalAmount?: number };
+  total?: number;
+  swipeInvoiceUrl?: string;
+  invoiceUrl?: string;
+  trackingNumber?: string;
+  trackingUrl?: string;
+}
 
 export default function AccountDashboard() {
   const { user, loading } = useAuth();
@@ -50,9 +64,10 @@ export default function AccountDashboard() {
   const [fetchingProfile, setFetchingProfile] = useState(true);
 
   // Orders States
-  const [orders, setOrders] = useState<any[]>([]);
+  const [orders, setOrders] = useState<DashboardOrder[]>([]);
   const [loadingOrders, setLoadingOrders] = useState(true);
   const [ordersError, setOrdersError] = useState<string | null>(null);
+  const [ordersRetry, setOrdersRetry] = useState(0);
 
   // Load orders
   useEffect(() => {
@@ -85,7 +100,7 @@ export default function AccountDashboard() {
       }
     }
     loadOrders();
-  }, [user]);
+  }, [user, ordersRetry]);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -100,19 +115,16 @@ export default function AccountDashboard() {
       setFetchingProfile(true);
       try {
         const data = await getUserProfile(user.uid);
-        if (data) {
-          setProfile(data);
-          setEditForm(data);
-        } else {
-          // Setup defaults from auth if no profile exists
-          const defaults = {
-            name: user.displayName || "",
-            phone: user.phoneNumber || "",
-            line1: "", line2: "", city: "", state: "", pincode: "", companyName: "", gstin: ""
-          };
-          setProfile(defaults);
-          setEditForm(defaults);
-        }
+        const resolvedProfile = data || {
+          name: user.displayName || "",
+          phone: user.phoneNumber || "",
+          line1: "", line2: "", city: "", state: "", pincode: "", companyName: "", gstin: ""
+        };
+        setProfile(resolvedProfile);
+        setEditForm(resolvedProfile);
+        const isIncomplete = !resolvedProfile.phone || !resolvedProfile.line1 || !resolvedProfile.city || !resolvedProfile.pincode;
+        const isSkipped = sessionStorage.getItem("customworks_onboarding_skipped") === "true";
+        if (isIncomplete && !isSkipped) setShowOnboarding(true);
       } catch (err) {
         console.error("Failed to load user profile:", err);
       } finally {
@@ -122,17 +134,6 @@ export default function AccountDashboard() {
 
     loadProfile();
   }, [user]);
-
-  // Trigger Onboarding modal if profile is incomplete
-  useEffect(() => {
-    if (!fetchingProfile && profile && user) {
-      const isIncomplete = !profile.phone || !profile.line1 || !profile.city || !profile.pincode;
-      const isSkipped = sessionStorage.getItem("customworks_onboarding_skipped") === "true";
-      if (isIncomplete && !isSkipped) {
-        setShowOnboarding(true);
-      }
-    }
-  }, [profile, fetchingProfile, user]);
 
   const handleLogout = async () => {
     await signOut(auth);
@@ -263,7 +264,22 @@ export default function AccountDashboard() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <h1 className="text-3xl font-black text-brand-black mb-8">My Account</h1>
+      <header className="mb-7 border-b border-[#DED8CC] pb-5 sm:mb-9">
+        <p className="font-dm-sans text-[10px] font-bold uppercase tracking-[.2em] text-[#6B675F]">Customer studio / Account</p>
+        <h1 className="mt-2 font-anton text-4xl uppercase leading-none text-[#171715] sm:text-5xl">Welcome back, {displayName.split(" ")[0]}</h1>
+        <p className="mt-2 text-sm text-[#66645E]">Your orders, saved ideas and account details in one place.</p>
+      </header>
+
+      <nav aria-label="Account shortcuts" className="mb-7 grid grid-cols-3 gap-2 sm:mb-9 sm:gap-3">
+        {[
+          { href: "/wishlist", icon: Heart, label: "Wishlist", note: "Saved products" },
+          { href: "/cart", icon: ShoppingBag, label: "Shopping bag", note: "Ready when you are" },
+          { href: "/dashboard#account-details", icon: User, label: "Account details", note: "Profile & address" },
+        ].map(({ href, icon: Icon, label, note }) => <Link key={href} href={href} className="group flex min-h-24 flex-col justify-between border border-[#DED8CC] bg-[#FBF7EF] p-3 transition-colors hover:border-[#171715] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171715] sm:min-h-28 sm:p-4">
+          <div className="flex items-start justify-between"><Icon size={17} className="text-[#171715]"/><ArrowUpRight size={14} className="text-[#77736B] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"/></div>
+          <div><p className="font-anton text-base uppercase leading-none sm:text-lg">{label}</p><p className="mt-1 hidden text-[11px] text-[#77736B] sm:block">{note}</p></div>
+        </Link>)}
+      </nav>
 
       <div className="grid md:grid-cols-3 gap-8">
         {/* Sidebar */}
@@ -315,7 +331,7 @@ export default function AccountDashboard() {
               <div className="flex-1">
                 <h4 className="font-bold text-amber-900 text-sm">Account details incomplete</h4>
                 <p className="text-xs text-amber-700 mt-0.5 leading-relaxed">
-                  Provide your default shipping details now so you don't have to fill them in at checkout every time.
+                  Provide your default shipping details now so you don&apos;t have to fill them in at checkout every time.
                 </p>
                 <button
                   onClick={() => setIsEditing(true)}
@@ -328,7 +344,7 @@ export default function AccountDashboard() {
           )}
 
           {/* Profile card */}
-          <div className="bg-white rounded-2xl border border-brand-border p-6 shadow-md">
+          <div id="account-details" className="bg-white rounded-2xl border border-brand-border p-6 shadow-md">
             <div className="flex items-center justify-between mb-5">
               <h2 className="font-bold text-brand-black text-lg">Profile Information</h2>
               {!isEditing && (
@@ -514,38 +530,37 @@ export default function AccountDashboard() {
                   <AlertCircle className="text-red-500 mb-2" size={24} />
                   <p className="text-sm text-red-900 font-semibold mb-1">Failed to load orders</p>
                   <p className="text-xs text-red-600 mb-3">{ordersError}</p>
+                  <Button variant="outline" size="sm" onClick={() => setOrdersRetry((attempt) => attempt + 1)} className="gap-2"><RefreshCw size={13}/> Try again</Button>
                 </div>
               ) : orders.length > 0 ? (
                 orders.slice(0, 3).map((order) => {
-                  const hasInvoice = !!(order.swipeInvoiceUrl || order.invoiceUrl);
-                  const currentStatusKey = (order.status === 'pending_payment') 
-                    ? 'pending_payment' 
-                    : (hasInvoice ? order.status : 'processing_order');
-                  const status = statusConfig[currentStatusKey as keyof typeof statusConfig] || { label: "Processing Order", variant: "warning" as const };
-                  const itemsCount = order.items?.reduce((sum: number, item: any) => sum + (Number(item.quantity) || 1), 0) || 0;
+                  const status = order.status
+                    ? statusConfig[order.status as keyof typeof statusConfig] || { label: order.status.replaceAll("_", " "), variant: "muted" as const }
+                    : { label: "Status unavailable", variant: "muted" as const };
+                  const itemsCount = order.items?.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0) || 0;
                   const orderDate = order.date ? new Date(order.date).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "—";
                   const orderTotal = order.pricing?.totalAmount || order.total || 0;
+                  const firstItem = order.items?.[0];
+                  const product = PRODUCTS_CATALOG.find((p) => p.id === firstItem?.productId || p.name === (firstItem?.productName || firstItem?.name));
+                  const trackingUrl = order.trackingUrl;
+                  const trackingNumber = order.trackingNumber;
                   return (
-                    <Link
-                      key={order.id}
-                      href={`/orders/${order.id}`}
-                      className="flex items-center justify-between p-3 rounded-xl hover:bg-brand-surface transition-colors border border-brand-border"
-                    >
-                      <div>
-                        <p className="text-sm font-semibold text-brand-black">#{order.id}</p>
-                        <p className="text-xs text-[#9A9A9A]">{orderDate} · {itemsCount} items</p>
+                    <div key={order.id} className="relative flex items-center gap-3 rounded-xl border border-brand-border p-3 transition-colors hover:bg-brand-surface sm:gap-4 sm:p-4">
+                      <div className="relative h-14 w-14 shrink-0 overflow-hidden border border-[#DED8CC] bg-[#F5F0E6] sm:h-16 sm:w-16">
+                        {product?.images?.[0] ? <Image src={product.images[0]} alt={firstItem?.productName || firstItem?.name || product.name} fill sizes="64px" className="object-contain p-1"/> : <Package className="absolute inset-0 m-auto text-[#77736B]" size={20}/>}
                       </div>
-                      <div className="flex items-center gap-3">
-                        <Badge variant={status.variant}>{status.label}</Badge>
-                        <p className="text-sm font-bold">{formatPrice(orderTotal)}</p>
-                        <ChevronRight size={14} className="text-[#9A9A9A]" />
-                      </div>
-                    </Link>
+                      <Link href={`/orders/${order.id}`} className="min-w-0 flex-1 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171715]">
+                        <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-semibold text-brand-black">#{order.id}</p><Badge variant={status.variant}>{status.label}</Badge></div>
+                        <p className="mt-0.5 truncate text-xs text-[#6B675F]">{orderDate} · {itemsCount} {itemsCount === 1 ? "item" : "items"}</p>
+                        {(trackingNumber || trackingUrl) && (trackingUrl ? <a href={trackingUrl} target="_blank" rel="noreferrer" onClick={(event) => event.stopPropagation()} className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[#3F4D00] underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171715]"><Truck size={12}/>{trackingNumber ? `Track ${trackingNumber}` : "Track shipment"}</a> : <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[#3F4D00]"><Truck size={12}/>{trackingNumber}</span>)}
+                      </Link>
+                      <Link href={`/orders/${order.id}`} className="flex shrink-0 items-center gap-2 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171715]"><p className="text-xs font-bold sm:text-sm">{formatPrice(orderTotal)}</p><ChevronRight size={14} className="text-[#9A9A9A]" /></Link>
+                    </div>
                   );
                 })
               ) : (
                 <div className="text-center py-8 border border-dashed border-brand-border rounded-2xl bg-brand-surface/20">
-                  <p className="text-sm text-brand-muted mb-4">You haven't placed any orders yet.</p>
+                  <p className="text-sm text-brand-muted mb-4">You haven&apos;t placed any orders yet.</p>
                   <Link href="/products">
                     <Button variant="accent" size="sm">
                       Start Shopping

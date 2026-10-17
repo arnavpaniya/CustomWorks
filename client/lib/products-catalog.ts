@@ -48,11 +48,11 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Premium-quality business cards printed on durable card stock, designed to leave a lasting professional impression. Customise your visiting cards with your logo, brand colours, contact details, and unique design elements to reflect your identity. Choose standard 300 GSM, thicker 350 GSM, or heavy-duty 400 GSM cardstock.\n\n• Material: Premium Card Stock (300 / 350 / 400 GSM)\n• Finish: Smooth Matte Finish\n• Printing Technology: High-Quality Digital Printing\n• Card Size: Standard Visiting Card Size",
     moq: 200,
     images: [
-      "/products/visiting-cards/visiting-card-1.png",
-      "/products/visiting-cards/visiting-card-2.png",
-      "/products/visiting-cards/visiting-card-3.png",
-      "/products/visiting-cards/visiting-card-4.png",
-      "/products/visiting-cards/visiting-card-guide.png"
+      "/products/visiting-cards/visiting-card-1.webp",
+      "/products/visiting-cards/visiting-card-2.webp",
+      "/products/visiting-cards/visiting-card-3.webp",
+      "/products/visiting-cards/visiting-card-4.webp",
+      "/products/visiting-cards/visiting-card-guide.webp"
     ],
     rating: 4.9,
     reviewCount: 154,
@@ -119,9 +119,9 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Premium textured visiting cards crafted to deliver a distinctive and sophisticated impression.\n\n• Material: Premium Textured Card Stock\n• Finish: Elegant Surface Texture",
     moq: 500,
     images: [
-      "/products/textured-visiting-cards/textured_visiting_cards_1.png",
-      "/products/textured-visiting-cards/textured_visiting_cards_2.png",
-      "/products/textured-visiting-cards/visiting-card-guide.png"
+      "/products/textured-visiting-cards/textured_visiting_cards_1.webp",
+      "/products/textured-visiting-cards/textured_visiting_cards_2.webp",
+      "/products/textured-visiting-cards/visiting-card-guide.webp"
     ],
     rating: 4.8,
     reviewCount: 65,
@@ -178,8 +178,8 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Modern square cut visiting cards designed to offer a unique and contemporary alternative to traditional rectangular cards.\n\n• Material: Premium 300 GSM Card Stock\n• Card Shape: Square Cut Format",
     moq: 400,
     images: [
-      "/products/square-cut-visiting-card/square_cut_visiting_card_2.png",
-      "/products/square-cut-visiting-card/square_cut_visiting_card_1.png"
+      "/products/square-cut-visiting-card/square_cut_visiting_card_2.webp",
+      "/products/square-cut-visiting-card/square_cut_visiting_card_1.webp"
     ],
     rating: 4.7,
     reviewCount: 42,
@@ -234,9 +234,9 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Compact and stylish mini business cards designed for a modern and minimal presentation.\n\n• Material: Premium 300 GSM Card Stock\n• Card Size: Mini Business Card Format",
     moq: 300,
     images: [
-      "/products/mini-business-card/mini_business_card_2.png",
-      "/products/mini-business-card/mini_business_card_1.png",
-      "/products/mini-business-card/mini_business_card_3.png"
+      "/products/mini-business-card/mini_business_card_2.webp",
+      "/products/mini-business-card/mini_business_card_1.webp",
+      "/products/mini-business-card/mini_business_card_3.webp"
     ],
     rating: 4.8,
     reviewCount: 31,
@@ -291,7 +291,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     basePrice: 20.00,
     description: "Professionally printed DL size envelopes designed to enhance brand presentation and maintain a polished corporate identity.\n\n• Material: High-Quality Envelope Paper\n• Size: DL Size Envelope\n• Print: Single-Sided Printing",
     moq: 10,
-    images: ["/products/envelopes-dl/dl.png", "/products/envelopes-dl/dl-1.png", "/products/envelopes-dl/dl-2.png"],
+    images: ["/products/envelopes-dl/dl.webp", "/products/envelopes-dl/dl-1.webp", "/products/envelopes-dl/dl-2.webp"],
     rating: 4.8,
     reviewCount: 45,
     customizerType: "envelopes",
@@ -323,9 +323,9 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Professional C5 envelopes (fits A5 sheets) with premium printing for corporate mailings, greetings, and documents.",
     moq: 100,
     images: [
-      "/products/envelopes-c5/envelopes_c5_2.png",
-      "/products/envelopes-c5/envelopes_c5_1.png",
-      "/products/envelopes-c5/envelopes_c5_3.png"
+      "/products/envelopes-c5/envelopes_c5_2.webp",
+      "/products/envelopes-c5/envelopes_c5_1.webp",
+      "/products/envelopes-c5/envelopes_c5_3.webp"
     ],
     rating: 4.8,
     reviewCount: 30,
@@ -358,9 +358,9 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Large C4 envelopes (fits A4 sheets) with premium custom printing for agreements, catalogs, and flat documents.",
     moq: 100,
     images: [
-      "/products/envelopes-c4/envelopes_c4_1.png",
-      "/products/envelopes-c4/envelopes_c4_2.png",
-      "/products/envelopes-c4/cl-1.png"
+      "/products/envelopes-c4/envelopes_c4_1.webp",
+      "/products/envelopes-c4/envelopes_c4_2.webp",
+      "/products/envelopes-c4/cl-1.webp"
     ],
     rating: 4.9,
     reviewCount: 22,
@@ -394,10 +394,10 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Professionally printed marketing materials designed to enhance brand visibility. Double-Sided (4+4 CMYK) printing on premium paper. Ideal for mass promotions, retail offers, corporate brochures, and product launches.",
     moq: 2000,
     images: [
-      "/products/flyers-a5-90gsm/flyer_a5_front.png",
-      "/products/flyers-a5-90gsm/flyer_a5_back.png",
-      "/products/flyers-a5-90gsm/flyer_a5_stack.png",
-      "/products/flyers-a5-90gsm/flyer_a5_size.png"
+      "/products/flyers-a5-90gsm/flyer_a5_front.webp",
+      "/products/flyers-a5-90gsm/flyer_a5_back.webp",
+      "/products/flyers-a5-90gsm/flyer_a5_stack.webp",
+      "/products/flyers-a5-90gsm/flyer_a5_size.webp"
     ],
     rating: 4.8,
     reviewCount: 55,
@@ -436,9 +436,9 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "High-end multi-page saddle-stitched or perfect bound brochures. Ideal for extensive product catalogs, company profiles, and premium marketing collateral. Various paper thicknesses and premium finishes available.",
     moq: 100,
     images: [
-      "/products/brochures-premium-multipage/brochures_premium_multipage_1.png",
-      "/products/brochures-premium-multipage/brochures_premium_multipage_2.png",
-      "/products/brochures-premium-multipage/brochures_premium_multipage_3.png"
+      "/products/brochures-premium-multipage/brochures_premium_multipage_1.webp",
+      "/products/brochures-premium-multipage/brochures_premium_multipage_2.webp",
+      "/products/brochures-premium-multipage/brochures_premium_multipage_3.webp"
     ],
     rating: 5.0,
     reviewCount: 28,
@@ -454,8 +454,8 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Professionally printed letterheads designed to maintain brand identity and ensure formal communication consistency.\n• Material: 80–100 GSM Bond Paper / Executive Bond\n• Print: Single-Sided (1+0 or 4+0 CMYK)\n• Sizes: A5 or A4",
     moq: 50,
     images: [
-      "/products/custom-letterheads/custom_letterheads_1.png",
-      "/products/custom-letterheads/custom_letterheads_2.png"
+      "/products/custom-letterheads/custom_letterheads_1.webp",
+      "/products/custom-letterheads/custom_letterheads_2.webp"
     ],
     rating: 4.9,
     reviewCount: 56,
@@ -491,8 +491,8 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "High-quality custom banners designed for indoor and outdoor promotional visibility. Choose from normal frontlit flex, premium high-gloss starflex, or mount them on sturdy wooden or steel frames for a complete branding display.\n\n• Material Options: 280-300 GSM Frontlit Flex or 300-340 GSM Premium Glossy Starflex\n• Display Types: Standalone (with Eyelets/Hemming), Wooden Frame Support, or Heavy-Duty Welded Steel Frame",
     moq: 1,
     images: [
-      "/products/starflex-banners/starflex_banners_1.png",
-      "/products/starflex-banners/starflex_banners_2.png"
+      "/products/starflex-banners/starflex_banners_1.webp",
+      "/products/starflex-banners/starflex_banners_2.webp"
     ],
     rating: 4.8,
     reviewCount: 191,
@@ -534,8 +534,8 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Professionally printed ID lanyards with high-quality polyester material and vibrant sublimation printing. Choose from various hook attachments.",
     moq: 39,
     images: [
-      "/products/lanyards-20mm/lanyards_20mm_1.png",
-      "/products/lanyards-20mm/lanyards_20mm_2.png"
+      "/products/lanyards-20mm/lanyards_20mm_1.webp",
+      "/products/lanyards-20mm/lanyards_20mm_2.webp"
     ],
     rating: 4.8,
     reviewCount: 154,
@@ -575,7 +575,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Double-sided sublimation keychain lanyards (short loop) with premium metal clasp. Perfect for keys, badges, and company identification.",
     moq: 50,
     images: [
-      "/products/keychain-lanyards/keychain_lanyards_1.png"
+      "/products/keychain-lanyards/keychain_lanyards_1.webp"
     ],
     rating: 4.8,
     reviewCount: 65,
@@ -601,9 +601,9 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Premium-quality large-format PVC ID cards designed for enhanced visibility and durability.",
     moq: 10,
     images: [
-      "/products/id-card-xxl/id_card_xxl_1.png",
-      "/products/id-card-xxl/id_card_xxl_2.png",
-      "/products/id-card-xxl/id_card_xxl_3.png"
+      "/products/id-card-xxl/id_card_xxl_1.webp",
+      "/products/id-card-xxl/id_card_xxl_2.webp",
+      "/products/id-card-xxl/id_card_xxl_3.webp"
     ],
     rating: 4.9,
     reviewCount: 20,
@@ -627,8 +627,8 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Durable PVC ID cards printed using high-resolution digital card printing technology and supplied with a protective transparent plastic card cover.",
     moq: 10,
     images: [
-      "/products/id-card-standard-pvc/id_card_standard_pvc_1.png",
-      "/products/id-card-standard-pvc/id_card_standard_pvc_2.png"
+      "/products/id-card-standard-pvc/id_card_standard_pvc_1.webp",
+      "/products/id-card-standard-pvc/id_card_standard_pvc_2.webp"
     ],
     rating: 4.8,
     reviewCount: 150,
@@ -652,8 +652,8 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Cost-effective identification cards printed on high-quality art paper and inserted into protective transparent covers. Ideal for short-term events.",
     moq: 10,
     images: [
-      "/products/id-card-paper/id_card_paper_1.png",
-      "/products/id-card-paper/id_card_paper_2.png"
+      "/products/id-card-paper/id_card_paper_1.webp",
+      "/products/id-card-paper/id_card_paper_2.webp"
     ],
     rating: 4.6,
     reviewCount: 42,
@@ -676,7 +676,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     basePrice: 240.00,
     description: "Premium-quality customised table calendars (Rectangular Layout) designed to provide year-round brand visibility and professional desk presentation.",
     moq: 10,
-    images: ["/products/table-calendar-rectangle/table_calendar_rectangle_1.png"],
+    images: ["/products/table-calendar-rectangle/table_calendar_rectangle_1.webp"],
     rating: 4.9,
     reviewCount: 38,
     customizerType: "standard-tiers",
@@ -700,7 +700,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     basePrice: 280.00,
     description: "Premium-quality customised table calendars (Square Layout) designed to provide year-round brand visibility and professional desk presentation.",
     moq: 10,
-    images: ["/products/table-calendar-square/table_calendar_square_1.png"],
+    images: ["/products/table-calendar-square/table_calendar_square_1.webp"],
     rating: 4.9,
     reviewCount: 25,
     customizerType: "standard-tiers",
@@ -724,7 +724,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     isQuoteOnly: true,
     description: "High-quality custom printed T-Shirts available in round neck and polo styles. Ideal for corporate events, promotional giveaways, and team building. Multiple fabric and printing options available.",
     moq: 10,
-    images: ["/products/custom-tshirts/tshirt.png"],
+    images: ["/products/custom-tshirts/tshirt.webp"],
     rating: 4.8,
     reviewCount: 95,
     customizerType: "email-quote-only"
@@ -738,7 +738,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     isQuoteOnly: true,
     description: "Premium corporate uniforms, formal shirts, workwear, and promotional apparel customized with your brand logo. Available with high-quality embroidery or premium printing for a professional look.",
     moq: 10,
-    images: ["/products/corporate-uniforms/corporate-uni.png"],
+    images: ["/products/corporate-uniforms/corporate-uni.webp"],
     rating: 4.9,
     reviewCount: 67,
     customizerType: "email-quote-only"
@@ -752,7 +752,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     isQuoteOnly: true,
     description: "Premium custom hoodies, jackets, and sweatshirts designed to keep your team warm and stylish. Fully customizable with your logo in high-quality print or embroidery.",
     moq: 10,
-    images: ["/products/corporate-uniforms/jackets.png"],
+    images: ["/products/corporate-uniforms/jackets.webp"],
     rating: 4.9,
     reviewCount: 52,
     customizerType: "email-quote-only"
@@ -766,7 +766,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     isQuoteOnly: true,
     description: "Professional embroidery and personalisation services designed to add premium detailing and durability to apparel, uniforms, and accessories.",
     moq: 10,
-    images: ["/products/custom-embroidery/custom-apperal.png"],
+    images: ["/products/custom-embroidery/custom-apperal.webp"],
     rating: 4.9,
     reviewCount: 45,
     customizerType: "email-quote-only"
@@ -781,10 +781,10 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Professionally printed brochures (Single Fold - 2 Panels). Printed on high-quality art paper with precision folding.",
     moq: 10,
     images: [
-      "/products/brochures-bifold/brochures_bifold_2.png",
-      "/products/brochures-bifold/brochures_bifold_1.png",
-      "/products/brochures-bifold/brochures_bifold_3.png",
-      "/products/brochures-bifold/brochures_bifold_4.png"
+      "/products/brochures-bifold/brochures_bifold_2.webp",
+      "/products/brochures-bifold/brochures_bifold_1.webp",
+      "/products/brochures-bifold/brochures_bifold_3.webp",
+      "/products/brochures-bifold/brochures_bifold_4.webp"
     ],
     rating: 4.7,
     reviewCount: 65,
@@ -821,9 +821,9 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Professionally printed brochures (3 Panels - Letter Fold). Ideal for restaurant menus, event details, and corporate services.",
     moq: 10,
     images: [
-      "/products/brochures-trifold/brochures_trifold_1.png",
-      "/products/brochures-trifold/brochures_trifold_2.png",
-      "/products/brochures-trifold/brochures_trifold_3.png"
+      "/products/brochures-trifold/brochures_trifold_1.webp",
+      "/products/brochures-trifold/brochures_trifold_2.webp",
+      "/products/brochures-trifold/brochures_trifold_3.webp"
     ],
     rating: 4.8,
     reviewCount: 88,
@@ -848,10 +848,10 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Professionally printed brochures (Z-Fold Accordion Style). Ideal for product catalogues and technical information.",
     moq: 10,
     images: [
-      "/products/brochures-zfold/brochures_zfold_2.png",
-      "/products/brochures-zfold/brochures_zfold_1.png",
-      "/products/brochures-zfold/brochures_zfold_3.png",
-      "/products/brochures-zfold/brochures_zfold_4.png"
+      "/products/brochures-zfold/brochures_zfold_2.webp",
+      "/products/brochures-zfold/brochures_zfold_1.webp",
+      "/products/brochures-zfold/brochures_zfold_3.webp",
+      "/products/brochures-zfold/brochures_zfold_4.webp"
     ],
     rating: 4.7,
     reviewCount: 42,
@@ -876,9 +876,9 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Premium-quality customised corporate diaries designed for professional use and brand visibility. PU Leather, Hardbound, or Soft Cover options available. Choose A5 or A4 size.",
     moq: 10,
     images: [
-      "/products/diaries-a5/diaries_a5_3.png",
-      "/products/diaries-a5/diaries_a5_2.png",
-      "/products/diaries-a5/diaries_a5_1.png"
+      "/products/diaries-a5/diaries_a5_3.webp",
+      "/products/diaries-a5/diaries_a5_2.webp",
+      "/products/diaries-a5/diaries_a5_1.webp"
     ],
     rating: 4.9,
     reviewCount: 193,
@@ -925,9 +925,9 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Custom printed bookmarks designed for branding, promotions, educational use, and event giveaways. Premium Card Stock.",
     moq: 10,
     images: [
-      "/products/bookmarks/bookmarks_1.png",
-      "/products/bookmarks/bookmarks_2.png",
-      "/products/bookmarks/bookmarks_3.png"
+      "/products/bookmarks/bookmarks_1.webp",
+      "/products/bookmarks/bookmarks_2.webp",
+      "/products/bookmarks/bookmarks_3.webp"
     ],
     rating: 4.6,
     reviewCount: 32,
@@ -953,9 +953,9 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Professionally printed table top tent cards designed for promotional displays, menu presentations, and event branding.",
     moq: 10,
     images: [
-      "/products/table-tent-cards/table_tent_cards_1.png",
-      "/products/table-tent-cards/table_tent_cards_2.png",
-      "/products/table-tent-cards/table_tent_cards_3.png"
+      "/products/table-tent-cards/table_tent_cards_1.webp",
+      "/products/table-tent-cards/table_tent_cards_2.webp",
+      "/products/table-tent-cards/table_tent_cards_3.webp"
     ],
     rating: 4.8,
     reviewCount: 54,
@@ -981,12 +981,12 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "High-quality custom stickers designed for branding, promotional campaigns, packaging, and personalisation.\n\nNote: Stickers are uncut. If required in custom cut then contact us on WhatsApp.",
     moq: 10,
     images: [
-      "/products/custom-stickers/custom_stickers_1.png",
-      "/products/custom-stickers/custom_stickers_2.png",
-      "/products/custom-stickers/custom_stickers_3.png",
-      "/products/custom-stickers/custom_stickers_4.png",
-      "/products/custom-stickers/custom_stickers_5.png",
-      "/products/custom-stickers/custom_stickers_6.png"
+      "/products/custom-stickers/custom_stickers_1.webp",
+      "/products/custom-stickers/custom_stickers_2.webp",
+      "/products/custom-stickers/custom_stickers_3.webp",
+      "/products/custom-stickers/custom_stickers_4.webp",
+      "/products/custom-stickers/custom_stickers_5.webp",
+      "/products/custom-stickers/custom_stickers_6.webp"
     ],
     rating: 4.9,
     reviewCount: 231,
@@ -1025,10 +1025,10 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Premium hang tags designed to enhance clothing and product presentation while strengthening brand identity.",
     moq: 10,
     images: [
-      "/products/hang-tags/hangtag.png",
-      "/products/hang-tags/hangtag-1.png",
-      "/products/hang-tags/hangtag-2.png",
-      "/products/hang-tags/hangtag-3.png"
+      "/products/hang-tags/hangtag.webp",
+      "/products/hang-tags/hangtag-1.webp",
+      "/products/hang-tags/hangtag-2.webp",
+      "/products/hang-tags/hangtag-3.webp"
     ],
     rating: 4.8,
     reviewCount: 95,
@@ -1054,9 +1054,9 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Custom printed ceramic mugs designed for gifting, corporate branding, promotional merchandise, and personal use.",
     moq: 10,
     images: [
-      "/products/custom-mugs/custom_mugs_1.png",
-      "/products/custom-mugs/custom_mugs_2.png",
-      "/products/custom-mugs/custom_mugs_3.png"
+      "/products/custom-mugs/custom_mugs_1.webp",
+      "/products/custom-mugs/custom_mugs_2.webp",
+      "/products/custom-mugs/custom_mugs_3.webp"
     ],
     rating: 4.9,
     reviewCount: 165,
@@ -1082,10 +1082,10 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "High-impact promotional standees designed for exhibitions, retail promotions, corporate displays, and marketing campaigns.",
     moq: 1,
     images: [
-      "/products/standees/standee1.png",
-      "/products/standees/standee2.png",
-      "/products/standees/standee3.png",
-      "/products/standees/standee4.png"
+      "/products/standees/standee1.webp",
+      "/products/standees/standee2.webp",
+      "/products/standees/standee3.webp",
+      "/products/standees/standee4.webp"
     ],
     rating: 4.8,
     reviewCount: 45,
@@ -1110,9 +1110,9 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Custom printed badges designed for identification, event participation, promotional branding, and employee recognition.",
     moq: 25,
     images: [
-      "/products/custom-badges/custom_badges_1.png",
-      "/products/custom-badges/custom_badges_2.png",
-      "/products/custom-badges/custom_badges_3.png"
+      "/products/custom-badges/custom_badges_1.webp",
+      "/products/custom-badges/custom_badges_2.webp",
+      "/products/custom-badges/custom_badges_3.webp"
     ],
     rating: 4.7,
     reviewCount: 74,
@@ -1137,9 +1137,9 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Attractive ceiling danglers designed for retail advertising, store branding, and promotional campaigns. Premium Display Card.",
     moq: 10,
     images: [
-      "/products/ceiling-danglers/ceiling_danglers_1.png",
-      "/products/ceiling-danglers/ceiling_danglers_2.png",
-      "/products/ceiling-danglers/ceiling_danglers_3.png"
+      "/products/ceiling-danglers/ceiling_danglers_1.webp",
+      "/products/ceiling-danglers/ceiling_danglers_2.webp",
+      "/products/ceiling-danglers/ceiling_danglers_3.webp"
     ],
     rating: 4.8,
     reviewCount: 22,
@@ -1165,8 +1165,8 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Professionally designed A5 invoice books created for structured billing and organised transaction recording. Each book contains 50 duplicate sets.",
     moq: 10,
     images: [
-      "/products/invoice-books/invoice_books_1.png",
-      "/products/invoice-books/invoice_books_2.png"
+      "/products/invoice-books/invoice_books_1.webp",
+      "/products/invoice-books/invoice_books_2.webp"
     ],
     rating: 4.9,
     reviewCount: 110,
@@ -1192,8 +1192,8 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "High-quality duplicate receipt books designed for accurate payment acknowledgement and financial tracking.",
     moq: 10,
     images: [
-      "/products/receipt-books/receipt_books_1.png",
-      "/products/receipt-books/receipt_books_2.png"
+      "/products/receipt-books/receipt_books_1.webp",
+      "/products/receipt-books/receipt_books_2.webp"
     ],
     rating: 4.8,
     reviewCount: 82,
@@ -1219,9 +1219,9 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "High-quality hardbound register books designed for records, logs, attendance, and general ledger tracking. Standard Ruled pages.",
     moq: 10,
     images: [
-      "/products/register-books/register_books_1.png",
-      "/products/register-books/register_books_2.png",
-      "/products/register-books/register_books_3.png"
+      "/products/register-books/register_books_1.webp",
+      "/products/register-books/register_books_2.webp",
+      "/products/register-books/register_books_3.webp"
     ],
     rating: 4.9,
     reviewCount: 95,
@@ -1259,7 +1259,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     basePrice: 25.00,
     description: "Premium A4 certificates printed on thick 300 GSM card stock to provide a prestigious and professional presentation.",
     moq: 10,
-    images: ["/products/certificates/certificate-1.png", "/products/certificates/certificate-2.png", "/products/certificates/certificate_size.png"],
+    images: ["/products/certificates/certificate-1.webp", "/products/certificates/certificate-2.webp", "/products/certificates/certificate_size.webp"],
     rating: 4.9,
     reviewCount: 77,
     customizerType: "standard-tiers",

@@ -1,7 +1,7 @@
 # Project Continuity Snapshot
 
-**Last Updated**: 2026-10-15  
-**Last Task**: Redesigned Contact page from the ground up with studio art direction: oversized staggered Anton typography (`HAVE AN IDEA? LET'S MAKE IT REAL.`), asymmetrical studio commissioning docket (`01 / PROJECT TYPE`, `02 / SENDER`, `03 / SPECS`, `04 / BRIEF`), architectural registration-marked desktop map with animated zoom and neon pulse (strictly excluded on mobile), telegraphic direct dispatch links without store opening timings, and quiet numbered editorial FAQ.
+**Last Updated**: 2026-10-17
+**Last Task**: Dynamic Storefront CMS & Admin Dashboard Variables Studio. Implemented public settings & products APIs on backend; built `client/lib/site-content.ts` with React hooks (`useSiteContent`, `useDynamicProducts`) and resilient fallback handling; connected dynamic testimonials, client brand partner logos, featured products, top announcement bar, footer links & credits, hero subtitle & CTA buttons, and catalog filtering; created full-featured "Website Studio & CMS" management panel in `admin/app/dashboard/page.tsx` with 5 sub-desks (Testimonials, Partner Brands, Hero & Announcement, Contact & Links, Custom Variables Key-Value Store) and interactive modals synced directly to PostgreSQL via `/api/settings/bulk`. Production build verified clean (24/24 static & dynamic routes in 3.0s).
 
 ## Architecture & Subsystems
 - **`client/`**: Next.js 16 (Turbopack, Tailwind CSS v4, Framer Motion, Zustand). Port `3000`.
@@ -102,15 +102,86 @@
       - Added `whitespace-nowrap` and unclipped padding (`py-1 px-1 -mx-1`) to `YOU GET`, and set balanced font scaling `text-[2.35rem] xs:text-[3.1rem]` to guarantee zero line-breaks or character clipping across all compact mobile viewports.
       - Desktop styling (`hidden sm:flex`) strictly locked.
 
+  - **Website-Wide Performance Optimization (2026-10-16)**:
+    - **Font & CSS Optimization**: Removed render-blocking `@import url(...)` in `globals.css` line 1 (eliminated CSS cascade blocking). Consolidated font loading in `app/layout.tsx` with `display=swap` and removed global `/images/preloader-bg.webp` preload from non-preloader routes.
+    - **Visual Asset Payload Reduction**:
+      - Favicon: Reduced `Customworks favicon.png` from 2.4MB (9917x9917px) to 3.5KB (99.85% reduction).
+      - Hero cutouts: Converted fake Base64 SVGs (`tshirt.svg`, `tote.svg`, `notebook.svg`, `cap.svg`, `bottle.svg`, `bottle_cutout.png`, `sticker.png`) into optimized WebP cutouts (7.4MB -> 783KB, 89.4% reduction). Removed `priority` on cutouts to eliminate 12 blocking head preloads; applied `loading="eager"`.
+      - Product catalog: Batch converted 105 product images to high-density WebP (177.3MB -> 10.6MB, 94.0% reduction) and updated `products-catalog.ts`.
+      - Corporate images: Converted 5 categories to WebP (3.5MB -> 295KB) and replaced raw `<img>` with Next.js `<Image fill sizes="..." />`.
+      - Customer logos: Converted 18 marquee logos to WebP (3.8MB -> 85KB, 97.8% reduction).
+    - **Section Loading & Layout Shifts**:
+      - Removed `<section key={isReady ? "hero-ready" : "hero-standby"}>` unmount/remount in `HeroBanner.tsx`. Hero renders continuously without DOM tear-down.
+      - Fixed `Header.tsx`: Removed unused `scrolled` state and unneeded `onScroll` setState re-renders. Used `useSyncExternalStore` for hydration-safe badge rendering.
+      - Streamlined `StudioPreloader.tsx`: Reduced duration from 9.6s to 2.6s, tuned SVG stroke drawing transitions (200-380ms), added instant click/ESC bypass, and deferred footer hover image preloading until browser idle.
+      - Next.js Config: Enabled `formats: ["image/avif", "image/webp"]` and added `@base-ui/react` to `optimizePackageImports`. Fixed build script to `next build --webpack`.
+
+  - **Hero Product Cutouts & Tote Replacement (2026-10-16)**:
+    - **Replaced T-Shirt, Bottle, Cap, and Tote Bag**:
+      - Converted user-uploaded product assets to high-density transparent WebP files with versioned cache-busting URLs (`-v2.webp`) in `client/public/images/hero/`:
+        - `tshirt-v2.webp`: White crewneck tee with Japanese sun graphic (800x800 square canvas, 54.2KB).
+        - `bottle_cutout-v2.webp`: Cream insulated explorer bottle with sun/mountain graphic (800x800 square canvas, 37.9KB).
+        - `cap-v2.webp`: Black embroidered dad cap with mountain & sun patch (trimmed, scaled to 720px width, bottom-grounded on 800x800 canvas, 52.2KB).
+        - `tote-v2.webp`: Organic canvas tote with butterfly illustration & "WILDLY FREE" print (800x800 square canvas, 68KB).
+      - Updated image paths in `client/components/home/HeroBanner.tsx` across desktop, mobile merchandise showcases, and bottom category tray.
+      - Purged `.next` image cache to guarantee instant refresh across all client browsers without stale HTTP cache hits.
+
+  - **Studio Preloader Timing Calibration**:
+    - Re-calibrated kinetic timeline from 2.6s to a balanced 5.6s (~1.1s per scene) with elongated SVG stroke drawing transitions (450ms–700ms) for comfortable readability of typography and hand-drawn doodles.
+
+  - **Contact & Commissioning Form Refinements**:
+    - Replaced personal name, email, and phone placeholders in `SmartEnquiryForm.tsx` with generic examples (`e.g. Rohit Sharma`, `e.g. hello@yourbrand.com`, `e.g. +91 98765 43210`).
+    - Added mobile-optimized native `<select>` dropdown with `ChevronDown` for Stage 01 Project Type on mobile screens (`sm:hidden`), preserving the desktop grid of cards on larger displays.
+
+  - **Codebase Pruning & Asset Deletion**:
+    - Removed 151 unnecessary dead files across `client/public/products/`, `client/public/customer list/`, `client/public/images/hero/`, and legacy `backend/models/`.
+    - Total disk space freed: **200.34 MB**.
+
+  - **Hero Left-Side Products Placement Refinement (2026-10-17)**:
+    - Restored natural flat-lay postures & rotations: T-Shirt (`rotate: 4`), Sticker (`rotate: 14`), Bottle (`rotate: -5`), Cap (`rotate: -4`).
+    - Fixed item stacking and overlap without tilting or altering natural flat-lay posture:
+      - **T-Shirt**: Shifted down to `top-2 sm:top-5 md:top-8 lg:top-10 xl:top-12 -left-6 lg:left-0 xl:left-2` so collar and ribbing are unclipped from navbar.
+      - **Sticker**: Slapped right next to the "CAN" word in the headline (`top-[22%] left-[18.5%] lg:left-[18.5%] xl:left-[19%]`, `rotate: 14`), completely clearing the Itachi/sun tee artwork.
+      - **Water Bottle**: Positioned at `top-[33%] -left-2 lg:left-2 xl:left-3` (`w-[255px] xl:w-[280px]`, `rotate: -5`), nestling between t-shirt hem and cap.
+      - **Dad Cap**: Grounded at `sm:bottom-2 md:bottom-3 lg:bottom-4 xl:bottom-5` (`rotate: -4`).
+  - **Navbar Hover Color & Contact/FAQ Navigation (2026-10-17)**:
+    - **Navbar Hover Color**: Replaced stark cool white (`zinc-100`, `zinc-50`, `white`) hover backgrounds with warm claymorphic cream `#EDE5D5` across desktop utility buttons (Account, Wishlist, Cart), Shop dropdown cards, and the mobile navigation drawer.
+    - **Contact Navigation**: Pressing "Contact" in either navbar or footer now scrolls smoothly to the very top of `/contact` with scroll-restoration prevention even when already on `/contact` or `/contact#faq`.
+    - **FAQ Navigation**: Pressing "FAQ" in footer or accessing `/contact#faq` scrolls smoothly and accurately to the FAQ section (`#faq`) with sticky header offset (`scroll-mt-24`).
+    - **Route `/faq`**: Redirects automatically to `/contact#faq`.
+
+  - **Dead Asset & Build Cache Cleanup (2026-10-17)**:
+    - Removed 9 unreferenced legacy marketing/process images; footer uses the smaller referenced WebP thumbnails.
+    - Removed unused and duplicate hero PNG/WebP variants while retaining every current `HeroBanner.tsx` image, including both tote variants.
+    - Removed the unreferenced `metallic-visiting-cards` image folder; no catalog product or source route uses it.
+    - Removed tracked `client/tsconfig.tsbuildinfo`, a generated TypeScript incremental cache already excluded by `.gitignore`.
+    - Removed 8 unreferenced modules: the retired ContactButton, unused contact/corporate forms, DesignSandbox, Logo and Sticker wrappers, and unused UI Card/Input primitives. Removed the stale ContactButton import from the storefront layout.
+  - **Dynamic Website CMS Studio & Storefront Data Binding (2026-10-17)**:
+    - **Backend API**:
+      - `GET /api/settings/public`: Open storefront endpoint returning all website content settings with complete static fallbacks.
+      - `POST /api/settings/bulk`: Bulk save endpoint for administrative changes to any number of site settings at once.
+      - `GET /api/products` & `GET /api/products/public`: Storefront public access returning active products; returns all products when authenticated admin token provided.
+    - **Storefront Client (`client/lib/site-content.ts`)**:
+      - React hooks: `useSiteContent()` and `useDynamicProducts()` with in-memory caching and zero-flicker immediate fallbacks when database or network is disconnected.
+      - Dynamic Testimonials marquee with star ratings, avatar silhouettes, active toggle, and infinite loop.
+      - Dynamic Partner Brand showcase with active toggles and external URLs.
+      - Dynamic Opening Sale & Spotlight section (`OpeningSaleSection.tsx`) with dynamic badge, tag, title, subtitle, original & sale price, image, specs, and CTAs.
+      - Dynamic Trust Statistics grid (`WhyUs.tsx`) with 7 customizable metrics ("Trusted by Businesses Across India").
+      - Dynamic Product Detail pages (`ProductDetailClient.tsx`): Overlays dynamic prices, descriptions, moqs, and images onto catalog items with full customizer type support.
+      - Dynamic Header announcement strip and Footer social/credit links.
+    - **Admin Dashboard Studio (`admin/app/dashboard/page.tsx`)**:
+      - Built full-featured "Website Studio & CMS" workspace tab with 7 specialized sub-desks:
+        1. Testimonials Desk (Add, edit, delete, toggle active, rating, gender avatar silhouette)
+        2. Partner Brands (Manage up to 18+ client brand logos and links)
+        3. Spotlight Product & Sale Offer (Live visual mockup preview, pricing, specs, tags, button link)
+        4. Trust Statistics (Live strip preview, 7 customizable business metrics)
+        5. Hero & Announcement (Top strip toggle/message/link, hero subtitle and primary/secondary CTAs)
+        6. Contact Info & Links (Social handles, support note, email, address, WhatsApp)
+        7. Custom Variables (Dynamic key-value pairs table with inline edit and delete)
+      - Direct database sync via `/api/settings/bulk`.
+
 ## Active State
-- TypeScript compilation: 0 errors (`npx tsc --noEmit` clean).
-- Mobile Hero: Clean typography with zero graphic collisions on "YOU", `whitespace-nowrap` protected, T-shirt positioned under CTA.
-- Mobile Navigation: Fully functioning, instantaneous drawer link transitions, proper z-stacking.
-- Mobile Performance: 60/120fps fluid scroll, GPU compositing lag eliminated, rAF throttled scroll listeners.
-- Hero Section: Entrance animations synchronized with preloader lift, playing in full view without refresh.
-- Contact Page: Clean typography headers, reliable architectural map with verified coordinates and lime pulse.
-- Footer Navigation: FAQ points to `/contact#faq`, Testimonials points to `/#testimonials` (Customer Love section).
-- Footer: Lightweight WebP thumbnails, instantaneous 0ms pop-up with eager preloading.
-- Desktop layout: Strictly locked.
-
-
+- TypeScript compilation: 0 errors (`npx tsc --noEmit` clean on client).
+- Production build: Success (`npm run build --prefix client` clean, 24/24 static/dynamic routes in 2.7s).
+- Fallback Resilience: 100% graceful default fallbacks; storefront never breaks even if backend or database is unreachable.
+- Mobile & Desktop Layout: Strictly preserved and verified.

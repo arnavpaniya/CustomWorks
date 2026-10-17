@@ -2,11 +2,139 @@ const router = require('express').Router();
 const authMiddleware = require('../middleware/auth');
 const store = require('../store');
 
+// Default website CMS and variable content fallbacks
+const DEFAULT_WEBSITE_CONTENT = {
+  site_announcement: JSON.stringify({
+    enabled: true,
+    badge: "OPENING SALE",
+    text: "Get custom printed merchandise for your brand. Direct studio support & fast turnaround!",
+    link: "/products"
+  }),
+  site_contact: JSON.stringify({
+    phone: "+91 96320 22529",
+    whatsapp: "919632022529",
+    email: "orders.customworks@gmail.com",
+    address: "Bangalore, Karnataka, India",
+    supportNote: "(we reply fast 💬)",
+    mapUrl: "https://maps.google.com"
+  }),
+  site_links: JSON.stringify({
+    instagram: "https://www.instagram.com/customworks.in",
+    whatsapp: "https://wa.me/919632022529",
+    shop: "/products",
+    corporate: "/corporate",
+    about: "/about",
+    contact: "/contact",
+    designerName: "Arnav Paniya",
+    designerUrl: "https://arnavpaniya.netlify.app/"
+  }),
+  site_hero: JSON.stringify({
+    line1: "We turn",
+    line2: "“CAN YOU MAKE THIS?”",
+    line3: "“WHERE DID YOU GET THAT?”",
+    subtitle: "Custom printed products for your ideas, your people and your moments.",
+    primaryCtaText: "Shop Products",
+    primaryCtaLink: "/products",
+    secondaryCtaText: "Bulk & Corporate Orders",
+    secondaryCtaLink: "/corporate",
+    taglinePaperNote: "YOUR IDEA. OUR PRINT. :)",
+    categoryNote: "APPAREL, DRINKWARE, STATIONERY & CORPORATE MERCH"
+  }),
+  site_footer: JSON.stringify({
+    tagline: "We turn “CAN YOU MAKE THIS?” into “WHERE DID YOU GET THAT?”",
+    copyrightText: "CustomWorks. All rights reserved."
+  }),
+  site_testimonials: JSON.stringify([
+    {
+      id: "test-1",
+      name: "Dr. Sandeep Kumar",
+      role: "Faculty Coordinator",
+      review: "Ordered custom collar tees for our tech symposium. The logo print was sharp and the fabric was really comfortable. Saved us a lot of back-and-forth!",
+      rating: 5,
+      gender: "man",
+      active: true
+    },
+    {
+      id: "test-2",
+      name: "Kunal Shah",
+      role: "Operations Manager",
+      review: "Got our staff t-shirts and promotional mugs printed. The colors matched our branding perfectly and the print doesn't fade after washing. Highly recommend for bulk orders.",
+      rating: 5,
+      gender: "man",
+      active: true
+    },
+    {
+      id: "test-3",
+      name: "Ramesh Hegde",
+      role: "NGO Trustee",
+      review: "Needed customized notebook bundles and pens for a distribution drive. The quality was great and they accommodated our tight budget and timeline.",
+      rating: 5,
+      gender: "man",
+      active: true
+    },
+    {
+      id: "test-4",
+      name: "Anjali Sharma",
+      role: "Cultural Coordinator",
+      review: "Designed custom oversized tees for our club members. The oversized fit is exactly what we wanted and the print quality is solid. Will definitely order again.",
+      rating: 5,
+      gender: "woman",
+      active: true
+    },
+    {
+      id: "test-5",
+      name: "Gaurav Gowda",
+      role: "Student Union President",
+      review: "Our fest hoodies came out amazing! The print is thick, high-quality, and the fleece fabric is super soft. The group discount was a huge help too.",
+      rating: 5,
+      gender: "man",
+      active: true
+    }
+  ]),
+  site_clients: JSON.stringify(
+    Array.from({ length: 18 }, (_, i) => ({
+      id: `client-${i + 1}`,
+      name: `Partner Brand ${i + 1}`,
+      logoUrl: `/customer list/${i + 1}.webp`,
+      active: true
+    }))
+  ),
+  site_variables: JSON.stringify({
+    min_order_free_shipping: "999",
+    support_hours: "Mon - Sat: 9:30 AM - 7:30 PM",
+    turnaround_days: "3 to 5 business days",
+    gst_percent: "18%"
+  })
+};
+
+// GET /api/settings/public (Open to Storefront without authentication)
+router.get('/public', async (req, res) => {
+  try {
+    let dbSettings = {};
+    try {
+      dbSettings = await store.getSettings();
+    } catch (e) {
+      console.warn("DB settings fetch failed, using defaults:", e.message);
+    }
+    const merged = { ...DEFAULT_WEBSITE_CONTENT, ...dbSettings };
+    res.json({ settings: merged });
+  } catch (err) {
+    console.error("Failed to fetch public settings:", err);
+    res.json({ settings: DEFAULT_WEBSITE_CONTENT });
+  }
+});
+
 // GET /api/settings
 router.get('/', authMiddleware, async (req, res) => {
   try {
-    const settings = await store.getSettings();
-    res.json({ settings });
+    let dbSettings = {};
+    try {
+      dbSettings = await store.getSettings();
+    } catch (e) {
+      console.warn("DB settings fetch error:", e.message);
+    }
+    const merged = { ...DEFAULT_WEBSITE_CONTENT, ...dbSettings };
+    res.json({ settings: merged });
   } catch (err) {
     console.error("Failed to fetch settings:", err);
     res.status(500).json({ error: 'Internal Server Error' });
@@ -18,7 +146,7 @@ router.post('/', authMiddleware, async (req, res) => {
   try {
     const { key, value } = req.body;
     if (!key) return res.status(400).json({ error: 'Setting key is required.' });
-    const updated = await store.updateSetting(key, String(value));
+    const updated = await store.updateSetting(key, typeof value === 'string' ? value : JSON.stringify(value));
     res.json(updated);
   } catch (err) {
     console.error("Failed to update setting:", err);
@@ -35,7 +163,8 @@ router.post('/bulk', authMiddleware, async (req, res) => {
     }
     const results = {};
     for (const [key, val] of Object.entries(settings)) {
-      const updated = await store.updateSetting(key, String(val));
+      const stringVal = typeof val === 'string' ? val : JSON.stringify(val);
+      const updated = await store.updateSetting(key, stringVal);
       results[key] = updated.value;
     }
     res.json({ settings: results });

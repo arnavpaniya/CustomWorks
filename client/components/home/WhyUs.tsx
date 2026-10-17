@@ -3,6 +3,8 @@
 import { motion } from "framer-motion";
 import { ShieldCheck, Zap, Paintbrush, CreditCard, Package, Flame, Building2, Sparkles, GraduationCap } from "lucide-react";
 
+import { useSiteContent } from "@/lib/site-content";
+
 const features = [
   {
     icon: ShieldCheck,
@@ -31,6 +33,18 @@ const features = [
 ];
 
 export default function WhyUs() {
+  const { content } = useSiteContent();
+  const statsData = content.stats;
+
+  const statsList = [
+    { value: statsData?.productsSold || "18,000+", label: "Products Sold", icon: Package, color: "text-brand-orange bg-brand-orange-light/50" },
+    { value: statsData?.ordersLive || "4,000+", label: "Orders Live", icon: Flame, color: "text-amber-600 bg-amber-50" },
+    { value: statsData?.trustedBrands || "250+", label: "Trusted Brands", icon: Building2, color: "text-indigo-600 bg-indigo-50" },
+    { value: statsData?.deliverySpeed || "Express", label: "Delivery", icon: Zap, color: "text-rose-600 bg-rose-50" },
+    { value: statsData?.premiumProducts || "40+", label: "Premium Products", icon: Sparkles, color: "text-violet-600 bg-violet-50" },
+    { value: statsData?.qualityCheck || "100%", label: "Quality Checks", icon: ShieldCheck, color: "text-emerald-600 bg-emerald-50" },
+    { value: statsData?.experience || "4+ Years", label: "Experience", icon: GraduationCap, color: "text-sky-600 bg-sky-50" }
+  ];
   return (
     <section className="py-24 bg-linear-to-b from-white via-zinc-50/40 to-white border-y border-brand-border/30" aria-labelledby="why-heading">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -52,15 +66,7 @@ export default function WhyUs() {
             Trusted by Businesses Across India
           </h3>
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
-            {[
-              { value: "18,000+", label: "Products Sold", icon: Package, color: "text-brand-orange bg-brand-orange-light/50" },
-              { value: "4,000+", label: "Orders Live", icon: Flame, color: "text-amber-600 bg-amber-50" },
-              { value: "250+", label: "Trusted Brands", icon: Building2, color: "text-indigo-600 bg-indigo-50" },
-              { value: "Express", label: "Delivery", icon: Zap, color: "text-rose-600 bg-rose-50" },
-              { value: "40+", label: "Premium Products", icon: Sparkles, color: "text-violet-600 bg-violet-50" },
-              { value: "100%", label: "Quality Checks", icon: ShieldCheck, color: "text-emerald-600 bg-emerald-50" },
-              { value: "4+ Years", label: "Experience", icon: GraduationCap, color: "text-sky-600 bg-sky-50" }
-            ].map((stat, idx) => {
+            {statsList.map((stat, idx) => {
               const Icon = stat.icon;
               return (
                 <div 

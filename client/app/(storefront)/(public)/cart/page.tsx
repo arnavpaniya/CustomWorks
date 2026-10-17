@@ -2,298 +2,102 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
-import { Trash2, Plus, Minus, ShoppingBag, ArrowRight, FileText } from "lucide-react";
+import { ArrowRight, FileText, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCartStore } from "@/store/cart.store";
 import { formatPrice } from "@/lib/utils";
-import { useState } from "react";
 
-interface ParsedSummary {
-  options: string;
-  artworks: { name: string; url: string }[];
-  needsHelp: boolean;
-  specs: string;
+interface ParsedSummary { options: string; artworks: string[]; needsHelp: boolean; specs: string }
+function parseCustomSummary(summary?: string): ParsedSummary {
+  const result: ParsedSummary = { options: "", artworks: [], needsHelp: false, specs: "" };
+  if (!summary) return result;
+  const options: string[] = [];
+  for (const raw of summary.split(" | ")) {
+    const part = raw.trim();
+    if (part.startsWith("Artwork:")) result.artworks = part.slice(8).split(",").map((s) => s.trim()).filter(Boolean);
+    else if (part.startsWith("ArtworkUrl:")) continue;
+    else if (part === "Needs Design Help") result.needsHelp = true;
+    else if (part.startsWith("Specs:")) result.specs = part.slice(6).trim();
+    else options.push(part);
+  }
+  result.options = options.join(" | ");
+  return result;
 }
 
-const parseCustomSummary = (summary?: string): ParsedSummary => {
-  if (!summary) {
-    return { options: "", artworks: [], needsHelp: false, specs: "" };
-  }
-
-  const parts = summary.split(" | ");
-  const optionsParts: string[] = [];
-  let artworkNames: string[] = [];
-  let artworkUrls: string[] = [];
-  let needsHelp = false;
-  let specs = "";
-
-  for (const part of parts) {
-    const trimmed = part.trim();
-    if (trimmed.startsWith("Artwork:")) {
-      const val = trimmed.substring("Artwork:".length).trim();
-      artworkNames = val ? val.split(",").map(s => s.trim()).filter(Boolean) : [];
-    } else if (trimmed.startsWith("ArtworkUrl:")) {
-      const val = trimmed.substring("ArtworkUrl:".length).trim();
-      artworkUrls = val ? val.split(",").map(s => s.trim()).filter(Boolean) : [];
-    } else if (trimmed === "Needs Design Help") {
-      needsHelp = true;
-    } else if (trimmed.startsWith("Specs:")) {
-      specs = trimmed.substring("Specs:".length).trim();
-    } else {
-      optionsParts.push(part);
-    }
-  }
-
-  const artworks: { name: string; url: string }[] = [];
-  const maxLen = Math.max(artworkNames.length, artworkUrls.length);
-  for (let i = 0; i < maxLen; i++) {
-    artworks.push({
-      name: artworkNames[i] || `File-${i + 1}`,
-      url: artworkUrls[i] || ""
-    });
-  }
-
-  return {
-    options: optionsParts.join(" | "),
-    artworks,
-    needsHelp,
-    specs
-  };
-};
-
 export default function CartPage() {
-  const { items, removeItem, updateQuantity, subtotal, total, couponCode, couponDiscount, applyCoupon, removeCoupon, getShippingCharge } = useCartStore();
-  const [couponInput, setCouponInput] = useState("");
-  const [couponError, setCouponError] = useState("");
-
+  const { items, removeItem, updateQuantity, subtotal, total, getShippingCharge, couponCode, couponDiscount } = useCartStore();
   const sub = subtotal();
-  // Compute GST dynamically based on item-specific gstRate
-  const gst = items
-    .filter((i) => !i.gstExempt)
-    .reduce((sum, i) => sum + (i.price * i.quantity) * ((i.gstRate || 18) / 100), 0);
-  const allFreeShipping = items.length > 0 && items.every((i) => i.freeShipping);
-  const shipping = allFreeShipping ? 0 : getShippingCharge();
-  const finalTotal = total();
+  const gst = items.filter((item) => !item.gstExempt).reduce((sum, item) => sum + item.price * item.quantity * ((item.gstRate || 18) / 100), 0);
+  const freeShipping = items.length > 0 && items.every((item) => item.freeShipping);
+  const shipping = freeShipping ? 0 : getShippingCharge();
 
-  const handleCoupon = () => {
-    if (couponInput.toUpperCase() === "FIRST10") {
-      applyCoupon("FIRST10", sub * 0.1);
-      setCouponError("");
-    } else {
-      setCouponError("Invalid coupon code");
-    }
-  };
-
-  if (items.length === 0) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 flex flex-col items-center text-center">
-        <ShoppingBag size={56} className="text-[#E5E5E5] mb-6" />
-        <h1 className="text-2xl font-black text-[#0A0A0A] mb-2">Your cart is empty</h1>
-        <p className="text-[#6B6B6B] mb-8">Add some custom products to get started.</p>
-        <Link href="/products">
-          <Button variant="accent" size="lg">
-            Browse Products <ArrowRight size={16} />
-          </Button>
-        </Link>
-      </div>
-    );
-  }
+  if (!items.length) return (
+    <main className="min-h-[55vh] bg-[#F5F0E6] px-4 py-14 sm:py-20">
+      <section className="mx-auto max-w-3xl border border-[#DED8CC] bg-[#FBF7EF] px-6 py-12 text-center sm:px-12">
+        <span className="mx-auto mb-5 grid h-14 w-14 place-items-center border border-[#DED8CC] bg-[#F5F0E6]"><ShoppingBag size={24}/></span>
+        <p className="font-dm-sans text-[11px] font-bold uppercase tracking-[.18em] text-[#66645E]">Your next great idea starts here</p>
+        <h1 className="mt-3 font-anton text-4xl uppercase leading-none text-[#171715] sm:text-5xl">The bag is empty</h1>
+        <p className="mx-auto mt-4 max-w-md text-sm leading-6 text-[#66645E]">Explore the print studio and make something that feels like yours.</p>
+        <Link href="/products" className="mt-7 inline-flex"><Button variant="accent" size="lg" className="gap-2 rounded-none border border-[#171715] bg-[#C9FF00] font-dm-sans text-[#171715] shadow-[3px_3px_0_#171715] hover:bg-[#d5ff32]">Shop products <ArrowRight size={16}/></Button></Link>
+      </section>
+    </main>
+  );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <h1 className="text-3xl font-black text-[#0A0A0A] mb-8">Your Cart</h1>
-
-      <div className="grid lg:grid-cols-3 gap-8">
-        {/* Items list */}
-        <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-          <AnimatePresence mode="popLayout">
-            {items.map((item) => (
-              <motion.div
-                key={item.id}
-                layout
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.2 }}
-                className="bg-white rounded-3xl border border-[#E5E5E5] p-5 flex flex-col h-full hover:shadow-md transition-shadow relative group"
-              >
-                <div className="w-full aspect-square rounded-2xl overflow-hidden bg-[#F5F5F5] relative mb-4">
-                  <Image
-                    src={item.image}
-                    alt={item.name}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 350px"
-                    className="object-cover w-full h-full group-hover:scale-102 transition-transform duration-300"
-                  />
-                </div>
-
-                <div className="flex-1 flex flex-col">
-                  <div className="flex justify-between items-start gap-2">
-                    <h3 className="font-bold text-base text-[#0A0A0A] line-clamp-2 leading-snug">{item.name}</h3>
-                    <button
-                      onClick={() => removeItem(item.id)}
-                      className="h-8 w-8 flex items-center justify-center rounded-xl hover:bg-red-50 hover:text-red-500 text-[#9A9A9A] transition-colors shrink-0"
-                      aria-label={`Remove ${item.name}`}
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
-
-                  {item.variant && (
-                    <p className="text-xs font-semibold text-[#0A0A0A]/75 bg-[#F5F5F5] px-2.5 py-1 rounded-lg w-fit mt-2">
-                      {item.variant}
-                    </p>
-                  )}
-
-                  {(() => {
-                    const parsed = parseCustomSummary(item.customSummary);
-                    return (
-                      <div className="mt-3 space-y-2.5">
-                        {/* Options chips */}
-                        {parsed.options && (
-                          <div className="flex flex-wrap gap-1">
-                            {parsed.options.split(", ").map((opt, idx) => (
-                              <span key={idx} className="text-[10px] text-[#555] bg-gray-100 px-2 py-0.5 rounded-md">
-                                {opt}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-
-                        {/* Specs */}
-                        {parsed.specs && (
-                          <p className="text-xs text-[#6B6B6B]">
-                            <strong>Specs:</strong> {parsed.specs}
-                          </p>
-                        )}
-
-                        {/* Artworks List */}
-                        {parsed.artworks.length > 0 && (
-                          <div className="space-y-1">
-                            <span className="text-[9px] uppercase font-bold text-[#9A9A9A] tracking-wider block">Uploaded Artwork</span>
-                            <div className="space-y-1">
-                              {parsed.artworks.map((art, idx) => (
-                                <div key={idx} className="flex items-center gap-1.5 text-xs text-[#555] bg-gray-50 border border-gray-100 rounded-lg p-1.5">
-                                  <FileText size={12} className="text-gray-400 shrink-0" />
-                                  <span className="truncate flex-1 font-medium">{art.name}</span>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Needs design help */}
-                        {parsed.needsHelp && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-600 bg-amber-50 border border-amber-100 px-2.5 py-1 rounded-lg mt-1">
-                            Design Help Requested
-                          </span>
-                        )}
-                      </div>
-                    );
-                  })()}
-                </div>
-
-                <div className="mt-5 pt-4 border-t border-[#F0F0F0] flex items-center justify-between">
-                  {/* Quantity controls */}
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                      disabled={item.quantity <= (item.moq || 1)}
-                      className="h-8 w-8 rounded-xl border border-[#E5E5E5] flex items-center justify-center hover:border-[#0A0A0A] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-[#E5E5E5] transition-colors"
-                      aria-label="Decrease quantity"
-                    >
-                      <Minus size={13} />
-                    </button>
-                    <span className="text-sm font-bold w-6 text-center text-[#0A0A0A]">{item.quantity}</span>
-                    <button
-                      onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                      className="h-8 w-8 rounded-xl border border-[#E5E5E5] flex items-center justify-center hover:border-[#0A0A0A] transition-colors"
-                      aria-label="Increase quantity"
-                    >
-                      <Plus size={13} />
-                    </button>
-                  </div>
-
-                  {/* Pricing */}
-                  <p className="text-base font-extrabold text-[#0A0A0A] font-mono">
-                    {formatPrice(item.price * item.quantity)}
-                  </p>
-                </div>
-              </motion.div>
-            ))}
-          </AnimatePresence>
+    <main className="min-h-screen bg-[#F5F0E6] px-4 py-8 text-[#171715] sm:px-6 sm:py-12 lg:px-8">
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-[#DED8CC] pb-5 sm:mb-9">
+          <div><p className="font-dm-sans text-[10px] font-bold uppercase tracking-[.2em] text-[#6B675F]">CustomWorks / Your order</p><h1 className="mt-2 font-anton text-4xl uppercase leading-none sm:text-5xl">Shopping bag <span className="font-dm-sans text-base font-medium normal-case text-[#6B675F]">({items.length})</span></h1></div>
+          <Link href="/products" className="text-xs font-bold uppercase tracking-wider underline decoration-[#171715]/30 underline-offset-4 hover:decoration-[#171715]">Continue shopping</Link>
         </div>
-
-        {/* Order summary */}
-        <div className="lg:col-span-1">
-          <div className="bg-white rounded-2xl border border-[#E5E5E5] p-6 sticky top-24">
-            <h2 className="font-bold text-lg text-[#0A0A0A] mb-5">Order Summary</h2>
-
-            <div className="space-y-3 text-sm mb-5">
-              <div className="flex justify-between">
-                <span className="text-[#6B6B6B]">Subtotal</span>
-                <span className="font-medium">{formatPrice(sub)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#6B6B6B]">GST (18%)</span>
-                <span className="font-medium">{formatPrice(gst)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#6B6B6B]">Shipping</span>
-                <span className={shipping === 0 ? "text-green-600 font-medium" : "font-medium"}>
-                  {shipping === 0 ? "FREE" : formatPrice(shipping)}
-                </span>
-              </div>
-              {couponDiscount > 0 && (
-                <div className="flex justify-between text-green-600">
-                  <span>Coupon ({couponCode})</span>
-                  <span>-{formatPrice(couponDiscount)}</span>
+        <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10">
+          <section aria-label="Items in your bag" className="divide-y divide-[#DED8CC] border-y border-[#DED8CC] bg-[#FBF7EF]">
+            {items.map((item) => {
+              const summary = parseCustomSummary(item.customSummary);
+              return <article key={item.id} className="grid grid-cols-[88px_minmax(0,1fr)] gap-4 p-4 sm:grid-cols-[136px_minmax(0,1fr)] sm:gap-6 sm:p-6">
+                <div className="relative aspect-square overflow-hidden border border-[#DED8CC] bg-white">
+                  <Image src={item.image || "/images/placeholder-product.jpg"} alt={item.name} fill sizes="(max-width:640px) 88px, 136px" className="object-contain p-2" />
                 </div>
-              )}
-              <div className="border-t border-[#E5E5E5] pt-3 flex justify-between font-bold text-base">
-                <span>Total</span>
-                <span>{formatPrice(finalTotal)}</span>
-              </div>
+                <div className="min-w-0">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0"><p className="font-dm-sans text-[10px] font-bold uppercase tracking-[.16em] text-[#77736B]">Custom print</p><h2 className="mt-1 break-words font-anton text-xl uppercase leading-tight sm:text-2xl">{item.name}</h2></div>
+                    <button type="button" onClick={() => removeItem(item.id)} aria-label={`Remove ${item.name} from bag`} className="grid h-10 w-10 shrink-0 place-items-center border border-[#DED8CC] text-[#615E57] transition-colors hover:border-[#171715] hover:bg-[#171715] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171715]"><Trash2 size={16}/></button>
+                  </div>
+                  {item.variant && <p className="mt-2 text-xs font-semibold text-[#504D47]">{item.variant}</p>}
+                  {(summary.options || summary.specs || summary.artworks.length > 0 || summary.needsHelp) && <div className="mt-3 space-y-1.5 text-xs leading-5 text-[#625F58]">
+                    {summary.options && <p><span className="font-bold text-[#171715]">Options:</span> {summary.options}</p>}
+                    {summary.specs && <p><span className="font-bold text-[#171715]">Specs:</span> {summary.specs}</p>}
+                    {summary.artworks.map((file, i) => <p key={`${file}-${i}`} className="flex min-w-0 items-center gap-1.5"><FileText size={13} className="shrink-0"/><span className="truncate">{file}</span></p>)}
+                    {summary.needsHelp && <p className="font-semibold">Design help requested</p>}
+                  </div>}
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#DED8CC] pt-3">
+                    <div className="inline-flex h-10 items-center border border-[#DED8CC] bg-white" aria-label={`Quantity for ${item.name}`}>
+                      <button type="button" onClick={() => updateQuantity(item.id, item.quantity - 1)} disabled={item.quantity <= (item.moq || 1)} aria-label={`Decrease ${item.name} quantity`} className="grid h-10 w-10 place-items-center disabled:cursor-not-allowed disabled:opacity-40 hover:bg-[#F5F0E6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#171715]"><Minus size={14}/></button>
+                      <span aria-live="polite" className="min-w-9 text-center text-sm font-bold tabular-nums">{item.quantity}</span>
+                      <button type="button" onClick={() => updateQuantity(item.id, item.quantity + 1)} aria-label={`Increase ${item.name} quantity`} className="grid h-10 w-10 place-items-center hover:bg-[#F5F0E6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#171715]"><Plus size={14}/></button>
+                    </div>
+                    <p className="font-dm-sans text-sm font-bold tabular-nums sm:text-base">{formatPrice(item.price * item.quantity)}</p>
+                  </div>
+                </div>
+              </article>;
+            })}
+          </section>
+          <aside className="border border-[#DED8CC] bg-[#FBF7EF] p-5 sm:p-6 lg:sticky lg:top-24">
+            <p className="font-dm-sans text-[10px] font-bold uppercase tracking-[.18em] text-[#77736B]">The numbers</p>
+            <h2 className="mt-1 font-anton text-2xl uppercase">Order summary</h2>
+            <div className="mt-5 space-y-3 border-y border-[#DED8CC] py-4 text-sm">
+              <div className="flex justify-between gap-3"><span className="text-[#625F58]">Subtotal</span><span className="font-semibold tabular-nums">{formatPrice(sub)}</span></div>
+              <div className="flex justify-between gap-3"><span className="text-[#625F58]">GST</span><span className="font-semibold tabular-nums">{formatPrice(gst)}</span></div>
+              <div className="flex justify-between gap-3"><span className="text-[#625F58]">Shipping</span><span className="font-semibold tabular-nums">{shipping === 0 ? "FREE" : formatPrice(shipping)}</span></div>
+              {couponDiscount > 0 && <div className="flex justify-between gap-3 text-[#3F4D00]"><span>Discount{couponCode ? ` (${couponCode})` : ""}</span><span className="font-semibold tabular-nums">−{formatPrice(couponDiscount)}</span></div>}
+              <div className="flex justify-between gap-3 border-t border-[#DED8CC] pt-3 text-base font-bold"><span>Total</span><span className="tabular-nums">{formatPrice(total())}</span></div>
             </div>
-
-            {/* Coupon */}
-            {!couponCode ? (
-              <div className="mb-5">
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    placeholder="Coupon code"
-                    value={couponInput}
-                    onChange={(e) => { setCouponInput(e.target.value); setCouponError(""); }}
-                    className="flex-1 h-9 px-3 rounded-lg border border-[#E5E5E5] text-sm focus:outline-none focus:ring-2 focus:ring-[#0A0A0A]"
-                    aria-label="Coupon code"
-                  />
-                  <Button variant="outline" size="sm" onClick={handleCoupon}>Apply</Button>
-                </div>
-                {couponError && <p className="text-xs text-red-500 mt-1">{couponError}</p>}
-              </div>
-            ) : (
-              <div className="flex items-center justify-between bg-green-50 rounded-lg px-3 py-2 mb-5">
-                <p className="text-xs text-green-700 font-medium">
-                  Coupon &ldquo;{couponCode}&rdquo; applied!
-                </p>
-                <button onClick={removeCoupon} className="text-xs text-green-600 underline">Remove</button>
-              </div>
-            )}
-
-            <Link href="/checkout">
-              <Button variant="accent" size="lg" className="w-full">
-                Proceed to Checkout <ArrowRight size={16} />
-              </Button>
-            </Link>
-
-            <p className="text-xs text-[#9A9A9A] text-center mt-3">
-              Free shipping on orders above ₹1,000
-            </p>
-          </div>
+            <p className="mt-3 text-[11px] leading-5 text-[#77736B]">Shipping and final charges are confirmed at checkout. Payment is securely processed through Razorpay.</p>
+            <Link href="/checkout" className="mt-5 block"><Button variant="accent" size="lg" className="h-12 w-full justify-between rounded-none border border-[#171715] bg-[#C9FF00] px-4 font-dm-sans font-bold text-[#171715] shadow-[3px_3px_0_#171715] hover:bg-[#d5ff32]">Continue to checkout <ArrowRight size={16}/></Button></Link>
+            <Link href="/products" className="mt-4 block text-center text-xs font-bold uppercase tracking-wider underline decoration-[#171715]/30 underline-offset-4 hover:decoration-[#171715]">Keep exploring</Link>
+          </aside>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

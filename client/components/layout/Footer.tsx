@@ -1,11 +1,13 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useSiteContent } from "@/lib/site-content";
 
 interface WordmarkLetter {
   char: string;
@@ -187,6 +189,7 @@ function getMobileLetterShift(
 export default function Footer() {
   const pathname = usePathname();
   const shouldReduceMotion = useReducedMotion() ?? false;
+  const { content } = useSiteContent();
 
   // Active hovered letter index (null when not hovering)
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -218,13 +221,27 @@ export default function Footer() {
     return () => clearInterval(interval);
   }, [activeCycleIndex]);
 
-  // Preload all footer product images immediately into browser cache on mount so hover is instantaneous
+  // Defer preloading footer product images until browser idle so it does not compete with LCP or initial hydration
   useEffect(() => {
     if (typeof window === "undefined") return;
-    PRODUCT_IMAGE_POOL.forEach((src) => {
-      const img = new window.Image();
-      img.src = src;
-    });
+    const preload = () => {
+      PRODUCT_IMAGE_POOL.forEach((src) => {
+        const img = new window.Image();
+        img.src = src;
+      });
+    };
+
+    if ("requestIdleCallback" in window) {
+      const idleWindow = window as Window & {
+        requestIdleCallback: (callback: () => void, options?: { timeout: number }) => number;
+        cancelIdleCallback?: (handle: number) => void;
+      };
+      const handle = idleWindow.requestIdleCallback(preload, { timeout: 3500 });
+      return () => idleWindow.cancelIdleCallback?.(handle);
+    } else {
+      const timer = setTimeout(preload, 2500);
+      return () => clearTimeout(timer);
+    }
   }, []);
 
   // Suppress footer on admin portal or isolated authentication views
@@ -262,7 +279,7 @@ export default function Footer() {
       aria-label="Site Footer"
       className="w-full bg-[#F5F0E6] text-[#171715] border-t border-[#DED8CC] pt-6 sm:pt-10 lg:pt-12 px-4 sm:px-8 lg:px-12 xl:px-16 overflow-hidden select-none"
     >
-      <div className="w-full max-w-[1480px] mx-auto flex flex-col">
+      <div className="w-full max-w-370 mx-auto flex flex-col">
         {/* ─────────────────────────────────────────────────────────────
             1. TOP NAVIGATION ROW & MAKE IT YOURS CTA (User Reference)
         ────────────────────────────────────────────────────────────── */}
@@ -292,12 +309,31 @@ export default function Footer() {
             </Link>
             <Link
               href="/contact#faq"
+              onClick={(e) => {
+                if (pathname === "/contact") {
+                  e.preventDefault();
+                  const el = document.getElementById("faq");
+                  if (el) {
+                    el.scrollIntoView({ behavior: "smooth" });
+                    window.history.replaceState(null, "", "/contact#faq");
+                  } else {
+                    window.location.hash = "#faq";
+                  }
+                }
+              }}
               className="hover:text-[#4A4843] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#171715] rounded-sm"
             >
               FAQ
             </Link>
             <Link
               href="/contact"
+              onClick={(e) => {
+                if (pathname === "/contact") {
+                  e.preventDefault();
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                  window.history.replaceState(null, "", "/contact");
+                }
+              }}
               className="hover:text-[#4A4843] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#171715] rounded-sm"
             >
               Contact
@@ -306,7 +342,7 @@ export default function Footer() {
 
           {/* Handwritten nudge next to button */}
           <div className="flex items-center gap-3 shrink-0">
-            <div className="hidden lg:flex items-center gap-1.5 font-caveat font-bold text-base text-[#171715]/75 rotate-[-3deg] select-none pointer-events-none">
+            <div className="hidden lg:flex items-center gap-1.5 font-caveat font-bold text-base text-[#171715]/75 -rotate-3 select-none pointer-events-none">
               <span>let&apos;s print</span>
               <svg viewBox="0 0 30 18" fill="none" className="w-5 h-3 text-[#171715]/70" aria-hidden="true">
                 <path d="M 4 9 C 12 7, 18 9, 26 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -453,13 +489,14 @@ export default function Footer() {
                           duration: 0.45,
                           ease: [0.16, 1, 0.3, 1],
                         }}
-                        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 pointer-events-none w-[115px] sm:w-[145px] lg:w-[185px] 2xl:w-[225px] h-[155px] sm:h-[195px] lg:h-[250px] 2xl:h-[300px] shadow-[0_22px_50px_rgba(0,0,0,0.42)] rounded-none border-0 overflow-hidden bg-[#171715]"
+                        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 pointer-events-none w-28.75 sm:w-36.25 lg:w-46.25 2xl:w-56.25 h-38.75 sm:h-48.75 lg:h-62.5 2xl:h-75 shadow-[0_22px_50px_rgba(0,0,0,0.42)] rounded-none border-0 overflow-hidden bg-[#171715]"
                       >
-                        <img
+                        <Image
                           src={activeImage}
                           alt={letter.name}
                           loading="eager"
-                          decoding="async"
+                          fill
+                          sizes="(max-width: 767px) 115px, 225px"
                           className="w-full h-full object-cover select-none pointer-events-none block"
                         />
                       </motion.div>
@@ -518,13 +555,14 @@ export default function Footer() {
                           animate={shouldReduceMotion ? { opacity: 1 } : { scale: 1, opacity: 1 }}
                           exit={shouldReduceMotion ? { opacity: 0 } : { scale: 0.2, opacity: 0 }}
                           transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 pointer-events-none w-[85px] sm:w-[110px] h-[115px] sm:h-[150px] shadow-[0_18px_40px_rgba(0,0,0,0.38)] rounded-none border-0 overflow-hidden bg-[#171715]"
+                          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 pointer-events-none w-21.25 sm:w-27.5 h-28.75 sm:h-37.5 shadow-[0_18px_40px_rgba(0,0,0,0.38)] rounded-none border-0 overflow-hidden bg-[#171715]"
                         >
-                          <img
+                          <Image
                             src={activeImage}
                             alt={letter.name}
                             loading="eager"
-                            decoding="async"
+                            fill
+                            sizes="(max-width: 767px) 110px, 150px"
                             className="w-full h-full object-cover select-none pointer-events-none block"
                           />
                         </motion.div>
@@ -581,13 +619,14 @@ export default function Footer() {
                           animate={shouldReduceMotion ? { opacity: 1 } : { scale: 1, opacity: 1 }}
                           exit={shouldReduceMotion ? { opacity: 0 } : { scale: 0.2, opacity: 0 }}
                           transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 pointer-events-none w-[85px] sm:w-[110px] h-[115px] sm:h-[150px] shadow-[0_18px_40px_rgba(0,0,0,0.38)] rounded-none border-0 overflow-hidden bg-[#171715]"
+                          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 pointer-events-none w-21.25 sm:w-27.5 h-28.75 sm:h-37.5 shadow-[0_18px_40px_rgba(0,0,0,0.38)] rounded-none border-0 overflow-hidden bg-[#171715]"
                         >
-                          <img
+                          <Image
                             src={activeImage}
                             alt={letter.name}
                             loading="eager"
-                            decoding="async"
+                            fill
+                            sizes="(max-width: 767px) 110px, 150px"
                             className="w-full h-full object-cover select-none pointer-events-none block"
                           />
                         </motion.div>
@@ -615,7 +654,7 @@ export default function Footer() {
             className="flex items-center gap-6 sm:gap-8 font-dm-sans font-bold text-xs uppercase tracking-[0.18em] text-[#171715]"
           >
             <a
-              href="https://www.instagram.com/customworks.in?utm_source=ig_web_button_share_sheet&xtok=ZDNlZDc0MzIxNw=="
+              href={content.links?.instagram || "https://www.instagram.com/customworks.in?utm_source=ig_web_button_share_sheet&xtok=ZDNlZDc0MzIxNw=="}
               target="_blank"
               rel="noopener noreferrer"
               onMouseEnter={handleLetterLeave}
@@ -626,7 +665,7 @@ export default function Footer() {
               <span>Instagram</span>
             </a>
             <a
-              href="https://wa.me/919632022529"
+              href={content.links?.whatsapp || `https://wa.me/${content.contact?.whatsapp || "919632022529"}`}
               target="_blank"
               rel="noopener noreferrer"
               onMouseEnter={handleLetterLeave}
@@ -638,8 +677,8 @@ export default function Footer() {
             </a>
 
             {/* Handwritten note next to WhatsApp */}
-            <span className="hidden sm:inline-flex items-center font-caveat font-bold text-sm text-[#171715]/70 rotate-[-2deg] select-none pointer-events-none -ml-2">
-              (we reply fast 💬)
+            <span className="hidden sm:inline-flex items-center font-caveat font-bold text-sm text-[#171715]/70 -rotate-2 select-none pointer-events-none -ml-2">
+              {content.contact?.supportNote || "(we reply fast 💬)"}
             </span>
           </div>
 
@@ -654,17 +693,17 @@ export default function Footer() {
         <div className="w-full pt-3 sm:pt-4 pb-6 sm:pb-8 border-t border-[#DED8CC] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 font-dm-sans text-xs text-[#4A4843]">
           {/* Left: Copyright & Designer Credit */}
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <span>&copy; {new Date().getFullYear()} CustomWorks. All rights reserved.</span>
+            <span>&copy; {new Date().getFullYear()} {content.footer?.copyrightText || "CustomWorks. All rights reserved."}</span>
             <span className="hidden sm:inline text-[#171715]/30">•</span>
             <span>
               Designed by{" "}
               <a
-                href="https://arnavpaniya.netlify.app/"
+                href={content.links?.designerUrl || "https://arnavpaniya.netlify.app/"}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-[#171715] font-semibold underline underline-offset-2 hover:text-[#4A4843] transition-colors"
               >
-                Arnav Paniya
+                {content.links?.designerName || "Arnav Paniya"}
               </a>
             </span>
           </div>

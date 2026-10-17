@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
@@ -96,10 +96,8 @@ export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileShopOpen, setMobileShopOpen] = useState(false);
   const [shopDropdownOpen, setShopDropdownOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [scrolledPastHero, setScrolledPastHero] = useState(false);
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
 
   const pathname = usePathname();
   const router = useRouter();
@@ -111,9 +109,11 @@ export default function Header() {
   const rawWishlistCount = wishlistProductIds.length;
   const { user } = useAuth();
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
 
   const itemCount = mounted ? rawItemCount : 0;
   const wishlistCount = mounted ? rawWishlistCount : 0;
@@ -121,20 +121,14 @@ export default function Header() {
   useEffect(() => {
     let ticking = false;
     let lastScrolledPastHero = window.scrollY > 260;
-    let lastScrolled = window.scrollY > 8;
 
     const updateScroll = () => {
       const y = window.scrollY;
       const nextScrolledPastHero = y > 260;
-      const nextScrolled = y > 8;
 
       if (nextScrolledPastHero !== lastScrolledPastHero) {
         lastScrolledPastHero = nextScrolledPastHero;
         setScrolledPastHero(nextScrolledPastHero);
-      }
-      if (nextScrolled !== lastScrolled) {
-        lastScrolled = nextScrolled;
-        setScrolled(nextScrolled);
       }
       ticking = false;
     };
@@ -153,12 +147,21 @@ export default function Header() {
 
   const navigateMobile = (href: string) => {
     setMobileOpen(false);
-    router.push(href);
+    if (href === "/contact" && pathname === "/contact") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.history.replaceState(null, "", "/contact");
+    } else {
+      router.push(href);
+    }
   };
 
   useEffect(() => {
-    setMobileOpen(false);
-    setShopDropdownOpen(false);
+    const closeMenus = window.setTimeout(() => {
+      setMobileOpen(false);
+      setShopDropdownOpen(false);
+    }, 0);
+
+    return () => window.clearTimeout(closeMenus);
   }, [pathname]);
 
   useEffect(() => {
@@ -208,7 +211,7 @@ export default function Header() {
     <>
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2.5 focus:bg-[#171715] focus:text-white focus:font-dm-sans focus:font-medium focus:text-sm focus:rounded-md focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-[#C9FF00]"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-100 focus:px-4 focus:py-2.5 focus:bg-[#171715] focus:text-white focus:font-dm-sans focus:font-medium focus:text-sm focus:rounded-md focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-[#C9FF00]"
       >
         Skip to content
       </a>
@@ -234,14 +237,14 @@ export default function Header() {
           ────────────────────────────────────────────────────────────── */}
           <div
             className={cn(
-              "hidden md:grid h-[64px] lg:h-[68px] grid-cols-[auto_1fr_auto] items-center gap-6 transition-all duration-300",
+              "hidden md:grid h-16 lg:h-17 grid-cols-[auto_1fr_auto] items-center gap-6 transition-all duration-300",
               isHeroPill ? "w-full px-5 sm:px-7" : "max-w-7xl mx-auto px-6 sm:px-8 lg:px-12"
             )}
           >
             {/* ZONE 1 (LEFT): Official CustomWorks Logo */}
             <div className="flex items-center">
               <Link
-                href="/"
+                href="/#home-hero"
                 className="inline-flex items-center select-none rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171715] transition-transform active:scale-95"
                 aria-label="CustomWorks Homepage"
               >
@@ -251,7 +254,7 @@ export default function Header() {
                   width={1024}
                   height={584}
                   priority
-                  className="w-[88px] lg:w-[96px] h-auto object-contain pointer-events-none"
+                  className="w-22 lg:w-24 h-auto object-contain pointer-events-none"
                 />
               </Link>
             </div>
@@ -300,7 +303,7 @@ export default function Header() {
                         {isActive && (
                           <motion.span
                             layoutId="desktopActiveNavUnderline"
-                            className="absolute -bottom-1 left-0 right-0 h-[2px] bg-[#C9FF00] rounded-full"
+                            className="absolute -bottom-1 left-0 right-0 h-0.5 bg-[#C9FF00] rounded-full"
                             transition={
                               shouldReduceMotion
                                 ? { duration: 0 }
@@ -318,7 +321,7 @@ export default function Header() {
                             animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
                             exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.98 }}
                             transition={{ duration: 0.16, ease: "easeOut" }}
-                            className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[540px] bg-[#FAF5EA] border border-[#DED6C8] rounded-2xl shadow-[0_16px_36px_rgba(0,0,0,0.12),0_2px_8px_rgba(0,0,0,0.04)] p-3.5 z-50"
+                            className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-135 bg-[#FAF5EA] border border-[#DED6C8] rounded-2xl shadow-[0_16px_36px_rgba(0,0,0,0.12),0_2px_8px_rgba(0,0,0,0.04)] p-3.5 z-50"
                           >
                             <div className="grid grid-cols-2 gap-1.5">
                               {CATALOG_CATEGORIES.map((cat) => {
@@ -328,9 +331,9 @@ export default function Header() {
                                     key={cat.title}
                                     href={cat.href}
                                     onClick={() => setShopDropdownOpen(false)}
-                                    className="group flex items-start gap-2.5 p-2 rounded-xl hover:bg-zinc-50 active:scale-[0.98] transition-all"
+                                    className="group flex items-start gap-2.5 p-2 rounded-xl hover:bg-[#EDE5D5]/80 active:scale-[0.98] transition-all"
                                   >
-                                    <div className="w-7 h-7 rounded-lg bg-zinc-100 border border-zinc-200/80 flex items-center justify-center shrink-0 text-zinc-800 group-hover:bg-[#C9FF00] group-hover:text-black group-hover:border-[#C9FF00] transition-colors">
+                                    <div className="w-7 h-7 rounded-lg bg-[#F3ECE0] border border-[#DED6C8] flex items-center justify-center shrink-0 text-zinc-800 group-hover:bg-[#C9FF00] group-hover:text-black group-hover:border-[#C9FF00] transition-colors">
                                       <Icon className="w-3.5 h-3.5" strokeWidth={1.8} />
                                     </div>
                                     <div className="flex flex-col">
@@ -346,14 +349,14 @@ export default function Header() {
                               })}
                             </div>
 
-                            <div className="mt-2.5 pt-2.5 border-t border-zinc-100 flex items-center justify-between px-2">
+                            <div className="mt-2.5 pt-2.5 border-t border-[#DED6C8]/70 flex items-center justify-between px-2">
                               <span className="text-xs font-dm-sans text-zinc-500">
                                 Explore full custom print catalogue
                               </span>
                               <Link
                                 href="/products"
                                 onClick={() => setShopDropdownOpen(false)}
-                                className="inline-flex items-center gap-1 text-xs font-dm-sans font-bold text-black px-3 py-1 rounded-full bg-zinc-100 hover:bg-[#C9FF00] transition-colors"
+                                className="inline-flex items-center gap-1 text-xs font-dm-sans font-bold text-black px-3 py-1 rounded-full bg-[#EDE5D5] hover:bg-[#C9FF00] transition-colors"
                               >
                                 <span>All Products</span>
                                 <ArrowRight className="w-3 h-3" />
@@ -370,6 +373,12 @@ export default function Header() {
                   <Link
                     key={link.label}
                     href={link.href}
+                    onClick={() => {
+                      if (link.href === "/contact" && pathname === "/contact") {
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                        window.history.replaceState(null, "", "/contact");
+                      }
+                    }}
                     className={cn(
                       "relative py-1 font-dm-sans text-[14px] leading-normal transition-colors duration-150 select-none",
                       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171715] rounded-xs",
@@ -382,7 +391,7 @@ export default function Header() {
                     {isActive && (
                       <motion.span
                         layoutId="desktopActiveNavUnderline"
-                        className="absolute -bottom-1 left-0 right-0 h-[2px] bg-[#C9FF00] rounded-full"
+                        className="absolute -bottom-1 left-0 right-0 h-0.5 bg-[#C9FF00] rounded-full"
                         transition={
                           shouldReduceMotion
                             ? { duration: 0 }
@@ -402,12 +411,14 @@ export default function Header() {
                 type="button"
                 onClick={handleAccountClick}
                 aria-label={user ? "My Account" : "Sign In"}
-                className="w-9 h-9 flex items-center justify-center rounded-full text-zinc-700 hover:text-black hover:bg-zinc-100 transition-colors select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171715] active:scale-95"
+                className="w-9 h-9 flex items-center justify-center rounded-full text-zinc-700 hover:text-black hover:bg-[#EDE5D5] transition-colors select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171715] active:scale-95"
               >
                 {user?.photoURL ? (
-                  <img
+                  <Image
                     src={user.photoURL}
                     alt="User Avatar"
+                    width={20}
+                    height={20}
                     className="w-5 h-5 rounded-full object-cover ring-1 ring-zinc-300"
                   />
                 ) : (
@@ -419,11 +430,11 @@ export default function Header() {
               <Link
                 href="/wishlist"
                 aria-label={`Wishlist with ${wishlistCount} items`}
-                className="relative w-9 h-9 flex items-center justify-center rounded-full text-zinc-700 hover:text-black hover:bg-zinc-100 transition-colors select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171715] active:scale-95"
+                className="relative w-9 h-9 flex items-center justify-center rounded-full text-zinc-700 hover:text-black hover:bg-[#EDE5D5] transition-colors select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171715] active:scale-95"
               >
                 <Heart className="w-4.5 h-4.5" strokeWidth={1.8} />
                 {wishlistCount > 0 && (
-                  <span className="absolute top-0 right-0 h-4 min-w-[16px] px-1 bg-[#C9FF00] text-black font-dm-sans font-bold text-[10px] rounded-full flex items-center justify-center shadow-xs border border-black/10 pointer-events-none">
+                  <span className="absolute top-0 right-0 h-4 min-w-4 px-1 bg-[#C9FF00] text-black font-dm-sans font-bold text-[10px] rounded-full flex items-center justify-center shadow-xs border border-black/10 pointer-events-none">
                     {wishlistCount > 99 ? "99+" : wishlistCount}
                   </span>
                 )}
@@ -434,11 +445,11 @@ export default function Header() {
                 type="button"
                 onClick={() => setCartDrawerOpen(true)}
                 aria-label={`Shopping Cart with ${itemCount} items`}
-                className="relative w-9 h-9 flex items-center justify-center rounded-full text-zinc-700 hover:text-black hover:bg-zinc-100 transition-colors select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171715] active:scale-95"
+                className="relative w-9 h-9 flex items-center justify-center rounded-full text-zinc-700 hover:text-black hover:bg-[#EDE5D5] transition-colors select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171715] active:scale-95"
               >
                 <ShoppingBag className="w-4.5 h-4.5" strokeWidth={1.8} />
                 {itemCount > 0 && (
-                  <span className="absolute top-0 right-0 h-4 min-w-[16px] px-1 bg-[#C9FF00] text-black font-dm-sans font-extrabold text-[10px] rounded-full flex items-center justify-center shadow-xs border border-black/10 pointer-events-none">
+                  <span className="absolute top-0 right-0 h-4 min-w-4 px-1 bg-[#C9FF00] text-black font-dm-sans font-extrabold text-[10px] rounded-full flex items-center justify-center shadow-xs border border-black/10 pointer-events-none">
                     {itemCount > 99 ? "99+" : itemCount}
                   </span>
                 )}
@@ -451,12 +462,12 @@ export default function Header() {
           ────────────────────────────────────────────────────────────── */}
           <div
             className={cn(
-              "flex md:hidden h-[60px] w-full items-center justify-between transition-all duration-300",
+              "flex md:hidden h-15 w-full items-center justify-between transition-all duration-300",
               isHeroPill ? "px-4" : "px-5 sm:px-6"
             )}
           >
             <Link
-              href="/"
+              href="/#home-hero"
               onClick={() => setMobileOpen(false)}
               className="flex items-center select-none active:scale-95 transition-transform"
               aria-label="CustomWorks Homepage"
@@ -467,7 +478,7 @@ export default function Header() {
                 width={1024}
                 height={584}
                 priority
-                className="w-[84px] h-auto object-contain pointer-events-none"
+                className="w-21 h-auto object-contain pointer-events-none"
               />
             </Link>
 
@@ -479,11 +490,11 @@ export default function Header() {
                   if (mobileOpen) setMobileOpen(false);
                 }}
                 aria-label={`Shopping Cart with ${itemCount} items`}
-                className="relative w-11 h-11 flex items-center justify-center rounded-full text-zinc-700 hover:text-black hover:bg-zinc-100 transition-colors select-none cursor-pointer active:scale-95"
+                className="relative w-11 h-11 flex items-center justify-center rounded-full text-zinc-700 hover:text-black hover:bg-[#EDE5D5] transition-colors select-none cursor-pointer active:scale-95"
               >
                 <ShoppingBag className="w-4.5 h-4.5" strokeWidth={1.8} />
                 {itemCount > 0 && (
-                  <span className="absolute top-0 right-0 h-4 min-w-[16px] px-1 bg-[#C9FF00] text-black font-dm-sans font-extrabold text-[10px] rounded-full flex items-center justify-center shadow-xs border border-black/10 pointer-events-none">
+                  <span className="absolute top-0 right-0 h-4 min-w-4 px-1 bg-[#C9FF00] text-black font-dm-sans font-extrabold text-[10px] rounded-full flex items-center justify-center shadow-xs border border-black/10 pointer-events-none">
                     {itemCount > 99 ? "99+" : itemCount}
                   </span>
                 )}
@@ -498,7 +509,7 @@ export default function Header() {
                   "w-11 h-11 flex items-center justify-center rounded-full transition-colors select-none cursor-pointer active:scale-95",
                   mobileOpen
                     ? "bg-[#171715] text-white"
-                    : "text-zinc-700 hover:text-black hover:bg-zinc-100"
+                    : "text-zinc-700 hover:text-black hover:bg-[#EDE5D5]"
                 )}
               >
                 {mobileOpen ? (
@@ -555,8 +566,8 @@ export default function Header() {
                               className={cn(
                                 "flex-1 px-3.5 py-2.5 rounded-xl font-dm-sans text-sm transition-colors select-none",
                                 isActive
-                                  ? "font-semibold text-black bg-zinc-100"
-                                  : "font-medium text-zinc-700 hover:text-black hover:bg-zinc-50"
+                                  ? "font-semibold text-black bg-[#EDE5D5]"
+                                  : "font-medium text-zinc-700 hover:text-black hover:bg-[#EDE5D5]/60"
                               )}
                             >
                               <span>{link.label}</span>
@@ -566,7 +577,7 @@ export default function Header() {
                               onClick={() => setMobileShopOpen((prev) => !prev)}
                               aria-label="Toggle Shop subcategories"
                               aria-expanded={mobileShopOpen}
-                              className="w-10 h-10 flex items-center justify-center rounded-xl text-zinc-500 hover:text-black hover:bg-zinc-100 transition-colors"
+                              className="w-10 h-10 flex items-center justify-center rounded-xl text-zinc-500 hover:text-black hover:bg-[#EDE5D5] transition-colors"
                             >
                               <ChevronDown
                                 className={cn(
@@ -578,7 +589,7 @@ export default function Header() {
                           </div>
 
                           {mobileShopOpen && (
-                            <div className="pl-3 pr-1 py-1.5 space-y-1 bg-zinc-50 rounded-xl my-1 border border-zinc-100">
+                            <div className="pl-3 pr-1 py-1.5 space-y-1 bg-[#F3ECE0] rounded-xl my-1 border border-[#DED6C8]">
                               {CATALOG_CATEGORIES.map((cat) => {
                                 const Icon = cat.icon;
                                 return (
@@ -589,7 +600,7 @@ export default function Header() {
                                       e.preventDefault();
                                       navigateMobile(cat.href);
                                     }}
-                                    className="flex items-center gap-2.5 px-3 py-1.5 rounded-lg font-dm-sans text-xs text-zinc-700 hover:text-black hover:bg-white transition-colors"
+                                    className="flex items-center gap-2.5 px-3 py-1.5 rounded-lg font-dm-sans text-xs text-zinc-700 hover:text-black hover:bg-[#EDE5D5] transition-colors"
                                   >
                                     <Icon className="w-3.5 h-3.5 text-zinc-500 shrink-0" strokeWidth={1.8} />
                                     <span>{cat.title}</span>
@@ -602,7 +613,7 @@ export default function Header() {
                                   e.preventDefault();
                                   navigateMobile("/products");
                                 }}
-                                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-dm-sans font-bold text-xs text-black hover:bg-[#C9FF00] transition-colors pt-2 border-t border-zinc-200/60"
+                                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-dm-sans font-bold text-xs text-black hover:bg-[#C9FF00] transition-colors pt-2 border-t border-[#DED6C8]"
                               >
                                 <span>View All Products</span>
                                 <ArrowRight className="w-3 h-3" />
@@ -624,8 +635,8 @@ export default function Header() {
                         className={cn(
                           "flex items-center justify-between px-3.5 py-2.5 rounded-xl font-dm-sans text-sm transition-colors select-none",
                           isActive
-                            ? "font-semibold text-black bg-zinc-100"
-                            : "font-medium text-zinc-700 hover:text-black hover:bg-zinc-50"
+                            ? "font-semibold text-black bg-[#EDE5D5]"
+                            : "font-medium text-zinc-700 hover:text-black hover:bg-[#EDE5D5]/60"
                         )}
                       >
                         <span>{link.label}</span>
@@ -636,7 +647,7 @@ export default function Header() {
                     );
                   })}
 
-                  <div className="my-1.5 border-t border-zinc-100" />
+                  <div className="my-1.5 border-t border-[#DED6C8]" />
 
                   {/* Account / Dashboard */}
                   <Link
@@ -645,7 +656,7 @@ export default function Header() {
                       e.preventDefault();
                       navigateMobile(user ? "/dashboard" : "/login");
                     }}
-                    className="flex items-center justify-between px-3.5 py-2.5 rounded-xl font-dm-sans text-sm font-medium text-zinc-700 hover:text-black hover:bg-zinc-50 transition-colors select-none"
+                    className="flex items-center justify-between px-3.5 py-2.5 rounded-xl font-dm-sans text-sm font-medium text-zinc-700 hover:text-black hover:bg-[#EDE5D5]/60 transition-colors select-none"
                   >
                     <span className="flex items-center gap-2.5">
                       <UserRound className="w-4 h-4 text-zinc-500" strokeWidth={1.8} />
@@ -660,14 +671,14 @@ export default function Header() {
                       e.preventDefault();
                       navigateMobile("/wishlist");
                     }}
-                    className="flex items-center justify-between px-3.5 py-2.5 rounded-xl font-dm-sans text-sm font-medium text-zinc-700 hover:text-black hover:bg-zinc-50 transition-colors select-none"
+                    className="flex items-center justify-between px-3.5 py-2.5 rounded-xl font-dm-sans text-sm font-medium text-zinc-700 hover:text-black hover:bg-[#EDE5D5]/60 transition-colors select-none"
                   >
                     <span className="flex items-center gap-2.5">
                       <Heart className="w-4 h-4 text-zinc-500" strokeWidth={1.8} />
                       Wishlist
                     </span>
                     {wishlistCount > 0 && (
-                      <span className="bg-[#C9FF00] text-black text-[11px] font-bold h-4.5 min-w-[18px] px-1 rounded-full flex items-center justify-center">
+                      <span className="bg-[#C9FF00] text-black text-[11px] font-bold h-4.5 min-w-4.5 px-1 rounded-full flex items-center justify-center">
                         {wishlistCount}
                       </span>
                     )}

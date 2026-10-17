@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
+import { useSiteContent } from "@/lib/site-content";
 
 /* ─────────────────────────────────────────────────────────────
    HAND-DRAWN EDITORIAL DETAILS & ORGANIC SVG ANNOTATIONS
@@ -197,6 +198,7 @@ const StudioRegistrationMark = ({ className = "" }: { className?: string }) => (
 
 export default function HeroBanner() {
   const shouldReduceMotion = useReducedMotion() ?? false;
+  const { content } = useSiteContent();
 
   // Synchronize entrance animations with preloader completion so animations play in full view
   const [isReady, setIsReady] = React.useState<boolean>(() => {
@@ -204,7 +206,7 @@ export default function HeroBanner() {
     try {
       if (sessionStorage.getItem("cw_preloader_seen")) return true;
     } catch {}
-    return !!(window as any).__cw_preloader_done;
+    return !!(window as unknown as { __cw_preloader_done?: boolean }).__cw_preloader_done;
   });
 
   React.useEffect(() => {
@@ -214,7 +216,7 @@ export default function HeroBanner() {
     window.addEventListener("cw_preloader_exit", onExit);
 
     // Safety fallback timeout in case event is missed or preloader is skipped
-    const timeout = setTimeout(() => setIsReady(true), 9000);
+    const timeout = setTimeout(() => setIsReady(true), 3000);
 
     return () => {
       window.removeEventListener("cw_preloader_exit", onExit);
@@ -224,7 +226,7 @@ export default function HeroBanner() {
 
   return (
     <section
-      key={isReady ? "hero-ready" : "hero-standby"}
+      id="home-hero"
       className="relative w-full min-h-[100dvh] flex items-center justify-center overflow-hidden bg-[#F5F0E6] text-[#171715] select-none -mt-[64px] sm:-mt-[72px] lg:-mt-[80px] pt-[72px] sm:pt-[84px] lg:pt-[96px] pb-5 xs:pb-7 sm:pb-12 md:pb-16 px-4 sm:px-8 md:px-12"
       aria-label="CustomWorks Creative Merch Campaign"
     >
@@ -260,53 +262,53 @@ export default function HeroBanner() {
           2. PRODUCT CUTOUTS (TACTILE FLAT-LAY PLACEMENT ENTRANCE)
       ────────────────────────────────────────────────────────────── */}
 
-      {/* A. Upper-Left: Custom Cream Crewneck T-Shirt (Desktop & Tablet only — hidden on mobile to free up space) */}
+      {/* A. Upper-Left: Custom Cream Crewneck T-Shirt (Shifted down so collar and ribbing are fully visible) */}
       <motion.div
         initial={shouldReduceMotion ? false : { opacity: 0, scale: 1.08, y: -28, x: -25, rotate: 1 }}
         animate={{ opacity: 1, scale: 1, y: 0, x: 0, rotate: 4 }}
         transition={{ duration: 0.85, delay: shouldReduceMotion ? 0 : 0.15, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute -top-6 xs:-top-7 sm:-top-5 lg:-top-2 xl:top-0 -left-6 xs:-left-8 sm:-left-4 lg:left-0 xl:left-2 w-[160px] xs:w-[185px] sm:w-[280px] md:w-[350px] lg:w-[420px] xl:w-[470px] z-10 select-none pointer-events-none hidden sm:block"
+        className="absolute top-2 sm:top-5 md:top-8 lg:top-10 xl:top-12 -left-6 xs:-left-8 sm:-left-4 lg:left-0 xl:left-2 w-[160px] xs:w-[185px] sm:w-[280px] md:w-[350px] lg:w-[420px] xl:w-[470px] z-10 select-none pointer-events-none hidden sm:block"
       >
         <Image
-          src="/images/hero/tshirt.svg"
+          src="/images/hero/tshirt-v2.webp"
           alt="Custom Printed T-Shirt"
           width={500}
           height={500}
-          priority
+          loading="eager"
           className="w-full h-auto object-contain drop-shadow-[0_20px_36px_rgba(0,0,0,0.25)] drop-shadow-[0_6px_14px_rgba(0,0,0,0.14)]"
         />
       </motion.div>
 
-      {/* B. Die-Cut Peel Sticker: Slapped dynamically near t-shirt hem (Desktop only) */}
+      {/* B. Die-Cut Peel Sticker: Slapped dynamically near the CAN word in the headline (Desktop only) */}
       <motion.div
         initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.4, y: -18, rotate: -8 }}
         animate={{ opacity: 1, scale: 1, y: 0, rotate: 14 }}
         transition={{ duration: 0.6, delay: shouldReduceMotion ? 0 : 0.35, type: "spring", stiffness: 260, damping: 16 }}
-        className="absolute top-[28%] xs:top-[26%] sm:top-[25%] md:top-[24%] lg:top-[23%] left-[12%] xs:left-[14%] sm:left-[15%] md:left-[16%] lg:left-[18%] w-[68px] xs:w-[80px] sm:w-[105px] md:w-[125px] lg:w-[140px] z-14 select-none pointer-events-none hidden sm:block"
+        className="absolute top-[26%] xs:top-[25%] sm:top-[24%] md:top-[23%] lg:top-[22%] xl:top-[22%] left-[15%] xs:left-[16%] sm:left-[17%] md:left-[18%] lg:left-[18.5%] xl:left-[19%] w-[68px] xs:w-[80px] sm:w-[95px] md:w-[110px] lg:w-[125px] xl:w-[135px] z-14 select-none pointer-events-none hidden sm:block"
       >
         <Image
-          src="/images/hero/sticker.png"
+          src="/images/hero/sticker.webp"
           alt="Die-Cut Peel Custom Sticker"
           width={400}
           height={400}
-          priority
+          loading="eager"
           className="w-full h-auto object-contain drop-shadow-[0_12px_24px_rgba(0,0,0,0.25)] drop-shadow-[0_4px_8px_rgba(0,0,0,0.12)] hover:rotate-6 transition-transform"
         />
       </motion.div>
 
-      {/* C. Mid-Left: Matte Black Insulated Water Bottle (Desktop only) */}
+      {/* C. Mid-Left: Custom Insulated Water Bottle (Desktop only) */}
       <motion.div
         initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.95, y: -26, x: -35, rotate: -8 }}
         animate={{ opacity: 1, scale: 1, y: 0, x: 0, rotate: -5 }}
         transition={{ duration: 0.8, delay: shouldReduceMotion ? 0 : 0.28, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute top-[38%] xs:top-[36%] sm:top-[33%] md:top-[30%] lg:top-[28%] -left-2 xs:left-0 sm:left-1 md:left-2 lg:left-4 xl:left-5 w-[135px] xs:w-[160px] sm:w-[200px] md:w-[250px] lg:w-[295px] xl:w-[335px] z-12 select-none pointer-events-none hidden sm:block"
+        className="absolute top-[37%] xs:top-[36%] sm:top-[35%] md:top-[34%] lg:top-[33%] xl:top-[33%] -left-2 xs:left-0 sm:left-1 md:left-1.5 lg:left-2 xl:left-3 w-[135px] xs:w-[160px] sm:w-[185px] md:w-[225px] lg:w-[255px] xl:w-[280px] z-12 select-none pointer-events-none hidden sm:block"
       >
         <Image
-          src="/images/hero/bottle_cutout.png"
-          alt="Matte Black Custom Bottle"
+          src="/images/hero/bottle_cutout-v2.webp"
+          alt="Custom Insulated Water Bottle"
           width={500}
           height={500}
-          priority
+          loading="eager"
           className="w-full h-auto object-contain drop-shadow-[0_26px_42px_rgba(0,0,0,0.3)] drop-shadow-[0_8px_18px_rgba(0,0,0,0.18)]"
         />
       </motion.div>
@@ -316,14 +318,14 @@ export default function HeroBanner() {
         initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.94, y: 40, rotate: -8 }}
         animate={{ opacity: 1, scale: 1, y: 0, rotate: -4 }}
         transition={{ duration: 0.8, delay: shouldReduceMotion ? 0 : 0.38, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute sm:bottom-2 md:bottom-4 lg:bottom-8 sm:left-6 md:left-10 lg:left-14 xl:left-18 sm:w-[210px] md:w-[255px] lg:w-[295px] xl:w-[330px] z-13 select-none pointer-events-none hidden sm:block"
+        className="absolute sm:bottom-2 md:bottom-3 lg:bottom-4 xl:bottom-5 sm:left-5 md:left-7 lg:left-9 xl:left-11 sm:w-[210px] md:w-[250px] lg:w-[285px] xl:w-[315px] z-13 select-none pointer-events-none hidden sm:block"
       >
         <Image
-          src="/images/hero/cap.svg"
+          src="/images/hero/cap-v2.webp"
           alt="Custom Embroidered Cap"
           width={500}
           height={500}
-          priority
+          loading="eager"
           className="w-full h-auto object-contain drop-shadow-[0_16px_28px_rgba(0,0,0,0.22)] drop-shadow-[0_4px_10px_rgba(0,0,0,0.12)]"
         />
       </motion.div>
@@ -336,11 +338,11 @@ export default function HeroBanner() {
         className="absolute -top-5 xs:-top-6 sm:-top-3 lg:top-0 xl:top-2 -right-5 xs:-right-6 sm:-right-3 lg:right-1 xl:right-4 w-[145px] xs:w-[170px] sm:w-[280px] md:w-[360px] lg:w-[430px] xl:w-[480px] z-10 select-none pointer-events-none hidden sm:block"
       >
         <Image
-          src="/images/hero/notebook.svg"
+          src="/images/hero/notebook.webp"
           alt="Custom Spiral Notebook"
           width={500}
           height={500}
-          priority
+          loading="eager"
           className="w-full h-auto object-contain drop-shadow-[0_20px_36px_rgba(0,0,0,0.25)] drop-shadow-[0_6px_14px_rgba(0,0,0,0.14)]"
         />
       </motion.div>
@@ -353,11 +355,11 @@ export default function HeroBanner() {
         className="absolute sm:-bottom-6 lg:bottom-[-2%] sm:-right-3 lg:right-1 xl:right-4 sm:w-[310px] md:w-[400px] lg:w-[480px] xl:w-[540px] z-10 select-none pointer-events-none hidden sm:block"
       >
         <Image
-          src="/images/hero/tote.svg"
+          src="/images/hero/tote-v2.webp"
           alt="Screenprinted Canvas Tote"
           width={500}
           height={500}
-          priority
+          loading="eager"
           className="w-full h-auto object-contain drop-shadow-[0_22px_40px_rgba(0,0,0,0.25)] drop-shadow-[0_7px_16px_rgba(0,0,0,0.16)]"
         />
       </motion.div>
@@ -372,11 +374,11 @@ export default function HeroBanner() {
         className="sm:hidden absolute -bottom-8 xs:-bottom-6 -left-28 xs:-left-36 w-[270px] xs:w-[320px] z-10 select-none pointer-events-none transform-gpu"
       >
         <Image
-          src="/images/hero/tshirt.svg"
+          src="/images/hero/tshirt-v2.webp"
           alt="Custom Printed T-Shirt"
           width={500}
           height={500}
-          priority
+          loading="eager"
           sizes="(max-width: 640px) 320px, 0px"
           className="w-full h-auto object-contain drop-shadow-[0_16px_22px_rgba(0,0,0,0.36)]"
         />
@@ -390,17 +392,17 @@ export default function HeroBanner() {
         className="sm:hidden absolute bottom-[115px] xs:bottom-[128px] left-[38%] xs:left-[42%] w-[115px] xs:w-[140px] z-12 select-none pointer-events-none transform-gpu"
       >
         <Image
-          src="/images/hero/sticker.png"
+          src="/images/hero/sticker.webp"
           alt="Die-Cut Custom Sticker"
           width={400}
           height={400}
-          priority
+          loading="eager"
           sizes="(max-width: 640px) 140px, 0px"
           className="w-full h-auto object-contain drop-shadow-[0_8px_14px_rgba(0,0,0,0.38)]"
         />
       </motion.div>
 
-      {/* 3. Mobile Matte Black Water Bottle (Shifted further right, top tilted slightly left, size enlarged) */}
+      {/* 3. Mobile Custom Insulated Water Bottle (Shifted further right, top tilted slightly left, size enlarged) */}
       <motion.div
         initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.85, x: 30, y: 15, rotate: -12 }}
         animate={{ opacity: 1, scale: 1, x: 0, y: 0, rotate: -7 }}
@@ -408,11 +410,11 @@ export default function HeroBanner() {
         className="sm:hidden absolute top-[36%] xs:top-[38%] -right-28 xs:-right-32 w-[280px] xs:w-[335px] z-10 select-none pointer-events-none transform-gpu"
       >
         <Image
-          src="/images/hero/bottle_cutout.png"
-          alt="Matte Black Custom Bottle"
+          src="/images/hero/bottle_cutout-v2.webp"
+          alt="Custom Insulated Water Bottle"
           width={500}
           height={500}
-          priority
+          loading="eager"
           sizes="(max-width: 640px) 335px, 0px"
           className="w-full h-auto object-contain drop-shadow-[0_22px_28px_rgba(0,0,0,0.44)]"
         />
@@ -426,11 +428,11 @@ export default function HeroBanner() {
         className="sm:hidden absolute bottom-[45px] xs:bottom-[55px] -left-14 xs:-left-18 w-[260px] xs:w-[310px] z-10 select-none pointer-events-none transform-gpu"
       >
         <Image
-          src="/images/hero/notebook.svg"
+          src="/images/hero/notebook.webp"
           alt="Custom Spiral Notebook"
           width={500}
           height={500}
-          priority
+          loading="eager"
           sizes="(max-width: 640px) 310px, 0px"
           className="w-full h-auto object-contain drop-shadow-[0_16px_22px_rgba(0,0,0,0.36)]"
         />
@@ -444,11 +446,11 @@ export default function HeroBanner() {
         className="sm:hidden absolute bottom-[60px] xs:bottom-[70px] -right-16 xs:-right-20 w-[280px] xs:w-[335px] z-10 select-none pointer-events-none transform-gpu"
       >
         <Image
-          src="/images/hero/tote.svg"
+          src="/images/hero/tote.webp"
           alt="Screenprinted Canvas Tote"
           width={500}
           height={500}
-          priority
+          loading="eager"
           sizes="(max-width: 640px) 335px, 0px"
           className="w-full h-auto object-contain drop-shadow-[0_18px_24px_rgba(0,0,0,0.36)]"
         />
@@ -728,8 +730,12 @@ export default function HeroBanner() {
           transition={{ duration: 0.65, delay: shouldReduceMotion ? 0 : 1.35, ease: "easeOut" }}
           className="relative z-20 font-dm-sans font-semibold sm:font-medium text-xs xs:text-sm sm:text-base md:text-lg lg:text-xl text-[#171715] sm:text-[#171715]/85 max-w-xs xs:max-w-md sm:max-w-xl text-center mx-auto mt-2.5 xs:mt-3.5 sm:mt-5 leading-snug px-3 sm:px-0 drop-shadow-[0_1px_3px_rgba(255,255,255,0.95)] sm:drop-shadow-none"
         >
-          Custom printed products for your ideas,
-          <br className="hidden xs:inline sm:inline" /> your people and your moments.
+          {content.hero?.subtitle || (
+            <>
+              Custom printed products for your ideas,
+              <br className="hidden xs:inline sm:inline" /> your people and your moments.
+            </>
+          )}
         </motion.p>
 
         {/* ── LINE 5: CTA BUTTONS ── */}
@@ -741,14 +747,14 @@ export default function HeroBanner() {
         >
           {/* Primary CTA — Shop Products */}
           <Link
-            href="/products"
+            href={content.hero?.primaryCtaLink || "/products"}
             className="w-auto group relative inline-flex items-center justify-center gap-1.5 xs:gap-2 sm:gap-3 px-3.5 xs:px-5 sm:px-8 py-2 xs:py-2.5 sm:py-4 rounded-full bg-[#C9FF00] text-[#171715] font-dm-sans font-bold text-xs xs:text-sm sm:text-base select-none cursor-pointer whitespace-nowrap
             shadow-[6px_10px_24px_rgba(185,230,0,0.5),-3px_-3px_12px_rgba(255,255,255,0.85),inset_2px_2px_3px_rgba(255,255,255,0.7),inset_-2px_-2px_3px_rgba(20,25,0,0.2)]
             hover:shadow-[8px_14px_30px_rgba(185,230,0,0.65),-4px_-4px_16px_rgba(255,255,255,0.95),inset_2px_2px_4px_rgba(255,255,255,0.85)]
             active:scale-[0.98] active:shadow-[inset_2px_3px_5px_rgba(20,25,0,0.25),0_2px_4px_rgba(185,230,0,0.3)]
             transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171715] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F0E6]"
           >
-            <span>Shop Products</span>
+            <span>{content.hero?.primaryCtaText || "Shop Products"}</span>
             
             {/* Claymorphic dark badge with animated diagonal arrow inside */}
             <span className="w-5 h-5 sm:w-7 sm:h-7 rounded-full bg-[#171715] flex items-center justify-center text-[#C9FF00] shrink-0 shadow-[inset_0_1px_2px_rgba(255,255,255,0.2),0_2px_4px_rgba(0,0,0,0.25)] group-hover:scale-105 transition-transform duration-200 overflow-hidden">
@@ -760,14 +766,14 @@ export default function HeroBanner() {
 
           {/* Secondary CTA — Bulk & Corporate Orders */}
           <Link
-            href="/corporate"
+            href={content.hero?.secondaryCtaLink || "/corporate"}
             className="w-auto group relative inline-flex items-center justify-center gap-1.5 xs:gap-2 sm:gap-2.5 px-3 xs:px-4 sm:px-8 py-2 xs:py-2.5 sm:py-4 rounded-full bg-[#F4F0E6] text-[#171715] font-dm-sans font-bold text-xs xs:text-sm sm:text-base border border-[#171715]/10 select-none cursor-pointer whitespace-nowrap
             shadow-[5px_7px_16px_rgba(20,20,25,0.08),-4px_-4px_12px_rgba(255,255,255,0.95),inset_1.5px_1.5px_2.5px_rgba(255,255,255,0.95),inset_-1.5px_-1.5px_2.5px_rgba(20,20,25,0.06)]
             hover:bg-white hover:shadow-[7px_10px_20px_rgba(20,20,25,0.12),-5px_-5px_14px_rgba(255,255,255,1)]
             active:scale-[0.98] active:shadow-[inset_2px_3px_4px_rgba(20,20,25,0.12),0_2px_4px_rgba(20,20,25,0.04)]
             transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171715] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F0E6]"
           >
-            <span>Bulk &amp; Corporate<span className="hidden xs:inline sm:inline">&nbsp;Orders</span></span>
+            <span>{content.hero?.secondaryCtaText || "Bulk & Corporate Orders"}</span>
             
             {/* Animated diagonal arrow icon */}
             <span className="inline-block transition-transform duration-300 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:scale-110">
@@ -793,27 +799,27 @@ export default function HeroBanner() {
               {
                 label: "Apparels",
                 href: "/products?category=Apparel+%26+Uniforms",
-                image: "/images/hero/tshirt.svg",
+                image: "/images/hero/tshirt-v2.webp",
               },
               {
                 label: "Corporate Identity",
                 href: "/products?category=Corporate+Identity",
-                image: "/images/hero/cap.svg",
+                image: "/images/hero/cap-v2.webp",
               },
               {
                 label: "Marketing",
                 href: "/products?category=Marketing+%26+Promotions",
-                image: "/images/hero/notebook.svg",
+                image: "/images/hero/notebook.webp",
               },
               {
                 label: "Gifting",
                 href: "/products?category=Corporate+Gifting",
-                image: "/images/hero/bottle_cutout.png",
+                image: "/images/hero/bottle_cutout-v2.webp",
               },
               {
                 label: "Stickers",
                 href: "/products?category=Stickers+%26+Tags",
-                image: "/images/hero/sticker.png",
+                image: "/images/hero/sticker.webp",
               },
             ].map((cat) => (
               <Link

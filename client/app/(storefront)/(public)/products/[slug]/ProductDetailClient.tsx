@@ -10,7 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { formatPrice } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import QuoteSubmissionForm from "@/components/customizer/QuoteSubmissionForm";
-import { PRODUCTS_CATALOG } from "@/lib/products-catalog";
+import { PRODUCTS_CATALOG, ProductCatalogItem } from "@/lib/products-catalog";
+import { useDynamicProducts } from "@/lib/site-content";
 import { calculatePricing } from "@/lib/pricing-engine";
 import { useDesignStore } from "@/store/design.store";
 import { useWishlistStore } from "@/store/wishlist.store";
@@ -136,7 +137,42 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
     }
   };
 
-  const product = PRODUCTS_CATALOG.find((p) => p.slug === slug || p.id === slug);
+  const { products } = useDynamicProducts();
+  const catalogProduct = PRODUCTS_CATALOG.find((p) => p.slug === slug || p.id === slug);
+  const dyn = products.find((p) => p.slug === slug || p.id === slug);
+
+  const product: ProductCatalogItem | undefined = catalogProduct
+    ? {
+        ...catalogProduct,
+        basePrice: dyn && typeof dyn.basePrice === "number" && dyn.basePrice > 0 ? dyn.basePrice : catalogProduct.basePrice,
+        description: dyn?.description || catalogProduct.description,
+        moq: dyn?.moq || catalogProduct.moq,
+        images: dyn?.images
+          ? (Array.isArray(dyn.images) ? dyn.images : String(dyn.images).split(",").map((s: string) => s.trim()).filter(Boolean))
+          : catalogProduct.images,
+      }
+    : (dyn
+        ? {
+            id: dyn.id,
+            slug: dyn.slug || dyn.id,
+            name: dyn.name,
+            category: dyn.category || "Custom",
+            basePrice: Number(dyn.basePrice) || 0,
+            description: dyn.description || "",
+            moq: Number(dyn.moq) || 1,
+            images: dyn.images ? (Array.isArray(dyn.images) ? dyn.images : String(dyn.images).split(",").map((s: string) => s.trim()).filter(Boolean)) : ["/mockups/tshirt.png"],
+            rating: 5.0,
+            reviewCount: 1,
+            customizerType: "apparel" as const,
+            priceTiers: [
+              { min: 1, max: 9, price: Number(dyn.basePrice) || 0 },
+              { min: 10, max: 49, price: Math.round((Number(dyn.basePrice) || 0) * 0.9) },
+              { min: 50, max: 9999, price: Math.round((Number(dyn.basePrice) || 0) * 0.8) }
+            ],
+            options: []
+          }
+        : undefined);
+
   const isFavorite = hasItem(product?.id || "");
   
   const setProduct = useDesignStore((s) => s.setProduct);

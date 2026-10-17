@@ -3,11 +3,10 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  CheckCircle2,
   AlertCircle,
   ArrowRight,
+  ChevronDown,
   RefreshCw,
-  Sparkles,
 } from "lucide-react";
 import { CONTACT_CONFIG } from "@/config/contact";
 import { toast } from "sonner";
@@ -275,7 +274,31 @@ export default function SmartEnquiryForm() {
               <span className="text-[11px] font-mono text-[#171715]/60">Select One</span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+            {/* Mobile Dropdown Selection */}
+            <div className="sm:hidden relative">
+              <label htmlFor="mobile-project-type" className="sr-only">Project Type</label>
+              <select
+                id="mobile-project-type"
+                value={enquiryType}
+                onChange={(e) => {
+                  setEnquiryType(e.target.value as EnquiryType);
+                  setErrors((prev) => ({ ...prev, orderNumber: "" }));
+                }}
+                className="w-full h-12 px-3.5 pr-10 border-2 border-[#171715] bg-[#FAF5EA] font-dm-sans font-bold text-sm text-[#171715] rounded-none focus:outline-none focus:ring-2 focus:ring-[#C9FF00] shadow-[3px_3px_0px_#171715] appearance-none cursor-pointer"
+              >
+                {ENQUIRY_TYPES.map((type) => (
+                  <option key={type.key} value={type.key} className="bg-[#FAF5EA] text-[#171715] py-2 font-dm-sans">
+                    {type.label} — {type.desc}
+                  </option>
+                ))}
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-[#171715]">
+                <ChevronDown className="w-4 h-4" />
+              </div>
+            </div>
+
+            {/* Desktop & Tablet Grid Selection */}
+            <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
               {ENQUIRY_TYPES.map((type) => {
                 const isSelected = enquiryType === type.key;
                 return (
@@ -287,7 +310,7 @@ export default function SmartEnquiryForm() {
                       setErrors((prev) => ({ ...prev, orderNumber: "" }));
                     }}
                     className={cn(
-                      "min-h-[64px] p-3 text-left border transition-all cursor-pointer select-none rounded-none",
+                      "min-h-16 p-3 text-left border transition-all cursor-pointer select-none rounded-none",
                       isSelected
                         ? "bg-[#171715] text-[#FAF5EA] border-[#171715] shadow-[3px_3px_0px_#C9FF00]"
                         : "bg-[#FAF5EA]/50 hover:bg-[#FAF5EA] text-[#171715] border-[#DED8CC] hover:border-[#171715]"
@@ -338,7 +361,7 @@ export default function SmartEnquiryForm() {
                     setFullName(e.target.value);
                     if (errors.fullName) setErrors((prev) => ({ ...prev, fullName: "" }));
                   }}
-                  placeholder="e.g. Arnav Paniya"
+                  placeholder="e.g. Rohit Sharma"
                   className={cn(
                     "w-full h-12 px-0 py-2 border-b-2 bg-transparent font-dm-sans text-base text-[#171715] placeholder:text-[#171715]/30 focus:outline-none focus:border-[#171715] transition-colors rounded-none",
                     errors.fullName ? "border-red-500" : "border-[#171715]/30"
@@ -366,7 +389,7 @@ export default function SmartEnquiryForm() {
                     setEmail(e.target.value);
                     if (errors.email) setErrors((prev) => ({ ...prev, email: "" }));
                   }}
-                  placeholder="e.g. arnav@customworks.in"
+                  placeholder="e.g. hello@yourbrand.com"
                   className={cn(
                     "w-full h-12 px-0 py-2 border-b-2 bg-transparent font-dm-sans text-base text-[#171715] placeholder:text-[#171715]/30 focus:outline-none focus:border-[#171715] transition-colors rounded-none",
                     errors.email ? "border-red-500" : "border-[#171715]/30"
@@ -399,7 +422,7 @@ export default function SmartEnquiryForm() {
                   setPhone(e.target.value);
                   if (errors.phone) setErrors((prev) => ({ ...prev, phone: "" }));
                 }}
-                placeholder="e.g. +91 96320 22529"
+                placeholder="e.g. +91 98765 43210"
                 className={cn(
                   "w-full h-12 px-0 py-2 border-b-2 bg-transparent font-dm-sans text-base text-[#171715] placeholder:text-[#171715]/30 focus:outline-none focus:border-[#171715] transition-colors rounded-none",
                   errors.phone ? "border-red-500" : "border-[#171715]/30"
@@ -580,7 +603,7 @@ export default function SmartEnquiryForm() {
           <div className="space-y-3 sm:space-y-4">
             <div className="flex items-baseline justify-between border-b border-[#171715] pb-2">
               <span className="font-mono text-xs uppercase tracking-widest text-[#171715]">
-                {isCustomOrBulk || enquiryType === "Existing Order" ? "04" : "03"} // PROJECT BRIEF
+                {isCustomOrBulk || enquiryType === "Existing Order" ? "04" : "03"}{" // PROJECT BRIEF"}
               </span>
               <span className="text-[11px] font-mono text-[#171715]/60">Required</span>
             </div>
@@ -610,7 +633,7 @@ export default function SmartEnquiryForm() {
                     : "Describe the product, dimensions, stock finishes, custom ideas or general studio questions..."
                 }
                 className={cn(
-                  "w-full px-0 py-2.5 sm:py-3 border-b-2 bg-transparent font-dm-sans text-base text-[#171715] placeholder:text-[#171715]/30 focus:outline-none focus:border-[#171715] transition-colors rounded-none resize-y leading-relaxed min-h-[128px] sm:min-h-0",
+                  "w-full px-0 py-2.5 sm:py-3 border-b-2 bg-transparent font-dm-sans text-base text-[#171715] placeholder:text-[#171715]/30 focus:outline-none focus:border-[#171715] transition-colors rounded-none resize-y leading-relaxed min-h-32 sm:min-h-0",
                   errors.message ? "border-red-500" : "border-[#171715]/30"
                 )}
               />
@@ -627,7 +650,7 @@ export default function SmartEnquiryForm() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="group relative inline-flex min-h-[64px] items-center justify-between w-full bg-[#171715] hover:bg-[#C9FF00] text-[#FAF5EA] hover:text-[#171715] font-anton uppercase text-xl sm:text-2xl px-5 sm:px-8 py-4 sm:py-5 transition-all duration-200 border-2 border-[#171715] shadow-[4px_4px_0px_#C9FF00] sm:shadow-[5px_5px_0px_#C9FF00] hover:shadow-[5px_5px_0px_#171715] active:translate-x-0.5 active:translate-y-0.5 disabled:opacity-60 disabled:pointer-events-none cursor-pointer rounded-none"
+              className="group relative inline-flex min-h-16 items-center justify-between w-full bg-[#171715] hover:bg-[#C9FF00] text-[#FAF5EA] hover:text-[#171715] font-anton uppercase text-xl sm:text-2xl px-5 sm:px-8 py-4 sm:py-5 transition-all duration-200 border-2 border-[#171715] shadow-[4px_4px_0px_#C9FF00] sm:shadow-[5px_5px_0px_#171715] hover:shadow-[5px_5px_0px_#171715] active:translate-x-0.5 active:translate-y-0.5 disabled:opacity-60 disabled:pointer-events-none cursor-pointer rounded-none"
             >
               <span>
                 {isSubmitting ? "TRANSMITTING BRIEF TO STUDIO..." : "SUBMIT COMMISSION BRIEF"}

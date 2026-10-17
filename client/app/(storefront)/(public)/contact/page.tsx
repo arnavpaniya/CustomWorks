@@ -1,10 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  ArrowRight,
   ArrowUpRight,
   Plus,
   Minus,
@@ -44,9 +42,32 @@ const InstagramIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
 export default function ContactPage() {
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
+  useEffect(() => {
+    const handleScroll = () => {
+      if (typeof window === "undefined") return;
+      if (window.location.hash === "#faq") {
+        const faqSection = document.getElementById("faq");
+        if (faqSection) {
+          faqSection.scrollIntoView({ behavior: "smooth" });
+        }
+      } else {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      }
+    };
+
+    handleScroll();
+    const timer = setTimeout(handleScroll, 120);
+
+    window.addEventListener("hashchange", handleScroll);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("hashchange", handleScroll);
+    };
+  }, []);
+
   return (
     <div className="w-full min-h-screen bg-[#F5F0E6] text-[#171715] pt-3 sm:pt-6 lg:pt-8 pb-12 sm:pb-20 px-4 sm:px-8 lg:px-12 xl:px-16 selection:bg-[#C9FF00] selection:text-[#171715] overflow-x-hidden">
-      <div className="max-w-[1440px] mx-auto space-y-10 sm:space-y-24">
+      <div className="max-w-360 mx-auto space-y-10 sm:space-y-24">
         {/* ─────────────────────────────────────────────────────────────
             1. HERO: OVERSIZED EDITORIAL TYPOGRAPHY
         ────────────────────────────────────────────────────────────── */}
@@ -58,7 +79,7 @@ export default function ContactPage() {
 
           <div className="pt-3 sm:pt-6">
             {/* Hand-drawn studio note */}
-            <div className="inline-flex items-center gap-1.5 font-caveat font-extrabold text-base sm:text-2xl text-[#171715]/85 rotate-[-2deg] mb-1.5 sm:mb-3 select-none">
+            <div className="inline-flex items-center gap-1.5 font-caveat font-extrabold text-base sm:text-2xl text-[#171715]/85 -rotate-2 mb-1.5 sm:mb-3 select-none">
               <span>have something in mind? let&apos;s build it</span>
               <span className="text-xl">↴</span>
             </div>
@@ -108,7 +129,7 @@ export default function ContactPage() {
                 {/* 1. Email */}
                 <a
                   href={`mailto:${CONTACT_CONFIG.direct.email}`}
-                  className="group min-h-[64px] py-3 flex items-center justify-between gap-2 text-[#171715] hover:text-[#4A4843] transition-colors"
+                  className="group min-h-16 py-3 flex items-center justify-between gap-2 text-[#171715] hover:text-[#4A4843] transition-colors"
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-2.5">
                     <Mail className="w-4 h-4 text-[#171715]" />
@@ -127,14 +148,14 @@ export default function ContactPage() {
                   href={CONTACT_CONFIG.direct.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group min-h-[64px] py-3 flex items-center justify-between gap-2 text-[#171715] hover:text-[#4A4843] transition-colors"
+                  className="group min-h-16 py-3 flex items-center justify-between gap-2 text-[#171715] hover:text-[#4A4843] transition-colors"
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-2.5">
                     <WhatsAppIcon className="w-4 h-4 text-[#171715]" />
                     <span className="font-mono text-xs uppercase tracking-wider text-[#171715]/60">
                       WhatsApp
                     </span>
-                    <span className="min-w-0 break-words font-bold text-sm sm:text-base">
+                    <span className="min-w-0 wrap-break-word font-bold text-sm sm:text-base">
                       {CONTACT_CONFIG.direct.phoneDisplay}
                     </span>
                   </div>
@@ -151,14 +172,14 @@ export default function ContactPage() {
                   href={CONTACT_CONFIG.direct.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group min-h-[64px] py-3 flex items-center justify-between gap-2 text-[#171715] hover:text-[#4A4843] transition-colors"
+                  className="group min-h-16 py-3 flex items-center justify-between gap-2 text-[#171715] hover:text-[#4A4843] transition-colors"
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-2.5">
                     <InstagramIcon className="w-4 h-4 text-[#171715]" />
                     <span className="font-mono text-xs uppercase tracking-wider text-[#171715]/60">
                       Instagram
                     </span>
-                    <span className="min-w-0 break-words font-bold text-sm sm:text-base">
+                    <span className="min-w-0 wrap-break-word font-bold text-sm sm:text-base">
                       {CONTACT_CONFIG.direct.instagramHandle}
                     </span>
                   </div>
@@ -187,7 +208,7 @@ export default function ContactPage() {
                     href={CONTACT_CONFIG.location.directionsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-h-[54px] inline-flex items-center gap-2 bg-[#171715] hover:bg-[#C9FF00] text-[#FAF5EA] hover:text-[#171715] font-dm-sans font-bold text-xs uppercase tracking-wider py-2.5 px-4 transition-all duration-150 border border-[#171715]"
+                    className="min-h-13.5 inline-flex items-center gap-2 bg-[#171715] hover:bg-[#C9FF00] text-[#FAF5EA] hover:text-[#171715] font-dm-sans font-bold text-xs uppercase tracking-wider py-2.5 px-4 transition-all duration-150 border border-[#171715]"
                   >
                     <span>Open in Google Maps / Directions</span>
                     <Navigation className="w-3.5 h-3.5" />

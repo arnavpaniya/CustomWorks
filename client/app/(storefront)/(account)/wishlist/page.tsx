@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
-import { Heart, ShoppingBag, Star, ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRight, Heart, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/utils";
 import { useAuth } from "@/lib/useAuth";
@@ -16,210 +15,46 @@ import { toast } from "sonner";
 export default function WishlistPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
-  
   const productIds = useWishlistStore((s) => s.productIds);
-  const { removeItem } = useWishlistStore();
-  const [addedToCart, setAddedToCart] = useState<string | null>(null);
+  const removeItem = useWishlistStore((s) => s.removeItem);
+  useEffect(() => { if (!loading && !user) router.replace("/login?redirect=/wishlist"); }, [user, loading, router]);
 
-  useEffect(() => {
-    if (!loading && !user) {
-      router.replace("/login");
-    }
-  }, [user, loading, router]);
-
-  const wishlist = useMemo(() => {
-    return productIds
-      .map((id) => {
-        const prod = PRODUCTS_CATALOG.find((p) => p.id === id || p.slug === id);
-        if (!prod) return null;
-        return {
-          id: prod.id,
-          name: prod.name,
-          slug: prod.slug,
-          category: prod.category,
-          startingPrice: prod.basePrice,
-          rating: prod.rating || 5,
-          reviewCount: prod.reviewCount || 0,
-          badge: prod.badge,
-          images: prod.images,
-        };
-      })
-      .filter((item): item is NonNullable<typeof item> => item !== null);
-  }, [productIds]);
-
-  const handleRemove = (id: string) => {
-    removeItem(id);
-    toast.success("Item removed from wishlist.");
-  };
-
-  const handleAddToCart = (id: string) => {
-    setAddedToCart(id);
-    setTimeout(() => setAddedToCart(null), 2000);
-  };
-
-  if (loading) {
-    return (
-      <div className="min-h-[60vh] flex items-center justify-center">
-        <Loader2 size={28} className="animate-spin text-brand-muted" />
-      </div>
-    );
-  }
-
+  const wishlist = useMemo(() => productIds.map((id) => PRODUCTS_CATALOG.find((product) => product.id === id || product.slug === id)).filter((product): product is (typeof PRODUCTS_CATALOG)[number] => Boolean(product)), [productIds]);
+  if (loading) return <div className="min-h-[50vh] bg-[#F5F0E6]" aria-label="Loading account" />;
   if (!user) return null;
 
-  return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
-        <div>
-          <h1 className="text-3xl font-black text-brand-black">My Wishlist</h1>
-          <p className="text-sm text-brand-muted mt-1">
-            {wishlist.length} {wishlist.length === 1 ? "item" : "items"} saved
-          </p>
-        </div>
-        <Link href="/products">
-          <Button variant="outline" size="sm" className="gap-1.5">
-            Browse Products <ArrowRight size={14} />
-          </Button>
-        </Link>
-      </div>
+  return <main className="min-h-[60vh] bg-[#F5F0E6] px-4 py-8 text-[#171715] sm:px-6 sm:py-12 lg:px-8">
+    <div className="mx-auto max-w-6xl">
+      <header className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-[#DED8CC] pb-5 sm:mb-9">
+        <div><p className="font-dm-sans text-[10px] font-bold uppercase tracking-[.2em] text-[#6B675F]">Your collection / {wishlist.length} saved</p><h1 className="mt-2 font-anton text-4xl uppercase leading-none sm:text-5xl">Wishlist</h1></div>
+        <Link href="/products" className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider underline decoration-[#171715]/30 underline-offset-4 hover:decoration-[#171715]">Shop products <ArrowRight size={14}/></Link>
+      </header>
 
-      {/* Grid */}
-      <AnimatePresence mode="popLayout">
-        {wishlist.length > 0 ? (
-          <motion.div
-            layout
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
-          >
-            {wishlist.map((item, i) => (
-              <motion.div
-                key={item.id}
-                layout
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ delay: i * 0.05, duration: 0.35 }}
-                className="bg-white rounded-2xl border border-brand-border shadow-md overflow-hidden group hover:shadow-xl hover:border-brand-black/10 transition-all duration-300 flex flex-col"
-              >
-                {/* Product Image */}
-                <div className="h-48 bg-brand-surface relative flex items-center justify-center overflow-hidden border-b border-brand-border">
-                  <Link href={`/products/${item.slug}`} className="absolute inset-0 block z-0">
-                    <Image
-                      src={item.images?.[0] ?? "/images/placeholder-product.jpg"}
-                      alt={item.name}
-                      fill
-                      className="object-contain p-4 group-hover:scale-105 transition-transform duration-500"
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    />
-                  </Link>
-
-                  {/* Remove button */}
-                  <button
-                    onClick={() => handleRemove(item.id)}
-                    className="absolute top-3 right-3 z-10 h-9 w-9 rounded-full bg-white/90 backdrop-blur-sm border border-brand-border flex items-center justify-center text-red-500 hover:text-red-700 hover:bg-red-50 hover:border-red-200 transition-all shadow-sm"
-                    aria-label="Remove from wishlist"
-                  >
-                    <Heart size={16} fill="currentColor" className="text-red-500" />
-                  </button>
-
-                  {/* Badge */}
-                  {item.badge && (
-                    <div className="absolute top-3 left-3 z-10">
-                      <span className="text-[10px] font-black uppercase tracking-widest text-brand-black bg-white/90 backdrop-blur-sm px-2.5 py-1 rounded-full border border-brand-border shadow-sm">
-                        {item.badge}
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Content */}
-                <div className="p-5 flex-1 flex flex-col">
-                  {/* Category */}
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-brand-muted">
-                    {item.category}
-                  </span>
-
-                  {/* Name */}
-                  <h3 className="font-bold text-brand-black text-sm mt-1.5 mb-2 line-clamp-2 leading-snug">
-                    <Link href={`/products/${item.slug}`} className="hover:text-brand-orange transition-colors">
-                      {item.name}
-                    </Link>
-                  </h3>
-
-                  {/* Price */}
-                  <p className="text-sm text-brand-muted mb-3 mt-auto">
-                    Starting from{" "}
-                    <span className="font-black text-brand-black">
-                      {item.startingPrice > 0 ? formatPrice(item.startingPrice) : "Quote on Request"}
-                    </span>
-                    {item.startingPrice > 0 && <span className="text-xs">/unit</span>}
-                  </p>
-
-                  {/* Rating */}
-                  <div className="flex items-center gap-1.5 mb-4">
-                    <div className="flex items-center gap-0.5">
-                      {Array.from({ length: 5 }).map((_, idx) => (
-                        <Star
-                          key={idx}
-                          size={12}
-                          className={
-                            idx < Math.floor(item.rating)
-                              ? "text-amber-400 fill-amber-400"
-                              : "text-zinc-200 fill-zinc-200"
-                          }
-                        />
-                      ))}
-                    </div>
-                    <span className="text-xs text-brand-muted">
-                      {item.rating} ({item.reviewCount})
-                    </span>
-                  </div>
-
-                  {/* Actions */}
-                  <Link href={`/products/${item.slug}`}>
-                    <Button
-                      variant="accent"
-                      size="sm"
-                      className="w-full gap-1.5 mt-auto"
-                      onClick={() => handleAddToCart(item.id)}
-                    >
-                      {addedToCart === item.id ? (
-                        "View Product →"
-                      ) : (
-                        <>
-                          <ShoppingBag size={13} /> Customize & Order
-                        </>
-                      )}
-                    </Button>
-                  </Link>
-                </div>
-              </motion.div>
-            ))}
-          </motion.div>
-        ) : (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-2xl border border-brand-border p-16 text-center shadow-sm"
-          >
-            <div className="h-16 w-16 mx-auto rounded-2xl bg-red-50 flex items-center justify-center mb-4">
-              <Heart size={28} className="text-red-300" />
-            </div>
-            <h3 className="font-bold text-brand-black text-lg mb-1">
-              Your wishlist is empty
-            </h3>
-            <p className="text-sm text-brand-muted mb-6 max-w-sm mx-auto">
-              Save products you love here. Browse our catalog and tap the heart
-              icon to add items to your wishlist.
-            </p>
-            <Link href="/products">
-              <Button variant="accent" size="md" className="gap-1.5">
-                Browse Products <ArrowRight size={14} />
-              </Button>
+      {wishlist.length ? <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+        {wishlist.map((item) => <article key={item.id} className="group flex min-w-0 flex-col border border-[#DED8CC] bg-[#FBF7EF]">
+          <div className="relative aspect-square overflow-hidden border-b border-[#DED8CC] bg-white">
+            <Link href={`/products/${item.slug}`} aria-label={`View ${item.name}`} className="absolute inset-0">
+              <Image src={item.images?.[0] ?? "/images/placeholder-product.jpg"} alt={item.name} fill sizes="(max-width: 640px) 48vw, (max-width: 1024px) 32vw, 24vw" className="object-contain p-3 transition-transform duration-300 motion-reduce:transition-none group-hover:scale-[1.03] sm:p-5" />
             </Link>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            <button type="button" onClick={() => { removeItem(item.id); toast.success("Removed from wishlist"); }} aria-label={`Remove ${item.name} from wishlist`} className="absolute right-2 top-2 z-10 grid h-9 w-9 place-items-center border border-[#DED8CC] bg-[#FBF7EF] text-[#171715] transition-colors hover:bg-[#171715] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171715]"><X size={15}/></button>
+            {item.badge && <span className="absolute bottom-2 left-2 max-w-[calc(100%-1rem)] truncate bg-[#C9FF00] px-2 py-1 font-dm-sans text-[9px] font-bold uppercase tracking-wider">{item.badge}</span>}
+          </div>
+          <div className="flex flex-1 flex-col p-3 sm:p-4">
+            <p className="font-dm-sans text-[9px] font-bold uppercase tracking-[.14em] text-[#77736B] sm:text-[10px]">{item.category}</p>
+            <h2 className="mt-1 line-clamp-2 min-h-[2.5rem] font-anton text-base uppercase leading-tight sm:min-h-[3rem] sm:text-xl"><Link href={`/products/${item.slug}`} className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171715]">{item.name}</Link></h2>
+            <p className="mt-2 text-[11px] leading-4 text-[#77736B]">From <strong className="text-[#171715]">{item.basePrice > 0 ? formatPrice(item.basePrice) : "Quote on request"}</strong>{item.basePrice > 0 ? " / unit" : ""}</p>
+            <Link href={`/products/${item.slug}`} className="mt-4 block">
+              <Button variant="accent" size="sm" className="h-10 w-full gap-1 rounded-none border border-[#171715] bg-[#C9FF00] px-2 font-dm-sans text-[10px] font-bold uppercase tracking-wide text-[#171715] shadow-[2px_2px_0_#171715] hover:bg-[#d5ff32] sm:text-xs">Customize <ArrowRight size={13}/></Button>
+            </Link>
+          </div>
+        </article>)}
+      </div> : <section className="border border-[#DED8CC] bg-[#FBF7EF] px-6 py-14 text-center sm:py-20">
+        <span className="mx-auto mb-5 grid h-14 w-14 place-items-center border border-[#DED8CC] bg-[#F5F0E6]"><Heart size={23}/></span>
+        <p className="font-dm-sans text-[10px] font-bold uppercase tracking-[.18em] text-[#77736B]">Saved for later</p>
+        <h2 className="mt-2 font-anton text-3xl uppercase sm:text-4xl">Nothing pinned yet</h2>
+        <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-[#66645E]">Tap the heart on a product to keep it close while you plan your next print run.</p>
+        <Link href="/products" className="mt-6 inline-flex"><Button variant="accent" size="md" className="gap-2 rounded-none border border-[#171715] bg-[#C9FF00] font-dm-sans text-[#171715] shadow-[3px_3px_0_#171715] hover:bg-[#d5ff32]">Shop products <ArrowRight size={15}/></Button></Link>
+      </section>}
     </div>
-  );
+  </main>;
 }

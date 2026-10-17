@@ -7,10 +7,10 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "**.cloudflare.com" },
       { protocol: "https", hostname: "images.unsplash.com" },
     ],
-    formats: ["image/webp"],
+    formats: ["image/avif", "image/webp"],
   },
   experimental: {
-    optimizePackageImports: ["lucide-react", "framer-motion"],
+    optimizePackageImports: ["lucide-react", "framer-motion", "@base-ui/react"],
   },
 };
 

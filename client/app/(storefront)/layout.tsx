@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import "../globals.css";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import ContactButton from "@/components/common/ContactButton";
 import StudioPreloader from "@/components/common/StudioPreloader";
 import CookieBanner from "@/components/common/CookieBanner";
 
@@ -53,7 +52,6 @@ export default function StorefrontLayout({ children }: { children: React.ReactNo
       </main>
       <Footer />
       <CookieBanner />
-      {/* <ContactButton /> - removed per step 2 */}
     </>
   );
 }

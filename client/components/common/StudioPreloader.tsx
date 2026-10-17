@@ -47,7 +47,7 @@ const AnimatedPencilUnderline = ({ className = "w-full max-w-[280px] sm:max-w-md
       strokeLinejoin="round"
       initial={{ pathLength: 0, opacity: 0 }}
       animate={{ pathLength: 1, opacity: 0.95 }}
-      transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
+      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1], delay: 0.08 }}
     />
     {/* Second sketchy graphite return pass */}
     <motion.path
@@ -57,7 +57,7 @@ const AnimatedPencilUnderline = ({ className = "w-full max-w-[280px] sm:max-w-md
       strokeLinecap="round"
       initial={{ pathLength: 0, opacity: 0 }}
       animate={{ pathLength: 1, opacity: 0.55 }}
-      transition={{ duration: 0.5, ease: "easeOut", delay: 0.55 }}
+      transition={{ duration: 0.25, ease: "easeOut", delay: 0.22 }}
     />
   </svg>
 );
@@ -82,7 +82,7 @@ const AnimatedHandDrawnArrow = ({ className = "w-16 sm:w-24 h-8 sm:h-12" }: { cl
       strokeLinejoin="round"
       initial={{ pathLength: 0, opacity: 0 }}
       animate={{ pathLength: 1, opacity: 1 }}
-      transition={{ duration: 0.55, ease: "easeInOut", delay: 0.25 }}
+      transition={{ duration: 0.28, ease: "easeInOut", delay: 0.08 }}
     />
     {/* Top arrowhead barb */}
     <motion.path
@@ -92,7 +92,7 @@ const AnimatedHandDrawnArrow = ({ className = "w-16 sm:w-24 h-8 sm:h-12" }: { cl
       strokeLinecap="round"
       initial={{ pathLength: 0, opacity: 0 }}
       animate={{ pathLength: 1, opacity: 1 }}
-      transition={{ duration: 0.22, ease: "easeOut", delay: 0.7 }}
+      transition={{ duration: 0.15, ease: "easeOut", delay: 0.28 }}
     />
     {/* Bottom arrowhead barb */}
     <motion.path
@@ -102,7 +102,7 @@ const AnimatedHandDrawnArrow = ({ className = "w-16 sm:w-24 h-8 sm:h-12" }: { cl
       strokeLinecap="round"
       initial={{ pathLength: 0, opacity: 0 }}
       animate={{ pathLength: 1, opacity: 1 }}
-      transition={{ duration: 0.22, ease: "easeOut", delay: 0.76 }}
+      transition={{ duration: 0.15, ease: "easeOut", delay: 0.32 }}
     />
   </svg>
 );
@@ -125,7 +125,7 @@ const AnimatedDownArrow = ({ className = "w-5 sm:w-6 h-7 sm:h-8" }: { className?
       strokeLinecap="round"
       initial={{ pathLength: 0, opacity: 0 }}
       animate={{ pathLength: 1, opacity: 0.8 }}
-      transition={{ duration: 0.45, delay: 0.3 }}
+      transition={{ duration: 0.45, delay: 0.15 }}
     />
     <motion.path
       d="M 12 34 L 20 44 L 28 34"
@@ -135,7 +135,7 @@ const AnimatedDownArrow = ({ className = "w-5 sm:w-6 h-7 sm:h-8" }: { className?
       strokeLinejoin="round"
       initial={{ pathLength: 0, opacity: 0 }}
       animate={{ pathLength: 1, opacity: 0.8 }}
-      transition={{ duration: 0.3, delay: 0.65 }}
+      transition={{ duration: 0.35, delay: 0.4 }}
     />
   </svg>
 );
@@ -159,7 +159,7 @@ const AnimatedPencilLoop = ({ className = "w-full h-full" }: { className?: strin
       strokeLinejoin="round"
       initial={{ pathLength: 0, opacity: 0 }}
       animate={{ pathLength: 1, opacity: 0.9 }}
-      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
+      transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
     />
   </svg>
 );
@@ -173,19 +173,19 @@ const AnimatedHandDrawnAsterisk = ({ className = "w-5 h-5 text-[#0A0A0A]" }: { c
       x1="18" y1="4" x2="18" y2="32"
       stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"
       initial={{ pathLength: 0 }} animate={{ pathLength: 1 }}
-      transition={{ duration: 0.35, delay: 0.25 }}
+      transition={{ duration: 0.3, delay: 0.1 }}
     />
     <motion.line
       x1="6" y1="11" x2="30" y2="25"
       stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"
       initial={{ pathLength: 0 }} animate={{ pathLength: 1 }}
-      transition={{ duration: 0.35, delay: 0.35 }}
+      transition={{ duration: 0.3, delay: 0.2 }}
     />
     <motion.line
       x1="6" y1="25" x2="30" y2="11"
       stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"
       initial={{ pathLength: 0 }} animate={{ pathLength: 1 }}
-      transition={{ duration: 0.35, delay: 0.45 }}
+      transition={{ duration: 0.3, delay: 0.3 }}
     />
   </svg>
 );
@@ -207,7 +207,7 @@ const AnimatedBlueStroke = ({ className = "w-full max-w-[280px] sm:max-w-md h-4 
       strokeLinecap="round"
       initial={{ pathLength: 0, opacity: 0 }}
       animate={{ pathLength: 1, opacity: 0.95 }}
-      transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1], delay: 0.25 }}
+      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
     />
   </svg>
 );
@@ -229,7 +229,7 @@ const AnimatedLimeBlock = ({ className = "w-full h-full" }: { className?: string
       strokeLinecap="round"
       initial={{ pathLength: 0, opacity: 0 }}
       animate={{ pathLength: 1, opacity: 0.95 }}
-      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.18 }}
+      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
     />
   </svg>
 );
@@ -251,7 +251,7 @@ const AnimatedOrangeSwath = ({ className = "w-full h-full" }: { className?: stri
       strokeLinecap="round"
       initial={{ pathLength: 0, opacity: 0 }}
       animate={{ pathLength: 1, opacity: 0.96 }}
-      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
+      transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
     />
   </svg>
 );
@@ -273,7 +273,7 @@ const AnimatedGraphiteScribble = ({ className = "w-14 sm:w-16 h-5 sm:h-6" }: { c
       strokeLinecap="round"
       initial={{ pathLength: 0, opacity: 0 }}
       animate={{ pathLength: 1, opacity: 0.6 }}
-      transition={{ duration: 0.45, ease: "easeOut", delay: 0.35 }}
+      transition={{ duration: 0.45, ease: "easeOut", delay: 0.2 }}
     />
   </svg>
 );
@@ -304,7 +304,7 @@ export default function StudioPreloader() {
 
     const notifyPreloaderExit = () => {
       if (typeof window !== "undefined") {
-        (window as any).__cw_preloader_done = true;
+        (window as unknown as { __cw_preloader_done?: boolean }).__cw_preloader_done = true;
         window.dispatchEvent(new CustomEvent("cw_preloader_exit"));
       }
     };
@@ -314,8 +314,6 @@ export default function StudioPreloader() {
         sessionStorage.setItem("cw_preloader_seen", "true");
       } catch {}
       notifyPreloaderExit();
-      setScene("complete");
-      setShouldRender(false);
       return;
     }
 
@@ -327,8 +325,6 @@ export default function StudioPreloader() {
 
     if (hasSeen && !forceReplay) {
       notifyPreloaderExit();
-      setScene("complete");
-      setShouldRender(false);
       return;
     }
 
@@ -339,55 +335,61 @@ export default function StudioPreloader() {
         sessionStorage.setItem("cw_preloader_seen", "true");
       } catch {}
       notifyPreloaderExit();
-      setScene("complete");
-      setShouldRender(false);
       return;
     }
 
-    // Start 5-Scene Kinetic Timeline (~9.6s deliberate cinematic pacing)
-    setShouldRender(true);
-    setScene("s01_not_ordinary");
 
-    // Timeline pacing:
-    // 0.0s – 1.8s (1800ms): Scene 1 (NOT ORDINARY.)
-    // 1.8s – 3.6s (1800ms): Scene 2 (THINK DIFFERENT.)
-    // 3.6s – 5.4s (1800ms): Scene 3 (YOUR IDEA. YOUR RULES.)
-    // 5.4s – 7.2s (1800ms): Scene 4 (MAKE IT YOURS. - Climax)
-    // 7.2s – 8.8s (1600ms): Scene 5 (Brand Wordmark Reveal & Hold)
-    // 8.8s – 9.6s (800ms): Scene 6 (Silkscreen Press Lift Reveal into Homepage)
-    const t1 = setTimeout(() => setScene("s02_think_different"), 1800);
-    const t2 = setTimeout(() => setScene("s03_your_rules"), 3600);
-    const t3 = setTimeout(() => setScene("s04_make_it_yours"), 5400);
-    const t4 = setTimeout(() => setScene("s05_brand_reveal"), 7200);
+    // Start 5-Scene Kinetic Timeline (~5.6s total readable, balanced pacing)
+    const t0 = setTimeout(() => {
+      setShouldRender(true);
+      setScene("s01_not_ordinary");
+    }, 0);
+
+    const exitImmediately = () => {
+      try {
+        sessionStorage.setItem("cw_preloader_seen", "true");
+      } catch {}
+      notifyPreloaderExit();
+      setScene("s06_exit");
+      setTimeout(() => {
+        setScene("complete");
+        setShouldRender(false);
+      }, 500);
+    };
+
+    // Kinetic Scene Pacing:
+    // 0.0s – 1.1s: Scene 1 (NOT ORDINARY.)
+    // 1.1s – 2.2s: Scene 2 (THINK DIFFERENT.)
+    // 2.2s – 3.3s: Scene 3 (YOUR IDEA. YOUR RULES.)
+    // 3.3s – 4.4s: Scene 4 (MAKE IT YOURS. - Climax)
+    // 4.4s – 5.4s: Scene 5 (Brand Wordmark Reveal & Hold)
+    // 5.4s – 5.9s: Scene 6 (Silkscreen Press Lift Reveal into Homepage)
+    const t1 = setTimeout(() => setScene("s02_think_different"), 1100);
+    const t2 = setTimeout(() => setScene("s03_your_rules"), 2200);
+    const t3 = setTimeout(() => setScene("s04_make_it_yours"), 3300);
+    const t4 = setTimeout(() => setScene("s05_brand_reveal"), 4400);
     const t5 = setTimeout(() => {
       try {
         sessionStorage.setItem("cw_preloader_seen", "true");
       } catch {}
       notifyPreloaderExit();
       setScene("s06_exit");
-    }, 8800);
+    }, 5400);
     const t6 = setTimeout(() => {
       setScene("complete");
       setShouldRender(false);
-    }, 9600);
+    }, 5900);
 
-    // Silent ESC key shortcut for developers/power users
+    // ESC key or click to dismiss immediately
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        try {
-          sessionStorage.setItem("cw_preloader_seen", "true");
-        } catch {}
-        notifyPreloaderExit();
-        setScene("s06_exit");
-        setTimeout(() => {
-          setScene("complete");
-          setShouldRender(false);
-        }, 500);
+        exitImmediately();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
+      clearTimeout(t0);
       clearTimeout(t1);
       clearTimeout(t2);
       clearTimeout(t3);
@@ -416,12 +418,28 @@ export default function StudioPreloader() {
     return null;
   }
 
+  const handleSkip = () => {
+    try {
+      sessionStorage.setItem("cw_preloader_seen", "true");
+    } catch {}
+    if (typeof window !== "undefined") {
+      (window as unknown as { __cw_preloader_done?: boolean }).__cw_preloader_done = true;
+      window.dispatchEvent(new CustomEvent("cw_preloader_exit"));
+    }
+    setScene("s06_exit");
+    setTimeout(() => {
+      setScene("complete");
+      setShouldRender(false);
+    }, 400);
+  };
+
   return (
     <AnimatePresence>
       <motion.aside
         key="customworks-preloader-canvas"
         role="region"
         aria-label="CustomWorks Studio Introduction"
+        onClick={handleSkip}
         initial={{ y: "0%", opacity: 1 }}
         animate={{
           // Physical Silkscreen Press Lift Reveal: Canvas smoothly raises upward off the screen
@@ -429,10 +447,10 @@ export default function StudioPreloader() {
           opacity: 1,
         }}
         transition={{
-          duration: 0.75,
+          duration: 0.45,
           ease: [0.76, 0, 0.24, 1], // Custom tactile curve
         }}
-        className="fixed inset-0 z-[99999] flex flex-col justify-between overflow-hidden bg-[#F8F7F3] text-[#0A0A0A] select-none shadow-[0_30px_70px_rgba(0,0,0,0.35)]"
+        className="fixed inset-0 z-[99999] flex flex-col justify-between overflow-hidden bg-[#F8F7F3] text-[#0A0A0A] select-none shadow-[0_30px_70px_rgba(0,0,0,0.35)] cursor-pointer"
         style={{ willChange: "transform" }}
       >
         {/* ── AUTHENTIC PRINTMAKING STUDIO PAPER CANVAS BACKGROUND ── */}
@@ -548,7 +566,7 @@ export default function StudioPreloader() {
                 <div className="mb-1 self-start pl-4 sm:pl-12 flex items-center gap-2">
                   <AnimatedHandDrawnArrow />
                   <span className="font-mono text-[10px] sm:text-xs font-bold tracking-widest uppercase text-[#1A60FF]">
-                    // SHIFT PERSPECTIVE
+                    {"// SHIFT PERSPECTIVE"}
                   </span>
                 </div>
 

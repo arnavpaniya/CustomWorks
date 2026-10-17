@@ -1,162 +1,138 @@
 import type { Metadata } from "next";
-import { Target, Heart, Zap, Award, Sparkles, CheckCircle2 } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowDown, ArrowRight, ArrowUpRight, Sparkles } from "lucide-react";
+import { Reveal, aboutMotionStyles } from "./AboutMotion";
 
 export const metadata: Metadata = {
-  title: "About Us | CustomWorks",
-  description: "Learn about CustomWorks — our story, mission, and our obsession with premium custom print quality.",
+  title: "About CustomWorks | Make Your Ideas Real",
+  description: "CustomWorks helps people, creators and businesses turn ideas into custom-printed products, from apparel and drinkware to stationery and bulk orders.",
 };
 
-const values = [
-  {
-    icon: Target,
-    title: "Uncompromising Precision",
-    desc: "Every vector, curve, and stitch is verified. We don't cut corners on alignment, bleeding, or color calibration.",
-    gradient: "from-[#FF5E36]/10 to-amber-500/10",
-    iconColor: "text-brand-orange",
-  },
-  {
-    icon: Heart,
-    title: "Client-First Obsession",
-    desc: "We focus on corporate relationships. From single startups to large scale businesses, we build trust with quality products.",
-    gradient: "from-[#EC4899]/10 to-indigo-500/10",
-    iconColor: "text-pink-500",
-  },
-  {
-    icon: Zap,
-    title: "Lightning-Fast Execution",
-    desc: "Speed without compromise. We leverage digital workflows to ensure rapid turnaround times for all custom orders.",
-    gradient: "from-emerald-400/10 to-teal-500/10",
-    iconColor: "text-emerald-500",
-  },
+const categories = [
+  { label: "Apparel", detail: "Wear your idea.", image: "/products/custom-tshirts/tshirt.webp", alt: "Custom printed T-shirt", href: "/products?category=Apparel%20%26%20Uniforms", color: "#DDE5FF" },
+  { label: "Drinkware", detail: "A daily little original.", image: "/products/custom-mugs/custom_mugs_1.webp", alt: "Custom ceramic mug", href: "/products?q=mugs", color: "#FFDCCF" },
+  { label: "Stationery", detail: "Put it on paper.", image: "/products/diaries-a5/diaries_a5_1.webp", alt: "Custom A5 diary", href: "/products?category=Office%20%26%20Stationery", color: "#DFEDC9" },
+  { label: "Accessories", detail: "The finishing touch.", image: "/products/custom-badges/custom_badges_1.webp", alt: "Custom printed badges", href: "/products?category=Corporate%20Identity", color: "#EBDCF4" },
+  { label: "Corporate & Bulk", detail: "Made for your whole team.", image: "/images/corporate_box.webp", alt: "Custom corporate gift box", href: "/corporate", color: "#D8E8F5" },
+];
+
+const makingSteps = [
+  { number: "01", title: "Pick a canvas", image: "/products/custom-stickers/custom_stickers_1.webp", alt: "Custom printed stickers", color: "#DDE5FF" },
+  { number: "02", title: "Make it yours", image: "/products/visiting-cards/visiting-card-1.webp", alt: "Custom printed visiting cards", color: "#FFDCCF" },
+  { number: "03", title: "Take it with you", image: "/products/keychain-lanyards/keychain_lanyards_1.webp", alt: "Custom printed lanyard and keychains", color: "#DFEDC9" },
 ];
 
 export default function AboutPage() {
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-24 relative overflow-hidden">
-      {/* Background Decorative Glows */}
-      <div className="absolute top-10 left-10 w-72 h-72 bg-brand-orange/5 rounded-full blur-[120px] pointer-events-none z-0" />
-      <div className="absolute bottom-20 right-10 w-96 h-96 bg-brand-orange/5 rounded-full blur-[150px] pointer-events-none z-0" />
-
-      {/* Hero Section */}
-      <div className="text-center space-y-6 relative z-10 max-w-3xl mx-auto">
-        <div className="inline-block">
-          <span className="text-[10px] font-black uppercase tracking-widest text-brand-orange bg-brand-orange/5 border border-brand-orange/10 px-3.5 py-1.5 rounded-full select-none">
-            About CustomWorks
-          </span>
-        </div>
-        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-serif font-light text-brand-black tracking-tight leading-none">
-          Where Creative Vision Meets <span className="italic font-normal">Precision Printing</span>
-        </h1>
-        <p className="text-brand-muted text-base sm:text-lg leading-relaxed font-medium">
-          CustomWorks was founded to bridge the gap between digital designs and tangible, premium-grade consumer products. We have built an ecosystem where corporations and creators get absolute color fidelity, premium materials, and structured quality runs.
-        </p>
-      </div>
-
-      {/* Interactive Story & Mission Split Section */}
-      <div className="grid md:grid-cols-2 gap-8 relative z-10">
-        <div className="bg-white border border-brand-border/60 rounded-3xl p-8 sm:p-10 shadow-2xs hover:shadow-md transition-all duration-300 flex flex-col justify-between">
-          <div className="space-y-4">
-            <div className="h-10 w-10 flex items-center justify-center rounded-xl bg-orange-50 text-brand-orange">
-              <Sparkles size={20} className="stroke-[2]" />
-            </div>
-            <h2 className="text-2xl font-black text-brand-black">Our Genesis</h2>
-            <p className="text-sm text-brand-muted leading-relaxed font-medium">
-              We started in Bangalore with a basic mission: eliminate the uncertainty of custom print jobs. Traditional printers suffered from color mismatches and fragile materials, while self-serve tools lacked real-world verification. CustomWorks resolved this by introducing our WhatsApp layout approval loop, ensuring no product goes to print without customer validation.
-            </p>
+    <main className="overflow-hidden bg-[#F5F0E6] text-[#171715] selection:bg-[#C9FF00] selection:text-[#171715]">
+      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+        {/* Hero */}
+        <section aria-labelledby="about-heading" className="relative pb-14 pt-7 sm:pb-20 sm:pt-10 lg:pb-28 lg:pt-12">
+          <div className="flex items-center justify-between border-b border-[#DED8CC] pb-3 font-dm-sans text-[9px] font-bold uppercase tracking-[.19em] text-[#68655E] sm:text-[10px]">
+            <span>CustomWorks / About the studio</span><span className="hidden sm:inline">Custom print, personal by design</span>
           </div>
-        </div>
-
-        <div className="bg-gradient-to-br from-zinc-950 to-zinc-900 text-white rounded-3xl p-8 sm:p-10 shadow-lg border border-zinc-800 flex flex-col justify-between">
-          <div className="space-y-4">
-            <div className="h-10 w-10 flex items-center justify-center rounded-xl bg-brand-orange/20 text-brand-orange border border-brand-orange/30">
-              <Award size={20} className="stroke-[2]" />
+          <div className="relative pt-7 sm:pt-11 lg:pt-14">
+            <p className="mb-3 font-dm-sans text-[10px] font-bold uppercase tracking-[.18em] text-[#68655E] sm:mb-5 sm:text-xs">For people with something in mind</p>
+            <h1 id="about-heading" className="max-w-[1100px] font-anton text-[clamp(3.25rem,12vw,10rem)] uppercase leading-[.86] tracking-[-.035em]">
+              <span className={`${aboutMotionStyles.heroLine} block`}>We make</span>
+              <span className={`${aboutMotionStyles.heroLine} ${aboutMotionStyles.heroLineTwo} relative z-10 mt-1 inline-block rounded-[.12em] bg-[#C9FF00] px-[.12em] pb-[.08em] pt-[.02em]`}>your ideas</span>
+              <span className={`${aboutMotionStyles.heroLine} ${aboutMotionStyles.heroLineThree} mt-1 block`}>real.</span>
+            </h1>
+            <div className="mt-6 flex flex-col gap-5 sm:mt-8 sm:flex-row sm:items-end sm:justify-between lg:mt-10">
+              <p className="max-w-[34rem] font-dm-sans text-base leading-[1.55] text-[#4A4843] sm:text-lg lg:text-xl">From the thought in your head to something you can hold, wear, share, or give.</p>
             </div>
-            <h2 className="text-2xl font-black text-white">Our Mission</h2>
-            <p className="text-sm text-zinc-300 leading-relaxed font-medium">
-              To democratize contract-grade custom merchandise. We empower brands, small businesses, and individual creators by offering wholesale pricing tiers, robust material specifications (like 400 GSM apparel and waterproof vinyl stickers), and a digital preview engine that ensures zero wastage.
-            </p>
+            <div className="mt-8 flex items-center gap-3 text-[9px] font-bold uppercase tracking-[.16em] text-[#77736B] sm:mt-12">
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-[#FBF7EF] shadow-[4px_5px_12px_rgba(40,35,25,.10),-3px_-3px_9px_rgba(255,255,255,.85)]"><ArrowDown size={14}/></span>
+              <span>Scroll for the story</span>
+            </div>
+            <div className="pointer-events-none absolute -right-12 bottom-3 hidden h-40 w-[36%] items-end justify-end gap-2 lg:flex lg:bottom-0 lg:right-0" aria-hidden="true">
+              {[
+                ["/images/hero/bottle_cutout-v2.webp", "-rotate-6", "w-[25%]", "#E4EED8"],
+                ["/images/hero/cap-v2.webp", "rotate-2", "w-[34%]", "#FFDCCF"],
+                ["/images/hero/tote-v2.webp", "rotate-6", "w-[27%]", "#DDE5FF"],
+              ].map(([src, rotate, width, tint]) => <div key={src} className={`relative aspect-[4/3] ${width} ${rotate} overflow-hidden rounded-[1.2rem] p-2 shadow-[8px_10px_22px_rgba(40,35,25,.12),-5px_-5px_14px_rgba(255,255,255,.8)]`} style={{ backgroundColor: tint }}><Image src={src} alt="" fill sizes="180px" className="object-contain p-2"/></div>)}
+            </div>
           </div>
-        </div>
-      </div>
+        </section>
 
-      {/* Values Grid */}
-      <div className="relative z-10 space-y-12">
-        <div className="text-center max-w-lg mx-auto">
-          <h2 className="text-3xl font-serif font-light text-brand-black tracking-tight">
-            Our Core <span className="italic font-normal">Foundations</span>
-          </h2>
-          <p className="text-xs text-brand-muted mt-2 font-medium">
-            We follow strict operational values to maintain our status as India's trusted print partner.
-          </p>
-        </div>
-
-        <div className="grid md:grid-cols-3 gap-6">
-          {values.map((v, i) => (
-            <div
-              key={v.title}
-              className="bg-white rounded-2xl border border-brand-border/60 p-8 hover:-translate-y-1 hover:shadow-md transition-all duration-300 group flex flex-col justify-between"
-            >
-              <div className="space-y-4">
-                <div className={`h-11 w-11 flex items-center justify-center rounded-xl bg-gradient-to-br ${v.gradient} ${v.iconColor} group-hover:scale-105 transition-transform duration-200`}>
-                  <v.icon size={22} className="stroke-[2]" />
+        {/* Story */}
+        <section aria-labelledby="story-heading" className="border-t border-[#DED8CC] py-14 sm:py-20 lg:py-28">
+          <div className="grid items-center gap-8 md:grid-cols-[.92fr_1.08fr] md:gap-14 lg:gap-20">
+            <Reveal className="order-2 md:order-1">
+              <p className="font-dm-sans text-[10px] font-bold uppercase tracking-[.18em] text-[#77736B]">The thought / The thing</p>
+              <h2 id="story-heading" className="mt-3 max-w-[13ch] font-anton text-[clamp(2.6rem,8vw,6.2rem)] uppercase leading-[.9] tracking-[-.025em]">Good ideas deserve to exist <span className="text-[#D84E36]">off-screen.</span></h2>
+              <p className="mt-5 max-w-md font-dm-sans text-sm leading-6 text-[#4A4843] sm:mt-7 sm:text-base sm:leading-7">From a one-off gift to a run for your team, make something that feels like yours.</p>
+              <Link href="/products" className="group mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#FBF7EF] px-5 font-dm-sans text-xs font-bold uppercase tracking-wide shadow-[5px_6px_14px_rgba(40,35,25,.09),-4px_-4px_12px_rgba(255,255,255,.9)] transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#171715] sm:mt-8">See what you can make <ArrowRight size={15} className="transition-transform group-hover:translate-x-1"/></Link>
+            </Reveal>
+            <Reveal delay={100} className="order-1 md:order-2">
+              <div className="relative mx-auto max-w-[580px] rounded-[2rem] bg-[#E6E1D6] p-3 shadow-[12px_16px_34px_rgba(40,35,25,.11),-8px_-8px_24px_rgba(255,255,255,.85),inset_2px_2px_5px_rgba(255,255,255,.8)] sm:p-4">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                  {[
+                    ["/images/corporate_apparel.webp", "Custom apparel", "#FFF0E9"],
+                    ["/images/corporate_drinkware.webp", "Custom drinkware", "#E7EDFF"],
+                    ["/images/corporate_stationery.webp", "Custom stationery", "#E5EFD8"],
+                    ["/images/corporate_packaging.webp", "Custom packaging", "#F3E9F8"],
+                  ].map(([src, alt, tint]) => <div key={src} className={`${aboutMotionStyles.imageReveal} relative aspect-square overflow-hidden rounded-[1.2rem] sm:rounded-[1.5rem]`} style={{ backgroundColor: tint }}><Image src={src} alt={alt} fill sizes="(max-width:768px) 42vw, 280px" className="object-contain p-2 sm:p-4"/></div>)}
                 </div>
-                <h3 className="font-bold text-base text-brand-black group-hover:text-brand-orange transition-colors">
-                  {v.title}
-                </h3>
-                <p className="text-xs text-brand-muted leading-relaxed font-medium">
-                  {v.desc}
-                </p>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* Categories */}
+        <section aria-labelledby="make-heading" className="-mx-5 rounded-t-[2rem] bg-[#EAE5DA] px-5 py-14 shadow-[inset_0_5px_16px_rgba(40,35,25,.035)] sm:-mx-8 sm:rounded-t-[3rem] sm:px-8 sm:py-20 lg:-mx-12 lg:px-12 lg:py-24">
+          <Reveal className="mb-7 flex flex-col gap-3 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
+            <div><p className="font-dm-sans text-[10px] font-bold uppercase tracking-[.18em] text-[#77736B]">A few ways to make it yours</p><h2 id="make-heading" className="mt-2 max-w-[16ch] font-anton text-[clamp(2.4rem,7vw,5.3rem)] uppercase leading-[.9]">One idea. So many ways.</h2></div>
+            <p className="max-w-xs font-dm-sans text-sm leading-6 text-[#625F58]">Explore custom products for yourself, your people, or your business.</p>
+          </Reveal>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+            {categories.map((category, index) => <Reveal key={category.label} delay={index * 65} className={index === 4 ? "col-span-2 lg:col-span-1" : ""}>
+              <Link href={category.href} className="group block h-full rounded-[1.4rem] bg-[#FBF7EF] p-2.5 shadow-[7px_9px_20px_rgba(40,35,25,.08),-5px_-5px_14px_rgba(255,255,255,.8)] transition-transform duration-200 hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#171715] active:scale-[.99] sm:rounded-[1.7rem] sm:p-3">
+                <div className={`${aboutMotionStyles.imageReveal} relative aspect-[1.2/1] overflow-hidden rounded-[1.05rem] sm:rounded-[1.3rem]`} style={{ backgroundColor: category.color }}><Image src={category.image} alt={category.alt} fill sizes="(max-width:640px) 45vw, (max-width:1024px) 30vw, 18vw" className="object-contain p-3 transition-transform duration-300 motion-reduce:transition-none group-hover:scale-[1.04] sm:p-4"/></div>
+                <div className="flex items-start justify-between gap-2 px-1 pb-1 pt-3 sm:px-2 sm:pt-4"><div className="min-w-0"><h3 className="font-anton text-base uppercase leading-tight sm:text-xl">{category.label}</h3><p className="mt-1 text-[10px] leading-4 text-[#77736B] sm:text-xs">{category.detail}</p></div><span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#F1EDE4] text-[#4A4843] shadow-[inset_1px_1px_2px_rgba(255,255,255,.9),inset_-1px_-1px_3px_rgba(40,35,25,.08)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"><ArrowUpRight size={14}/></span></div>
+              </Link>
+            </Reveal>)}
+          </div>
+          <p className="mt-5 text-center font-caveat text-lg text-[#666159] sm:text-xl">Every piece starts somewhere. Yours can start here.</p>
+        </section>
+
+        {/* Visual making sequence */}
+        <section aria-labelledby="making-heading" className="py-14 sm:py-20 lg:py-28">
+          <Reveal className="mb-7 flex items-end justify-between gap-4 sm:mb-10">
+            <div><p className="font-dm-sans text-[10px] font-bold uppercase tracking-[.18em] text-[#77736B]">Idea → object</p><h2 id="making-heading" className="mt-2 max-w-[12ch] font-anton text-[clamp(2.5rem,7vw,5.6rem)] uppercase leading-[.9]">Make it yours.</h2></div>
+            <Link href="/products" className="mb-1 inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full bg-[#C9FF00] px-4 font-dm-sans text-[10px] font-bold uppercase tracking-wide transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#171715] sm:px-5 sm:text-xs">Shop products <ArrowRight size={14}/></Link>
+          </Reveal>
+          <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
+            {makingSteps.map((step, index) => <Reveal key={step.number} delay={index * 85}>
+              <article className="group grid grid-cols-[96px_minmax(0,1fr)] items-center gap-4 rounded-[1.4rem] bg-[#FBF7EF] p-3 shadow-[7px_9px_20px_rgba(40,35,25,.08),-5px_-5px_14px_rgba(255,255,255,.8)] transition-transform duration-200 hover:-translate-y-1 sm:block sm:rounded-[1.7rem] sm:p-3">
+                <div className={`${aboutMotionStyles.imageReveal} relative aspect-square overflow-hidden rounded-[1.05rem] sm:aspect-[1.15/1] sm:rounded-[1.3rem]`} style={{ backgroundColor: step.color }}>
+                  <Image src={step.image} alt={step.alt} fill sizes="(max-width:640px) 96px, (max-width:1024px) 30vw, 28vw" className="object-contain p-2.5 transition-transform duration-300 motion-reduce:transition-none group-hover:scale-105 sm:p-5" />
+                </div>
+                <div className="flex min-w-0 items-center gap-3 py-2 sm:px-2 sm:pb-2 sm:pt-4">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#C9FF00] font-anton text-xs">{step.number}</span>
+                  <h3 className="font-anton text-lg uppercase leading-tight sm:text-xl">{step.title}</h3>
+                </div>
+              </article>
+            </Reveal>)}
+          </div>
+        </section>
+
+        {/* Closing CTA */}
+        <section aria-labelledby="closing-heading" className="py-14 sm:py-20 lg:py-28">
+          <Reveal className="relative overflow-hidden rounded-[2rem] bg-[#DDE9C8] px-5 py-10 shadow-[10px_14px_30px_rgba(40,35,25,.10),-7px_-7px_20px_rgba(255,255,255,.8)] sm:rounded-[3rem] sm:px-10 sm:py-14 lg:px-16 lg:py-16">
+            <Sparkles className={`${aboutMotionStyles.ctaSparkle} absolute right-5 top-5 text-[#D84E36] sm:right-10 sm:top-8`} size={24} aria-hidden="true"/>
+            <p className="font-dm-sans text-[10px] font-bold uppercase tracking-[.18em] text-[#5D7040]">Your turn</p>
+            <h2 id="closing-heading" className="mt-3 max-w-[13ch] font-anton text-[clamp(2.7rem,9vw,7rem)] uppercase leading-[.87]">Got an idea? <span className="text-[#687D42]">Let’s make it.</span></h2>
+            <div className="mt-5 flex flex-col gap-5 sm:mt-7 sm:flex-row sm:items-end sm:justify-between"><p className="max-w-sm font-dm-sans text-sm leading-6 text-[#4A5840] sm:text-base">Start with a product, or tell us what you have in mind.</p>
+              <div className="flex flex-col gap-3 xs:flex-row">
+                <Link href="/products" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#171715] px-5 font-dm-sans text-xs font-bold uppercase tracking-wide text-[#FBF7EF] shadow-[5px_7px_15px_rgba(23,23,21,.2),inset_1px_1px_2px_rgba(255,255,255,.18)] transition-transform hover:-translate-y-0.5 hover:bg-[#30302c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#171715]">Explore products <ArrowRight size={15}/></Link>
+                <Link href="/contact" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#FBF7EF] px-5 font-dm-sans text-xs font-bold uppercase tracking-wide text-[#171715] shadow-[5px_7px_15px_rgba(40,35,25,.1),-4px_-4px_12px_rgba(255,255,255,.8)] transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#171715]">Start a custom enquiry <ArrowUpRight size={15}/></Link>
               </div>
             </div>
-          ))}
-        </div>
+          </Reveal>
+        </section>
       </div>
-
-      {/* Operational Scale / Badges */}
-      <div className="bg-zinc-50 border border-brand-border/60 rounded-3xl p-8 sm:p-12 relative z-10">
-        <div className="grid md:grid-cols-3 gap-8 text-center divide-y md:divide-y-0 md:divide-x divide-zinc-200">
-          <div className="flex flex-col items-center p-2">
-            <span className="text-3xl mb-2">🛡️</span>
-            <h4 className="text-sm font-black text-brand-black">100% Quality Checked</h4>
-            <p className="text-xs text-brand-muted mt-1 leading-normal font-medium max-w-[200px] mx-auto">
-              Any item with manufacturing defects replaced immediately without any questions.
-            </p>
-          </div>
-          <div className="flex flex-col items-center p-2 pt-6 md:pt-2">
-            <span className="text-3xl mb-2">🏢</span>
-            <h4 className="text-sm font-black text-brand-black">Trusted Nationwide</h4>
-            <p className="text-xs text-brand-muted mt-1 leading-normal font-medium max-w-[200px] mx-auto">
-              Servicing over 250+ enterprise brands and startups across every major metro in India.
-            </p>
-          </div>
-          <div className="flex flex-col items-center p-2 pt-6 md:pt-2">
-            <span className="text-3xl mb-2">🇮🇳</span>
-            <h4 className="text-sm font-black text-brand-black">Made in India</h4>
-            <p className="text-xs text-brand-muted mt-1 leading-normal font-medium max-w-[200px] mx-auto">
-              Fabricated and customized locally using premium raw materials and high care.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Legal & Corporate Info */}
-      <div className="text-center pt-8 border-t border-brand-border/50 space-y-4 relative z-10 max-w-md mx-auto">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-green-50 text-green-700 border border-green-200 rounded-full text-[10px] font-bold shadow-3xs select-none">
-          <CheckCircle2 size={12} className="stroke-[2.5]" />
-          GST Registered Business
-        </div>
-        <div className="space-y-1 text-xs text-brand-muted font-semibold">
-          <p>
-            <span className="font-bold text-brand-black">Legal Name:</span> MOHITH K ARALIKATTE
-          </p>
-          <p>
-            <span className="font-bold text-brand-black">Trade Name:</span> CustomWorks
-          </p>
-          <p>
-            <span className="font-bold text-brand-black">Headquarters:</span> Bangalore, Karnataka, India
-          </p>
-        </div>
-      </div>
-    </div>
+    </main>
   );
 }

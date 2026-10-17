@@ -6,8 +6,12 @@ import { motion } from "framer-motion";
 import { ArrowRight, Sparkles, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/utils";
+import { useSiteContent, DEFAULT_SITE_CONTENT } from "@/lib/site-content";
 
 export default function OpeningSaleSection() {
+  const { content } = useSiteContent();
+  const s = content.spotlight || DEFAULT_SITE_CONTENT.spotlight;
+
   return (
     <section className="relative overflow-hidden bg-brand-surface py-12 md:py-16 border-y border-brand-border">
       
@@ -31,16 +35,17 @@ export default function OpeningSaleSection() {
                 className="relative w-full max-w-[340px] aspect-square rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-800 shadow-xl group"
               >
                 <Image
-                  src="/products/visiting-cards/visiting-card-1.png"
-                  alt="Premium Visiting Cards"
+                  src={s.image || "/products/visiting-cards/visiting-card-1.webp"}
+                  alt={s.title || "Premium Visiting Cards"}
                   fill
+                  loading="lazy"
                   className="object-contain p-2 group-hover:scale-105 transition-transform duration-500"
                   sizes="(max-width: 768px) 100vw, 33vw"
                 />
                 
                 {/* Visual Badge overlay */}
                 <div className="absolute top-4 left-4 bg-brand-orange/95 backdrop-blur-xs text-white text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full border border-orange-400/20 shadow-lg">
-                  Signature Series
+                  {s.badge || "Signature Series"}
                 </div>
               </motion.div>
             </div>
@@ -50,18 +55,18 @@ export default function OpeningSaleSection() {
               {/* Special Tag */}
               <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-brand-orange/15 border border-brand-orange/30 text-brand-orange text-[10px] font-extrabold uppercase tracking-wider mb-4">
                 <Sparkles size={10} className="animate-spin-slow" />
-                Signature Product Spotlight
+                {s.tag || "Signature Product Spotlight"}
               </div>
 
               {/* Title */}
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif text-white mb-4 leading-tight">
-                Premium Visiting Cards <br className="hidden sm:inline" />
-                <span className="text-brand-orange font-normal italic">Bespoke Print Standards</span>
+                {s.title || "Premium Visiting Cards"} <br className="hidden sm:inline" />
+                <span className="text-brand-orange font-normal italic">{s.subtitle || "Bespoke Print Standards"}</span>
               </h2>
 
               {/* Description */}
               <p className="text-zinc-400 text-sm md:text-base leading-relaxed mb-6 max-w-xl">
-                Our most sought-after business card configuration, designed to elevate your professional presence. Crafted from heavy-weight 300 GSM stock with a premium fine-grain matte finish that feels as good as it looks.
+                {s.description || "Our most sought-after business card configuration, designed to elevate your professional presence."}
               </p>
 
               {/* Pricing Grid Card (Vibrant Bright Colors) */}
@@ -75,12 +80,14 @@ export default function OpeningSaleSection() {
                       Standard Configuration Price
                     </span>
                     <div className="flex items-baseline gap-3 mt-1.5">
-                      <span className="text-xl md:text-2xl text-orange-200/80 line-through font-bold">
-                        {formatPrice(1.75)}
-                      </span>
+                      {s.originalPrice > 0 && (
+                        <span className="text-xl md:text-2xl text-orange-200/80 line-through font-bold">
+                          {formatPrice(s.originalPrice)}
+                        </span>
+                      )}
                       <span className="text-4xl md:text-5xl font-black tracking-tight text-white flex items-center gap-1.5 drop-shadow-sm">
-                        {formatPrice(1.20)}
-                        <span className="text-xs md:text-sm font-extrabold tracking-normal text-orange-50">/ card</span>
+                        {formatPrice(s.salePrice || 1.20)}
+                        <span className="text-xs md:text-sm font-extrabold tracking-normal text-orange-50">{s.unit || "/ card"}</span>
                       </span>
                     </div>
                   </div>
@@ -90,7 +97,7 @@ export default function OpeningSaleSection() {
                       Your Configuration
                     </p>
                     <p className="text-xs font-bold mt-1 text-white">
-                      300 GSM • Double-Sided • Sharp
+                      {s.specs || "300 GSM • Double-Sided • Sharp"}
                     </p>
                   </div>
                 </div>
@@ -117,13 +124,13 @@ export default function OpeningSaleSection() {
               </div>
 
               {/* Action Button */}
-              <Link href="/products/visiting-card-300gsm" className="w-full sm:w-auto">
+              <Link href={s.link || "/products/visiting-cards"} className="w-full sm:w-auto">
                 <Button
                   variant="accent"
                   size="lg"
                   className="group w-full sm:w-auto px-8 py-6 rounded-xl bg-white text-brand-black hover:bg-brand-orange hover:text-white hover:border-brand-orange hover:shadow-lg transition-all duration-300 font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-3 border border-white active:scale-98"
                 >
-                  Customise & Order Now
+                  Customise &amp; Order Now
                   <ArrowRight
                     size={14}
                     className="group-hover:translate-x-1.5 transition-transform duration-300"

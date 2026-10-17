@@ -39,6 +39,17 @@ import {
   Mail,
   ToggleLeft,
   ToggleRight,
+  Globe,
+  Star,
+  Eye,
+  ExternalLink,
+  Link as LinkIcon,
+  Edit2,
+  Save,
+  Image as ImageIcon,
+  Sparkles,
+  Tag,
+  Zap,
 } from "lucide-react";
 import { Chart, registerables } from "chart.js";
 import jsPDF from 'jspdf';
@@ -307,6 +318,151 @@ export default function AdminDashboard() {
   const [emailSettings, setEmailSettings] = useState<Record<string, string>>({});
   const [settingsLoading, setSettingsLoading] = useState(false);
 
+  // Website Studio & Dynamic CMS State
+  const defaultWebsiteState = {
+    announcement: {
+      enabled: true,
+      badge: "OPENING SALE",
+      text: "Get custom printed merchandise for your brand. Direct studio support & fast turnaround!",
+      link: "/products"
+    },
+    contact: {
+      phone: "+91 96320 22529",
+      whatsapp: "919632022529",
+      email: "orders.customworks@gmail.com",
+      address: "Bangalore, Karnataka, India",
+      supportNote: "(we reply fast 💬)",
+      mapUrl: "https://maps.google.com"
+    },
+    links: {
+      instagram: "https://www.instagram.com/customworks.in",
+      whatsapp: "https://wa.me/919632022529",
+      shop: "/products",
+      corporate: "/corporate",
+      about: "/about",
+      contact: "/contact",
+      designerName: "Arnav Paniya",
+      designerUrl: "https://arnavpaniya.netlify.app/"
+    },
+    hero: {
+      line1: "We turn",
+      line2: "“CAN YOU MAKE THIS?”",
+      line3: "“WHERE DID YOU GET THAT?”",
+      subtitle: "Custom printed products for your ideas, your people and your moments.",
+      primaryCtaText: "Shop Products",
+      primaryCtaLink: "/products",
+      secondaryCtaText: "Bulk & Corporate Orders",
+      secondaryCtaLink: "/corporate",
+      taglinePaperNote: "YOUR IDEA. OUR PRINT. :)",
+      categoryNote: "APPAREL, DRINKWARE, STATIONERY & CORPORATE MERCH"
+    },
+    footer: {
+      tagline: "We turn “CAN YOU MAKE THIS?” into “WHERE DID YOU GET THAT?”",
+      copyrightText: "CustomWorks. All rights reserved."
+    },
+    testimonials: [
+      {
+        id: "test-1",
+        name: "Dr. Sandeep Kumar",
+        role: "Faculty Coordinator",
+        review: "Ordered custom collar tees for our tech symposium. The logo print was sharp and the fabric was really comfortable. Saved us a lot of back-and-forth!",
+        rating: 5,
+        gender: "man" as const,
+        avatarUrl: "",
+        active: true
+      },
+      {
+        id: "test-2",
+        name: "Kunal Shah",
+        role: "Operations Manager",
+        review: "Got our staff t-shirts and promotional mugs printed. The colors matched our branding perfectly and the print doesn't fade after washing. Highly recommend for bulk orders.",
+        rating: 5,
+        gender: "man" as const,
+        avatarUrl: "",
+        active: true
+      },
+      {
+        id: "test-3",
+        name: "Ramesh Hegde",
+        role: "NGO Trustee",
+        review: "Needed customized notebook bundles and pens for a distribution drive. The quality was great and they accommodated our tight budget and timeline.",
+        rating: 5,
+        gender: "man" as const,
+        avatarUrl: "",
+        active: true
+      },
+      {
+        id: "test-4",
+        name: "Anjali Sharma",
+        role: "Cultural Coordinator",
+        review: "Designed custom oversized tees for our club members. The oversized fit is exactly what we wanted and the print quality is solid. Will definitely order again.",
+        rating: 5,
+        gender: "woman" as const,
+        avatarUrl: "",
+        active: true
+      },
+      {
+        id: "test-5",
+        name: "Gaurav Gowda",
+        role: "Student Union President",
+        review: "Our fest hoodies came out amazing! The print is thick, high-quality, and the fleece fabric is super soft. The group discount was a huge help too.",
+        rating: 5,
+        gender: "man" as const,
+        avatarUrl: "",
+        active: true
+      }
+    ],
+    clients: Array.from({ length: 18 }, (_, i) => ({
+      id: `client-${i + 1}`,
+      name: `Partner Brand ${i + 1}`,
+      logoUrl: `/customer list/${i + 1}.webp`,
+      websiteUrl: "",
+      active: true
+    })),
+    variables: {
+      min_order_free_shipping: "999",
+      support_hours: "Mon - Sat: 9:30 AM - 7:30 PM",
+      turnaround_days: "3 to 5 business days",
+      gst_percent: "18%"
+    } as Record<string, string>,
+    spotlight: {
+      tag: "Limited Batch · Direct Custom Printing",
+      badge: "Save 30% Today",
+      title: "Round Neck T-Shirt",
+      subtitle: "100% Super-Combed Cotton, 180 GSM Bio-Washed Fabric. Single piece or bulk runs.",
+      originalPrice: "₹499",
+      salePrice: "₹349",
+      unit: "per t-shirt",
+      imageUrl: "/mockups/tshirt.png",
+      ctaText: "Customize This T-Shirt",
+      ctaLink: "/products/round-neck-t-shirt",
+      specs: ["180 GSM Cotton", "Bio-Washed Pre-Shrunk", "Direct-to-Film Print", "Fade Resistant 50+ Washes"]
+    },
+    stats: {
+      productsSold: "18,000+",
+      ordersLive: "4,000+",
+      trustedBrands: "250+",
+      deliverySpeed: "Express",
+      premiumProducts: "40+",
+      qualityCheck: "100%",
+      experience: "4+ Years",
+    }
+  };
+
+  const [websiteContent, setWebsiteContent] = useState(defaultWebsiteState);
+  const [cmsSubTab, setCmsSubTab] = useState<"testimonials" | "clients" | "spotlight" | "stats" | "hero_announcement" | "contact_links" | "variables">("testimonials");
+  const [cmsSaving, setCmsSaving] = useState(false);
+
+  // Modals for CMS
+  const [testimonialModalOpen, setTestimonialModalOpen] = useState(false);
+  const [editingTestimonial, setEditingTestimonial] = useState<any>(null);
+
+  const [clientModalOpen, setClientModalOpen] = useState(false);
+  const [editingClient, setEditingClient] = useState<any>(null);
+
+  const [newVarKey, setNewVarKey] = useState("");
+  const [newVarValue, setNewVarValue] = useState("");
+
   // Globally wrap window.fetch to include credentials
   useEffect(() => {
     const originalFetch = window.fetch;
@@ -436,14 +592,34 @@ export default function AdminDashboard() {
       setLeads(leadsPayload.leads || []);
       setWhatsappLogs(waLogsPayload.logs || []);
 
-      // Fetch email notification settings
+      // Fetch email notification and website settings
       try {
         const settingsRes = await fetch(`${API_URL}/settings`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (settingsRes.ok) {
           const settingsData = await settingsRes.json();
-          setEmailSettings(settingsData.settings || {});
+          const s = settingsData.settings || {};
+          setEmailSettings(s);
+
+          const safeParse = (val: any, fallback: any) => {
+            if (!val) return fallback;
+            if (typeof val === 'object') return val;
+            try { return JSON.parse(val); } catch { return fallback; }
+          };
+
+          setWebsiteContent({
+            announcement: safeParse(s.site_announcement, defaultWebsiteState.announcement),
+            contact: safeParse(s.site_contact, defaultWebsiteState.contact),
+            links: safeParse(s.site_links, defaultWebsiteState.links),
+            hero: safeParse(s.site_hero, defaultWebsiteState.hero),
+            footer: safeParse(s.site_footer, defaultWebsiteState.footer),
+            testimonials: safeParse(s.site_testimonials, defaultWebsiteState.testimonials),
+            clients: safeParse(s.site_clients, defaultWebsiteState.clients),
+            variables: safeParse(s.site_variables, defaultWebsiteState.variables),
+            spotlight: safeParse(s.site_spotlight, defaultWebsiteState.spotlight),
+            stats: safeParse(s.site_stats, defaultWebsiteState.stats),
+          });
         }
       } catch (e) { console.error('Settings fetch error:', e); }
       
@@ -1529,6 +1705,51 @@ export default function AdminDashboard() {
     }
   };
 
+  // --- Website Studio & CMS Sync Helper ---
+  const saveWebsiteChanges = async (partialContent?: Partial<typeof defaultWebsiteState>, successMsg?: string) => {
+    if (!adminToken) {
+      toast.error("Operator session expired. Please re-authenticate.");
+      return;
+    }
+    setCmsSaving(true);
+    const target = partialContent ? { ...websiteContent, ...partialContent } : websiteContent;
+
+    const payload = {
+      settings: {
+        site_announcement: JSON.stringify(target.announcement),
+        site_contact: JSON.stringify(target.contact),
+        site_links: JSON.stringify(target.links),
+        site_hero: JSON.stringify(target.hero),
+        site_footer: JSON.stringify(target.footer),
+        site_testimonials: JSON.stringify(target.testimonials),
+        site_clients: JSON.stringify(target.clients),
+        site_variables: JSON.stringify(target.variables),
+        site_spotlight: JSON.stringify(target.spotlight),
+        site_stats: JSON.stringify(target.stats),
+      }
+    };
+
+    try {
+      const res = await fetch(`${API_URL}/settings/bulk`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (partialContent) setWebsiteContent(target);
+      toast.success(successMsg || "Storefront website changes saved and live!");
+    } catch (err: any) {
+      console.error("Failed to save website changes:", err);
+      toast.error(`Save failed: ${err.message || "Network error"}`);
+    } finally {
+      setCmsSaving(false);
+    }
+  };
+
   return (
     <div className="flex h-screen w-screen bg-[#030712] text-gray-100 font-sans relative overflow-hidden select-none">
       <Toaster position="top-right" theme="dark" />
@@ -1610,6 +1831,7 @@ export default function AdminDashboard() {
           <nav className="flex-1 px-3 space-y-1 overflow-y-auto custom-scrollbar">
             {[
               { id: "overview", label: "Overview Console", icon: Activity, badge: 0 },
+              { id: "website_cms", label: "Website Studio & CMS", icon: Globe, badge: 0 },
               { id: "invoices", label: "Invoicing Queue", icon: FileText, badge: orders.filter((o) => o.status === "order_received").length, highlight: true },
               { id: "designs", label: "Design Review", icon: Clock, badge: designs.length, highlight: true },
               { id: "printing", label: "Printing Queue", icon: Sliders, badge: orders.filter((o) => ["approved_for_printing", "printing_in_progress"].includes(o.status)).length, highlight: true },
@@ -1968,6 +2190,1146 @@ export default function AdminDashboard() {
                       </div>
                     </div>
                   </div>
+                </div>
+              )}
+
+              {/* Tab: Website Dynamic Studio & CMS */}
+              {activeTab === "website_cms" && (
+                <div className="space-y-6">
+                  {/* Top Bar with title, actions, and quick save */}
+                  <div className="glass-panel rounded-2xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="glow-badge-emerald text-[9px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full font-bold">
+                          Live Storefront CMS
+                        </span>
+                        <span className="text-[10px] text-gray-400 font-mono">
+                          Synchronized with PostgreSQL
+                        </span>
+                      </div>
+                      <h3 className="text-base font-bold text-white tracking-tight flex items-center gap-2">
+                        <Globe className="w-4 h-4 text-indigo-400" />
+                        <span>Website Variables &amp; Dynamic Content Studio</span>
+                      </h3>
+                      <p className="text-xs text-gray-400 mt-0.5">
+                        Update storefront testimonials, partners, links, announcement banner, contact info, and custom variables in real-time.
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <a
+                        href={process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="bg-transparent hover:bg-white/[0.04] text-gray-300 border border-white/10 hover:border-white/20 text-xs font-bold py-2.5 px-4 rounded-xl inline-flex items-center gap-1.5 transition-all duration-200 font-mono"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        <span>View Storefront</span>
+                      </a>
+                      <button
+                        onClick={() => saveWebsiteChanges(undefined, "All website settings saved and live!")}
+                        disabled={cmsSaving}
+                        className="glow-button font-bold text-xs uppercase tracking-wider py-2.5 px-5 rounded-xl flex items-center gap-2 cursor-pointer font-mono disabled:opacity-60"
+                      >
+                        <Save className="w-4 h-4" />
+                        <span>{cmsSaving ? "Saving..." : "Save All Changes"}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Sub-navigation tabs */}
+                  <div className="flex items-center gap-2 overflow-x-auto pb-1 border-b border-white/5 scrollbar-none">
+                    {[
+                      { id: "testimonials", label: "Testimonials Desk", count: websiteContent.testimonials?.length || 0 },
+                      { id: "clients", label: "Partner Brands", count: websiteContent.clients?.length || 0 },
+                      { id: "spotlight", label: "Spotlight Product & Sale", count: null },
+                      { id: "stats", label: "Trust Statistics", count: null },
+                      { id: "hero_announcement", label: "Hero & Announcement", count: null },
+                      { id: "contact_links", label: "Contact Info & Links", count: null },
+                      { id: "variables", label: "Custom Variables", count: Object.keys(websiteContent.variables || {}).length },
+                    ].map((tab) => {
+                      const isCurrent = cmsSubTab === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          onClick={() => setCmsSubTab(tab.id as any)}
+                          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 shrink-0 font-mono flex items-center gap-2 cursor-pointer ${
+                            isCurrent
+                              ? "bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 shadow-sm"
+                              : "text-gray-400 hover:text-white hover:bg-white/[0.02] border border-transparent"
+                          }`}
+                        >
+                          <span>{tab.label}</span>
+                          {tab.count !== null && (
+                            <span className={`text-[9px] px-1.5 py-0.2 rounded-full font-bold ${
+                              isCurrent ? "bg-indigo-500/30 text-indigo-200" : "bg-white/10 text-gray-400"
+                            }`}>
+                              {tab.count}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* SUBTAB 1: TESTIMONIALS */}
+                  {cmsSubTab === "testimonials" && (
+                    <div className="space-y-6">
+                      <div className="glass-panel rounded-2xl p-5 flex items-center justify-between">
+                        <div>
+                          <h4 className="text-sm font-bold text-white">Storefront Testimonials</h4>
+                          <p className="text-[11px] text-gray-400 font-medium">
+                            Quotes displayed in the customer review marquee on the home page.
+                          </p>
+                        </div>
+                        <button
+                          onClick={() => {
+                            setEditingTestimonial(null);
+                            setTestimonialModalOpen(true);
+                          }}
+                          className="glow-button font-bold text-xs uppercase tracking-wider py-2 px-4 rounded-xl flex items-center gap-1.5 cursor-pointer font-mono"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>Add Testimonial</span>
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {(websiteContent.testimonials || []).map((t) => (
+                          <div
+                            key={t.id}
+                            className={`glass-panel rounded-2xl p-5 flex flex-col justify-between border transition-all duration-200 ${
+                              t.active ? "border-white/10 hover:border-white/20" : "opacity-60 border-dashed border-white/5"
+                            }`}
+                          >
+                            <div>
+                              <div className="flex items-center justify-between mb-3">
+                                <div className="flex gap-1">
+                                  {Array.from({ length: t.rating || 5 }).map((_, s) => (
+                                    <Star key={s} className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
+                                  ))}
+                                </div>
+                                <button
+                                  onClick={() => {
+                                    const updated = websiteContent.testimonials.map((item) =>
+                                      item.id === t.id ? { ...item, active: !item.active } : item
+                                    );
+                                    saveWebsiteChanges({ testimonials: updated }, `Testimonial set to ${!t.active ? "Active" : "Hidden"}`);
+                                  }}
+                                  className={`text-[9px] font-mono font-bold uppercase px-2 py-0.5 rounded-full cursor-pointer transition-colors ${
+                                    t.active ? "glow-badge-emerald" : "glow-badge-zinc"
+                                  }`}
+                                >
+                                  {t.active ? "Active" : "Hidden"}
+                                </button>
+                              </div>
+
+                              <p className="text-xs text-gray-300 italic mb-4 leading-relaxed line-clamp-3">
+                                &ldquo;{t.review}&rdquo;
+                              </p>
+                            </div>
+
+                            <div className="pt-3 border-t border-white/5 flex items-center justify-between">
+                              <div className="flex items-center gap-2.5 overflow-hidden">
+                                {t.avatarUrl ? (
+                                  <img src={t.avatarUrl} alt={t.name} className="w-7 h-7 rounded-full object-cover shrink-0 border border-white/10" />
+                                ) : (
+                                  <div className="w-7 h-7 rounded-full bg-indigo-500/20 text-indigo-300 font-bold flex items-center justify-center text-xs shrink-0 font-mono">
+                                    {t.name ? t.name.charAt(0) : "U"}
+                                  </div>
+                                )}
+                                <div className="overflow-hidden">
+                                  <p className="text-xs font-bold text-white truncate">{t.name}</p>
+                                  <p className="text-[10px] text-gray-400 truncate">{t.role}</p>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <button
+                                  onClick={() => {
+                                    setEditingTestimonial(t);
+                                    setTestimonialModalOpen(true);
+                                  }}
+                                  className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white transition-colors cursor-pointer"
+                                  title="Edit Testimonial"
+                                >
+                                  <Edit2 className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    if (confirm(`Remove testimonial from ${t.name}?`)) {
+                                      const updated = websiteContent.testimonials.filter((item) => item.id !== t.id);
+                                      saveWebsiteChanges({ testimonials: updated }, "Testimonial removed");
+                                    }
+                                  }}
+                                  className="p-1.5 rounded-lg bg-transparent hover:bg-rose-500/10 text-gray-500 hover:text-rose-400 transition-colors cursor-pointer"
+                                  title="Delete Testimonial"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* SUBTAB 2: PARTNER CLIENTS */}
+                  {cmsSubTab === "clients" && (
+                    <div className="space-y-6">
+                      <div className="glass-panel rounded-2xl p-5 flex items-center justify-between">
+                        <div>
+                          <h4 className="text-sm font-bold text-white">Partner Brands &amp; Client Logos</h4>
+                          <p className="text-[11px] text-gray-400 font-medium">
+                            Client logos rolling in the &ldquo;Trusted by Modern Teams&rdquo; showcase marquee.
+                          </p>
+                        </div>
+                        <button
+                          onClick={() => {
+                            setEditingClient(null);
+                            setClientModalOpen(true);
+                          }}
+                          className="glow-button font-bold text-xs uppercase tracking-wider py-2 px-4 rounded-xl flex items-center gap-1.5 cursor-pointer font-mono"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>Add Brand Logo</span>
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                        {(websiteContent.clients || []).map((c, idx) => (
+                          <div
+                            key={c.id || idx}
+                            className={`glass-panel rounded-2xl p-4 flex flex-col items-center justify-between gap-3 text-center border transition-all ${
+                              c.active ? "border-white/10 hover:border-white/20" : "opacity-50 border-dashed border-white/5"
+                            }`}
+                          >
+                            <div className="w-20 h-20 bg-white/5 rounded-xl border border-white/10 flex items-center justify-center p-2 overflow-hidden relative group">
+                              <img
+                                src={c.logoUrl}
+                                alt={c.name}
+                                className="max-h-full max-w-full object-contain filter brightness-95"
+                                onError={(e) => {
+                                  (e.target as HTMLElement).style.display = 'none';
+                                }}
+                              />
+                            </div>
+
+                            <div className="w-full">
+                              <p className="text-xs font-bold text-white truncate" title={c.name}>
+                                {c.name || `Brand #${idx + 1}`}
+                              </p>
+                              <p className="text-[9px] text-gray-500 font-mono truncate" title={c.logoUrl}>
+                                {c.logoUrl}
+                              </p>
+                            </div>
+
+                            <div className="w-full flex items-center justify-between pt-2 border-t border-white/5">
+                              <button
+                                onClick={() => {
+                                  const updated = websiteContent.clients.map((item) =>
+                                    item.id === c.id ? { ...item, active: !item.active } : item
+                                  );
+                                  saveWebsiteChanges({ clients: updated }, `Brand set to ${!c.active ? "Active" : "Hidden"}`);
+                                }}
+                                className={`text-[8px] font-mono font-bold uppercase px-1.5 py-0.5 rounded cursor-pointer ${
+                                  c.active ? "glow-badge-emerald" : "glow-badge-zinc"
+                                }`}
+                              >
+                                {c.active ? "On" : "Off"}
+                              </button>
+
+                              <div className="flex items-center gap-1">
+                                <button
+                                  onClick={() => {
+                                    setEditingClient(c);
+                                    setClientModalOpen(true);
+                                  }}
+                                  className="p-1 rounded bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white cursor-pointer"
+                                  title="Edit Partner"
+                                >
+                                  <Edit2 className="w-3 h-3" />
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    if (confirm(`Remove logo for ${c.name}?`)) {
+                                      const updated = websiteContent.clients.filter((item) => item.id !== c.id);
+                                      saveWebsiteChanges({ clients: updated }, "Partner brand removed");
+                                    }
+                                  }}
+                                  className="p-1 rounded hover:bg-rose-500/10 text-gray-500 hover:text-rose-400 cursor-pointer"
+                                  title="Delete Partner"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* SUBTAB: SPOTLIGHT PRODUCT & SALE */}
+                  {cmsSubTab === "spotlight" && (
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                      <div className="glass-panel rounded-2xl p-6 space-y-4">
+                        <div className="border-b border-white/5 pb-3">
+                          <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                            <Sparkles className="w-4 h-4 text-amber-400" />
+                            <span>Opening Sale &amp; Spotlight Offer</span>
+                          </h4>
+                          <p className="text-[11px] text-gray-400 mt-0.5">
+                            Dynamic product highlight displayed in the Opening Sale section on the home page.
+                          </p>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <div className="space-y-1.5 sm:col-span-2">
+                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Top Pill Tag</label>
+                            <input
+                              type="text"
+                              value={websiteContent.spotlight?.tag || ""}
+                              onChange={(e) =>
+                                setWebsiteContent((prev) => ({
+                                  ...prev,
+                                  spotlight: { ...prev.spotlight, tag: e.target.value },
+                                }))
+                              }
+                              placeholder="e.g. Limited Batch · Direct Custom Printing"
+                              className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
+                            />
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Discount Badge</label>
+                            <input
+                              type="text"
+                              value={websiteContent.spotlight?.badge || ""}
+                              onChange={(e) =>
+                                setWebsiteContent((prev) => ({
+                                  ...prev,
+                                  spotlight: { ...prev.spotlight, badge: e.target.value },
+                                }))
+                              }
+                              placeholder="e.g. Save 30% Today"
+                              className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
+                            />
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Product Title</label>
+                            <input
+                              type="text"
+                              value={websiteContent.spotlight?.title || ""}
+                              onChange={(e) =>
+                                setWebsiteContent((prev) => ({
+                                  ...prev,
+                                  spotlight: { ...prev.spotlight, title: e.target.value },
+                                }))
+                              }
+                              placeholder="e.g. Round Neck T-Shirt"
+                              className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-bold"
+                            />
+                          </div>
+
+                          <div className="space-y-1.5 sm:col-span-2">
+                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Subtitle / Material Copy</label>
+                            <textarea
+                              rows={2}
+                              value={websiteContent.spotlight?.subtitle || ""}
+                              onChange={(e) =>
+                                setWebsiteContent((prev) => ({
+                                  ...prev,
+                                  spotlight: { ...prev.spotlight, subtitle: e.target.value },
+                                }))
+                              }
+                              placeholder="Short description of fabric, print tech, or offer..."
+                              className="w-full p-3 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 resize-none"
+                            />
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Original Price</label>
+                            <input
+                              type="text"
+                              value={websiteContent.spotlight?.originalPrice || ""}
+                              onChange={(e) =>
+                                setWebsiteContent((prev) => ({
+                                  ...prev,
+                                  spotlight: { ...prev.spotlight, originalPrice: e.target.value },
+                                }))
+                              }
+                              placeholder="e.g. ₹499"
+                              className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono"
+                            />
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Sale / Offer Price</label>
+                            <input
+                              type="text"
+                              value={websiteContent.spotlight?.salePrice || ""}
+                              onChange={(e) =>
+                                setWebsiteContent((prev) => ({
+                                  ...prev,
+                                  spotlight: { ...prev.spotlight, salePrice: e.target.value },
+                                }))
+                              }
+                              placeholder="e.g. ₹349"
+                              className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-emerald-400 font-bold placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono"
+                            />
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Unit Label</label>
+                            <input
+                              type="text"
+                              value={websiteContent.spotlight?.unit || ""}
+                              onChange={(e) =>
+                                setWebsiteContent((prev) => ({
+                                  ...prev,
+                                  spotlight: { ...prev.spotlight, unit: e.target.value },
+                                }))
+                              }
+                              placeholder="e.g. per t-shirt"
+                              className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
+                            />
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Product Image URL / Path</label>
+                            <input
+                              type="text"
+                              value={websiteContent.spotlight?.imageUrl || ""}
+                              onChange={(e) =>
+                                setWebsiteContent((prev) => ({
+                                  ...prev,
+                                  spotlight: { ...prev.spotlight, imageUrl: e.target.value },
+                                }))
+                              }
+                              placeholder="e.g. /mockups/tshirt.png or https://..."
+                              className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono"
+                            />
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Button Text</label>
+                            <input
+                              type="text"
+                              value={websiteContent.spotlight?.ctaText || ""}
+                              onChange={(e) =>
+                                setWebsiteContent((prev) => ({
+                                  ...prev,
+                                  spotlight: { ...prev.spotlight, ctaText: e.target.value },
+                                }))
+                              }
+                              placeholder="e.g. Customize This T-Shirt"
+                              className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
+                            />
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Button Target Link</label>
+                            <input
+                              type="text"
+                              value={websiteContent.spotlight?.ctaLink || ""}
+                              onChange={(e) =>
+                                setWebsiteContent((prev) => ({
+                                  ...prev,
+                                  spotlight: { ...prev.spotlight, ctaLink: e.target.value },
+                                }))
+                              }
+                              placeholder="e.g. /products/round-neck-t-shirt"
+                              className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono"
+                            />
+                          </div>
+
+                          <div className="space-y-1.5 sm:col-span-2">
+                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">
+                              Key Specifications (One per line or comma-separated)
+                            </label>
+                            <textarea
+                              rows={3}
+                              value={(websiteContent.spotlight?.specs || []).join("\n")}
+                              onChange={(e) => {
+                                const lines = e.target.value.split("\n").map(s => s.trim()).filter(Boolean);
+                                setWebsiteContent((prev) => ({
+                                  ...prev,
+                                  spotlight: { ...prev.spotlight, specs: lines },
+                                }));
+                              }}
+                              placeholder={"180 GSM Cotton\nBio-Washed Pre-Shrunk\nDirect-to-Film Print\nFade Resistant 50+ Washes"}
+                              className="w-full p-3 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 resize-none font-mono"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="pt-2 flex justify-end">
+                          <button
+                            onClick={() =>
+                              saveWebsiteChanges(
+                                { spotlight: websiteContent.spotlight },
+                                "Spotlight Product settings saved!"
+                              )
+                            }
+                            disabled={cmsSaving}
+                            className="glow-button font-bold text-xs uppercase tracking-wider py-2 px-5 rounded-xl flex items-center gap-2 cursor-pointer font-mono disabled:opacity-50"
+                          >
+                            <Save className="w-3.5 h-3.5" />
+                            <span>Save Spotlight Offer</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Live Preview Card */}
+                      <div className="glass-panel rounded-2xl p-6 flex flex-col justify-between">
+                        <div className="space-y-4">
+                          <div className="flex items-center justify-between border-b border-white/5 pb-3">
+                            <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                              <Eye className="w-4 h-4 text-indigo-400" />
+                              <span>Live Preview Mockup</span>
+                            </h4>
+                            <span className="text-[10px] text-gray-500 font-mono uppercase">Storefront Section</span>
+                          </div>
+
+                          <div className="bg-linear-to-br from-zinc-900 to-black border border-white/10 rounded-2xl p-5 space-y-4">
+                            <div className="flex items-center justify-between">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400 bg-amber-400/10 border border-amber-400/20 px-2.5 py-1 rounded-full">
+                                {websiteContent.spotlight?.tag || "Spotlight"}
+                              </span>
+                              <span className="text-[10px] font-extrabold uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-full">
+                                {websiteContent.spotlight?.badge || "Special"}
+                              </span>
+                            </div>
+
+                            <div className="flex items-center gap-4">
+                              <div className="relative w-24 h-24 bg-white/5 border border-white/10 rounded-xl overflow-hidden shrink-0 flex items-center justify-center">
+                                {websiteContent.spotlight?.imageUrl ? (
+                                  <img
+                                    src={websiteContent.spotlight.imageUrl}
+                                    alt="Preview"
+                                    className="w-full h-full object-contain"
+                                    onError={(e) => {
+                                      (e.target as HTMLImageElement).src = "/mockups/tshirt.png";
+                                    }}
+                                  />
+                                ) : (
+                                  <ImageIcon className="w-8 h-8 text-gray-600" />
+                                )}
+                              </div>
+                              <div className="min-w-0">
+                                <h3 className="text-base font-bold text-white leading-tight">
+                                  {websiteContent.spotlight?.title || "Product Title"}
+                                </h3>
+                                <p className="text-xs text-gray-400 mt-1 line-clamp-2">
+                                  {websiteContent.spotlight?.subtitle || "Product subtitle description."}
+                                </p>
+                                <div className="flex items-baseline gap-2 mt-2">
+                                  <span className="text-lg font-black text-white font-mono">
+                                    {websiteContent.spotlight?.salePrice || "₹349"}
+                                  </span>
+                                  {websiteContent.spotlight?.originalPrice && (
+                                    <span className="text-xs text-gray-500 line-through font-mono">
+                                      {websiteContent.spotlight.originalPrice}
+                                    </span>
+                                  )}
+                                  <span className="text-[10px] text-gray-400">
+                                    {websiteContent.spotlight?.unit || "per item"}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+
+                            {websiteContent.spotlight?.specs && websiteContent.spotlight.specs.length > 0 && (
+                              <div className="flex flex-wrap gap-1.5 pt-2 border-t border-white/5">
+                                {websiteContent.spotlight.specs.map((spec, i) => (
+                                  <span key={i} className="text-[10px] bg-white/5 text-gray-300 px-2 py-0.5 rounded-md border border-white/5">
+                                    ✓ {spec}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+
+                            <div className="pt-2">
+                              <div className="w-full py-2.5 rounded-xl bg-orange-500/20 text-orange-300 border border-orange-500/30 text-xs font-bold text-center">
+                                {websiteContent.spotlight?.ctaText || "Customize Now"} →
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* SUBTAB: TRUST STATISTICS */}
+                  {cmsSubTab === "stats" && (
+                    <div className="glass-panel rounded-2xl p-6 space-y-6">
+                      <div className="flex items-center justify-between border-b border-white/5 pb-4">
+                        <div>
+                          <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                            <TrendingUp className="w-4 h-4 text-indigo-400" />
+                            <span>Trust Statistics &amp; Metrics Banner</span>
+                          </h4>
+                          <p className="text-[11px] text-gray-400 mt-0.5">
+                            Real-time metrics displayed in the &quot;Trusted by Businesses Across India&quot; grid on the home page.
+                          </p>
+                        </div>
+                        <button
+                          onClick={() =>
+                            saveWebsiteChanges(
+                              { stats: websiteContent.stats },
+                              "Trust Statistics saved and updated on storefront!"
+                            )
+                          }
+                          disabled={cmsSaving}
+                          className="glow-button font-bold text-xs uppercase tracking-wider py-2 px-5 rounded-xl flex items-center gap-2 cursor-pointer font-mono disabled:opacity-50"
+                        >
+                          <Save className="w-3.5 h-3.5" />
+                          <span>Save Statistics</span>
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
+                        {[
+                          { key: "productsSold", label: "Products Sold", placeholder: "18,000+" },
+                          { key: "ordersLive", label: "Orders Live", placeholder: "4,000+" },
+                          { key: "trustedBrands", label: "Trusted Brands", placeholder: "250+" },
+                          { key: "deliverySpeed", label: "Delivery Speed", placeholder: "Express" },
+                          { key: "premiumProducts", label: "Products Variety", placeholder: "40+" },
+                          { key: "qualityCheck", label: "Quality Checks", placeholder: "100%" },
+                          { key: "experience", label: "Experience", placeholder: "4+ Years" },
+                        ].map((statItem) => (
+                          <div key={statItem.key} className="bg-white/5 border border-white/5 rounded-xl p-4 space-y-2">
+                            <label className="text-[10px] font-bold uppercase text-gray-400 block truncate">
+                              {statItem.label}
+                            </label>
+                            <input
+                              type="text"
+                              value={(websiteContent.stats as any)?.[statItem.key] || ""}
+                              onChange={(e) =>
+                                setWebsiteContent((prev) => ({
+                                  ...prev,
+                                  stats: { ...prev.stats, [statItem.key]: e.target.value },
+                                }))
+                              }
+                              placeholder={statItem.placeholder}
+                              className="w-full h-9 px-3 bg-black/40 border border-white/10 rounded-lg text-xs font-bold text-white focus:outline-none focus:border-indigo-500/50"
+                            />
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Live Visual Preview of the strip */}
+                      <div className="mt-4 pt-4 border-t border-white/5">
+                        <span className="text-[10px] font-mono uppercase text-gray-500 block mb-3">Live Strip Preview</span>
+                        <div className="bg-black/50 border border-white/10 rounded-2xl p-4">
+                          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 text-center">
+                            {[
+                              { val: websiteContent.stats?.productsSold || "18,000+", label: "Products Sold" },
+                              { val: websiteContent.stats?.ordersLive || "4,000+", label: "Orders Live" },
+                              { val: websiteContent.stats?.trustedBrands || "250+", label: "Trusted Brands" },
+                              { val: websiteContent.stats?.deliverySpeed || "Express", label: "Delivery" },
+                              { val: websiteContent.stats?.premiumProducts || "40+", label: "Premium Products" },
+                              { val: websiteContent.stats?.qualityCheck || "100%", label: "Quality Checks" },
+                              { val: websiteContent.stats?.experience || "4+ Years", label: "Experience" },
+                            ].map((s, idx) => (
+                              <div key={idx} className="bg-white/5 rounded-xl p-3 border border-white/5">
+                                <div className="text-sm font-black text-white font-mono">{s.val}</div>
+                                <div className="text-[9px] text-gray-400 uppercase tracking-wider mt-1">{s.label}</div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* SUBTAB 3: HERO & ANNOUNCEMENT */}
+                  {cmsSubTab === "hero_announcement" && (
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                      {/* Announcement Bar Settings */}
+                      <div className="glass-panel rounded-2xl p-6 space-y-5">
+                        <div className="flex items-center justify-between border-b border-white/5 pb-4">
+                          <div>
+                            <h4 className="text-sm font-bold text-white">Top Announcement Strip</h4>
+                            <p className="text-[11px] text-gray-400">Notice bar placed directly at the top of the header.</p>
+                          </div>
+                          <button
+                            onClick={() => {
+                              const next = !websiteContent.announcement?.enabled;
+                              setWebsiteContent((prev) => ({
+                                ...prev,
+                                announcement: { ...prev.announcement, enabled: next },
+                              }));
+                            }}
+                            className={`px-3 py-1 rounded-full text-[10px] font-bold font-mono uppercase tracking-wider cursor-pointer ${
+                              websiteContent.announcement?.enabled ? "glow-badge-emerald" : "glow-badge-zinc"
+                            }`}
+                          >
+                            {websiteContent.announcement?.enabled ? "Enabled" : "Disabled"}
+                          </button>
+                        </div>
+
+                        {/* Live Preview Strip */}
+                        {websiteContent.announcement?.enabled && (
+                          <div className="rounded-xl bg-[#171715] border border-white/10 p-3 text-center text-xs text-white flex items-center justify-center gap-2">
+                            {websiteContent.announcement.badge && (
+                              <span className="bg-[#C9FF00] text-black font-extrabold text-[9px] px-2 py-0.5 rounded-full uppercase font-mono">
+                                {websiteContent.announcement.badge}
+                              </span>
+                            )}
+                            <span className="truncate">{websiteContent.announcement.text || "Announcement message..."}</span>
+                          </div>
+                        )}
+
+                        <div className="space-y-4">
+                          <div className="space-y-1.5">
+                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Badge Text</label>
+                            <input
+                              type="text"
+                              value={websiteContent.announcement?.badge || ""}
+                              onChange={(e) =>
+                                setWebsiteContent((prev) => ({
+                                  ...prev,
+                                  announcement: { ...prev.announcement, badge: e.target.value },
+                                }))
+                              }
+                              placeholder="e.g. OPENING SALE, SPECIAL OFFER"
+                              className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
+                            />
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Announcement Message</label>
+                            <textarea
+                              rows={2}
+                              value={websiteContent.announcement?.text || ""}
+                              onChange={(e) =>
+                                setWebsiteContent((prev) => ({
+                                  ...prev,
+                                  announcement: { ...prev.announcement, text: e.target.value },
+                                }))
+                              }
+                              placeholder="Promotional banner message..."
+                              className="w-full p-3 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 resize-none"
+                            />
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Action Link URL</label>
+                            <input
+                              type="text"
+                              value={websiteContent.announcement?.link || ""}
+                              onChange={(e) =>
+                                setWebsiteContent((prev) => ({
+                                  ...prev,
+                                  announcement: { ...prev.announcement, link: e.target.value },
+                                }))
+                              }
+                              placeholder="e.g. /products or /corporate"
+                              className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="pt-2 flex justify-end">
+                          <button
+                            onClick={() => saveWebsiteChanges(undefined, "Announcement settings saved!")}
+                            className="glow-button px-4 py-2 text-xs font-bold font-mono rounded-xl cursor-pointer"
+                          >
+                            Save Announcement
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Hero Section Copy & Buttons */}
+                      <div className="glass-panel rounded-2xl p-6 space-y-5">
+                        <div className="border-b border-white/5 pb-4">
+                          <h4 className="text-sm font-bold text-white">Hero Supporting Copy &amp; CTAs</h4>
+                          <p className="text-[11px] text-gray-400">Buttons and supporting subtext on the homepage hero fold.</p>
+                        </div>
+
+                        <div className="space-y-4">
+                          <div className="space-y-1.5">
+                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Hero Subtitle / Supporting Copy</label>
+                            <textarea
+                              rows={2}
+                              value={websiteContent.hero?.subtitle || ""}
+                              onChange={(e) =>
+                                setWebsiteContent((prev) => ({
+                                  ...prev,
+                                  hero: { ...prev.hero, subtitle: e.target.value },
+                                }))
+                              }
+                              placeholder="Custom printed products for your ideas..."
+                              className="w-full p-3 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 resize-none"
+                            />
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-3">
+                            <div className="space-y-1.5">
+                              <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Primary Button Text</label>
+                              <input
+                                type="text"
+                                value={websiteContent.hero?.primaryCtaText || ""}
+                                onChange={(e) =>
+                                  setWebsiteContent((prev) => ({
+                                    ...prev,
+                                    hero: { ...prev.hero, primaryCtaText: e.target.value },
+                                  }))
+                                }
+                                placeholder="Shop Products"
+                                className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
+                              />
+                            </div>
+                            <div className="space-y-1.5">
+                              <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Primary Button Link</label>
+                              <input
+                                type="text"
+                                value={websiteContent.hero?.primaryCtaLink || ""}
+                                onChange={(e) =>
+                                  setWebsiteContent((prev) => ({
+                                    ...prev,
+                                    hero: { ...prev.hero, primaryCtaLink: e.target.value },
+                                  }))
+                                }
+                                placeholder="/products"
+                                className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-3">
+                            <div className="space-y-1.5">
+                              <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Secondary Button Text</label>
+                              <input
+                                type="text"
+                                value={websiteContent.hero?.secondaryCtaText || ""}
+                                onChange={(e) =>
+                                  setWebsiteContent((prev) => ({
+                                    ...prev,
+                                    hero: { ...prev.hero, secondaryCtaText: e.target.value },
+                                  }))
+                                }
+                                placeholder="Bulk & Corporate Orders"
+                                className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
+                              />
+                            </div>
+                            <div className="space-y-1.5">
+                              <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Secondary Button Link</label>
+                              <input
+                                type="text"
+                                value={websiteContent.hero?.secondaryCtaLink || ""}
+                                onChange={(e) =>
+                                  setWebsiteContent((prev) => ({
+                                    ...prev,
+                                    hero: { ...prev.hero, secondaryCtaLink: e.target.value },
+                                  }))
+                                }
+                                placeholder="/corporate"
+                                className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Handwritten Note</label>
+                            <input
+                              type="text"
+                              value={websiteContent.hero?.taglinePaperNote || ""}
+                              onChange={(e) =>
+                                setWebsiteContent((prev) => ({
+                                  ...prev,
+                                  hero: { ...prev.hero, taglinePaperNote: e.target.value },
+                                }))
+                              }
+                              placeholder="YOUR IDEA. OUR PRINT. :)"
+                              className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="pt-2 flex justify-end">
+                          <button
+                            onClick={() => saveWebsiteChanges(undefined, "Hero section settings saved!")}
+                            className="glow-button px-4 py-2 text-xs font-bold font-mono rounded-xl cursor-pointer"
+                          >
+                            Save Hero Details
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* SUBTAB 4: CONTACT & LINKS */}
+                  {cmsSubTab === "contact_links" && (
+                    <div className="glass-panel rounded-2xl p-6 space-y-6">
+                      <div className="border-b border-white/5 pb-4 flex items-center justify-between">
+                        <div>
+                          <h4 className="text-sm font-bold text-white">Direct Communication &amp; Social Links</h4>
+                          <p className="text-[11px] text-gray-400">Storefront phone numbers, WhatsApp, addresses, and external profiles.</p>
+                        </div>
+                        <button
+                          onClick={() => saveWebsiteChanges(undefined, "Contact & links saved!")}
+                          className="glow-button px-4 py-2 text-xs font-bold font-mono rounded-xl cursor-pointer"
+                        >
+                          Save Contact Details
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Store Phone Number</label>
+                          <input
+                            type="text"
+                            value={websiteContent.contact?.phone || ""}
+                            onChange={(e) =>
+                              setWebsiteContent((prev) => ({
+                                ...prev,
+                                contact: { ...prev.contact, phone: e.target.value },
+                              }))
+                            }
+                            placeholder="+91 96320 22529"
+                            className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
+                          />
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">WhatsApp Number (Numeric)</label>
+                          <input
+                            type="text"
+                            value={websiteContent.contact?.whatsapp || ""}
+                            onChange={(e) =>
+                              setWebsiteContent((prev) => ({
+                                ...prev,
+                                contact: { ...prev.contact, whatsapp: e.target.value },
+                              }))
+                            }
+                            placeholder="919632022529"
+                            className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono"
+                          />
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Quick Support Note</label>
+                          <input
+                            type="text"
+                            value={websiteContent.contact?.supportNote || ""}
+                            onChange={(e) =>
+                              setWebsiteContent((prev) => ({
+                                ...prev,
+                                contact: { ...prev.contact, supportNote: e.target.value },
+                              }))
+                            }
+                            placeholder="(we reply fast 💬)"
+                            className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
+                          />
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Orders / Support Email</label>
+                          <input
+                            type="email"
+                            value={websiteContent.contact?.email || ""}
+                            onChange={(e) =>
+                              setWebsiteContent((prev) => ({
+                                ...prev,
+                                contact: { ...prev.contact, email: e.target.value },
+                              }))
+                            }
+                            placeholder="orders.customworks@gmail.com"
+                            className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
+                          />
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Physical Studio Address</label>
+                          <input
+                            type="text"
+                            value={websiteContent.contact?.address || ""}
+                            onChange={(e) =>
+                              setWebsiteContent((prev) => ({
+                                ...prev,
+                                contact: { ...prev.contact, address: e.target.value },
+                              }))
+                            }
+                            placeholder="Bangalore, Karnataka, India"
+                            className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
+                          />
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Instagram URL</label>
+                          <input
+                            type="text"
+                            value={websiteContent.links?.instagram || ""}
+                            onChange={(e) =>
+                              setWebsiteContent((prev) => ({
+                                ...prev,
+                                links: { ...prev.links, instagram: e.target.value },
+                              }))
+                            }
+                            placeholder="https://www.instagram.com/customworks.in"
+                            className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono text-[11px]"
+                          />
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Designer Name</label>
+                          <input
+                            type="text"
+                            value={websiteContent.links?.designerName || ""}
+                            onChange={(e) =>
+                              setWebsiteContent((prev) => ({
+                                ...prev,
+                                links: { ...prev.links, designerName: e.target.value },
+                              }))
+                            }
+                            placeholder="Arnav Paniya"
+                            className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
+                          />
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Designer Portfolio Link</label>
+                          <input
+                            type="text"
+                            value={websiteContent.links?.designerUrl || ""}
+                            onChange={(e) =>
+                              setWebsiteContent((prev) => ({
+                                ...prev,
+                                links: { ...prev.links, designerUrl: e.target.value },
+                              }))
+                            }
+                            placeholder="https://arnavpaniya.netlify.app/"
+                            className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono text-[11px]"
+                          />
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Footer Copyright Notice</label>
+                          <input
+                            type="text"
+                            value={websiteContent.footer?.copyrightText || ""}
+                            onChange={(e) =>
+                              setWebsiteContent((prev) => ({
+                                ...prev,
+                                footer: { ...prev.footer, copyrightText: e.target.value },
+                              }))
+                            }
+                            placeholder="CustomWorks. All rights reserved."
+                            className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* SUBTAB 5: CUSTOM DYNAMIC VARIABLES */}
+                  {cmsSubTab === "variables" && (
+                    <div className="space-y-6">
+                      <div className="glass-panel rounded-2xl p-6 space-y-4">
+                        <div className="border-b border-white/5 pb-4">
+                          <h4 className="text-sm font-bold text-white">Custom Website Variables Registry</h4>
+                          <p className="text-[11px] text-gray-400">
+                            Arbitrary key-value parameters accessible by storefront client hooks for discounts, business hours, and policies.
+                          </p>
+                        </div>
+
+                        {/* Add New Variable Bar */}
+                        <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
+                          <input
+                            type="text"
+                            value={newVarKey}
+                            onChange={(e) => setNewVarKey(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
+                            placeholder="Variable key (e.g. min_order_free_shipping)"
+                            className="w-full sm:w-1/3 h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono"
+                          />
+                          <input
+                            type="text"
+                            value={newVarValue}
+                            onChange={(e) => setNewVarValue(e.target.value)}
+                            placeholder="Variable value (e.g. 999 or 3 to 5 business days)"
+                            className="w-full sm:flex-1 h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
+                          />
+                          <button
+                            onClick={() => {
+                              if (!newVarKey.trim()) {
+                                toast.error("Variable key is required.");
+                                return;
+                              }
+                              const updatedVars = {
+                                ...(websiteContent.variables || {}),
+                                [newVarKey.trim()]: newVarValue.trim(),
+                              };
+                              setNewVarKey("");
+                              setNewVarValue("");
+                              saveWebsiteChanges({ variables: updatedVars }, `Variable '${newVarKey}' added!`);
+                            }}
+                            className="glow-button px-5 py-2.5 text-xs font-bold font-mono rounded-xl shrink-0 cursor-pointer"
+                          >
+                            <Plus className="w-3.5 h-3.5 inline mr-1" />
+                            <span>Add Variable</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Variables Ledger Table */}
+                      <div className="glass-panel rounded-2xl overflow-hidden">
+                        <table className="w-full text-left border-collapse">
+                          <thead>
+                            <tr className="border-b border-white/5 text-[9px] text-gray-400 font-bold uppercase tracking-wider bg-white/[0.01] font-mono">
+                              <th className="py-4 px-6 w-1/3">Variable Key</th>
+                              <th className="py-4 px-6">Current Value</th>
+                              <th className="py-4 px-6 text-right">Actions</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-white/5 text-xs">
+                            {Object.entries(websiteContent.variables || {}).map(([key, val]) => (
+                              <tr key={key} className="hover:bg-white/[0.01] transition-colors">
+                                <td className="py-3 px-6 font-mono font-bold text-indigo-400 text-xs">
+                                  {key}
+                                </td>
+                                <td className="py-3 px-6">
+                                  <input
+                                    type="text"
+                                    defaultValue={val}
+                                    onBlur={(e) => {
+                                      if (e.target.value !== val) {
+                                        const updatedVars = {
+                                          ...(websiteContent.variables || {}),
+                                          [key]: e.target.value,
+                                        };
+                                        saveWebsiteChanges({ variables: updatedVars }, `Updated '${key}'`);
+                                      }
+                                    }}
+                                    className="w-full h-8 px-3 bg-white/5 border border-white/5 focus:border-indigo-500/50 rounded-lg text-xs text-white"
+                                  />
+                                </td>
+                                <td className="py-3 px-6 text-right">
+                                  <button
+                                    onClick={() => {
+                                      if (confirm(`Delete variable '${key}'?`)) {
+                                        const copy = { ...(websiteContent.variables || {}) };
+                                        delete copy[key];
+                                        saveWebsiteChanges({ variables: copy }, `Variable '${key}' removed`);
+                                      }
+                                    }}
+                                    className="p-1.5 rounded-lg hover:bg-rose-500/10 text-gray-500 hover:text-rose-400 cursor-pointer"
+                                    title="Delete variable"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -5004,6 +6366,308 @@ export default function AdminDashboard() {
                     className="glow-button px-5 py-2 rounded-xl text-xs font-bold cursor-pointer font-mono disabled:opacity-55"
                   >
                     {changePasswordLoading ? "Saving..." : "Change Password"}
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </div>
+        )}
+        {/* Testimonial Add/Edit Modal */}
+        {testimonialModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setTestimonialModalOpen(false)}
+              className="absolute inset-0 bg-black/80 backdrop-blur-sm cursor-pointer"
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              className="glass-panel rounded-2xl w-full max-w-lg p-6 shadow-2xl relative overflow-hidden z-10 border border-white/10"
+            >
+              <div className="absolute top-0 left-0 w-full h-[3px] bg-indigo-500"></div>
+              <div className="flex justify-between items-center mb-5">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-2 font-mono">
+                  <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
+                  <span>{editingTestimonial ? "Edit Storefront Testimonial" : "Add Storefront Testimonial"}</span>
+                </h4>
+                <button
+                  onClick={() => setTestimonialModalOpen(false)}
+                  className="text-gray-400 hover:text-white cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const form = e.currentTarget;
+                  const name = (form.elements.namedItem("t_name") as HTMLInputElement).value;
+                  const role = (form.elements.namedItem("t_role") as HTMLInputElement).value;
+                  const review = (form.elements.namedItem("t_review") as HTMLTextAreaElement).value;
+                  const rating = Number((form.elements.namedItem("t_rating") as HTMLSelectElement).value) || 5;
+                  const gender = (form.elements.namedItem("t_gender") as HTMLSelectElement).value as any;
+                  const avatarUrl = (form.elements.namedItem("t_avatar") as HTMLInputElement).value;
+                  const active = (form.elements.namedItem("t_active") as HTMLInputElement).checked;
+
+                  let updated: any[];
+                  if (editingTestimonial) {
+                    updated = websiteContent.testimonials.map((item) =>
+                      item.id === editingTestimonial.id
+                        ? { ...item, name, role, review, rating, gender, avatarUrl, active }
+                        : item
+                    );
+                  } else {
+                    const newItem = {
+                      id: `test-${Date.now()}`,
+                      name,
+                      role,
+                      review,
+                      rating,
+                      gender,
+                      avatarUrl,
+                      active,
+                    };
+                    updated = [newItem, ...(websiteContent.testimonials || [])];
+                  }
+
+                  saveWebsiteChanges({ testimonials: updated }, editingTestimonial ? "Testimonial updated!" : "Testimonial added!");
+                  setTestimonialModalOpen(false);
+                }}
+                className="space-y-4"
+              >
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Customer Name</label>
+                    <input
+                      name="t_name"
+                      required
+                      defaultValue={editingTestimonial?.name || ""}
+                      placeholder="e.g. Kunal Shah"
+                      className="w-full h-10 px-3.5 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Role or Organization</label>
+                    <input
+                      name="t_role"
+                      required
+                      defaultValue={editingTestimonial?.role || ""}
+                      placeholder="e.g. Operations Manager"
+                      className="w-full h-10 px-3.5 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Rating (1 to 5 Stars)</label>
+                    <select
+                      name="t_rating"
+                      defaultValue={editingTestimonial?.rating || 5}
+                      className="w-full h-10 px-3 bg-white/5 border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-indigo-500/50 cursor-pointer"
+                    >
+                      <option value={5}>⭐⭐⭐⭐⭐ (5 Stars)</option>
+                      <option value={4}>⭐⭐⭐⭐ (4 Stars)</option>
+                      <option value={3}>⭐⭐⭐ (3 Stars)</option>
+                      <option value={2}>⭐⭐ (2 Stars)</option>
+                      <option value={1}>⭐ (1 Star)</option>
+                    </select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Avatar Silhouette</label>
+                    <select
+                      name="t_gender"
+                      defaultValue={editingTestimonial?.gender || "man"}
+                      className="w-full h-10 px-3 bg-white/5 border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-indigo-500/50 cursor-pointer"
+                    >
+                      <option value="man">Man Avatar (Blue)</option>
+                      <option value="woman">Woman Avatar (Pink)</option>
+                      <option value="neutral">Neutral Avatar</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Custom Avatar Image URL (Optional)</label>
+                  <input
+                    name="t_avatar"
+                    defaultValue={editingTestimonial?.avatarUrl || ""}
+                    placeholder="https://... or /images/..."
+                    className="w-full h-10 px-3.5 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Testimonial Quote</label>
+                  <textarea
+                    name="t_review"
+                    required
+                    rows={3}
+                    defaultValue={editingTestimonial?.review || ""}
+                    placeholder="What the customer said about CustomWorks quality and turnaround..."
+                    className="w-full p-3 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 resize-none"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2 pt-1">
+                  <input
+                    type="checkbox"
+                    id="t_active"
+                    name="t_active"
+                    defaultChecked={editingTestimonial ? editingTestimonial.active : true}
+                    className="w-4 h-4 accent-indigo-500 cursor-pointer rounded"
+                  />
+                  <label htmlFor="t_active" className="text-xs text-gray-300 font-medium cursor-pointer">
+                    Display actively on storefront review marquee
+                  </label>
+                </div>
+
+                <div className="flex justify-end gap-3 pt-4 border-t border-white/5">
+                  <button
+                    type="button"
+                    onClick={() => setTestimonialModalOpen(false)}
+                    className="px-4 py-2 bg-transparent hover:bg-white/[0.04] text-gray-300 border border-white/5 text-xs font-bold rounded-xl cursor-pointer font-mono"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="glow-button px-5 py-2 rounded-xl text-xs font-bold cursor-pointer font-mono"
+                  >
+                    Save Testimonial
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </div>
+        )}
+
+        {/* Partner Client Add/Edit Modal */}
+        {clientModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setClientModalOpen(false)}
+              className="absolute inset-0 bg-black/80 backdrop-blur-sm cursor-pointer"
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              className="glass-panel rounded-2xl w-full max-w-md p-6 shadow-2xl relative overflow-hidden z-10 border border-white/10"
+            >
+              <div className="absolute top-0 left-0 w-full h-[3px] bg-indigo-500"></div>
+              <div className="flex justify-between items-center mb-5">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-2 font-mono">
+                  <ImageIcon className="w-4 h-4 text-indigo-400" />
+                  <span>{editingClient ? "Edit Brand Partner" : "Add Brand Partner Logo"}</span>
+                </h4>
+                <button
+                  onClick={() => setClientModalOpen(false)}
+                  className="text-gray-400 hover:text-white cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const form = e.currentTarget;
+                  const name = (form.elements.namedItem("c_name") as HTMLInputElement).value;
+                  const logoUrl = (form.elements.namedItem("c_logo") as HTMLInputElement).value;
+                  const websiteUrl = (form.elements.namedItem("c_web") as HTMLInputElement).value;
+                  const active = (form.elements.namedItem("c_active") as HTMLInputElement).checked;
+
+                  let updated: any[];
+                  if (editingClient) {
+                    updated = websiteContent.clients.map((item) =>
+                      item.id === editingClient.id ? { ...item, name, logoUrl, websiteUrl, active } : item
+                    );
+                  } else {
+                    const newItem = {
+                      id: `client-${Date.now()}`,
+                      name,
+                      logoUrl,
+                      websiteUrl,
+                      active,
+                    };
+                    updated = [...(websiteContent.clients || []), newItem];
+                  }
+
+                  saveWebsiteChanges({ clients: updated }, editingClient ? "Brand partner updated!" : "Brand partner added!");
+                  setClientModalOpen(false);
+                }}
+                className="space-y-4"
+              >
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Brand / Company Name</label>
+                  <input
+                    name="c_name"
+                    required
+                    defaultValue={editingClient?.name || ""}
+                    placeholder="e.g. Acme Corp, Google, Red Bull"
+                    className="w-full h-10 px-3.5 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Logo Image Path or URL</label>
+                  <input
+                    name="c_logo"
+                    required
+                    defaultValue={editingClient?.logoUrl || ""}
+                    placeholder="e.g. /customer list/1.webp or https://..."
+                    className="w-full h-10 px-3.5 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono text-[11px]"
+                  />
+                  <p className="text-[9px] text-gray-500 font-mono">
+                    Presets: <code>/customer list/1.webp</code> up to <code>/customer list/18.webp</code>, or external URL.
+                  </p>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Website URL (Optional)</label>
+                  <input
+                    name="c_web"
+                    defaultValue={editingClient?.websiteUrl || ""}
+                    placeholder="https://example.com"
+                    className="w-full h-10 px-3.5 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono text-[11px]"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2 pt-1">
+                  <input
+                    type="checkbox"
+                    id="c_active"
+                    name="c_active"
+                    defaultChecked={editingClient ? editingClient.active : true}
+                    className="w-4 h-4 accent-indigo-500 cursor-pointer rounded"
+                  />
+                  <label htmlFor="c_active" className="text-xs text-gray-300 font-medium cursor-pointer">
+                    Display in marquee showcase
+                  </label>
+                </div>
+
+                <div className="flex justify-end gap-3 pt-4 border-t border-white/5">
+                  <button
+                    type="button"
+                    onClick={() => setClientModalOpen(false)}
+                    className="px-4 py-2 bg-transparent hover:bg-white/[0.04] text-gray-300 border border-white/5 text-xs font-bold rounded-xl cursor-pointer font-mono"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="glow-button px-5 py-2 rounded-xl text-xs font-bold cursor-pointer font-mono"
+                  >
+                    Save Partner Logo
                   </button>
                 </div>
               </form>

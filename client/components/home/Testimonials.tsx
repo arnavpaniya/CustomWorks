@@ -2,51 +2,17 @@
 
 import React from "react";
 import { Star } from "lucide-react";
+import Image from "next/image";
+import { useSiteContent, TestimonialItem } from "@/lib/site-content";
 
-const testimonials = [
-  {
-    name: "Dr. Sandeep Kumar",
-    role: "Faculty Coordinator",
-    review:
-      "Ordered custom collar tees for our tech symposium. The logo print was sharp and the fabric was really comfortable. Saved us a lot of back-and-forth!",
-    rating: 5,
-    gender: "man",
-  },
-  {
-    name: "Kunal Shah",
-    role: "Operations Manager",
-    review:
-      "Got our staff t-shirts and promotional mugs printed. The colors matched our branding perfectly and the print doesn't fade after washing. Highly recommend for bulk orders.",
-    rating: 5,
-    gender: "man",
-  },
-  {
-    name: "Ramesh Hegde",
-    role: "NGO Trustee",
-    review:
-      "Needed customized notebook bundles and pens for a distribution drive. The quality was great and they accommodated our tight budget and timeline.",
-    rating: 5,
-    gender: "man",
-  },
-  {
-    name: "Anjali Sharma",
-    role: "Cultural Coordinator",
-    review:
-      "Designed custom oversized tees for our club members. The oversized fit is exactly what we wanted and the print quality is solid. Will definitely order again.",
-    rating: 5,
-    gender: "woman",
-  },
-  {
-    name: "Gaurav Gowda",
-    role: "Student Union President",
-    review:
-      "Our fest hoodies came out amazing! The print is thick, high-quality, and the fleece fabric is super soft. The group discount was a huge help too.",
-    rating: 5,
-    gender: "man",
-  },
-];
-
-function Avatar({ gender }: { gender: "man" | "woman" }) {
+function Avatar({ gender, avatarUrl }: { gender?: "man" | "woman" | "neutral"; avatarUrl?: string }) {
+  if (avatarUrl) {
+    return (
+      <div className="h-8 w-8 rounded-full border border-brand-border/60 flex items-center justify-center shrink-0 overflow-hidden shadow-3xs relative">
+        <Image src={avatarUrl} alt="Avatar" width={32} height={32} className="object-cover w-full h-full" />
+      </div>
+    );
+  }
   if (gender === "woman") {
     return (
       <div className="h-8 w-8 rounded-full bg-pink-50 border border-pink-100 flex items-center justify-center shrink-0 overflow-hidden shadow-3xs">
@@ -67,13 +33,13 @@ function Avatar({ gender }: { gender: "man" | "woman" }) {
   );
 }
 
-function SmallTestimonialCard({ t }: { t: typeof testimonials[0] }) {
+function SmallTestimonialCard({ t }: { t: TestimonialItem }) {
   return (
     <div className="w-[280px] sm:w-[320px] p-5 shrink-0 bg-white border border-brand-border/65 rounded-2xl shadow-2xs hover:shadow-md hover:-translate-y-1 transition-all duration-300 select-none group flex flex-col justify-between h-[180px] whitespace-normal">
       <div>
         {/* Stars */}
         <div className="flex gap-1 mb-2.5">
-          {Array.from({ length: t.rating }).map((_, s) => (
+          {Array.from({ length: Math.min(5, Math.max(1, t.rating || 5)) }).map((_, s) => (
             <Star
               key={s}
               size={12}
@@ -90,7 +56,7 @@ function SmallTestimonialCard({ t }: { t: typeof testimonials[0] }) {
 
       {/* Identity */}
       <div className="flex items-center gap-3 mt-3 pt-3 border-t border-zinc-100">
-        <Avatar gender={t.gender as "man" | "woman"} />
+        <Avatar gender={t.gender} avatarUrl={t.avatarUrl} />
         <div className="text-left overflow-hidden">
           <p className="text-brand-black font-bold text-xs truncate">{t.name}</p>
           <p className="text-brand-muted text-[10px] font-semibold truncate leading-tight mt-0.5">{t.role}</p>
@@ -101,8 +67,12 @@ function SmallTestimonialCard({ t }: { t: typeof testimonials[0] }) {
 }
 
 export default function Testimonials() {
+  const { content } = useSiteContent();
+  const activeTestimonials = (content.testimonials || []).filter((t) => t.active !== false);
+  const displayList = activeTestimonials.length > 0 ? activeTestimonials : content.testimonials;
+
   // Duplicate list to achieve continuous loop seamlessly
-  const marqueeList = [...testimonials, ...testimonials, ...testimonials];
+  const marqueeList = [...displayList, ...displayList, ...displayList];
 
   return (
     <section
@@ -135,7 +105,7 @@ export default function Testimonials() {
         <div className="flex w-max items-center">
           <div className="flex items-center gap-6 animate-marquee-loop-reverse whitespace-nowrap pr-6 hover:[animation-play-state:paused] cursor-grab active:cursor-grabbing">
             {marqueeList.map((t, index) => (
-              <SmallTestimonialCard key={index} t={t} />
+              <SmallTestimonialCard key={`${t.id || index}-${index}`} t={t} />
             ))}
           </div>
         </div>

@@ -23,6 +23,8 @@ export interface Product {
   badge?: string;
   isNew?: boolean;
   originalPrice?: number;
+  description?: string;
+  moq?: number;
 }
 
 interface ProductCardProps {

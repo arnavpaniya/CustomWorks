@@ -1,12 +1,14 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import ProductCard, { Product } from "@/components/product/ProductCard";
-
-import { PRODUCTS_CATALOG } from "@/lib/products-catalog";
-
-const DEMO_PRODUCTS = PRODUCTS_CATALOG.slice(0, 8);
+import ProductCard from "@/components/product/ProductCard";
+import { useDynamicProducts } from "@/lib/site-content";
 
 export default function FeaturedProducts() {
+  const { products } = useDynamicProducts();
+  const displayProducts = products.slice(0, 8);
+
   return (
     <section id="featured-products" className="py-20 bg-white" aria-labelledby="featured-heading">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -30,7 +32,7 @@ export default function FeaturedProducts() {
 
         {/* Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-          {DEMO_PRODUCTS.map((product) => (
+          {displayProducts.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef } from "react";
+import Image from "next/image";
 import { 
   Building2, 
   Package, 
@@ -65,28 +66,28 @@ const processSteps = [
 
 const CATEGORIES = [
   {
-    imagePath: "/images/corporate_apparel.png",
+    imagePath: "/images/corporate_apparel.webp",
     title: "Premium Apparel",
     description: "Custom hoodies, crewnecks, and polo shirts. High-density embroidery, screen print, and custom neck labels.",
     badge: "Most Popular",
     specs: ["380+ GSM organic cotton", "Satin stitch embroidery", "Custom sizing & cuts"]
   },
   {
-    imagePath: "/images/corporate_drinkware.png",
+    imagePath: "/images/corporate_drinkware.webp",
     title: "Insulated Drinkware",
     description: "Double-walled copper vacuum bottles, travel mugs, and tumblers. Laser engraved or UV printed.",
     badge: "High Utility",
     specs: ["12h hot / 24h cold", "Matte powder-coated finish", "Laser-etched branding"]
   },
   {
-    imagePath: "/images/corporate_stationery.png",
+    imagePath: "/images/corporate_stationery.webp",
     title: "Elite Stationery",
     description: "Hardcover leatherette journals, wire-bound notebooks, and custom executive alloy pens.",
     badge: "Executive",
     specs: ["Acid-free 100 GSM paper", "Blind debossing", "Custom watermark pages"]
   },
   {
-    imagePath: "/images/corporate_box.png",
+    imagePath: "/images/corporate_box.webp",
     title: "Brand Swag Kits",
     description: "Curated welcome onboarding boxes with custom tissue wrap, stickers, and cards.",
     badge: "New Employee",
@@ -217,9 +218,12 @@ export default function CorporateClient() {
                 <div>
                   {/* Category Image Cover */}
                   <div className="w-full aspect-video bg-zinc-100 rounded-2xl mb-6 overflow-hidden border border-zinc-200/50 relative">
-                    <img
+                    <Image
                       src={cat.imagePath}
                       alt={cat.title}
+                      fill
+                      loading="lazy"
+                      sizes="(max-width: 768px) 100vw, 50vw"
                       className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
                     />
                     <span className="absolute top-3 right-3 text-[9px] font-black uppercase tracking-wider bg-brand-black text-white px-2.5 py-1 rounded-full shadow-sm z-10 select-none">

@@ -110,7 +110,7 @@ export function calculatePricing(
       baseRateFromTiers = Math.min(normalBaseRateFromTiers, 1.2);
     }
     
-    let baseRate = isSingleSided ? baseRateFromTiers / 2 : baseRateFromTiers;
+    const baseRate = isSingleSided ? baseRateFromTiers / 2 : baseRateFromTiers;
     
     if (result.breakdown) {
       result.breakdown.baseRate = baseRateFromTiers;
@@ -312,7 +312,7 @@ export function calculatePricing(
   }
 
   // 7. Standard Tier Lookup (Envelopes, Calendars, Diaries, Brochures, Promotional Cards, etc.)
-  let tiersToUse: PriceTier[] = product.priceTiers || [];
+  const tiersToUse: PriceTier[] = product.priceTiers || [];
 
   let unitPrice = lookupTierPrice(tiersToUse, quantity);
 

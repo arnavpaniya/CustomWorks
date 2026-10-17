@@ -2,11 +2,30 @@ const router = require('express').Router();
 const authMiddleware = require('../middleware/auth');
 const store = require('../store');
 
-// GET /api/products
-router.get('/', authMiddleware, async (req, res) => {
+// GET /api/products (Publicly available to storefront, full catalog when admin authorized)
+router.get('/', async (req, res) => {
   try {
     const products = await store.getProducts();
-    res.json({ products });
+    // Check if admin token is present in header
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      return res.json({ products });
+    }
+    // For storefront visitors, return active products (or all if none marked inactive)
+    const activeProducts = products.filter(p => p.status !== 'Archived');
+    res.json({ products: activeProducts.length > 0 ? activeProducts : products });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+// GET /api/products/public (Explicit public endpoint for storefront)
+router.get('/public', async (req, res) => {
+  try {
+    const products = await store.getProducts();
+    const activeProducts = products.filter(p => p.status !== 'Archived');
+    res.json({ products: activeProducts.length > 0 ? activeProducts : products });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Internal Server Error' });

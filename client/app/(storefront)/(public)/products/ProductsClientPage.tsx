@@ -7,10 +7,7 @@ import ProductCard from "@/components/product/ProductCard";
 import { Button } from "@/components/ui/button";
 import { cn, formatPrice } from "@/lib/utils";
 import { PRODUCTS_CATALOG } from "@/lib/products-catalog";
-
-const PRODUCTS = PRODUCTS_CATALOG;
-
-const CATEGORIES = ["All", ...Array.from(new Set(PRODUCTS.map((p) => p.category)))];
+import { useDynamicProducts } from "@/lib/site-content";
 
 const SORT_OPTIONS = [
   { value: "newest", label: "Newest" },
@@ -28,13 +25,20 @@ export default function ProductsClientPage({
   searchQuery = "",
   urlCategory = "All",
 }: ProductsClientPageProps) {
+  const { products } = useDynamicProducts();
+  const allProducts = products.length > 0 ? products : PRODUCTS_CATALOG;
+
+  const categories = useMemo(() => {
+    return ["All", ...Array.from(new Set(allProducts.map((p) => p.category)))];
+  }, [allProducts]);
+
   const [selectedCategory, setSelectedCategory] = useState(urlCategory);
   const [sort, setSort] = useState("newest");
   const [filterOpen, setFilterOpen] = useState(false);
   const [priceMax, setPriceMax] = useState(3000);
 
   const filtered = useMemo(() => {
-    let list = [...PRODUCTS];
+    let list = [...allProducts];
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
       list = list.filter((p) => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
@@ -45,7 +49,7 @@ export default function ProductsClientPage({
     else if (sort === "price-desc") list.sort((a, b) => b.basePrice - a.basePrice);
     else if (sort === "popular") list.sort((a, b) => (b.reviewCount ?? 0) - (a.reviewCount ?? 0));
     return list;
-  }, [searchQuery, selectedCategory, sort, priceMax]);
+  }, [allProducts, searchQuery, selectedCategory, sort, priceMax]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 bg-white relative">
@@ -82,7 +86,7 @@ export default function ProductsClientPage({
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between border-y border-zinc-200/70 py-4 mb-10">
         {/* Category pills */}
         <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none -mx-4 px-4 md:mx-0 md:px-0 md:flex-wrap md:overflow-visible md:pb-0">
-          {CATEGORIES.map((cat) => (
+          {categories.map((cat) => (
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
