@@ -329,7 +329,7 @@ export default function AdminDashboard() {
     contact: {
       phone: "+91 96320 22529",
       whatsapp: "919632022529",
-      email: "orders.customworks@gmail.com",
+      email: "orders@customworks.in",
       address: "Bangalore, Karnataka, India",
       supportNote: "(we reply fast 💬)",
       mapUrl: "https://maps.google.com"
@@ -3139,7 +3139,7 @@ export default function AdminDashboard() {
                                 contact: { ...prev.contact, email: e.target.value },
                               }))
                             }
-                            placeholder="orders.customworks@gmail.com"
+                            placeholder="orders@customworks.in"
                             className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
                           />
                         </div>
