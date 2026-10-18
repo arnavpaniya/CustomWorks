@@ -1,17 +1,26 @@
 # Project Continuity Snapshot
 
-**Last Updated**: 2026-10-18
-**Last Task**: Corporate Solutions Section Streamlining (`/corporate`).
-- Decluttered "WHAT WE CAN MAKE" section in [`CorporateClient.tsx`](file:///Users/arnavpaniya/CustomWorks/client/app/(storefront)/(public)/corporate/CorporateClient.tsx) per user request ("here too much info"):
-  1. **Curated to 4 Core Pillars**: Reduced from 7 cluttered items (with duplicate box image between 01 & 02) down to 4 distinct, symmetrical corporate categories:
-     - `01 Gift Sets & Welcome Kits` (`/images/corporate_box.webp`)
-     - `02 Custom Team Apparel` (`/images/corporate_apparel.webp`)
-     - `03 Event Merchandise` (`/images/corporate-work/03-decodex-lanyards.webp`)
-     - `04 Drinkware & Essentials` (`/images/corporate_drinkware.webp`)
-  2. **Eliminated Text Clutter**: Removed all verbose paragraph descriptions under every card. Retained only the category number (`01 / CATEGORY`), bold title, and quick hover arrow link.
-  3. **Symmetrical Grid**: Converted the asymmetrical 1+2+4 grid into a balanced `grid-cols-2 lg:grid-cols-4` single-row spread with rounded studio cards and smooth hover zooms.
-  4. **Cleaned Dependencies**: Removed unused Lucide icons (`PackageCheck`, `PencilRuler`, `Shirt`, `Sparkles`).
-- Production build verified clean (24/24 routes in 2.4s).
+**Last Updated**: 2026-10-19
+**Last Task**: Studio Preloader Pacing Calibration & Hero Left-Side Harmonization.
+- **Preloader Calibration in [`StudioPreloader.tsx`](file:///Users/arnavpaniya/CustomWorks/client/components/common/StudioPreloader.tsx)**:
+  - Relaxed the overly rushed 650ms scene pacing to a comfortable ~1.1s per scene (~5.4s total):
+    - Scene 1 (`0.0s – 1.1s`): "NOT ORDINARY." + Animated Pencil Underline
+    - Scene 2 (`1.1s – 2.2s`): "THINK DIFFERENT." + Hand-Drawn Arrow & Blue Stroke
+    - Scene 3 (`2.2s – 3.3s`): "YOUR IDEA. YOUR RULES." + Lime Block & Down Arrow
+    - Scene 4 (`3.3s – 4.4s`): "MAKE IT YOURS." + Orange-Red Paint Swath & Starburst
+    - Scene 5 (`4.4s – 5.4s`): Brand Wordmark Reveal & Editorial Studio Hold
+    - Scene 6 (`5.4s – 5.9s`): Silkscreen Press Lift Reveal into Homepage
+  - Updated Hero safety fallback in [`HeroBanner.tsx`](file:///Users/arnavpaniya/CustomWorks/client/components/home/HeroBanner.tsx) to 6500ms to maintain synchronized entrance animations.
+  - Retained instant `SKIP [ESC]` and in-memory single-play per session.
+- **Desktop Hero Left-Side Curated Merch Flat-Lay Kit in [`HeroBanner.tsx`](file:///Users/arnavpaniya/CustomWorks/client/components/home/HeroBanner.tsx)**:
+  - Restored the **Custom Insulated Water Bottle** (`bottle_cutout-v2.webp`) tucked between the t-shirt hem and cap with organic studio depth (`top-[33%] left-2.5 xl:left-3`, `rotate: -6`), eliminating the empty middle void.
+  - Set the **Cream Crewneck T-Shirt** to a natural, upright flat-lay posture (`rotate: 3`, `top-10 xl:top-11 left-0 xl:left-2`, `w-[410px] xl:w-[460px]`), keeping collar, ribbing, and front artwork unclipped.
+  - Positioned the **Die-Cut Peel Sticker** at `top-[20%] left-[19%] xl:left-[19.5%]` (`rotate: 14`), completely clearing the red sun and Japanese character graphic on the t-shirt.
+  - Grounded the **Dad Cap** with realistic physical proportions (`sm:w-[200px] md:w-[235px] lg:w-[270px] xl:w-[300px]`, `rotate: -4`) over the blue painterly background stroke, avoiding oversized scaling.
+- **Analytics & API Resilience Fixes**:
+  - In [`AnalyticsTracker.tsx`](file:///Users/arnavpaniya/CustomWorks/client/components/common/AnalyticsTracker.tsx): Used non-blocking `navigator.sendBeacon` when available with `keepalive: true` fetch fallback, wrapping errors silently so offline/sleeping backends do not trigger fatal red `Failed to fetch` console error popups in Next.js development.
+  - In [`site-content.ts`](file:///Users/arnavpaniya/CustomWorks/client/lib/site-content.ts): Increased abort timeout from 2.5s to 5.0s to allow cold-start backends to respond without premature abort errors, with seamless fallback to static defaults.
+- Production build verified clean (24/24 routes in 2.5s).
 
 ## Architecture & Subsystems
 - **`client/`**: Next.js 16 (Turbopack, Tailwind CSS v4, Framer Motion, Zustand). Port `3000`.

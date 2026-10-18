@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { ArrowRight, Sparkles, CheckCircle2 } from "lucide-react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/utils";
 import { useSiteContent, DEFAULT_SITE_CONTENT } from "@/lib/site-content";
@@ -21,7 +21,7 @@ export default function OpeningSaleSection() {
   }, [s.image]);
 
   return (
-    <section className="relative overflow-hidden bg-brand-surface py-12 md:py-16 border-y border-brand-border">
+    <section className="relative overflow-hidden bg-brand-surface py-12 md:py-16">
       
       {/* 2. Main Content Container */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 md:mt-16">
@@ -61,12 +61,6 @@ export default function OpeningSaleSection() {
 
             {/* Right Column: Copy & Pricing details */}
             <div className="lg:col-span-7 flex flex-col items-start text-left">
-              {/* Special Tag */}
-              <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-brand-orange/15 border border-brand-orange/30 text-brand-orange text-[10px] font-extrabold uppercase tracking-wider mb-4">
-                <Sparkles size={10} className="animate-spin-slow" />
-                {s.tag || "Signature Product Spotlight"}
-              </div>
-
               {/* Title */}
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif text-white mb-4 leading-tight">
                 {s.title || "Premium Visiting Cards"} <br className="hidden sm:inline" />
@@ -85,8 +79,8 @@ export default function OpeningSaleSection() {
 
                 <div className="flex flex-wrap items-end justify-between gap-6 relative z-10">
                   <div>
-                    <span className="text-xs uppercase tracking-wider font-extrabold text-orange-100">
-                      Standard Configuration Price
+                    <span className="text-xs font-semibold text-orange-100">
+                      Starting at
                     </span>
                     <div className="flex items-baseline gap-3 mt-1.5">
                       {s.originalPrice > 0 && (
@@ -99,15 +93,6 @@ export default function OpeningSaleSection() {
                         <span className="text-xs md:text-sm font-extrabold tracking-normal text-orange-50">{s.unit || "/ card"}</span>
                       </span>
                     </div>
-                  </div>
-
-                  <div className="bg-white/10 backdrop-blur-xs border border-white/20 px-4 py-2 rounded-xl text-left shrink-0">
-                    <p className="text-[9px] font-black uppercase tracking-wider text-orange-50">
-                      Your Configuration
-                    </p>
-                    <p className="text-xs font-bold mt-1 text-white">
-                      {s.specs || "300 GSM • Double-Sided • Sharp"}
-                    </p>
                   </div>
                 </div>
               </div>
@@ -137,7 +122,7 @@ export default function OpeningSaleSection() {
                 <Button
                   variant="accent"
                   size="lg"
-                  className="group w-full sm:w-auto px-8 py-6 rounded-xl bg-white text-brand-black hover:bg-brand-orange hover:text-white hover:border-brand-orange hover:shadow-lg transition-all duration-300 font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-3 border border-white active:scale-98"
+                  className="group w-full sm:w-auto px-8 py-5 rounded-xl bg-white text-brand-black hover:bg-brand-orange hover:text-white hover:border-brand-orange hover:shadow-lg transition-all duration-300 font-semibold text-sm flex items-center justify-center gap-3 border border-white active:scale-98"
                 >
                   Customise &amp; Order Now
                   <ArrowRight

@@ -53,18 +53,12 @@ export default function CustomerShowcase() {
   const displayRow2 = row2.length > 0 ? [...row2, ...row2, ...row2] : displayRow1;
 
   return (
-    <section className="py-24 bg-zinc-50/20 border-t border-brand-border/30 relative overflow-hidden" aria-labelledby="partners-heading">
-      {/* Dynamic background element overlays */}
-      <div className="absolute top-1/2 left-0 right-0 h-px bg-linear-to-r from-transparent via-brand-border/30 to-transparent pointer-events-none" />
-
+    <section className="py-24 bg-zinc-50/20 relative overflow-hidden" aria-labelledby="partners-heading">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Header */}
         <div className="text-left mb-16">
-          <span className="text-[10px] font-black uppercase tracking-widest text-brand-orange bg-brand-orange/5 border border-brand-orange/10 px-3.5 py-1.5 rounded-full select-none">
-            Our Partners
-          </span>
-          <h2 id="partners-heading" className="text-4xl sm:text-5xl lg:text-6xl font-serif font-light text-brand-black mt-4 tracking-tight">
+          <h2 id="partners-heading" className="text-4xl sm:text-5xl lg:text-6xl font-serif font-light text-brand-black tracking-tight">
             Trusted by <span className="italic font-normal">Modern Teams</span>
           </h2>
           <p className="text-sm text-brand-muted mt-3 max-w-lg leading-relaxed">

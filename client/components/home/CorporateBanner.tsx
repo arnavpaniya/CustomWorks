@@ -12,12 +12,8 @@ export default function CorporateBanner() {
           <div className="absolute right-0 top-0 w-64 h-64 rounded-full bg-brand-black/5 blur-3xl" />
  
           <div className="relative">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-black/5 text-brand-black/70 text-xs font-medium border border-brand-black/10 mb-4">
-              <Building2 size={12} />
-              For Businesses & Teams
-            </div>
             <h2 id="corporate-banner-heading" className="text-3xl sm:text-4xl font-serif font-light text-brand-black mb-3 leading-tight tracking-tight">
-              Need Bulk Orders<br />for Your <span className="italic font-normal">Business?</span>
+              Need Bulk Orders for Your <span className="italic font-normal">Business?</span>
             </h2>
             <p className="text-brand-muted max-w-md text-sm leading-relaxed">
               Corporate gifting, team products, event swag — we handle everything.

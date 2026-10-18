@@ -117,7 +117,7 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
   contact: {
     phone: "+91 96320 22529",
     whatsapp: "919632022529",
-    email: "orders.customworks@gmail.com",
+    email: "orders@customworks.in",
     address: "Bangalore, Karnataka, India",
     supportNote: "(we reply fast 💬)",
     mapUrl: "https://maps.google.com",
@@ -257,7 +257,7 @@ export async function fetchSiteContent(): Promise<SiteContentData> {
   fetchPromise = (async () => {
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 2500);
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
 
       const res = await fetch(`${apiUrl}/settings/public`, {
         signal: controller.signal,
@@ -286,8 +286,7 @@ export async function fetchSiteContent(): Promise<SiteContentData> {
       cachedSiteContent = content;
       listeners.forEach((l) => l(content));
       return content;
-    } catch (err) {
-      console.warn("Unable to load dynamic site content, falling back to defaults:", err);
+    } catch {
       cachedSiteContent = DEFAULT_SITE_CONTENT;
       return DEFAULT_SITE_CONTENT;
     } finally {
@@ -363,8 +362,6 @@ export function useDynamicProducts() {
             badge: p.status === "Active" ? undefined : p.status,
             moq: Number(p.moq) || 1,
             description: p.description || "",
-            rating: 4.9,
-            reviewCount: 24,
           }));
 
           if (isMounted) {
