@@ -127,25 +127,6 @@ export default function ProductCard({ product, className }: ProductCardProps) {
               </Link>
             </h3>
 
-            {/* Rating Stars and Write Review option */}
-            <div className="flex items-center gap-1.5 mb-3 flex-wrap">
-              <div className="flex items-center gap-0.5 text-amber-400">
-                <Star size={13} className="fill-amber-400 text-amber-400 stroke-[1.5]" />
-                <span className="text-xs font-bold text-brand-black">{product.rating || 4.9}</span>
-              </div>
-              <span className="text-[10px] text-brand-muted font-medium">({product.reviewCount || 120})</span>
-              <span className="text-zinc-300">•</span>
-              <button
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  setReviewModalOpen(true);
-                }}
-                className="text-[10px] font-bold text-brand-orange hover:underline cursor-pointer"
-              >
-                Write Review
-              </button>
-            </div>
           </div>
         </div>
 

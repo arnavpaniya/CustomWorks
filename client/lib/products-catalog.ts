@@ -13,8 +13,8 @@ export interface ProductCatalogItem {
   description: string;
   moq: number;
   images: string[];
-  rating: number;
-  reviewCount: number;
+  rating?: number;
+  reviewCount?: number;
   badge?: string;
   isNew?: boolean;
   isQuoteOnly?: boolean;
@@ -54,8 +54,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       "/products/visiting-cards/visiting-card-4.webp",
       "/products/visiting-cards/visiting-card-guide.webp"
     ],
-    rating: 4.9,
-    reviewCount: 154,
+
     customizerType: "business-cards",
     priceTiers: [
       { min: 200, max: 299, price: 1.75 },
@@ -123,8 +122,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       "/products/textured-visiting-cards/textured_visiting_cards_2.webp",
       "/products/textured-visiting-cards/visiting-card-guide.webp"
     ],
-    rating: 4.8,
-    reviewCount: 65,
+
     customizerType: "business-cards",
     priceTiers: [
       { min: 500, max: 599, price: 3.50 },
@@ -181,8 +179,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       "/products/square-cut-visiting-card/square_cut_visiting_card_2.webp",
       "/products/square-cut-visiting-card/square_cut_visiting_card_1.webp"
     ],
-    rating: 4.7,
-    reviewCount: 42,
+
     customizerType: "business-cards",
     priceTiers: [
       { min: 400, max: 499, price: 2.00 },
@@ -238,8 +235,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       "/products/mini-business-card/mini_business_card_1.webp",
       "/products/mini-business-card/mini_business_card_3.webp"
     ],
-    rating: 4.8,
-    reviewCount: 31,
+
     customizerType: "business-cards",
     priceTiers: [
       { min: 300, max: 399, price: 1.85 },
@@ -292,8 +288,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Professionally printed DL size envelopes designed to enhance brand presentation and maintain a polished corporate identity.\n\n• Material: High-Quality Envelope Paper\n• Size: DL Size Envelope\n• Print: Single-Sided Printing",
     moq: 10,
     images: ["/products/envelopes-dl/dl.webp", "/products/envelopes-dl/dl-1.webp", "/products/envelopes-dl/dl-2.webp"],
-    rating: 4.8,
-    reviewCount: 45,
+
     customizerType: "envelopes",
     priceTiers: [
       { min: 10, max: 24, price: 20.00 },
@@ -327,8 +322,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       "/products/envelopes-c5/envelopes_c5_1.webp",
       "/products/envelopes-c5/envelopes_c5_3.webp"
     ],
-    rating: 4.8,
-    reviewCount: 30,
+
     customizerType: "envelopes",
     priceTiers: [
       { min: 10, max: 24, price: 23.00 },
@@ -362,8 +356,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       "/products/envelopes-c4/envelopes_c4_2.webp",
       "/products/envelopes-c4/cl-1.webp"
     ],
-    rating: 4.9,
-    reviewCount: 22,
+
     customizerType: "envelopes",
     priceTiers: [
       { min: 10, max: 24, price: 30.00 },
@@ -399,8 +392,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       "/products/flyers-a5-90gsm/flyer_a5_stack.webp",
       "/products/flyers-a5-90gsm/flyer_a5_size.webp"
     ],
-    rating: 4.8,
-    reviewCount: 55,
+
     customizerType: "email-quote-only",
     options: [
       {
@@ -440,8 +432,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       "/products/brochures-premium-multipage/brochures_premium_multipage_2.webp",
       "/products/brochures-premium-multipage/brochures_premium_multipage_3.webp"
     ],
-    rating: 5.0,
-    reviewCount: 28,
+
     customizerType: "email-quote-only"
   },
   {
@@ -457,8 +448,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       "/products/custom-letterheads/custom_letterheads_1.webp",
       "/products/custom-letterheads/custom_letterheads_2.webp"
     ],
-    rating: 4.9,
-    reviewCount: 56,
+
     customizerType: "standard-tiers",
     priceTiers: [
       { min: 50, max: 99, price: 20.00 },
@@ -494,8 +484,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       "/products/starflex-banners/starflex_banners_1.webp",
       "/products/starflex-banners/starflex_banners_2.webp"
     ],
-    rating: 4.8,
-    reviewCount: 191,
+
     customizerType: "area-tiers",
     priceTiers: [
       { min: 1, max: 49, price: 35.00 },
@@ -537,8 +526,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       "/products/lanyards-20mm/lanyards_20mm_1.webp",
       "/products/lanyards-20mm/lanyards_20mm_2.webp"
     ],
-    rating: 4.8,
-    reviewCount: 154,
+
     customizerType: "lanyards",
     priceTiers: [
       { min: 39, max: 99, price: 55.00 },
@@ -577,8 +565,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     images: [
       "/products/keychain-lanyards/keychain_lanyards_1.webp"
     ],
-    rating: 4.8,
-    reviewCount: 65,
+
     customizerType: "lanyards",
     priceTiers: [
       { min: 39, max: 99, price: 45.00 },
@@ -605,8 +592,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       "/products/id-card-xxl/id_card_xxl_2.webp",
       "/products/id-card-xxl/id_card_xxl_3.webp"
     ],
-    rating: 4.9,
-    reviewCount: 20,
+
     customizerType: "standard-tiers",
     priceTiers: [
       { min: 10, max: 19, price: 100.00 },
@@ -630,8 +616,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       "/products/id-card-standard-pvc/id_card_standard_pvc_1.webp",
       "/products/id-card-standard-pvc/id_card_standard_pvc_2.webp"
     ],
-    rating: 4.8,
-    reviewCount: 150,
+
     customizerType: "standard-tiers",
     priceTiers: [
       { min: 10, max: 19, price: 40.00 },
@@ -655,8 +640,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       "/products/id-card-paper/id_card_paper_1.webp",
       "/products/id-card-paper/id_card_paper_2.webp"
     ],
-    rating: 4.6,
-    reviewCount: 42,
+
     customizerType: "standard-tiers",
     priceTiers: [
       { min: 10, max: 19, price: 25.00 },
@@ -677,8 +661,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Premium-quality customised table calendars (Rectangular Layout) designed to provide year-round brand visibility and professional desk presentation.",
     moq: 10,
     images: ["/products/table-calendar-rectangle/table_calendar_rectangle_1.webp"],
-    rating: 4.9,
-    reviewCount: 38,
+
     customizerType: "standard-tiers",
     priceTiers: [
       { min: 10, max: 19, price: 240.00 },
@@ -701,8 +684,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Premium-quality customised table calendars (Square Layout) designed to provide year-round brand visibility and professional desk presentation.",
     moq: 10,
     images: ["/products/table-calendar-square/table_calendar_square_1.webp"],
-    rating: 4.9,
-    reviewCount: 25,
+
     customizerType: "standard-tiers",
     priceTiers: [
       { min: 10, max: 19, price: 280.00 },
@@ -725,8 +707,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "High-quality custom printed T-Shirts available in round neck and polo styles. Ideal for corporate events, promotional giveaways, and team building. Multiple fabric and printing options available.",
     moq: 10,
     images: ["/products/custom-tshirts/tshirt.webp"],
-    rating: 4.8,
-    reviewCount: 95,
+
     customizerType: "email-quote-only"
   },
   {
@@ -739,8 +720,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Premium corporate uniforms, formal shirts, workwear, and promotional apparel customized with your brand logo. Available with high-quality embroidery or premium printing for a professional look.",
     moq: 10,
     images: ["/products/corporate-uniforms/corporate-uni.webp"],
-    rating: 4.9,
-    reviewCount: 67,
+
     customizerType: "email-quote-only"
   },
   {
@@ -753,8 +733,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Premium custom hoodies, jackets, and sweatshirts designed to keep your team warm and stylish. Fully customizable with your logo in high-quality print or embroidery.",
     moq: 10,
     images: ["/products/corporate-uniforms/jackets.webp"],
-    rating: 4.9,
-    reviewCount: 52,
+
     customizerType: "email-quote-only"
   },
   {
@@ -767,8 +746,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Professional embroidery and personalisation services designed to add premium detailing and durability to apparel, uniforms, and accessories.",
     moq: 10,
     images: ["/products/custom-embroidery/custom-apperal.webp"],
-    rating: 4.9,
-    reviewCount: 45,
+
     customizerType: "email-quote-only"
   },
   {
@@ -786,8 +764,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       "/products/brochures-bifold/brochures_bifold_3.webp",
       "/products/brochures-bifold/brochures_bifold_4.webp"
     ],
-    rating: 4.7,
-    reviewCount: 65,
+
     customizerType: "standard-tiers",
     priceTiers: [
       { min: 10, max: 49, price: 20.00 },
@@ -825,8 +802,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       "/products/brochures-trifold/brochures_trifold_2.webp",
       "/products/brochures-trifold/brochures_trifold_3.webp"
     ],
-    rating: 4.8,
-    reviewCount: 88,
+
     customizerType: "standard-tiers",
     priceTiers: [
       { min: 10, max: 49, price: 25.00 },
@@ -853,8 +829,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       "/products/brochures-zfold/brochures_zfold_3.webp",
       "/products/brochures-zfold/brochures_zfold_4.webp"
     ],
-    rating: 4.7,
-    reviewCount: 42,
+
     customizerType: "standard-tiers",
     priceTiers: [
       { min: 10, max: 49, price: 25.00 },
@@ -880,8 +855,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       "/products/diaries-a5/diaries_a5_2.webp",
       "/products/diaries-a5/diaries_a5_1.webp"
     ],
-    rating: 4.9,
-    reviewCount: 193,
+
     customizerType: "standard-tiers",
     priceTiers: [
       { min: 10, max: 49, price: 310.00 },
@@ -929,8 +903,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       "/products/bookmarks/bookmarks_2.webp",
       "/products/bookmarks/bookmarks_3.webp"
     ],
-    rating: 4.6,
-    reviewCount: 32,
+
     customizerType: "standard-tiers",
     priceTiers: [
       { min: 10, max: 49, price: 20.00 },
@@ -957,8 +930,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       "/products/table-tent-cards/table_tent_cards_2.webp",
       "/products/table-tent-cards/table_tent_cards_3.webp"
     ],
-    rating: 4.8,
-    reviewCount: 54,
+
     customizerType: "standard-tiers",
     priceTiers: [
       { min: 10, max: 49, price: 20.00 },
@@ -988,8 +960,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       "/products/custom-stickers/custom_stickers_5.webp",
       "/products/custom-stickers/custom_stickers_6.webp"
     ],
-    rating: 4.9,
-    reviewCount: 231,
+
     customizerType: "standard-tiers",
     priceTiers: [
       { min: 10, max: 49, price: 25.00 },
@@ -1030,8 +1001,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       "/products/hang-tags/hangtag-2.webp",
       "/products/hang-tags/hangtag-3.webp"
     ],
-    rating: 4.8,
-    reviewCount: 95,
+
     customizerType: "standard-tiers",
     priceTiers: [
       { min: 10, max: 49, price: 12.00 },
@@ -1058,8 +1028,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       "/products/custom-mugs/custom_mugs_2.webp",
       "/products/custom-mugs/custom_mugs_3.webp"
     ],
-    rating: 4.9,
-    reviewCount: 165,
+
     customizerType: "standard-tiers",
     priceTiers: [
       { min: 10, max: 49, price: 200.00 },
@@ -1087,8 +1056,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       "/products/standees/standee3.webp",
       "/products/standees/standee4.webp"
     ],
-    rating: 4.8,
-    reviewCount: 45,
+
     customizerType: "standard-tiers",
     priceTiers: [
       { min: 1, max: 1, price: 1800.00 },
@@ -1114,8 +1082,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       "/products/custom-badges/custom_badges_2.webp",
       "/products/custom-badges/custom_badges_3.webp"
     ],
-    rating: 4.7,
-    reviewCount: 74,
+
     customizerType: "standard-tiers",
     priceTiers: [
       { min: 25, max: 49, price: 33.00 },
@@ -1141,8 +1108,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       "/products/ceiling-danglers/ceiling_danglers_2.webp",
       "/products/ceiling-danglers/ceiling_danglers_3.webp"
     ],
-    rating: 4.8,
-    reviewCount: 22,
+
     customizerType: "standard-tiers",
     priceTiers: [
       { min: 10, max: 24, price: 20.00 },
@@ -1168,8 +1134,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       "/products/invoice-books/invoice_books_1.webp",
       "/products/invoice-books/invoice_books_2.webp"
     ],
-    rating: 4.9,
-    reviewCount: 110,
+
     customizerType: "standard-tiers",
     priceTiers: [
       { min: 10, max: 49, price: 185.00 },
@@ -1195,8 +1160,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       "/products/receipt-books/receipt_books_1.webp",
       "/products/receipt-books/receipt_books_2.webp"
     ],
-    rating: 4.8,
-    reviewCount: 82,
+
     customizerType: "standard-tiers",
     priceTiers: [
       { min: 10, max: 49, price: 155.00 },
@@ -1223,8 +1187,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
       "/products/register-books/register_books_2.webp",
       "/products/register-books/register_books_3.webp"
     ],
-    rating: 4.9,
-    reviewCount: 95,
+
     customizerType: "standard-tiers",
     priceTiers: [
       { min: 10, max: 49, price: 285.00 },
@@ -1260,8 +1223,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     description: "Premium A4 certificates printed on thick 300 GSM card stock to provide a prestigious and professional presentation.",
     moq: 10,
     images: ["/products/certificates/certificate-1.webp", "/products/certificates/certificate-2.webp", "/products/certificates/certificate_size.webp"],
-    rating: 4.9,
-    reviewCount: 77,
+
     customizerType: "standard-tiers",
     priceTiers: [
       { min: 10, max: 49, price: 25.00 },
