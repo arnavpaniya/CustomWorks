@@ -249,7 +249,7 @@ export default function Header() {
                 aria-label="CustomWorks Homepage"
               >
                 <Image
-                  src="/images/Customworks light theme logo-v2.png"
+                  src="/images/logo-light-v2.png"
                   alt="CustomWorks"
                   width={1024}
                   height={584}
@@ -473,7 +473,7 @@ export default function Header() {
               aria-label="CustomWorks Homepage"
             >
               <Image
-                src="/images/Customworks light theme logo-v2.png"
+                src="/images/logo-light-v2.png"
                 alt="CustomWorks"
                 width={1024}
                 height={584}

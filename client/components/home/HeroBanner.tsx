@@ -15,7 +15,13 @@ import { useSiteContent } from "@/lib/site-content";
  * Organic Orange-Red Oval Loop with Tactile Double-Pass & Energy Accent Ticks
  * Encompasses “THAT?” seamlessly without detaching closing quote or crossing glyphs
  */
-const OrangeRedLoop = ({ reducedMotion = false }: { reducedMotion?: boolean }) => (
+const OrangeRedLoop = ({
+  reducedMotion = false,
+  isReady = true,
+}: {
+  reducedMotion?: boolean;
+  isReady?: boolean;
+}) => (
   <svg
     viewBox="0 0 320 140"
     fill="none"
@@ -30,8 +36,8 @@ const OrangeRedLoop = ({ reducedMotion = false }: { reducedMotion?: boolean }) =
       strokeLinecap="round"
       strokeLinejoin="round"
       initial={reducedMotion ? false : { pathLength: 0, opacity: 0 }}
-      animate={{ pathLength: 1, opacity: 1 }}
-      transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: reducedMotion ? 0 : 1.45 }}
+      animate={isReady ? { pathLength: 1, opacity: 1 } : { pathLength: 0, opacity: 0 }}
+      transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: reducedMotion ? 0 : 0.85 }}
     />
     {/* Second energetic sketchy return pass for tactile studio depth */}
     <motion.path
@@ -40,8 +46,8 @@ const OrangeRedLoop = ({ reducedMotion = false }: { reducedMotion?: boolean }) =
       strokeWidth="2.2"
       strokeLinecap="round"
       initial={reducedMotion ? false : { pathLength: 0, opacity: 0 }}
-      animate={{ pathLength: 1, opacity: 0.85 }}
-      transition={{ duration: 0.55, ease: "easeOut", delay: reducedMotion ? 0 : 1.7 }}
+      animate={isReady ? { pathLength: 1, opacity: 0.85 } : { pathLength: 0, opacity: 0 }}
+      transition={{ duration: 0.55, ease: "easeOut", delay: reducedMotion ? 0 : 1.1 }}
     />
     {/* Two energetic flick strokes at top-right of loop */}
     <motion.path
@@ -50,8 +56,8 @@ const OrangeRedLoop = ({ reducedMotion = false }: { reducedMotion?: boolean }) =
       strokeWidth="2.6"
       strokeLinecap="round"
       initial={reducedMotion ? false : { pathLength: 0 }}
-      animate={{ pathLength: 1 }}
-      transition={{ duration: 0.3, delay: reducedMotion ? 0 : 1.95 }}
+      animate={isReady ? { pathLength: 1 } : { pathLength: 0 }}
+      transition={{ duration: 0.3, delay: reducedMotion ? 0 : 1.35 }}
     />
   </svg>
 );
@@ -63,16 +69,18 @@ const OrangeRedLoop = ({ reducedMotion = false }: { reducedMotion?: boolean }) =
 const LimeHighlighterStroke = ({
   children,
   reducedMotion = false,
+  isReady = true,
 }: {
   children: React.ReactNode;
   reducedMotion?: boolean;
+  isReady?: boolean;
 }) => (
   <span className="relative inline-block px-3 sm:px-5 md:px-6 py-1 sm:py-1.5 select-none my-0.5">
     {/* Electric Lime Marker Swath with subtle paper texture skew and soft bevel */}
     <motion.span
       initial={reducedMotion ? false : { scaleX: 0 }}
-      animate={{ scaleX: 1 }}
-      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1], delay: reducedMotion ? 0 : 0.6 }}
+      animate={isReady ? { scaleX: 1 } : { scaleX: 0 }}
+      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1], delay: reducedMotion ? 0 : 0.35 }}
       style={{ originX: 0 }}
       className="absolute inset-0 bg-[#C9FF00] -skew-y-0.5 rounded-sm shadow-[0_4px_20px_rgba(201,255,0,0.45)]"
     />
@@ -91,8 +99,8 @@ const LimeHighlighterStroke = ({
         opacity="0.4"
         strokeLinecap="round"
         initial={reducedMotion ? false : { pathLength: 0 }}
-        animate={{ pathLength: 1 }}
-        transition={{ duration: 0.4, delay: reducedMotion ? 0 : 0.75 }}
+        animate={isReady ? { pathLength: 1 } : { pathLength: 0 }}
+        transition={{ duration: 0.4, delay: reducedMotion ? 0 : 0.5 }}
       />
       <motion.path
         d="M -8 68 Q 270 70, 552 67"
@@ -101,14 +109,14 @@ const LimeHighlighterStroke = ({
         opacity="0.4"
         strokeLinecap="round"
         initial={reducedMotion ? false : { pathLength: 0 }}
-        animate={{ pathLength: 1 }}
-        transition={{ duration: 0.4, delay: reducedMotion ? 0 : 0.8 }}
+        animate={isReady ? { pathLength: 1 } : { pathLength: 0 }}
+        transition={{ duration: 0.4, delay: reducedMotion ? 0 : 0.55 }}
       />
     </svg>
     <motion.span
       initial={reducedMotion ? false : { scale: 0.98 }}
-      animate={{ scale: 1 }}
-      transition={{ duration: 0.45, delay: reducedMotion ? 0 : 0.85, ease: "easeOut" }}
+      animate={isReady ? { scale: 1 } : { scale: 0.98 }}
+      transition={{ duration: 0.45, delay: reducedMotion ? 0 : 0.5, ease: "easeOut" }}
       className="relative z-10 block text-[#171715]"
     >
       {children}
@@ -120,7 +128,13 @@ const LimeHighlighterStroke = ({
  * Hand-Drawn Sketch Arrow beneath "into" (Desktop locked)
  * Curves rightward pointing directly into "WHERE DID"
  */
-const DownwardConnectorArrow = ({ reducedMotion = false }: { reducedMotion?: boolean }) => (
+const DownwardConnectorArrow = ({
+  reducedMotion = false,
+  isReady = true,
+}: {
+  reducedMotion?: boolean;
+  isReady?: boolean;
+}) => (
   <svg
     viewBox="0 0 75 55"
     fill="none"
@@ -133,8 +147,8 @@ const DownwardConnectorArrow = ({ reducedMotion = false }: { reducedMotion?: boo
       strokeWidth="2.4"
       strokeLinecap="round"
       initial={reducedMotion ? false : { pathLength: 0 }}
-      animate={{ pathLength: 1 }}
-      transition={{ duration: 0.4, delay: reducedMotion ? 0 : 0.8 }}
+      animate={isReady ? { pathLength: 1 } : { pathLength: 0 }}
+      transition={{ duration: 0.4, delay: reducedMotion ? 0 : 0.55 }}
     />
     <motion.path
       d="M 48 24 L 62 34 L 48 42"
@@ -143,8 +157,8 @@ const DownwardConnectorArrow = ({ reducedMotion = false }: { reducedMotion?: boo
       strokeLinecap="round"
       strokeLinejoin="round"
       initial={reducedMotion ? false : { pathLength: 0 }}
-      animate={{ pathLength: 1 }}
-      transition={{ duration: 0.25, delay: reducedMotion ? 0 : 1.0 }}
+      animate={isReady ? { pathLength: 1 } : { pathLength: 0 }}
+      transition={{ duration: 0.25, delay: reducedMotion ? 0 : 0.75 }}
     />
   </svg>
 );
@@ -153,7 +167,13 @@ const DownwardConnectorArrow = ({ reducedMotion = false }: { reducedMotion?: boo
  * Hand-Drawn Horizontal Connector Arrow (Mobile into ──►)
  * Points horizontally right directly into "WHERE DID"
  */
-const HorizontalIntoArrow = ({ reducedMotion = false }: { reducedMotion?: boolean }) => (
+const HorizontalIntoArrow = ({
+  reducedMotion = false,
+  isReady = true,
+}: {
+  reducedMotion?: boolean;
+  isReady?: boolean;
+}) => (
   <svg
     viewBox="0 0 44 20"
     fill="none"
@@ -166,8 +186,8 @@ const HorizontalIntoArrow = ({ reducedMotion = false }: { reducedMotion?: boolea
       strokeWidth="2.6"
       strokeLinecap="round"
       initial={reducedMotion ? false : { pathLength: 0 }}
-      animate={{ pathLength: 1 }}
-      transition={{ duration: 0.4, delay: reducedMotion ? 0 : 0.8 }}
+      animate={isReady ? { pathLength: 1 } : { pathLength: 0 }}
+      transition={{ duration: 0.4, delay: reducedMotion ? 0 : 0.55 }}
     />
     <motion.path
       d="M 28 4 L 39 10 L 28 16"
@@ -176,8 +196,8 @@ const HorizontalIntoArrow = ({ reducedMotion = false }: { reducedMotion?: boolea
       strokeLinecap="round"
       strokeLinejoin="round"
       initial={reducedMotion ? false : { pathLength: 0 }}
-      animate={{ pathLength: 1 }}
-      transition={{ duration: 0.25, delay: reducedMotion ? 0 : 1.05 }}
+      animate={isReady ? { pathLength: 1 } : { pathLength: 0 }}
+      transition={{ duration: 0.25, delay: reducedMotion ? 0 : 0.75 }}
     />
   </svg>
 );
@@ -203,9 +223,6 @@ export default function HeroBanner() {
   // Synchronize entrance animations with preloader completion so animations play in full view
   const [isReady, setIsReady] = React.useState<boolean>(() => {
     if (typeof window === "undefined") return false;
-    try {
-      if (sessionStorage.getItem("cw_preloader_seen")) return true;
-    } catch {}
     return !!(window as unknown as { __cw_preloader_done?: boolean }).__cw_preloader_done;
   });
 
@@ -216,7 +233,7 @@ export default function HeroBanner() {
     window.addEventListener("cw_preloader_exit", onExit);
 
     // Safety fallback timeout in case event is missed or preloader is skipped
-    const timeout = setTimeout(() => setIsReady(true), 3000);
+    const timeout = setTimeout(() => setIsReady(true), 4000);
 
     return () => {
       window.removeEventListener("cw_preloader_exit", onExit);
@@ -265,9 +282,9 @@ export default function HeroBanner() {
       {/* A. Upper-Left: Custom Cream Crewneck T-Shirt (Shifted down so collar and ribbing are fully visible) */}
       <motion.div
         initial={shouldReduceMotion ? false : { opacity: 0, scale: 1.08, y: -28, x: -25, rotate: 1 }}
-        animate={{ opacity: 1, scale: 1, y: 0, x: 0, rotate: 4 }}
+        animate={isReady ? { opacity: 1, scale: 1, y: 0, x: 0, rotate: 4 } : { opacity: 0, scale: 1.08, y: -28, x: -25, rotate: 1 }}
         transition={{ duration: 0.85, delay: shouldReduceMotion ? 0 : 0.15, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute top-2 sm:top-5 md:top-8 lg:top-10 xl:top-12 -left-6 xs:-left-8 sm:-left-4 lg:left-0 xl:left-2 w-[160px] xs:w-[185px] sm:w-[280px] md:w-[350px] lg:w-[420px] xl:w-[470px] z-10 select-none pointer-events-none hidden sm:block"
+        className="absolute top-2 sm:top-5 md:top-8 lg:top-10 xl:top-12 -left-6 xs:-left-8 sm:-left-4 lg:left-0 xl:left-2 w-[160px] xs:w-[185px] sm:w-[280px] md:w-[350px] lg:w-[420px] xl:w-[470px] z-10 select-none pointer-events-none hidden sm:block transform-gpu"
       >
         <Image
           src="/images/hero/tshirt-v2.webp"
@@ -282,9 +299,9 @@ export default function HeroBanner() {
       {/* B. Die-Cut Peel Sticker: Slapped dynamically near the CAN word in the headline (Desktop only) */}
       <motion.div
         initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.4, y: -18, rotate: -8 }}
-        animate={{ opacity: 1, scale: 1, y: 0, rotate: 14 }}
+        animate={isReady ? { opacity: 1, scale: 1, y: 0, rotate: 14 } : { opacity: 0, scale: 0.4, y: -18, rotate: -8 }}
         transition={{ duration: 0.6, delay: shouldReduceMotion ? 0 : 0.35, type: "spring", stiffness: 260, damping: 16 }}
-        className="absolute top-[26%] xs:top-[25%] sm:top-[24%] md:top-[23%] lg:top-[22%] xl:top-[22%] left-[15%] xs:left-[16%] sm:left-[17%] md:left-[18%] lg:left-[18.5%] xl:left-[19%] w-[68px] xs:w-[80px] sm:w-[95px] md:w-[110px] lg:w-[125px] xl:w-[135px] z-14 select-none pointer-events-none hidden sm:block"
+        className="absolute top-[26%] xs:top-[25%] sm:top-[24%] md:top-[23%] lg:top-[22%] xl:top-[22%] left-[15%] xs:left-[16%] sm:left-[17%] md:left-[18%] lg:left-[18.5%] xl:left-[19%] w-[68px] xs:w-[80px] sm:w-[95px] md:w-[110px] lg:w-[125px] xl:w-[135px] z-14 select-none pointer-events-none hidden sm:block transform-gpu"
       >
         <Image
           src="/images/hero/sticker.webp"
@@ -299,9 +316,9 @@ export default function HeroBanner() {
       {/* C. Mid-Left: Custom Insulated Water Bottle (Desktop only) */}
       <motion.div
         initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.95, y: -26, x: -35, rotate: -8 }}
-        animate={{ opacity: 1, scale: 1, y: 0, x: 0, rotate: -5 }}
+        animate={isReady ? { opacity: 1, scale: 1, y: 0, x: 0, rotate: -5 } : { opacity: 0, scale: 0.95, y: -26, x: -35, rotate: -8 }}
         transition={{ duration: 0.8, delay: shouldReduceMotion ? 0 : 0.28, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute top-[37%] xs:top-[36%] sm:top-[35%] md:top-[34%] lg:top-[33%] xl:top-[33%] -left-2 xs:left-0 sm:left-1 md:left-1.5 lg:left-2 xl:left-3 w-[135px] xs:w-[160px] sm:w-[185px] md:w-[225px] lg:w-[255px] xl:w-[280px] z-12 select-none pointer-events-none hidden sm:block"
+        className="absolute top-[37%] xs:top-[36%] sm:top-[35%] md:top-[34%] lg:top-[33%] xl:top-[33%] -left-2 xs:left-0 sm:left-1 md:left-1.5 lg:left-2 xl:left-3 w-[135px] xs:w-[160px] sm:w-[185px] md:w-[225px] lg:w-[255px] xl:w-[280px] z-12 select-none pointer-events-none hidden sm:block transform-gpu"
       >
         <Image
           src="/images/hero/bottle_cutout-v2.webp"
@@ -316,9 +333,9 @@ export default function HeroBanner() {
       {/* D. Lower-Left Foreground: Custom Dad Cap (Grounded on bottom-left, desktop locked) */}
       <motion.div
         initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.94, y: 40, rotate: -8 }}
-        animate={{ opacity: 1, scale: 1, y: 0, rotate: -4 }}
+        animate={isReady ? { opacity: 1, scale: 1, y: 0, rotate: -4 } : { opacity: 0, scale: 0.94, y: 40, rotate: -8 }}
         transition={{ duration: 0.8, delay: shouldReduceMotion ? 0 : 0.38, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute sm:bottom-2 md:bottom-3 lg:bottom-4 xl:bottom-5 sm:left-5 md:left-7 lg:left-9 xl:left-11 sm:w-[210px] md:w-[250px] lg:w-[285px] xl:w-[315px] z-13 select-none pointer-events-none hidden sm:block"
+        className="absolute sm:bottom-2 md:bottom-3 lg:bottom-4 xl:bottom-5 sm:left-5 md:left-7 lg:left-9 xl:left-11 sm:w-[210px] md:w-[250px] lg:w-[285px] xl:w-[315px] z-13 select-none pointer-events-none hidden sm:block transform-gpu"
       >
         <Image
           src="/images/hero/cap-v2.webp"
@@ -333,9 +350,9 @@ export default function HeroBanner() {
       {/* E. Upper-Right: Kraft Spiral Notebook (Desktop & Tablet only — hidden on mobile to free up space) */}
       <motion.div
         initial={shouldReduceMotion ? false : { opacity: 0, scale: 1.08, y: -28, x: 30, rotate: 22 }}
-        animate={{ opacity: 1, scale: 1, y: 0, x: 0, rotate: 16 }}
+        animate={isReady ? { opacity: 1, scale: 1, y: 0, x: 0, rotate: 16 } : { opacity: 0, scale: 1.08, y: -28, x: 30, rotate: 22 }}
         transition={{ duration: 0.85, delay: shouldReduceMotion ? 0 : 0.2, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute -top-5 xs:-top-6 sm:-top-3 lg:top-0 xl:top-2 -right-5 xs:-right-6 sm:-right-3 lg:right-1 xl:right-4 w-[145px] xs:w-[170px] sm:w-[280px] md:w-[360px] lg:w-[430px] xl:w-[480px] z-10 select-none pointer-events-none hidden sm:block"
+        className="absolute -top-5 xs:-top-6 sm:-top-3 lg:top-0 xl:top-2 -right-5 xs:-right-6 sm:-right-3 lg:right-1 xl:right-4 w-[145px] xs:w-[170px] sm:w-[280px] md:w-[360px] lg:w-[430px] xl:w-[480px] z-10 select-none pointer-events-none hidden sm:block transform-gpu"
       >
         <Image
           src="/images/hero/notebook.webp"
@@ -350,9 +367,9 @@ export default function HeroBanner() {
       {/* F. Lower-Right: Screenprinted Canvas Tote Bag (Desktop locked) */}
       <motion.div
         initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.95, y: 40, x: 30, rotate: -10 }}
-        animate={{ opacity: 1, scale: 1, y: 0, x: 0, rotate: -6 }}
+        animate={isReady ? { opacity: 1, scale: 1, y: 0, x: 0, rotate: -6 } : { opacity: 0, scale: 0.95, y: 40, x: 30, rotate: -10 }}
         transition={{ duration: 0.85, delay: shouldReduceMotion ? 0 : 0.32, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute sm:-bottom-6 lg:bottom-[-2%] sm:-right-3 lg:right-1 xl:right-4 sm:w-[310px] md:w-[400px] lg:w-[480px] xl:w-[540px] z-10 select-none pointer-events-none hidden sm:block"
+        className="absolute sm:-bottom-6 lg:bottom-[-2%] sm:-right-3 lg:right-1 xl:right-4 sm:w-[310px] md:w-[400px] lg:w-[480px] xl:w-[540px] z-10 select-none pointer-events-none hidden sm:block transform-gpu"
       >
         <Image
           src="/images/hero/tote-v2.webp"
@@ -369,7 +386,7 @@ export default function HeroBanner() {
       {/* 1. Mobile Cream Crewneck T-Shirt (Under CTA & Cleared from Headline) */}
       <motion.div
         initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.9, y: 30, x: -25, rotate: 2 }}
-        animate={{ opacity: 1, scale: 1, y: 0, x: 0, rotate: 4 }}
+        animate={isReady ? { opacity: 1, scale: 1, y: 0, x: 0, rotate: 4 } : { opacity: 0, scale: 0.9, y: 30, x: -25, rotate: 2 }}
         transition={{ duration: 0.85, delay: shouldReduceMotion ? 0 : 0.3, ease: [0.16, 1, 0.3, 1] }}
         className="sm:hidden absolute -bottom-8 xs:-bottom-6 -left-28 xs:-left-36 w-[270px] xs:w-[320px] z-10 select-none pointer-events-none transform-gpu"
       >
@@ -387,7 +404,7 @@ export default function HeroBanner() {
       {/* 2. Mobile Center Die-Cut Peel Sticker (Enlarged) */}
       <motion.div
         initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.4, y: 15, rotate: -8 }}
-        animate={{ opacity: 1, scale: 1, y: 0, rotate: 14 }}
+        animate={isReady ? { opacity: 1, scale: 1, y: 0, rotate: 14 } : { opacity: 0, scale: 0.4, y: 15, rotate: -8 }}
         transition={{ duration: 0.6, delay: shouldReduceMotion ? 0 : 0.45, type: "spring", stiffness: 240, damping: 16 }}
         className="sm:hidden absolute bottom-[115px] xs:bottom-[128px] left-[38%] xs:left-[42%] w-[115px] xs:w-[140px] z-12 select-none pointer-events-none transform-gpu"
       >
@@ -405,7 +422,7 @@ export default function HeroBanner() {
       {/* 3. Mobile Custom Insulated Water Bottle (Shifted further right, top tilted slightly left, size enlarged) */}
       <motion.div
         initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.85, x: 30, y: 15, rotate: -12 }}
-        animate={{ opacity: 1, scale: 1, x: 0, y: 0, rotate: -7 }}
+        animate={isReady ? { opacity: 1, scale: 1, x: 0, y: 0, rotate: -7 } : { opacity: 0, scale: 0.85, x: 30, y: 15, rotate: -12 }}
         transition={{ duration: 0.8, delay: shouldReduceMotion ? 0 : 0.35, ease: [0.16, 1, 0.3, 1] }}
         className="sm:hidden absolute top-[36%] xs:top-[38%] -right-28 xs:-right-32 w-[280px] xs:w-[335px] z-10 select-none pointer-events-none transform-gpu"
       >
@@ -423,7 +440,7 @@ export default function HeroBanner() {
       {/* 4. Mobile Lower-Left: Kraft Spiral Notebook (Enlarged, Tilted outwards to the left) */}
       <motion.div
         initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.85, x: -30, y: 25, rotate: -22 }}
-        animate={{ opacity: 1, scale: 1, x: 0, y: 0, rotate: -15 }}
+        animate={isReady ? { opacity: 1, scale: 1, x: 0, y: 0, rotate: -15 } : { opacity: 0, scale: 0.85, x: -30, y: 25, rotate: -22 }}
         transition={{ duration: 0.8, delay: shouldReduceMotion ? 0 : 0.35, ease: [0.16, 1, 0.3, 1] }}
         className="sm:hidden absolute bottom-[45px] xs:bottom-[55px] -left-14 xs:-left-18 w-[260px] xs:w-[310px] z-10 select-none pointer-events-none transform-gpu"
       >
@@ -441,7 +458,7 @@ export default function HeroBanner() {
       {/* 5. Mobile Lower-Right: Screenprinted Canvas Tote Bag (Enlarged, Tilted outwards to the right) */}
       <motion.div
         initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.85, x: 30, y: 25, rotate: 20 }}
-        animate={{ opacity: 1, scale: 1, x: 0, y: 0, rotate: 13 }}
+        animate={isReady ? { opacity: 1, scale: 1, x: 0, y: 0, rotate: 13 } : { opacity: 0, scale: 0.85, x: 30, y: 25, rotate: 20 }}
         transition={{ duration: 0.8, delay: shouldReduceMotion ? 0 : 0.45, ease: [0.16, 1, 0.3, 1] }}
         className="sm:hidden absolute bottom-[60px] xs:bottom-[70px] -right-16 xs:-right-20 w-[280px] xs:w-[335px] z-10 select-none pointer-events-none transform-gpu"
       >
@@ -461,7 +478,7 @@ export default function HeroBanner() {
       {/* G. Studio Taped Paper Note: Desktop locked */}
       <motion.div
         initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.7, y: 22, rotate: 8 }}
-        animate={{ opacity: 1, scale: 1, y: 0, rotate: 4 }}
+        animate={isReady ? { opacity: 1, scale: 1, y: 0, rotate: 4 } : { opacity: 0, scale: 0.7, y: 22, rotate: 8 }}
         transition={{ duration: 0.6, delay: shouldReduceMotion ? 0 : 0.5, type: "spring", stiffness: 240, damping: 15 }}
         className="absolute sm:bottom-7 md:bottom-9 lg:bottom-11 sm:right-[12%] md:right-[14%] lg:right-[16%] xl:right-[18%] z-15 hidden md:block select-none pointer-events-none"
       >
@@ -510,14 +527,14 @@ export default function HeroBanner() {
           <div className="overflow-hidden py-1">
             <motion.div
               initial={shouldReduceMotion ? false : { y: "115%", opacity: 0 }}
-              animate={{ y: "0%", opacity: 1 }}
+              animate={isReady ? { y: "0%", opacity: 1 } : { y: "115%", opacity: 0 }}
               transition={{ duration: 0.65, delay: shouldReduceMotion ? 0 : 0.1, ease: [0.16, 1, 0.3, 1] }}
               className="flex items-center justify-center gap-3 sm:gap-5"
             >
               {/* Left registration mark */}
               <motion.div
                 initial={shouldReduceMotion ? false : { scale: 0, rotate: -90, opacity: 0 }}
-                animate={{ scale: 1, rotate: 0, opacity: 0.6 }}
+                animate={isReady ? { scale: 1, rotate: 0, opacity: 0.6 } : { scale: 0, rotate: -90, opacity: 0 }}
                 transition={{ duration: 0.6, delay: shouldReduceMotion ? 0 : 0.25, ease: [0.16, 1, 0.3, 1] }}
               >
                 <StudioRegistrationMark className="w-4 h-4 sm:w-6 sm:h-6 md:w-7 md:h-7" />
@@ -531,7 +548,7 @@ export default function HeroBanner() {
               {/* Right registration mark */}
               <motion.div
                 initial={shouldReduceMotion ? false : { scale: 0, rotate: 90, opacity: 0 }}
-                animate={{ scale: 1, rotate: 0, opacity: 0.6 }}
+                animate={isReady ? { scale: 1, rotate: 0, opacity: 0.6 } : { scale: 0, rotate: 90, opacity: 0 }}
                 transition={{ duration: 0.6, delay: shouldReduceMotion ? 0 : 0.25, ease: [0.16, 1, 0.3, 1] }}
               >
                 <StudioRegistrationMark className="w-4 h-4 sm:w-6 sm:h-6 md:w-7 md:h-7" />
@@ -542,7 +559,7 @@ export default function HeroBanner() {
           {/* Top-Right Handwritten Studio Category Note (Desktop locked) */}
           <motion.div
             initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.8, rotate: -4 }}
-            animate={{ opacity: 1, scale: 1, rotate: -12 }}
+            animate={isReady ? { opacity: 1, scale: 1, rotate: -12 } : { opacity: 0, scale: 0.8, rotate: -4 }}
             transition={{ duration: 0.6, delay: shouldReduceMotion ? 0 : 0.7, type: "spring", stiffness: 200 }}
             className="hidden xl:flex absolute -right-36 2xl:-right-44 -top-3 flex-col items-start select-none font-caveat text-[#171715]/85 text-sm xl:text-base font-bold leading-tight"
           >
@@ -560,7 +577,7 @@ export default function HeroBanner() {
           {/* Mobile Handwritten Studio Category Note: Placed directly BESIDE "We turn" */}
           <motion.div
             initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.8, rotate: -4 }}
-            animate={{ opacity: 1, scale: 1, rotate: -8 }}
+            animate={isReady ? { opacity: 1, scale: 1, rotate: -8 } : { opacity: 0, scale: 0.8, rotate: -4 }}
             transition={{ duration: 0.6, delay: shouldReduceMotion ? 0 : 0.45, type: "spring", stiffness: 200 }}
             className="sm:hidden absolute left-[calc(100%+6px)] xs:left-[calc(100%+10px)] -top-2 xs:-top-3 flex flex-col items-start select-none font-caveat text-[#171715]/90 text-[10.5px] xs:text-xs font-bold leading-[1.08] pointer-events-none z-20 whitespace-nowrap"
           >
@@ -580,11 +597,11 @@ export default function HeroBanner() {
         <div className="overflow-hidden py-1 mt-1.5 sm:mt-2 -rotate-0.5">
           <motion.div
             initial={shouldReduceMotion ? false : { y: "115%", opacity: 0 }}
-            animate={{ y: "0%", opacity: 1 }}
+            animate={isReady ? { y: "0%", opacity: 1 } : { y: "115%", opacity: 0 }}
             transition={{ duration: 0.7, delay: shouldReduceMotion ? 0 : 0.3, ease: [0.16, 1, 0.3, 1] }}
             className="flex justify-center"
           >
-            <LimeHighlighterStroke reducedMotion={shouldReduceMotion}>
+            <LimeHighlighterStroke reducedMotion={shouldReduceMotion} isReady={isReady}>
               <span className="block font-anton uppercase text-[2.45rem] xs:text-[3rem] sm:text-5xl md:text-6xl lg:text-[4rem] xl:text-[4.75rem] tracking-tight text-[#171715] leading-none">
                 “CAN YOU MAKE THIS?”
               </span>
@@ -598,20 +615,20 @@ export default function HeroBanner() {
           <div className="flex items-center justify-center gap-2 xs:gap-3">
             <motion.div
               initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.7, x: -8 }}
-              animate={{ opacity: 1, scale: 1, x: 0 }}
+              animate={isReady ? { opacity: 1, scale: 1, x: 0 } : { opacity: 0, scale: 0.7, x: -8 }}
               transition={{ duration: 0.5, delay: shouldReduceMotion ? 0 : 0.7, type: "spring", stiffness: 220, damping: 14 }}
               className="flex items-center gap-1.5 xs:gap-2 select-none"
             >
               <span className="font-anton lowercase text-[1.65rem] xs:text-[2rem] text-[#171715] leading-none">
                 into
               </span>
-              <HorizontalIntoArrow reducedMotion={shouldReduceMotion} />
+              <HorizontalIntoArrow reducedMotion={shouldReduceMotion} isReady={isReady} />
             </motion.div>
 
             <div className="overflow-hidden leading-none py-1 px-1 -mx-1">
               <motion.span
                 initial={shouldReduceMotion ? false : { y: "115%", opacity: 0 }}
-                animate={{ y: "0%", opacity: 1 }}
+                animate={isReady ? { y: "0%", opacity: 1 } : { y: "115%", opacity: 0 }}
                 transition={{ duration: 0.65, delay: shouldReduceMotion ? 0 : 0.9, ease: [0.16, 1, 0.3, 1] }}
                 className="block font-anton uppercase text-[2.35rem] xs:text-[3.1rem] tracking-tight text-[#171715] drop-shadow-[0_2px_2px_rgba(23,23,21,0.15)] leading-none whitespace-nowrap"
               >
@@ -625,7 +642,7 @@ export default function HeroBanner() {
             <div className="overflow-hidden leading-none py-1 px-1 -mx-1">
               <motion.span
                 initial={shouldReduceMotion ? false : { y: "115%", opacity: 0 }}
-                animate={{ y: "0%", opacity: 1 }}
+                animate={isReady ? { y: "0%", opacity: 1 } : { y: "115%", opacity: 0 }}
                 transition={{ duration: 0.65, delay: shouldReduceMotion ? 0 : 1.05, ease: [0.16, 1, 0.3, 1] }}
                 className="block font-anton uppercase text-[2.35rem] xs:text-[3.1rem] tracking-tight text-[#171715] drop-shadow-[0_2px_2px_rgba(23,23,21,0.15)] leading-none whitespace-nowrap"
               >
@@ -636,18 +653,18 @@ export default function HeroBanner() {
             {/* THAT? encircled in Orange-Red Loop */}
             <motion.span
               initial={shouldReduceMotion ? false : { scale: 0.8, y: 18, opacity: 0 }}
-              animate={{ scale: 1, y: 0, opacity: 1 }}
+              animate={isReady ? { scale: 1, y: 0, opacity: 1 } : { scale: 0.8, y: 18, opacity: 0 }}
               transition={{ duration: 0.55, delay: shouldReduceMotion ? 0 : 1.2, ease: [0.16, 1, 0.3, 1] }}
               className="relative inline-block font-anton uppercase text-[2.35rem] xs:text-[3.1rem] tracking-tight text-[#171715] px-2 xs:px-2.5 leading-none whitespace-nowrap"
             >
               THAT?
-              <OrangeRedLoop reducedMotion={shouldReduceMotion} />
+              <OrangeRedLoop reducedMotion={shouldReduceMotion} isReady={isReady} />
             </motion.span>
 
             {/* Attached Closing Quotation Mark */}
             <motion.span
               initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.5 }}
-              animate={{ opacity: 1, scale: 1 }}
+              animate={isReady ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.5 }}
               transition={{ duration: 0.4, delay: shouldReduceMotion ? 0 : 1.3, type: "spring" }}
               className="font-anton uppercase text-[2.35rem] xs:text-[3.1rem] tracking-tight text-[#171715] -ml-1 select-none drop-shadow-[0_2px_2px_rgba(23,23,21,0.15)] leading-none"
             >
@@ -662,14 +679,14 @@ export default function HeroBanner() {
           {/* Left Block: "into" + Curved Arrow Swoosh */}
           <motion.div
             initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.7, rotate: -12, y: 18 }}
-            animate={{ opacity: 1, scale: 1, rotate: -2, y: 0 }}
+            animate={isReady ? { opacity: 1, scale: 1, rotate: -2, y: 0 } : { opacity: 0, scale: 0.7, rotate: -12, y: 18 }}
             transition={{ duration: 0.55, delay: shouldReduceMotion ? 0 : 0.75, type: "spring", stiffness: 220, damping: 14 }}
             className="flex flex-col items-center justify-center gap-0.5 sm:gap-1 select-none pt-0.5 sm:pt-1"
           >
             <span className="font-anton lowercase text-3xl md:text-4xl lg:text-5xl xl:text-6xl text-[#171715] leading-none">
               into
             </span>
-            <DownwardConnectorArrow reducedMotion={shouldReduceMotion} />
+            <DownwardConnectorArrow reducedMotion={shouldReduceMotion} isReady={isReady} />
           </motion.div>
 
           {/* Right Block: “WHERE DID YOU GET THAT?” (Typographic Payoff in Anton) */}
@@ -678,7 +695,7 @@ export default function HeroBanner() {
             <div className="overflow-hidden leading-none py-0.5">
               <motion.span
                 initial={shouldReduceMotion ? false : { y: "115%", opacity: 0 }}
-                animate={{ y: "0%", opacity: 1 }}
+                animate={isReady ? { y: "0%", opacity: 1 } : { y: "115%", opacity: 0 }}
                 transition={{ duration: 0.65, delay: shouldReduceMotion ? 0 : 0.95, ease: [0.16, 1, 0.3, 1] }}
                 className="block font-anton uppercase text-6xl md:text-7xl lg:text-[5.25rem] xl:text-[6.25rem] tracking-tight text-[#171715] drop-shadow-[0_2px_2px_rgba(23,23,21,0.15)]"
               >
@@ -691,7 +708,7 @@ export default function HeroBanner() {
               <div className="overflow-hidden leading-none py-0.5">
                 <motion.span
                   initial={shouldReduceMotion ? false : { y: "115%", opacity: 0 }}
-                  animate={{ y: "0%", opacity: 1 }}
+                  animate={isReady ? { y: "0%", opacity: 1 } : { y: "115%", opacity: 0 }}
                   transition={{ duration: 0.65, delay: shouldReduceMotion ? 0 : 1.1, ease: [0.16, 1, 0.3, 1] }}
                   className="block font-anton uppercase text-6xl md:text-7xl lg:text-[5.25rem] xl:text-[6.25rem] tracking-tight text-[#171715] drop-shadow-[0_2px_2px_rgba(23,23,21,0.15)]"
                 >
@@ -702,18 +719,18 @@ export default function HeroBanner() {
               {/* THAT? encircled in Orange-Red Loop */}
               <motion.span
                 initial={shouldReduceMotion ? false : { scale: 0.8, y: 18, opacity: 0 }}
-                animate={{ scale: 1, y: 0, opacity: 1 }}
+                animate={isReady ? { scale: 1, y: 0, opacity: 1 } : { scale: 0.8, y: 18, opacity: 0 }}
                 transition={{ duration: 0.55, delay: shouldReduceMotion ? 0 : 1.25, ease: [0.16, 1, 0.3, 1] }}
                 className="relative inline-block font-anton uppercase text-6xl md:text-7xl lg:text-[5.25rem] xl:text-[6.25rem] tracking-tight text-[#171715] px-1.5 xs:px-2 sm:px-3 ml-1 sm:ml-0"
               >
                 THAT?
-                <OrangeRedLoop reducedMotion={shouldReduceMotion} />
+                <OrangeRedLoop reducedMotion={shouldReduceMotion} isReady={isReady} />
               </motion.span>
 
               {/* Attached Closing Quotation Mark */}
               <motion.span
                 initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.5 }}
-                animate={{ opacity: 1, scale: 1 }}
+                animate={isReady ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.5 }}
                 transition={{ duration: 0.4, delay: shouldReduceMotion ? 0 : 1.35, type: "spring" }}
                 className="font-anton uppercase text-6xl md:text-7xl lg:text-[5.25rem] xl:text-[6.25rem] tracking-tight text-[#171715] -ml-1 sm:-ml-2 select-none drop-shadow-[0_2px_2px_rgba(23,23,21,0.15)]"
               >
@@ -726,7 +743,7 @@ export default function HeroBanner() {
         {/* ── LINE 4: SUPPORTING COPY ── */}
         <motion.p
           initial={shouldReduceMotion ? false : { opacity: 0, y: 14, filter: "blur(6px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          animate={isReady ? { opacity: 1, y: 0, filter: "blur(0px)" } : { opacity: 0, y: 14, filter: "blur(6px)" }}
           transition={{ duration: 0.65, delay: shouldReduceMotion ? 0 : 1.35, ease: "easeOut" }}
           className="relative z-20 font-dm-sans font-semibold sm:font-medium text-xs xs:text-sm sm:text-base md:text-lg lg:text-xl text-[#171715] sm:text-[#171715]/85 max-w-xs xs:max-w-md sm:max-w-xl text-center mx-auto mt-2.5 xs:mt-3.5 sm:mt-5 leading-snug px-3 sm:px-0 drop-shadow-[0_1px_3px_rgba(255,255,255,0.95)] sm:drop-shadow-none"
         >
@@ -741,7 +758,7 @@ export default function HeroBanner() {
         {/* ── LINE 5: CTA BUTTONS ── */}
         <motion.div
           initial={shouldReduceMotion ? false : { opacity: 0, y: 18, scale: 0.94 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
+          animate={isReady ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 18, scale: 0.94 }}
           transition={{ duration: 0.6, delay: shouldReduceMotion ? 0 : 1.5, type: "spring", stiffness: 180, damping: 16 }}
           className="flex flex-row items-center justify-center gap-2 xs:gap-2.5 sm:gap-4 mt-3 xs:mt-3.5 sm:mt-7 w-full sm:w-auto z-20 mx-auto px-2 sm:px-0"
         >
@@ -787,7 +804,7 @@ export default function HeroBanner() {
       {/* ── STEP 3: MOBILE SEMI-CIRCLE CLAYMORPHIC CATALOGUE PRODUCT PLOT (Anchored at Bottom of Hero Section) ── */}
       <motion.div
         initial={shouldReduceMotion ? false : { opacity: 0, y: 35 }}
-        animate={{ opacity: 1, y: 0 }}
+        animate={isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 35 }}
         transition={{ duration: 0.7, delay: shouldReduceMotion ? 0 : 0.35, ease: [0.16, 1, 0.3, 1] }}
         className="sm:hidden absolute bottom-0 left-0 right-0 z-30 w-full select-none pointer-events-auto"
       >

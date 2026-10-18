@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUpRight, Sparkles } from "lucide-react";
 import { Reveal, aboutMotionStyles } from "./AboutMotion";
+import { AboutHeroVisual } from "./AboutHeroVisual";
 
 export const metadata: Metadata = {
   title: "About CustomWorks | Make Your Ideas Real",
@@ -32,26 +33,33 @@ export default function AboutPage() {
           <div className="flex items-center justify-between border-b border-[#DED8CC] pb-3 font-dm-sans text-[9px] font-bold uppercase tracking-[.19em] text-[#68655E] sm:text-[10px]">
             <span>CustomWorks / About the studio</span><span className="hidden sm:inline">Custom print, personal by design</span>
           </div>
-          <div className="relative pt-7 sm:pt-11 lg:pt-14">
-            <p className="mb-3 font-dm-sans text-[10px] font-bold uppercase tracking-[.18em] text-[#68655E] sm:mb-5 sm:text-xs">For people with something in mind</p>
-            <h1 id="about-heading" className="max-w-[1100px] font-anton text-[clamp(3.25rem,12vw,10rem)] uppercase leading-[.86] tracking-[-.035em]">
-              <span className={`${aboutMotionStyles.heroLine} block`}>We make</span>
-              <span className={`${aboutMotionStyles.heroLine} ${aboutMotionStyles.heroLineTwo} relative z-10 mt-1 inline-block rounded-[.12em] bg-[#C9FF00] px-[.12em] pb-[.08em] pt-[.02em]`}>your ideas</span>
-              <span className={`${aboutMotionStyles.heroLine} ${aboutMotionStyles.heroLineThree} mt-1 block`}>real.</span>
-            </h1>
-            <div className="mt-6 flex flex-col gap-5 sm:mt-8 sm:flex-row sm:items-end sm:justify-between lg:mt-10">
-              <p className="max-w-[34rem] font-dm-sans text-base leading-[1.55] text-[#4A4843] sm:text-lg lg:text-xl">From the thought in your head to something you can hold, wear, share, or give.</p>
+          <div className="relative pt-7 sm:pt-11 lg:pt-14 min-h-0 lg:min-h-[580px] xl:min-h-[640px]">
+            {/* Left Column: Headline and narrative */}
+            <div className="lg:max-w-[54%] xl:max-w-[52%]">
+              <p className="mb-3 font-dm-sans text-[10px] font-bold uppercase tracking-[.18em] text-[#68655E] sm:mb-5 sm:text-xs">For people with something in mind</p>
+              <h1 id="about-heading" className="font-anton text-[clamp(3.25rem,11.5vw,9.5rem)] uppercase leading-[.86] tracking-[-.035em]">
+                <span className={`${aboutMotionStyles.heroLine} block`}>We make</span>
+                <span className={`${aboutMotionStyles.heroLine} ${aboutMotionStyles.heroLineTwo} relative z-10 mt-1 inline-block rounded-[.12em] bg-[#C9FF00] px-[.12em] pb-[.08em] pt-[.02em]`}>your ideas</span>
+                <span className={`${aboutMotionStyles.heroLine} ${aboutMotionStyles.heroLineThree} mt-1 block`}>real.</span>
+              </h1>
+              <div className="mt-6 flex flex-col gap-5 sm:mt-8 sm:flex-row sm:items-end sm:justify-between lg:mt-10">
+                <p className="max-w-[34rem] font-dm-sans text-base leading-[1.55] text-[#4A4843] sm:text-lg lg:text-xl">From the thought in your head to something you can hold, wear, share, or give.</p>
+              </div>
+
+              {/* Mobile Hero Visual */}
+              <div className="block lg:hidden mt-8 mb-6">
+                <AboutHeroVisual />
+              </div>
+
+              <div className="mt-8 flex items-center gap-3 text-[9px] font-bold uppercase tracking-[.16em] text-[#77736B] sm:mt-12">
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-[#FBF7EF] shadow-[4px_5px_12px_rgba(40,35,25,.10),-3px_-3px_9px_rgba(255,255,255,.85)]"><ArrowDown size={14}/></span>
+                <span>Scroll for the story</span>
+              </div>
             </div>
-            <div className="mt-8 flex items-center gap-3 text-[9px] font-bold uppercase tracking-[.16em] text-[#77736B] sm:mt-12">
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-[#FBF7EF] shadow-[4px_5px_12px_rgba(40,35,25,.10),-3px_-3px_9px_rgba(255,255,255,.85)]"><ArrowDown size={14}/></span>
-              <span>Scroll for the story</span>
-            </div>
-            <div className="pointer-events-none absolute -right-12 bottom-3 hidden h-40 w-[36%] items-end justify-end gap-2 lg:flex lg:bottom-0 lg:right-0" aria-hidden="true">
-              {[
-                ["/images/hero/bottle_cutout-v2.webp", "-rotate-6", "w-[25%]", "#E4EED8"],
-                ["/images/hero/cap-v2.webp", "rotate-2", "w-[34%]", "#FFDCCF"],
-                ["/images/hero/tote-v2.webp", "rotate-6", "w-[27%]", "#DDE5FF"],
-              ].map(([src, rotate, width, tint]) => <div key={src} className={`relative aspect-[4/3] ${width} ${rotate} overflow-hidden rounded-[1.2rem] p-2 shadow-[8px_10px_22px_rgba(40,35,25,.12),-5px_-5px_14px_rgba(255,255,255,.8)]`} style={{ backgroundColor: tint }}><Image src={src} alt="" fill sizes="180px" className="object-contain p-2"/></div>)}
+
+            {/* Desktop Hero Visual: Fills the entire right-hand void */}
+            <div className="hidden lg:flex absolute top-4 right-0 bottom-2 w-[44%] xl:w-[46%] items-center justify-center">
+              <AboutHeroVisual />
             </div>
           </div>
         </section>

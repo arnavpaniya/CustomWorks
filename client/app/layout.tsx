@@ -30,8 +30,8 @@ export const metadata: Metadata = {
   },
   robots: { index: true, follow: true },
   icons: {
-    icon: "/images/Customworks favicon.png",
-    apple: "/images/Customworks favicon.png",
+    icon: "/images/favicon.png",
+    apple: "/images/favicon.png",
   },
 };
 

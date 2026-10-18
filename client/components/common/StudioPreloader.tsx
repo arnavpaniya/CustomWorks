@@ -278,6 +278,9 @@ const AnimatedGraphiteScribble = ({ className = "w-14 sm:w-16 h-5 sm:h-6" }: { c
   </svg>
 );
 
+// In-memory session tracking: resets on full page refresh, persists across Next.js client transitions
+let hasSeenPreloaderInMemory = false;
+
 export default function StudioPreloader() {
   const pathname = usePathname();
   const [scene, setScene] = useState<PreloaderScene>("s01_not_ordinary");
@@ -303,6 +306,7 @@ export default function StudioPreloader() {
       pathname?.startsWith("/dashboard");
 
     const notifyPreloaderExit = () => {
+      hasSeenPreloaderInMemory = true;
       if (typeof window !== "undefined") {
         (window as unknown as { __cw_preloader_done?: boolean }).__cw_preloader_done = true;
         window.dispatchEvent(new CustomEvent("cw_preloader_exit"));
@@ -310,20 +314,11 @@ export default function StudioPreloader() {
     };
 
     if (isExcludedRoute && !forceReplay) {
-      try {
-        sessionStorage.setItem("cw_preloader_seen", "true");
-      } catch {}
       notifyPreloaderExit();
       return;
     }
 
-    // Check session storage safely
-    let hasSeen = false;
-    try {
-      hasSeen = !!sessionStorage.getItem("cw_preloader_seen");
-    } catch {}
-
-    if (hasSeen && !forceReplay) {
+    if (hasSeenPreloaderInMemory && !forceReplay) {
       notifyPreloaderExit();
       return;
     }
@@ -331,54 +326,41 @@ export default function StudioPreloader() {
     // Respect reduced-motion preferences with rapid bypass
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReducedMotion && !forceReplay) {
-      try {
-        sessionStorage.setItem("cw_preloader_seen", "true");
-      } catch {}
       notifyPreloaderExit();
       return;
     }
 
-
-    // Start 5-Scene Kinetic Timeline (~5.6s total readable, balanced pacing)
-    const t0 = setTimeout(() => {
-      setShouldRender(true);
-      setScene("s01_not_ordinary");
-    }, 0);
+    setShouldRender(true);
+    setScene("s01_not_ordinary");
 
     const exitImmediately = () => {
-      try {
-        sessionStorage.setItem("cw_preloader_seen", "true");
-      } catch {}
       notifyPreloaderExit();
       setScene("s06_exit");
       setTimeout(() => {
         setScene("complete");
         setShouldRender(false);
-      }, 500);
+      }, 450);
     };
 
-    // Kinetic Scene Pacing:
-    // 0.0s – 1.1s: Scene 1 (NOT ORDINARY.)
-    // 1.1s – 2.2s: Scene 2 (THINK DIFFERENT.)
-    // 2.2s – 3.3s: Scene 3 (YOUR IDEA. YOUR RULES.)
-    // 3.3s – 4.4s: Scene 4 (MAKE IT YOURS. - Climax)
-    // 4.4s – 5.4s: Scene 5 (Brand Wordmark Reveal & Hold)
-    // 5.4s – 5.9s: Scene 6 (Silkscreen Press Lift Reveal into Homepage)
-    const t1 = setTimeout(() => setScene("s02_think_different"), 1100);
-    const t2 = setTimeout(() => setScene("s03_your_rules"), 2200);
-    const t3 = setTimeout(() => setScene("s04_make_it_yours"), 3300);
-    const t4 = setTimeout(() => setScene("s05_brand_reveal"), 4400);
+    // Kinetic Scene Pacing (~3.2s total energetic, readable pacing):
+    // 0.00s – 0.65s: Scene 1 (NOT ORDINARY.)
+    // 0.65s – 1.30s: Scene 2 (THINK DIFFERENT.)
+    // 1.30s – 1.95s: Scene 3 (YOUR IDEA. YOUR RULES.)
+    // 1.95s – 2.60s: Scene 4 (MAKE IT YOURS. - Climax)
+    // 2.60s – 3.20s: Scene 5 (Brand Wordmark Reveal & Hold)
+    // 3.20s – 3.65s: Scene 6 (Silkscreen Press Lift Reveal into Homepage)
+    const t1 = setTimeout(() => setScene("s02_think_different"), 650);
+    const t2 = setTimeout(() => setScene("s03_your_rules"), 1300);
+    const t3 = setTimeout(() => setScene("s04_make_it_yours"), 1950);
+    const t4 = setTimeout(() => setScene("s05_brand_reveal"), 2600);
     const t5 = setTimeout(() => {
-      try {
-        sessionStorage.setItem("cw_preloader_seen", "true");
-      } catch {}
       notifyPreloaderExit();
       setScene("s06_exit");
-    }, 5400);
+    }, 3200);
     const t6 = setTimeout(() => {
       setScene("complete");
       setShouldRender(false);
-    }, 5900);
+    }, 3650);
 
     // ESC key or click to dismiss immediately
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -389,7 +371,6 @@ export default function StudioPreloader() {
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      clearTimeout(t0);
       clearTimeout(t1);
       clearTimeout(t2);
       clearTimeout(t3);
@@ -403,10 +384,10 @@ export default function StudioPreloader() {
   // Synchronized Progress Percentage reflecting true animation progression
   const progressPercent = useMemo(() => {
     switch (scene) {
-      case "s01_not_ordinary": return 22;
-      case "s02_think_different": return 48;
-      case "s03_your_rules": return 72;
-      case "s04_make_it_yours": return 92;
+      case "s01_not_ordinary": return 20;
+      case "s02_think_different": return 45;
+      case "s03_your_rules": return 70;
+      case "s04_make_it_yours": return 90;
       case "s05_brand_reveal":
       case "s06_exit":
       case "complete": return 100;
@@ -419,9 +400,7 @@ export default function StudioPreloader() {
   }
 
   const handleSkip = () => {
-    try {
-      sessionStorage.setItem("cw_preloader_seen", "true");
-    } catch {}
+    hasSeenPreloaderInMemory = true;
     if (typeof window !== "undefined") {
       (window as unknown as { __cw_preloader_done?: boolean }).__cw_preloader_done = true;
       window.dispatchEvent(new CustomEvent("cw_preloader_exit"));
@@ -430,7 +409,7 @@ export default function StudioPreloader() {
     setTimeout(() => {
       setScene("complete");
       setShouldRender(false);
-    }, 400);
+    }, 450);
   };
 
   return (
@@ -699,7 +678,7 @@ export default function StudioPreloader() {
                 {/* Authentic CustomWorks Wordmark Logo directly on the clean canvas (Enlarged) */}
                 <div className="relative w-[18rem] xs:w-[22rem] sm:w-[28rem] md:w-[36rem] lg:w-[44rem] h-32 xs:h-38 sm:h-48 md:h-60 lg:h-72 max-w-full">
                   <Image
-                    src="/images/Customworks light theme logo-v2.png"
+                    src="/images/logo-light-v2.png"
                     alt="CustomWorks"
                     fill
                     priority

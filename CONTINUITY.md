@@ -1,7 +1,17 @@
 # Project Continuity Snapshot
 
 **Last Updated**: 2026-10-18
-**Last Task**: Image Loading & Asset Path Resolution Fix. Fixed broken image paths on `/corporate` ("WHAT WE CAN MAKE" services and showcases) caused by invalid `products/` prefixes resolving to nonexistent `/images/products/`. Added flexible path resolution in `Photo` component with `fit="cover"` support. Fixed missing image fallbacks: created `client/public/mockups/tshirt.png` and `admin/public/mockups/tshirt.png`, updated dynamic fallback targets in `site-content.ts` and `ProductDetailClient.tsx` to `/products/custom-tshirts/tshirt.webp`, and added `customer-list/` alias for URL-encoded space resilience. Added graceful `onError` fallback handlers across `ProductCard.tsx`, `OpeningSaleSection.tsx`, and `CustomerShowcase.tsx`. Production build verified clean (24/24 static/dynamic routes in 2.1s).
+**Last Task**: Corporate Solutions Section Streamlining (`/corporate`).
+- Decluttered "WHAT WE CAN MAKE" section in [`CorporateClient.tsx`](file:///Users/arnavpaniya/CustomWorks/client/app/(storefront)/(public)/corporate/CorporateClient.tsx) per user request ("here too much info"):
+  1. **Curated to 4 Core Pillars**: Reduced from 7 cluttered items (with duplicate box image between 01 & 02) down to 4 distinct, symmetrical corporate categories:
+     - `01 Gift Sets & Welcome Kits` (`/images/corporate_box.webp`)
+     - `02 Custom Team Apparel` (`/images/corporate_apparel.webp`)
+     - `03 Event Merchandise` (`/images/corporate-work/03-decodex-lanyards.webp`)
+     - `04 Drinkware & Essentials` (`/images/corporate_drinkware.webp`)
+  2. **Eliminated Text Clutter**: Removed all verbose paragraph descriptions under every card. Retained only the category number (`01 / CATEGORY`), bold title, and quick hover arrow link.
+  3. **Symmetrical Grid**: Converted the asymmetrical 1+2+4 grid into a balanced `grid-cols-2 lg:grid-cols-4` single-row spread with rounded studio cards and smooth hover zooms.
+  4. **Cleaned Dependencies**: Removed unused Lucide icons (`PackageCheck`, `PencilRuler`, `Shirt`, `Sparkles`).
+- Production build verified clean (24/24 routes in 2.4s).
 
 ## Architecture & Subsystems
 - **`client/`**: Next.js 16 (Turbopack, Tailwind CSS v4, Framer Motion, Zustand). Port `3000`.

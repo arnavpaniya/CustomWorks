@@ -198,7 +198,7 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
   clients: Array.from({ length: 18 }, (_, i) => ({
     id: `client-${i + 1}`,
     name: `Partner Brand ${i + 1}`,
-    logoUrl: `/customer list/${i + 1}.webp`,
+    logoUrl: `/customer-list/${i + 1}.webp`,
     active: true,
   })),
   spotlight: {
@@ -256,9 +256,14 @@ export async function fetchSiteContent(): Promise<SiteContentData> {
 
   fetchPromise = (async () => {
     try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 2500);
+
       const res = await fetch(`${apiUrl}/settings/public`, {
+        signal: controller.signal,
         next: { revalidate: 60 },
       });
+      clearTimeout(timeoutId);
       if (!res.ok) {
         throw new Error(`Failed to fetch settings: status ${res.status}`);
       }
@@ -337,7 +342,11 @@ export function useDynamicProducts() {
     async function loadProducts() {
       try {
         setLoading(true);
-        const res = await fetch(`${apiUrl}/products/public`);
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 2500);
+
+        const res = await fetch(`${apiUrl}/products/public`, { signal: controller.signal });
+        clearTimeout(timeoutId);
         if (!res.ok) throw new Error("Status " + res.status);
         const data = await res.json();
         if (data && Array.isArray(data.products) && data.products.length > 0) {

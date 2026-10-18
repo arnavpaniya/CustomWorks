@@ -469,7 +469,7 @@ export default function CheckoutPage() {
         currency: data.currency || "INR",
         name: "CustomWorks",
         description: `Order #${data.orderId}`,
-        image: "/images/Customworks light theme logo-v2.png",
+        image: "/images/logo-light-v2.png",
         order_id: data.razorpayOrderId,
         prefill: {
           name: address.name,

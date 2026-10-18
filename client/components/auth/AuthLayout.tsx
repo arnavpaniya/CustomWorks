@@ -125,7 +125,7 @@ export default function AuthLayout({
             aria-label="CustomWorks Home"
           >
             <Image
-              src="/images/Customworks light theme logo-v2.png"
+              src="/images/logo-light-v2.png"
               alt="CustomWorks Logo"
               width={1024}
               height={584}
