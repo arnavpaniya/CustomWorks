@@ -350,7 +350,7 @@ export function useDynamicProducts() {
             basePrice: Number(p.price) || 0,
             images: p.images
               ? [p.images.startsWith("http") || p.images.startsWith("/") ? p.images : `/products/${p.images}`]
-              : ["/products/tshirt/tshirt-front-1.webp"],
+              : ["/products/custom-tshirts/tshirt.webp"],
             badge: p.status === "Active" ? undefined : p.status,
             moq: Number(p.moq) || 1,
             description: p.description || "",

@@ -35,6 +35,7 @@ interface ProductCardProps {
 export default function ProductCard({ product, className }: ProductCardProps) {
   const { toggleItem, hasItem } = useWishlistStore();
   const isFavorite = hasItem(product.id);
+  const [imgSrc, setImgSrc] = useState(product.images[0] ?? "/images/placeholder-product.jpg");
 
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [name, setName] = useState("");
@@ -78,11 +79,12 @@ export default function ProductCard({ product, className }: ProductCardProps) {
           <div className="relative aspect-square bg-brand-surface overflow-hidden">
             <Link href={`/products/${product.slug}`} className="absolute inset-0 z-0 block">
               <Image
-                src={product.images[0] ?? "/images/placeholder-product.jpg"}
+                src={imgSrc}
                 alt={product.name}
                 fill
                 className="object-cover group-hover:scale-105 transition-transform duration-500"
                 sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                onError={() => setImgSrc("/images/placeholder-product.jpg")}
               />
             </Link>
 

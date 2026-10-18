@@ -1,10 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import { useSiteContent, ClientPartnerItem } from "@/lib/site-content";
 
 // Individual card with smooth hover effect
 function ShowcaseCard({ client, index }: { client: ClientPartnerItem; index: number }) {
+  const [logoSrc, setLogoSrc] = useState(client.logoUrl || `/customer-list/${(index % 18) + 1}.webp`);
+
   const cardContent = (
     <div className="w-32 h-32 sm:w-36 sm:h-36 flex-shrink-0 flex items-center justify-center bg-white border border-brand-border/60 rounded-2xl shadow-3xs hover:border-brand-orange/30 p-4 select-none cursor-pointer group relative transition-all duration-300 hover:scale-105 hover:shadow-2xs">
       {/* Background glow overlay */}
@@ -13,12 +16,13 @@ function ShowcaseCard({ client, index }: { client: ClientPartnerItem; index: num
       {/* Brand logo image */}
       <div className="relative w-full h-full flex items-center justify-center pointer-events-none">
         <Image
-          src={client.logoUrl}
+          src={logoSrc}
           alt={client.name || `Customer Brand ${index + 1}`}
           width={110}
           height={110}
           loading="lazy"
           className="object-contain max-h-[85%] max-w-[90%] opacity-100 transition-all duration-300"
+          onError={() => setLogoSrc(`/customer-list/${(index % 18) + 1}.webp`)}
         />
       </div>
     </div>

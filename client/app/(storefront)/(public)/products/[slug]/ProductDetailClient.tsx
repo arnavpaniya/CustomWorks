@@ -160,7 +160,7 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
             basePrice: Number(dyn.basePrice) || 0,
             description: dyn.description || "",
             moq: Number(dyn.moq) || 1,
-            images: dyn.images ? (Array.isArray(dyn.images) ? dyn.images : String(dyn.images).split(",").map((s: string) => s.trim()).filter(Boolean)) : ["/mockups/tshirt.png"],
+            images: dyn.images ? (Array.isArray(dyn.images) ? dyn.images : String(dyn.images).split(",").map((s: string) => s.trim()).filter(Boolean)) : ["/products/custom-tshirts/tshirt.webp"],
             rating: 5.0,
             reviewCount: 1,
             customizerType: "apparel" as const,

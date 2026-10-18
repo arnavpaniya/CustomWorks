@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -11,6 +12,13 @@ import { useSiteContent, DEFAULT_SITE_CONTENT } from "@/lib/site-content";
 export default function OpeningSaleSection() {
   const { content } = useSiteContent();
   const s = content.spotlight || DEFAULT_SITE_CONTENT.spotlight;
+  const [spotlightImg, setSpotlightImg] = useState(s.image || "/products/visiting-cards/visiting-card-1.webp");
+
+  useEffect(() => {
+    if (s.image) {
+      setSpotlightImg(s.image);
+    }
+  }, [s.image]);
 
   return (
     <section className="relative overflow-hidden bg-brand-surface py-12 md:py-16 border-y border-brand-border">
@@ -35,12 +43,13 @@ export default function OpeningSaleSection() {
                 className="relative w-full max-w-[340px] aspect-square rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-800 shadow-xl group"
               >
                 <Image
-                  src={s.image || "/products/visiting-cards/visiting-card-1.webp"}
+                  src={spotlightImg}
                   alt={s.title || "Premium Visiting Cards"}
                   fill
                   loading="lazy"
                   className="object-contain p-2 group-hover:scale-105 transition-transform duration-500"
                   sizes="(max-width: 768px) 100vw, 33vw"
+                  onError={() => setSpotlightImg("/products/visiting-cards/visiting-card-1.webp")}
                 />
                 
                 {/* Visual Badge overlay */}

@@ -433,7 +433,7 @@ export default function AdminDashboard() {
       originalPrice: "₹499",
       salePrice: "₹349",
       unit: "per t-shirt",
-      imageUrl: "/mockups/tshirt.png",
+      imageUrl: "/products/custom-tshirts/tshirt.webp",
       ctaText: "Customize This T-Shirt",
       ctaLink: "/products/round-neck-t-shirt",
       specs: ["180 GSM Cotton", "Bio-Washed Pre-Shrunk", "Direct-to-Film Print", "Fade Resistant 50+ Washes"]
@@ -2609,7 +2609,7 @@ export default function AdminDashboard() {
                                   spotlight: { ...prev.spotlight, imageUrl: e.target.value },
                                 }))
                               }
-                              placeholder="e.g. /mockups/tshirt.png or https://..."
+                              placeholder="e.g. /products/custom-tshirts/tshirt.webp or https://..."
                               className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono"
                             />
                           </div>
@@ -2712,7 +2712,7 @@ export default function AdminDashboard() {
                                     alt="Preview"
                                     className="w-full h-full object-contain"
                                     onError={(e) => {
-                                      (e.target as HTMLImageElement).src = "/mockups/tshirt.png";
+                                      (e.target as HTMLImageElement).src = "/products/custom-tshirts/tshirt.webp";
                                     }}
                                   />
                                 ) : (

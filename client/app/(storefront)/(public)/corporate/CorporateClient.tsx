@@ -24,13 +24,13 @@ const work = [
 ];
 
 const services = [
-  { n: "01", title: "Corporate gifting", desc: "Thoughtful branded pieces for teams, clients, and occasions.", icon: Sparkles, href: "/products?category=Corporate%20Gifting", image: "products/corporate_box.webp", imageAlt: "Branded gift set example" },
-  { n: "02", title: "Welcome kits", desc: "Bring useful branded products together under one brief.", icon: PackageCheck, href: "#quote", image: "products/corporate_box.webp", imageAlt: "Branded gift set example" },
-  { n: "03", title: "Event merchandise", desc: "Lanyards, attendee materials, and merchandise for your event.", icon: Sparkles, href: "/products?category=Marketing%20%26%20Promotions", image: "03-decodex-lanyards.webp", imageAlt: "DecodeX event lanyards" },
-  { n: "04", title: "Custom apparel", desc: "Branded clothing for your team, campaign, or gathering.", icon: Shirt, href: "/products?category=Apparel%20%26%20Uniforms", image: "products/corporate_apparel.webp", imageAlt: "Folded custom apparel example" },
-  { n: "05", title: "Branded drinkware", desc: "Explore drinkware options that can carry your identity.", icon: Sparkles, href: "#quote", image: "products/corporate_drinkware.webp", imageAlt: "Branded drinkware example" },
-  { n: "06", title: "Cards & stationery", desc: "Visiting cards, pens, and everyday branded essentials.", icon: PencilRuler, href: "/products?category=Office%20%26%20Stationery", image: "products/corporate_stationery.webp", imageAlt: "Branded notebook and pen example" },
-  { n: "07", title: "Custom packaging", desc: "Packaging ideas discussed around your product and brief.", icon: PackageCheck, href: "#quote", image: "products/corporate_packaging.webp", imageAlt: "Custom packaging example" },
+  { n: "01", title: "Corporate gifting", desc: "Thoughtful branded pieces for teams, clients, and occasions.", icon: Sparkles, href: "/products?category=Corporate%20Gifting", image: "/images/corporate_box.webp", imageAlt: "Branded gift set example" },
+  { n: "02", title: "Welcome kits", desc: "Bring useful branded products together under one brief.", icon: PackageCheck, href: "#quote", image: "/images/corporate_box.webp", imageAlt: "Branded gift set example" },
+  { n: "03", title: "Event merchandise", desc: "Lanyards, attendee materials, and merchandise for your event.", icon: Sparkles, href: "/products?category=Marketing%20%26%20Promotions", image: "/images/corporate-work/03-decodex-lanyards.webp", imageAlt: "DecodeX event lanyards" },
+  { n: "04", title: "Custom apparel", desc: "Branded clothing for your team, campaign, or gathering.", icon: Shirt, href: "/products?category=Apparel%20%26%20Uniforms", image: "/images/corporate_apparel.webp", imageAlt: "Folded custom apparel example" },
+  { n: "05", title: "Branded drinkware", desc: "Explore drinkware options that can carry your identity.", icon: Sparkles, href: "#quote", image: "/images/corporate_drinkware.webp", imageAlt: "Branded drinkware example" },
+  { n: "06", title: "Cards & stationery", desc: "Visiting cards, pens, and everyday branded essentials.", icon: PencilRuler, href: "/products?category=Office%20%26%20Stationery", image: "/images/corporate_stationery.webp", imageAlt: "Branded notebook and pen example" },
+  { n: "07", title: "Custom packaging", desc: "Packaging ideas discussed around your product and brief.", icon: PackageCheck, href: "#quote", image: "/images/corporate_packaging.webp", imageAlt: "Custom packaging example" },
 ];
 
 function Reveal({ children, className = "", delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
@@ -52,9 +52,35 @@ function SectionLabel({ children, light = false }: { children: React.ReactNode; 
   return <div className={`flex items-center gap-3 font-mono text-[10px] font-semibold uppercase tracking-[.18em] ${light ? "text-[#FBF7EF]/60" : "text-[#171715]/55"}`}><span className={`h-2 w-2 rounded-full ${light ? "bg-[#C9FF00]" : "bg-[#C9FF00] ring-1 ring-[#171715]/15"}`} />{children}</div>;
 }
 
-function Photo({ name, alt, className = "", priority = false, sizes = "(max-width: 760px) 100vw, 50vw" }: { name: string; alt: string; className?: string; priority?: boolean; sizes?: string }) {
-  const src = name.includes("/") ? `/images/${name}` : `/images/corporate-work/${name}`;
-  return <Image src={src} alt={alt} fill priority={priority} sizes={sizes} className={`object-contain ${className}`} />;
+function Photo({
+  name,
+  alt,
+  className = "",
+  priority = false,
+  sizes = "(max-width: 760px) 100vw, 50vw",
+  fit = "contain",
+}: {
+  name: string;
+  alt: string;
+  className?: string;
+  priority?: boolean;
+  sizes?: string;
+  fit?: "contain" | "cover";
+}) {
+  let src = name;
+  if (!src.startsWith("/")) {
+    if (src.startsWith("products/")) {
+      src = `/images/${src.replace(/^products\//, "")}`;
+    } else if (src.startsWith("corporate_")) {
+      src = `/images/${src}`;
+    } else if (src.startsWith("corporate-work/")) {
+      src = `/images/${src}`;
+    } else {
+      src = `/images/corporate-work/${src}`;
+    }
+  }
+  const fitClass = fit === "cover" ? "object-cover" : "object-contain";
+  return <Image src={src} alt={alt} fill priority={priority} sizes={sizes} className={`${fitClass} ${className}`} />;
 }
 
 export default function CorporateClient() {
@@ -117,7 +143,7 @@ export default function CorporateClient() {
           <div className="grid lg:grid-cols-[.75fr_1.25fr] gap-8 lg:gap-16 items-end mb-10 lg:mb-14"><div><SectionLabel>WHAT WE CAN MAKE</SectionLabel><h2 className="font-anton uppercase text-[clamp(3rem,7vw,7rem)] leading-[.88] mt-6 max-w-3xl">Merchandise that works <span className="text-[#737067]">for your business.</span></h2></div><p className="font-dm-sans text-base lg:text-lg leading-relaxed text-[#4A4843] max-w-xl">From useful everyday pieces to event essentials, start with what you need and build a brief around it.</p></div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-4 lg:gap-x-5 border-t border-[#171715]/20">
             {services.map((item, i) => <Reveal key={item.n} delay={i * 35} className={i === 0 ? "lg:col-span-2" : ""}><Link href={item.href} className={`group block border-b border-[#171715]/20 py-5 lg:py-6 focus-visible:outline-2 focus-visible:outline-offset-2 ${i === 0 ? "grid grid-cols-2 gap-4 items-center" : ""}`}>
-              <div className={`relative overflow-hidden bg-[#E8E1D5] ${i === 0 ? "aspect-[1.15]" : "aspect-[1.65]"}`}><Photo name={item.image} alt={item.imageAlt} sizes="(max-width: 760px) 48vw, 28vw" className="transition-transform duration-500 group-hover:scale-[1.025]" /></div>
+              <div className={`relative overflow-hidden bg-[#E8E1D5] ${i === 0 ? "aspect-[1.15]" : "aspect-[1.65]"}`}><Photo name={item.image} alt={item.imageAlt} fit="cover" sizes="(max-width: 760px) 48vw, 28vw" className="transition-transform duration-500 group-hover:scale-[1.025]" /></div>
               <div className={`${i === 0 ? "" : "pt-4"}`}><div className="flex justify-between items-center"><span className="font-mono text-[10px] tracking-[.15em] text-[#171715]/45">{item.n}</span><item.icon size={16} strokeWidth={1.5} /></div><h3 className="font-anton uppercase text-xl sm:text-2xl mt-3">{item.title}</h3><p className="font-dm-sans text-sm text-[#4A4843] leading-relaxed mt-2">{item.desc}</p><span className="inline-flex items-center gap-2 font-dm-sans text-xs font-semibold mt-4 group-hover:gap-3 transition-all">Explore / enquire <ArrowUpRight size={14} /></span></div>
             </Link></Reveal>)}
           </div>
@@ -156,7 +182,7 @@ export default function CorporateClient() {
 
       <section className="px-5 sm:px-8 lg:px-[6vw] py-20 lg:py-28 overflow-hidden">
         <div className="max-w-[1500px] mx-auto"><div className="flex flex-col md:flex-row md:justify-between md:items-end gap-6 mb-9"><div><SectionLabel>IDEAS TO DISCUSS</SectionLabel><h2 className="font-anton uppercase text-[clamp(3rem,7vw,7rem)] leading-[.87] mt-6">One brief.<br /><span className="text-[#777267]">Multiple possibilities.</span></h2></div><p className="font-dm-sans text-sm max-w-sm text-[#4A4843] leading-relaxed">Illustrative combinations only. Product availability and options are discussed around your enquiry.</p></div>
-          <div className="grid lg:grid-cols-[1.15fr_.85fr] gap-4 lg:gap-5 items-stretch"><div className="relative min-h-[300px] sm:min-h-[450px] bg-[#E8E1D5]"><Photo name={showcases[activeImage].image} alt={showcases[activeImage].alt} sizes="(max-width: 760px) 100vw, 60vw" /><div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#171715]/75 to-transparent h-1/2"/><div className="absolute bottom-5 left-5 sm:bottom-7 sm:left-7 text-[#FBF7EF]"><div className="flex gap-2 mb-3">{showcases[activeImage].tags.map(tag => <span key={tag} className="font-mono text-[9px] tracking-wider bg-[#C9FF00] text-[#171715] px-2 py-1">{tag}</span>)}</div><h3 className="font-anton uppercase text-3xl sm:text-5xl">{showcases[activeImage].title}</h3><p className="font-dm-sans text-sm mt-2 max-w-lg">{showcases[activeImage].text}</p></div></div><div className="flex flex-col border-t border-[#171715]/20">{showcases.map((item, i)=><button key={item.title} onClick={()=>setActiveImage(i)} aria-pressed={activeImage===i} className={`flex-1 text-left border-b border-[#171715]/20 py-5 sm:py-7 px-3 sm:px-5 grid grid-cols-[82px_1fr_22px] sm:grid-cols-[112px_1fr_24px] gap-4 items-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#171715] ${activeImage===i?"bg-[#C9FF00]":"hover:bg-[#E8E1D5]"}`}><span className="relative aspect-square bg-[#F5F0E6]"><Photo name={item.image} alt="" sizes="112px" /></span><span><span className="block font-mono text-[9px] text-[#171715]/55 tracking-widest">0{i+1} / CONCEPT</span><span className="block font-anton uppercase text-xl sm:text-2xl mt-1">{item.title}</span><span className="block font-dm-sans text-xs text-[#4A4843] mt-1 leading-relaxed">{item.text}</span></span><ArrowRight size={18}/></button>)}</div></div>
+          <div className="grid lg:grid-cols-[1.15fr_.85fr] gap-4 lg:gap-5 items-stretch"><div className="relative min-h-[300px] sm:min-h-[450px] bg-[#E8E1D5] overflow-hidden"><Photo name={showcases[activeImage].image} alt={showcases[activeImage].alt} fit="cover" sizes="(max-width: 760px) 100vw, 60vw" /><div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#171715]/75 to-transparent h-1/2"/><div className="absolute bottom-5 left-5 sm:bottom-7 sm:left-7 text-[#FBF7EF]"><div className="flex gap-2 mb-3">{showcases[activeImage].tags.map(tag => <span key={tag} className="font-mono text-[9px] tracking-wider bg-[#C9FF00] text-[#171715] px-2 py-1">{tag}</span>)}</div><h3 className="font-anton uppercase text-3xl sm:text-5xl">{showcases[activeImage].title}</h3><p className="font-dm-sans text-sm mt-2 max-w-lg">{showcases[activeImage].text}</p></div></div><div className="flex flex-col border-t border-[#171715]/20">{showcases.map((item, i)=><button key={item.title} onClick={()=>setActiveImage(i)} aria-pressed={activeImage===i} className={`flex-1 text-left border-b border-[#171715]/20 py-5 sm:py-7 px-3 sm:px-5 grid grid-cols-[82px_1fr_22px] sm:grid-cols-[112px_1fr_24px] gap-4 items-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#171715] ${activeImage===i?"bg-[#C9FF00]":"hover:bg-[#E8E1D5]"}`}><span className="relative aspect-square bg-[#F5F0E6] overflow-hidden"><Photo name={item.image} alt="" fit="cover" sizes="112px" /></span><span><span className="block font-mono text-[9px] text-[#171715]/55 tracking-widest">0{i+1} / CONCEPT</span><span className="block font-anton uppercase text-xl sm:text-2xl mt-1">{item.title}</span><span className="block font-dm-sans text-xs text-[#4A4843] mt-1 leading-relaxed">{item.text}</span></span><ArrowRight size={18}/></button>)}</div></div>
         </div>
       </section>
 

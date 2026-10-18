@@ -1,7 +1,7 @@
 # Project Continuity Snapshot
 
-**Last Updated**: 2026-10-17
-**Last Task**: Dynamic Storefront CMS & Admin Dashboard Variables Studio. Implemented public settings & products APIs on backend; built `client/lib/site-content.ts` with React hooks (`useSiteContent`, `useDynamicProducts`) and resilient fallback handling; connected dynamic testimonials, client brand partner logos, featured products, top announcement bar, footer links & credits, hero subtitle & CTA buttons, and catalog filtering; created full-featured "Website Studio & CMS" management panel in `admin/app/dashboard/page.tsx` with 5 sub-desks (Testimonials, Partner Brands, Hero & Announcement, Contact & Links, Custom Variables Key-Value Store) and interactive modals synced directly to PostgreSQL via `/api/settings/bulk`. Production build verified clean (24/24 static & dynamic routes in 3.0s).
+**Last Updated**: 2026-10-18
+**Last Task**: Image Loading & Asset Path Resolution Fix. Fixed broken image paths on `/corporate` ("WHAT WE CAN MAKE" services and showcases) caused by invalid `products/` prefixes resolving to nonexistent `/images/products/`. Added flexible path resolution in `Photo` component with `fit="cover"` support. Fixed missing image fallbacks: created `client/public/mockups/tshirt.png` and `admin/public/mockups/tshirt.png`, updated dynamic fallback targets in `site-content.ts` and `ProductDetailClient.tsx` to `/products/custom-tshirts/tshirt.webp`, and added `customer-list/` alias for URL-encoded space resilience. Added graceful `onError` fallback handlers across `ProductCard.tsx`, `OpeningSaleSection.tsx`, and `CustomerShowcase.tsx`. Production build verified clean (24/24 static/dynamic routes in 2.1s).
 
 ## Architecture & Subsystems
 - **`client/`**: Next.js 16 (Turbopack, Tailwind CSS v4, Framer Motion, Zustand). Port `3000`.
