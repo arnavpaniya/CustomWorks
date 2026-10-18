@@ -1,6 +1,9 @@
 const jwt = require('jsonwebtoken');
 
 module.exports = (req, res, next) => {
+  // The API does not rely on Next.js middleware for access control. Ignore
+  // internal subrequest headers if a deployment proxy forwards them.
+  delete req.headers['x-middleware-subrequest'];
   let token = null;
 
   // 1. Try to extract from HTTP-only cookie
@@ -28,13 +31,14 @@ module.exports = (req, res, next) => {
   }
 
   try {
-    const secret = process.env.JWT_SECRET || 'super_secret_customworks_key_2026_jwt_token';
+    const secret = process.env.JWT_SECRET;
+    if (!secret) return res.status(503).json({ error: 'Authentication is temporarily unavailable' });
     
     // Explicitly enforce HS256 algorithm to reject 'none' algorithm attacks
     const decoded = jwt.verify(token, secret, { algorithms: ['HS256'] });
     
     // Ensure the decoded token has admin role permissions
-    if (!decoded || typeof decoded.role !== 'string' || decoded.role.trim().length === 0) {
+    if (!decoded || !['admin', 'superadmin'].includes(decoded.role)) {
       return res.status(403).json({ error: 'Access Denied: Insufficient permissions' });
     }
 

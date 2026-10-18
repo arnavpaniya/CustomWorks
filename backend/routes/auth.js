@@ -18,7 +18,8 @@ function setAuthCookies(res, token, refreshToken) {
   res.cookie('adminToken', token, {
     httpOnly: true,
     secure: isProduction,
-    sameSite: isProduction ? 'none' : 'lax',
+    sameSite: 'lax',
+    path: '/',
     maxAge: 15 * 60 * 1000 // 15 minutes
   });
 
@@ -26,7 +27,8 @@ function setAuthCookies(res, token, refreshToken) {
     res.cookie('adminRefreshToken', refreshToken, {
       httpOnly: true,
       secure: isProduction,
-      sameSite: isProduction ? 'none' : 'lax',
+      sameSite: 'lax',
+      path: '/',
       maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
     });
   }
@@ -38,12 +40,14 @@ function clearAuthCookies(res) {
   res.clearCookie('adminToken', {
     httpOnly: true,
     secure: isProduction,
-    sameSite: isProduction ? 'none' : 'lax'
+    sameSite: 'lax',
+    path: '/'
   });
   res.clearCookie('adminRefreshToken', {
     httpOnly: true,
     secure: isProduction,
-    sameSite: isProduction ? 'none' : 'lax'
+    sameSite: 'lax',
+    path: '/'
   });
 }
 
@@ -76,7 +80,8 @@ router.post('/admin-login', async (req, res) => {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
-    const secret = process.env.JWT_SECRET || 'super_secret_customworks_key_2026_jwt_token';
+    const secret = process.env.JWT_SECRET;
+    if (!secret) return res.status(503).json({ error: 'Authentication is temporarily unavailable' });
     const token = jwt.sign(
       { 
         username: admin.username, 
@@ -107,6 +112,9 @@ router.post('/admin-login', async (req, res) => {
 // POST /api/auth/admin-register
 router.post('/admin-register', async (req, res) => {
   try {
+    if (!process.env.ADMIN_REGISTRATION_SECRET || req.get('x-admin-registration-secret') !== process.env.ADMIN_REGISTRATION_SECRET) {
+      return res.status(404).json({ error: 'Not found' });
+    }
     const { username, password, email, role, profilePic } = req.body;
     if (!username || !password || !email || !role) {
       return res.status(400).json({ error: 'Username, password, email, and role are required' });
@@ -220,7 +228,8 @@ router.post('/admin-refresh-token', async (req, res) => {
     }
 
     // Rotate tokens
-    const secret = process.env.JWT_SECRET || 'super_secret_customworks_key_2026_jwt_token';
+    const secret = process.env.JWT_SECRET;
+    if (!secret) return res.status(503).json({ error: 'Authentication is temporarily unavailable' });
     const newAccessToken = jwt.sign(
       { 
         username: matchedAdmin.username, 

@@ -109,8 +109,8 @@ const apiLimiter = rateLimit({
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 5, // Limit each IP to 5 requests (login, verification, registration)
-  handler: (req, res) => {
-    logEvent('warn', 'rate_limit_triggered_auth', { ip: req.ip, path: req.path, email: req.body.email || req.body.username });
+    handler: (req, res) => {
+    logEvent('warn', 'rate_limit_triggered_auth', { ip: req.ip, path: req.path });
     res.status(429).json({ error: 'Too many authentication attempts. Please try again in 15 minutes.' });
   }
 });
