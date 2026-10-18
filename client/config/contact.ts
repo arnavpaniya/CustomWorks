@@ -67,7 +67,7 @@ export const CONTACT_CONFIG: ContactConfig = {
       "https://www.google.com/maps/dir/?api=1&destination=12.9125378,77.5978242",
   },
   direct: {
-    email: "orders.customworks@gmail.com",
+    email: "orders@customworks.in",
     phoneDisplay: "+91 96320 22529",
     phoneTel: "+919632022529",
     whatsappNumber: "919632022529",
@@ -99,3 +99,5 @@ export const CONTACT_CONFIG: ContactConfig = {
     },
   ],
 };
+
+export const CONTACT_EMAIL = CONTACT_CONFIG.direct.email;

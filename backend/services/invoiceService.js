@@ -359,7 +359,7 @@ class InvoiceService {
           357, ANKITHAJaraganahalli Main Road,<br>
           Bengaluru, KARNATAKA, 560078<br>
           GSTIN: 29FLRPA0420H1Z8<br>
-          Email: orders.customworks@gmail.com | WhatsApp: +91 96320 22529
+          Email: orders@customworks.in | WhatsApp: +91 96320 22529
         </div>
       </div>
       <div class="invoice-info">

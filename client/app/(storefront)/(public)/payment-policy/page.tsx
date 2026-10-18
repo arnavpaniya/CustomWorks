@@ -9,6 +9,7 @@ import {
   Lock,
   Tag,
   Phone,
+import { CONTACT_EMAIL } from "@/config/contact";
 } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -125,8 +126,8 @@ const sections = [
         <ul className="list-disc list-inside space-y-2">
           <li>
             <strong>Gift cards and coupon codes:</strong> If you encounter any issues with coupon codes or gift codes, please contact our customer care team at{" "}
-            <a href="mailto:orders.customworks@gmail.com" className="text-brand-orange hover:underline font-medium">
-              orders.customworks@gmail.com
+            <a href={`mailto:${CONTACT_EMAIL}`} className="text-brand-orange hover:underline font-medium">
+            {CONTACT_EMAIL}
             </a>
             .
           </li>
@@ -146,8 +147,8 @@ const sections = [
         <ul className="list-disc list-inside space-y-1 mt-3">
           <li>
             <strong>Email:</strong>{" "}
-            <a href="mailto:orders.customworks@gmail.com" className="text-brand-orange hover:underline font-medium">
-              orders.customworks@gmail.com
+            <a href={`mailto:${CONTACT_EMAIL}`} className="text-brand-orange hover:underline font-medium">
+              {CONTACT_EMAIL}
             </a>
           </li>
           <li><strong>Hours:</strong> Monday – Saturday, 5:00 PM – 8:00 PM IST</li>

@@ -11,6 +11,7 @@ import { formatPrice } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import QuoteSubmissionForm from "@/components/customizer/QuoteSubmissionForm";
 import { PRODUCTS_CATALOG, ProductCatalogItem } from "@/lib/products-catalog";
+import { CONTACT_EMAIL } from "@/config/contact";
 import { useDynamicProducts } from "@/lib/site-content";
 import { calculatePricing } from "@/lib/pricing-engine";
 import { useDesignStore } from "@/store/design.store";
@@ -21,7 +22,7 @@ interface ProductDetailClientProps {
   slug: string;
 }
 
-const CONTACT_EMAIL = "orders.customworks@gmail.com";
+
 
 export default function ProductDetailClient({ slug }: ProductDetailClientProps) {
   const [activeImage, setActiveImage] = useState(0);

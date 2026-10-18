@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Building2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CONTACT_CONFIG } from "@/config/contact";
 
 export default function CorporateBanner() {
   return (
@@ -31,7 +32,7 @@ export default function CorporateBanner() {
                 <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
               </Button>
             </Link>
-            <Link href={`mailto:orders.customworks@gmail.com?subject=${encodeURIComponent("Bulk / corporate order quote request")}`}>
+            <Link href={`mailto:${CONTACT_CONFIG.direct.email}?subject=${encodeURIComponent("Bulk / corporate order quote request")}`}>
               <Button
                 variant="outline"
                 size="lg"

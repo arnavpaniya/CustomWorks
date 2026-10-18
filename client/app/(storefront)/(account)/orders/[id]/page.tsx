@@ -7,6 +7,7 @@ import { formatPrice } from "@/lib/utils";
 import ReorderButton from "@/components/common/ReorderButton";
 import { cookies } from "next/headers";
 import OrderPoller from "@/components/common/OrderPoller";
+import { CONTACT_EMAIL } from "@/config/contact";
 
 export const metadata: Metadata = { title: "Order Details" };
 
@@ -35,7 +36,7 @@ const statusConfig: Record<string, { label: string; variant: "default" | "succes
   processing_order: { label: "Processing Order", variant: "warning" }
 };
 
-const CONTACT_EMAIL = "orders.customworks@gmail.com";
+
 
 export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

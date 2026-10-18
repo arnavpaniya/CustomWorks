@@ -7,6 +7,7 @@ import {
   AlertTriangle,
   Globe,
   Phone,
+import { CONTACT_EMAIL } from "@/config/contact";
 } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -114,8 +115,8 @@ const sections = [
       <>
         <p>
           Currently, we do not offer international shipping. If you have specific needs or require exceptions, please reach out to our customer service team at{" "}
-          <a href="mailto:orders.customworks@gmail.com" className="text-brand-orange hover:underline font-medium">
-            orders.customworks@gmail.com
+          <a href={`mailto:${CONTACT_EMAIL}`} className="text-brand-orange hover:underline font-medium">
+            {CONTACT_EMAIL}
           </a>
           . We will review your request and explore possible solutions to accommodate your shipping requirements.
         </p>
@@ -131,8 +132,8 @@ const sections = [
         <ul className="list-disc list-inside space-y-1 mt-3">
           <li>
             <strong>Email:</strong>{" "}
-            <a href="mailto:orders.customworks@gmail.com" className="text-brand-orange hover:underline font-medium">
-              orders.customworks@gmail.com
+            <a href={`mailto:${CONTACT_EMAIL}`} className="text-brand-orange hover:underline font-medium">
+              {CONTACT_EMAIL}
             </a>
           </li>
           <li><strong>Hours:</strong> Monday – Saturday, 10:00 AM – 7:00 PM IST</li>

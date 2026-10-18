@@ -7,6 +7,7 @@ import {
   RefreshCw,
   XCircle,
   Phone,
+import { CONTACT_EMAIL } from "@/config/contact";
 } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -59,7 +60,7 @@ const sections = [
       <>
         <p>To submit a remake request, please follow these steps within <strong>7 days of delivery</strong>:</p>
         <ol className="list-decimal list-inside space-y-2 mt-2">
-          <li>Contact us via email at <strong>orders.customworks@gmail.com</strong>.</li>
+          <li>Contact us via email at <strong>{CONTACT_EMAIL}</strong>.</li>
           <li>State your <strong>Order Number</strong> (e.g., CW-20260501).</li>
           <li>Provide <strong>clear photos and/or videos</strong> showing the difference between the approved mockup and the received product.</li>
         </ol>
@@ -88,7 +89,7 @@ const sections = [
       <>
         <p>For any questions regarding your order or remake status, reach out directly:</p>
         <ul className="list-disc list-inside space-y-1 mt-3">
-          <li><strong>Email:</strong> orders.customworks@gmail.com</li>
+          <li><strong>Email:</strong> {CONTACT_EMAIL}</li>
           <li><strong>Hours:</strong> Monday – Saturday, 10:00 AM – 7:00 PM IST</li>
           <li><strong>Contact Page:</strong> <a href="/contact" className="text-brand-orange hover:underline font-medium">customworks.in/contact</a></li>
         </ul>
