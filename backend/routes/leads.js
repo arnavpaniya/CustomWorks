@@ -1,9 +1,13 @@
 const router = require('express').Router();
 const authMiddleware = require('../middleware/auth');
 const store = require('../store');
+const rateLimit = require('express-rate-limit');
+const submitLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 5, standardHeaders: 'draft-8', legacyHeaders: false, message: { error: 'Unable to submit this enquiry right now.' } });
+const enquiryTypes = new Set(['General Enquiry', 'Custom Printing', 'Corporate & Bulk Orders', 'Existing Order', 'Other']);
+const budgetRanges = new Set(['Under ₹5,000', '₹5,000 – ₹20,000', '₹20,000 – ₹50,000', '₹50,000 – ₹1,50,000', '₹1,50,000+', 'Flexible / Need Studio Estimate']);
 
 // POST /api/leads (Public quote request & contact enquiry form submission)
-router.post('/', async (req, res) => {
+router.post('/', submitLimiter, async (req, res) => {
   try {
     const {
       name,
@@ -19,6 +23,10 @@ router.post('/', async (req, res) => {
       additionalNotes
     } = req.body;
 
+    if (typeof req.body._website === 'string' && req.body._website.trim()) {
+      return res.status(201).json({ success: true, message: 'Enquiry received successfully.' });
+    }
+
     const trimmedName = (name || '').trim();
     const trimmedEmail = (email || '').trim();
     const trimmedPhone = (phone || '').trim();
@@ -28,6 +36,19 @@ router.post('/', async (req, res) => {
     }
     if (!trimmedEmail && !trimmedPhone) {
       return res.status(400).json({ error: 'Please provide an email address or phone number.' });
+    }
+    const fields = [trimmedName, trimmedEmail, trimmedPhone, enquiryType, productRequirement, deliveryDate, budgetRange, orderNumber, message, additionalNotes];
+    if (fields.some(value => typeof value === 'string' && value.length > 5000) || trimmedName.length > 100 || trimmedEmail.length > 254 || trimmedPhone.length > 20 || String(productRequirement || '').length > 255 || String(orderNumber || '').length > 50) {
+      return res.status(400).json({ error: 'Invalid enquiry.' });
+    }
+    if ((trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) || (trimmedPhone && !/^\+?[0-9 ()-]{7,20}$/.test(trimmedPhone))) {
+      return res.status(400).json({ error: 'Invalid enquiry.' });
+    }
+    if (!enquiryTypes.has(enquiryType) || (budgetRange && !budgetRanges.has(budgetRange))) {
+      return res.status(400).json({ error: 'Invalid enquiry.' });
+    }
+    if (quantity !== undefined && (!Number.isSafeInteger(Number(quantity)) || Number(quantity) < 1 || Number(quantity) > 100000)) {
+      return res.status(400).json({ error: 'Invalid enquiry.' });
     }
 
     // Compile comprehensive notes for the Admin Leads desk

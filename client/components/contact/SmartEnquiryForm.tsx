@@ -59,6 +59,7 @@ export default function SmartEnquiryForm({
 }: SmartEnquiryFormProps) {
   // Core Fields
   const [fullName, setFullName] = useState("");
+  const [website, setWebsite] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [artworkStatus, setArtworkStatus] = useState("");
   const [email, setEmail] = useState("");
@@ -143,6 +144,7 @@ export default function SmartEnquiryForm({
         name: fullName.trim(),
         email: email.trim(),
         phone: phone.trim(),
+        _website: website,
         enquiryType,
         message: message.trim(),
         ...((companyName.trim() || artworkStatus) && includeCorporateFields
@@ -278,6 +280,10 @@ export default function SmartEnquiryForm({
       ────────────────────────────────────────────────────────────── */}
       {!submitSuccess && (
         <form onSubmit={handleSubmit} noValidate className="space-y-7 sm:space-y-10">
+          <label aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden" tabIndex={-1}>
+            Leave this field empty
+            <input type="text" name="website" autoComplete="off" tabIndex={-1} value={website} onChange={(event) => setWebsite(event.target.value)} />
+          </label>
           {/* Recoverable Error Banner */}
           {errorMessage && (
             <div className="flex items-start gap-3 p-4 bg-red-50 border-l-4 border-red-600 text-red-950 text-xs">
