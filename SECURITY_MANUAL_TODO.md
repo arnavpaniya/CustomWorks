@@ -17,6 +17,7 @@ These steps require provider access, business records, or an owner decision. No 
 2. Replace `JWT_SECRET` with at least 32 random bytes in the backend host's secret manager. Invalidate existing admin sessions after rollout. Set a separate random `ADMIN_REGISTRATION_SECRET`; use it only for explicitly authorized initial admin registration and rotate/remove it after setup.
 3. Rotate SMTP/Gmail credentials if they were ever used in this repo's history. Rotate Cloudinary and database credentials if the historical secret scan identifies them. Never paste values into this file, issues, logs, or commits.
 4. Configure `API_URL`, `NEXT_PUBLIC_API_URL`, app URLs, and Firebase client settings only in the appropriate app host settings. Review every `NEXT_PUBLIC_` value as public. Keep database, SMTP, Razorpay, webhook, JWT, Cloudinary, and Turnstile secrets server-only.
+5. Enable the repository's `.github/workflows/security.yml` checks and review any Gitleaks findings before merge. Private repositories may require a Gitleaks license secret for the action; configure it only through repository secrets if required by the action's current documentation.
 
 ## DNS and TLS (F-09)
 
@@ -51,6 +52,8 @@ Confirm or remove each claim before enabling `TRUST_CLAIMS.ownerConfirmed`:
 4. Configure a private, versioned backup location for uploaded artwork/invoices and document encryption, retention, restore tests, and deletion. The repo contains no verified backup/restore runbook; confirm the hosting account's current setup.
 
 ## Outstanding owner decisions
+
+- Review the 10 high-severity storefront production dependency findings from `npm audit --omit=dev`. Current automatic remedies require major dependency changes to Firebase or shadcn; evaluate compatible patched releases and test Firebase authentication before changing either.
 
 - Provide an authoritative server-side storefront price catalogue, including GST rates, option allowlists, coupon rules/expiry/stacking, shipping rules, and a migration/mapping to the current PostgreSQL product registry. Checkout currently has no trustworthy server-side catalogue to calculate its payable amount.
 - Confirm whether guest artwork upload is required. If so, approve its retention and access model; otherwise require authenticated upload ownership.

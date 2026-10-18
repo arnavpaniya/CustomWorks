@@ -1,6 +1,6 @@
 # Security hardening fix log
 
-Architecture discovered before code changes: `client` is a Next.js 16.2.6 storefront, `admin` is a separate Next.js 16.2.6 admin UI, and `backend` is an Express API backed by PostgreSQL/Neon. Storefront customer identity uses Firebase ID tokens; the API verifies them. Admin identity uses JWT cookies. The backend manages orders, Razorpay, invoices, lead forms, artwork, SMTP email, and a local `/uploads` directory with optional Cloudinary upload. No database or production service was accessed.
+Architecture discovered before code changes: `client` is a Next.js storefront, `admin` is a separate Next.js admin UI, and `backend` is an Express API backed by PostgreSQL/Neon. Storefront customer identity uses Firebase ID tokens; the API verifies them. Admin identity uses JWT cookies. The backend manages orders, Razorpay, invoices, lead forms, artwork, SMTP email, and a local `/uploads` directory with optional Cloudinary upload. Both Next apps are now pinned to 16.4.1. No database or production service was accessed.
 
 ## F-01 — Partially fixed
 
@@ -57,10 +57,10 @@ Architecture discovered before code changes: `client` is a Next.js 16.2.6 storef
 
 ## F-08 — Partially fixed
 
-- Files: `backend/middleware/auth.js`, `backend/routes/auth.js`, `backend/server.js`, both Next package manifests/lockfiles (pending upgrade attempt).
+- Files: `backend/middleware/auth.js`, `backend/routes/auth.js`, `backend/server.js`, both Next package manifests/lockfiles.
 - Fix: removed fallback JWT signing secret, restricted admin role values, added a registration secret gate, changed admin cookies to SameSite=Lax, and removed email identifiers from auth rate-limit logs. API auth strips the internal middleware subrequest header.
-- Verification: auth middleware/routes passed Node syntax checks. No admin auth integration test was run.
-- Finding: both Next apps were pinned at 16.2.6, below the October 2026 patched release 16.4.1. Storefront dependency installation is waiting on registry/approval access and has not changed manifests; admin upgrade and builds remain outstanding.
+- Verification: auth middleware/routes passed Node syntax checks; both Next builds and TypeScript checks pass on 16.4.1. No admin auth integration test was run.
+- Finding: Next was upgraded from 16.2.6 to 16.4.1. Admin and backend production dependency audits report no findings. Storefront production audit still reports 10 high findings, principally in Firebase's gRPC dependency and the shadcn toolchain; npm reports only major-version remedies, so no forced downgrade was applied. The CI workflow gates production dependencies and scans history with Gitleaks.
 - Open: admin MFA, login lockout, audit logs, admin route-level authorization review, and 401/403 tests remain.
 
 ## F-09 — Partially fixed
@@ -90,7 +90,7 @@ Architecture discovered before code changes: `client` is a Next.js 16.2.6 storef
 - API routes/actions — Partially fixed: individual route review found uneven validation and auth. CORS allowlist exists, but CSRF controls, schemas, method policy, generic error handling, and full route tests remain.
 - Database/RLS — Needs owner input: PostgreSQL/Neon uses parameterized SQL; no Supabase RLS layer or anon-key test found. Production schema/policies and Neon ACLs were not accessed.
 - Secrets — Partially fixed: code defaults for Razorpay and JWT removed. `.env.example` files are provided. Git-history scan and key rotation remain required; do not publish values.
-- Dependencies/CI — Needs owner input: audit, pinning review, CI audit/gitleaks, Dependabot/Renovate not completed.
+- Dependencies/CI — Partially fixed: Next pinned to 16.4.1; runtime dependencies updated where safe; admin/backend production audits clean; storefront audit has 10 unresolved high findings described above. `.github/workflows/security.yml` runs production audits and Gitleaks on pull requests and main pushes. No local Gitleaks binary was available, so the history scan awaits CI. Full development dependency audit findings still need review.
 - Invoices/PDF — Partially fixed: invoice download owner check and path-safe UUID naming added. Escaping all invoice fields, generation rate limit, and private file delivery remain.
 - Logging/monitoring — Partially fixed: auth limiter no longer logs email/username; webhook event body logging removed. Structured PII/payment-safe logging and alerting remain.
 - Privacy/DPDP — Needs owner input: policy and processor/retention details require owner and processor-account confirmation.

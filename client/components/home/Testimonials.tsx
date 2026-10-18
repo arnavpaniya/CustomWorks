@@ -68,8 +68,8 @@ function SmallTestimonialCard({ t }: { t: TestimonialItem }) {
 }
 
 export default function Testimonials() {
-  if (!TRUST_CLAIMS.ownerConfirmed) return null;
   const { content } = useSiteContent();
+  if (!TRUST_CLAIMS.ownerConfirmed) return null;
   const activeTestimonials = (content.testimonials || []).filter((t) => t.active !== false);
   const displayList = activeTestimonials.length > 0 ? activeTestimonials : content.testimonials;
 
