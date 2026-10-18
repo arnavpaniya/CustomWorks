@@ -7,8 +7,8 @@ import {
   RefreshCw,
   XCircle,
   Phone,
-import { CONTACT_EMAIL } from "@/config/contact";
 } from "lucide-react";
+import { CONTACT_EMAIL } from "@/config/contact";
 
 export const metadata: Metadata = {
   title: "Return & Refund Policy",

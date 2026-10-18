@@ -9,8 +9,8 @@ import {
   Lock,
   Tag,
   Phone,
-import { CONTACT_EMAIL } from "@/config/contact";
 } from "lucide-react";
+import { CONTACT_EMAIL } from "@/config/contact";
 
 export const metadata: Metadata = {
   title: "Payment Policy | CustomWorks",

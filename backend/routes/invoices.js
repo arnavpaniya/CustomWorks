@@ -1,5 +1,6 @@
 const router = require('express').Router();
 const authMiddleware = require('../middleware/auth');
+const customerAuth = require('../middleware/customerAuth');
 const store = require('../store');
 const invoiceService = require('../services/invoiceService');
 const multer = require('multer');
@@ -122,14 +123,18 @@ router.post('/upload/:orderId', authMiddleware, (req, res, next) => {
 });
 
 // GET /api/invoices/:orderId (Public download/view redirect)
-router.get('/:orderId', async (req, res) => {
+router.get('/:orderId', customerAuth, async (req, res) => {
   try {
     const order = await store.getOrderById(req.params.orderId);
+    if (!order || String(order.customerSnapshot?.email || '').toLowerCase() !== String(req.user.email || '').toLowerCase()) {
+      return res.status(404).send('Invoice not found.');
+    }
     const targetUrl = order ? (order.invoiceUrl || order.swipeInvoiceUrl) : null;
     if (!order || !targetUrl) {
       return res.status(404).send('Invoice not found for this order.');
     }
     // Redirect to the actual invoice URL
+    res.setHeader('X-Content-Type-Options', 'nosniff');
     res.redirect(targetUrl);
   } catch (err) {
     console.error(err);

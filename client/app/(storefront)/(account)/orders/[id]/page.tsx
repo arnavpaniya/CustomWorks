@@ -189,7 +189,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           <ReorderButton items={orderItems} variant="outline" size="sm" />
           
           {hasInvoice && (
-            <Link href={`${apiUrl}/invoices/${order.id}`} target="_blank">
+            <Link href={`/api/invoices/${order.id}`} target="_blank" rel="noopener noreferrer">
               <Button variant="outline" size="sm" className="gap-1.5 bg-white font-bold">
                 <Download size={14} /> Invoice
               </Button>
