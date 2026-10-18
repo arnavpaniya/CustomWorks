@@ -82,6 +82,7 @@ function getBrandedTemplate(clientFirstName, orderId, title, bodyHtml, ctaText =
         <!-- Footer -->
         <div style="background-color: #f3f4f6; padding: 24px; text-align: center; font-size: 11px; color: #9ca3af; border-top: 1px solid #e5e7eb;">
           <p style="margin: 0 0 8px 0;">Questions? Reply directly to <a href="mailto:${escapeHtml(MAIL_FROM)}" style="color: #6366f1; text-decoration: none; font-weight: 500;">${escapeHtml(MAIL_FROM)}</a></p>
+          <p style="margin: 0 0 8px 0;">For your safety, we never ask for your OTP, UPI PIN, or card details over WhatsApp or email.</p>
           <p style="margin: 0;">&copy; 2026 CustomWorks. All rights reserved.</p>
         </div>
       </div>
