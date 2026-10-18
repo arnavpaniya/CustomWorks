@@ -6,6 +6,14 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const storageService = require('../services/storageService');
+const { validateUploadedFile } = require('../utils/uploadValidation');
+const uploadLimiter = require('express-rate-limit')({
+  windowMs: 10 * 60 * 1000,
+  limit: 5,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { error: 'Too many uploads. Please try again later.' },
+});
 
 // Configure multer for revised artwork and screenshots
 const storage = multer.diskStorage({
@@ -17,12 +25,8 @@ const storage = multer.diskStorage({
     cb(null, dir);
   },
   filename: (req, file, cb) => {
-    const { orderId, itemId } = req.params;
-    const prefix = file.fieldname === 'revisedArtwork' ? 'revised' : 'screenshot';
-    // Path traversal protection: sanitize extension and use random hex string instead of user-controlled name
-    const ext = path.extname(file.originalname).toLowerCase().replace(/[^a-z0-9.]/g, '');
-    const randomHash = crypto.randomBytes(16).toString('hex');
-    cb(null, `${prefix}-${orderId}-${itemId}-${randomHash}${ext}`);
+    const ext = path.extname(path.basename(file.originalname)).toLowerCase();
+    cb(null, `${crypto.randomUUID()}${ext}`);
   }
 });
 
@@ -30,11 +34,8 @@ const upload = multer({
   storage,
   limits: { fileSize: 10 * 1024 * 1024 }, // Enforce 10MB limit
   fileFilter: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    const allowedExtensions = ['.png', '.jpg', '.jpeg', '.pdf'];
-    const allowedMimeTypes = ['image/png', 'image/jpeg', 'image/jpg', 'application/pdf'];
-    
-    if (allowedExtensions.includes(ext) && allowedMimeTypes.includes(file.mimetype)) {
+    const ext = path.extname(path.basename(file.originalname)).toLowerCase();
+    if (['.png', '.jpg', '.jpeg', '.pdf'].includes(ext)) {
       cb(null, true);
     } else {
       cb(new Error('Format not supported. Only PNG, JPG, JPEG, and PDF files are allowed.'));
@@ -52,28 +53,20 @@ const tempStorage = multer.diskStorage({
     cb(null, dir);
   },
   filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase().replace(/[^a-z0-9.]/g, '');
-    const randomHash = crypto.randomBytes(16).toString('hex');
-    cb(null, `temp-${randomHash}${ext}`);
+    const ext = path.extname(path.basename(file.originalname)).toLowerCase();
+    cb(null, `${crypto.randomUUID()}${ext}`);
   }
 });
 
 const uploadTemp = multer({
   storage: tempStorage,
-  limits: { fileSize: 50 * 1024 * 1024 }, // Enforce 50MB limit
+  limits: { fileSize: 10 * 1024 * 1024 }, // Enforce 10MB limit
   fileFilter: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    const allowedExtensions = ['.png', '.jpg', '.jpeg', '.pdf', '.svg', '.ai', '.psd', '.cdr', '.zip', '.eps'];
-    const allowedMimeTypes = [
-      'image/png', 'image/jpeg', 'image/jpg', 'application/pdf', 'image/svg+xml',
-      'application/postscript', 'image/x-psd', 'image/vnd.adobe.photoshop', 'application/x-photoshop',
-      'application/zip', 'application/x-zip-compressed', 'application/octet-stream'
-    ];
-    
-    if (allowedExtensions.includes(ext) && (allowedMimeTypes.includes(file.mimetype) || file.mimetype === '')) {
+    const ext = path.extname(path.basename(file.originalname)).toLowerCase();
+    if (['.png', '.jpg', '.jpeg', '.pdf', '.psd', '.zip'].includes(ext)) {
       cb(null, true);
     } else {
-      cb(new Error('Format not supported. Allowed formats: PNG, JPG, JPEG, PDF, SVG, AI, PSD, CDR, ZIP, EPS'));
+      cb(new Error('Format not supported. Allowed formats: PNG, JPG, JPEG, PDF, PSD, ZIP'));
     }
   }
 });
@@ -185,7 +178,7 @@ router.post('/:orderId/:itemId/print-ready', authMiddleware, async (req, res) =>
 });
 
 // POST /api/designs/:orderId/:itemId/submit-revision (Option B: Upload revised artwork)
-router.post('/:orderId/:itemId/submit-revision', authMiddleware, upload.single('revisedArtwork'), async (req, res) => {
+router.post('/:orderId/:itemId/submit-revision', authMiddleware, upload.single('revisedArtwork'), validateUploadedFile, async (req, res) => {
   try {
     const { orderId, itemId } = req.params;
     const { designerName, notes } = req.body;
@@ -248,7 +241,7 @@ router.post('/:orderId/:itemId/submit-revision', authMiddleware, upload.single('
 });
 
 // POST /api/designs/:orderId/:itemId/submit-whatsapp-approval (Option B: Upload WhatsApp approval screenshot)
-router.post('/:orderId/:itemId/submit-whatsapp-approval', authMiddleware, upload.single('whatsappScreenshot'), async (req, res) => {
+router.post('/:orderId/:itemId/submit-whatsapp-approval', authMiddleware, upload.single('whatsappScreenshot'), validateUploadedFile, async (req, res) => {
   try {
     const { orderId, itemId } = req.params;
     const { designerName } = req.body;
@@ -314,7 +307,7 @@ router.post('/:orderId/:itemId/submit-whatsapp-approval', authMiddleware, upload
 });
 
 // POST /api/designs/upload-temp
-router.post('/upload-temp', uploadTemp.single('designFile'), async (req, res) => {
+router.post('/upload-temp', uploadLimiter, uploadTemp.single('designFile'), validateUploadedFile, async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ error: 'No file uploaded.' });

@@ -7,6 +7,7 @@ const multer = require('multer');
 const fs = require('fs');
 const path = require('path');
 const storageService = require('../services/storageService');
+const { validateUploadedFile } = require('../utils/uploadValidation');
 
 // Configure multer for custom invoice uploads
 const storage = multer.diskStorage({
@@ -18,12 +19,13 @@ const storage = multer.diskStorage({
     cb(null, dir);
   },
   filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname);
-    cb(null, `${req.params.orderId}${ext}`);
+    const ext = path.extname(path.basename(file.originalname)).toLowerCase();
+    cb(null, `${require('crypto').randomUUID()}${ext}`);
   }
 });
 
 const upload = multer({
+  limits: { fileSize: 5 * 1024 * 1024 },
   storage,
   fileFilter: (req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
@@ -87,7 +89,7 @@ router.post('/upload/:orderId', authMiddleware, (req, res, next) => {
     }
     next();
   });
-}, async (req, res) => {
+}, validateUploadedFile, async (req, res) => {
   try {
     const { orderId } = req.params;
     if (!req.file) {
