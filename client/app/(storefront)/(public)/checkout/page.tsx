@@ -464,7 +464,7 @@ export default function CheckoutPage() {
       }
 
       const options = {
-        key: data.keyId || "rzp_live_TmiQAqSo1Kfa3A",
+        key: data.keyId,
         amount: data.amount,
         currency: data.currency || "INR",
         name: "CustomWorks",

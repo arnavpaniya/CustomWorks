@@ -1,14 +1,18 @@
 const Razorpay = require("razorpay");
 const crypto = require("crypto");
 
-const key_id = process.env.RAZORPAY_KEY_ID || "rzp_live_TmiQAqSo1Kfa3A";
-const key_secret = process.env.RAZORPAY_KEY_SECRET || "uaR2eotEl8J1X61kV1fT299O";
-
-// Configure and instantiate Razorpay SDK instance
-const razorpay = new Razorpay({
-  key_id,
-  key_secret,
-});
+const key_id = process.env.RAZORPAY_KEY_ID;
+const key_secret = process.env.RAZORPAY_KEY_SECRET;
+function getClient() {
+  if (!key_id || !key_secret) throw new Error("Razorpay credentials are not configured");
+  return new Razorpay({ key_id, key_secret });
+}
+function safeEqualHex(expected, actual) {
+  if (typeof actual !== "string" || !/^[a-f0-9]{64}$/i.test(actual)) return false;
+  const left = Buffer.from(expected, "hex");
+  const right = Buffer.from(actual, "hex");
+  return left.length === right.length && crypto.timingSafeEqual(left, right);
+}
 
 /**
  * Creates a payment order with Razorpay for a given order
@@ -17,10 +21,7 @@ const razorpay = new Razorpay({
  */
 const createOrder = async (order) => {
   try {
-    if (!key_id || !key_secret) {
-      console.warn("Razorpay credentials not found. Ensure RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET are set in .env");
-      throw new Error("Razorpay credentials missing");
-    }
+    if (!key_id || !key_secret) throw new Error("Razorpay credentials are not configured");
 
     // Razorpay amount is in paise (1 INR = 100 paise)
     const totalAmount = order.pricing?.totalAmount || 0;
@@ -38,7 +39,7 @@ const createOrder = async (order) => {
       },
     };
 
-    const razorpayOrder = await razorpay.orders.create(options);
+    const razorpayOrder = await getClient().orders.create(options);
     return razorpayOrder;
   } catch (error) {
     console.error("Error creating Razorpay order:", error?.error?.description || error.message);
@@ -62,7 +63,7 @@ const verifyPaymentSignature = ({ razorpay_order_id, razorpay_payment_id, razorp
       .update(body.toString())
       .digest("hex");
 
-    return expectedSignature === razorpay_signature;
+    return safeEqualHex(expectedSignature, razorpay_signature);
   } catch (err) {
     console.error("Payment signature verification failed:", err);
     return false;
@@ -74,7 +75,7 @@ const verifyPaymentSignature = ({ razorpay_order_id, razorpay_payment_id, razorp
  */
 const fetchOrder = async (orderId) => {
   try {
-    return await razorpay.orders.fetch(orderId);
+    return await getClient().orders.fetch(orderId);
   } catch (err) {
     console.error(`Failed to fetch order from Razorpay for ${orderId}:`, err?.error?.description || err.message);
     throw err;
@@ -86,7 +87,7 @@ const fetchOrder = async (orderId) => {
  */
 const fetchPayment = async (paymentId) => {
   try {
-    return await razorpay.payments.fetch(paymentId);
+    return await getClient().payments.fetch(paymentId);
   } catch (err) {
     console.error(`Failed to fetch payment from Razorpay for ${paymentId}:`, err?.error?.description || err.message);
     throw err;
@@ -98,7 +99,7 @@ const fetchPayment = async (paymentId) => {
  */
 const fetchOrderPayments = async (orderId) => {
   try {
-    return await razorpay.orders.fetchPayments(orderId);
+    return await getClient().orders.fetchPayments(orderId);
   } catch (err) {
     console.error(`Failed to fetch payments for order ${orderId}:`, err?.error?.description || err.message);
     throw err;
@@ -110,13 +111,14 @@ const fetchOrderPayments = async (orderId) => {
  */
 const verifyWebhookSignature = (rawBody, signature, webhookSecret) => {
   try {
-    const secret = webhookSecret || process.env.RAZORPAY_WEBHOOK_SECRET || key_secret;
+    const secret = webhookSecret || process.env.RAZORPAY_WEBHOOK_SECRET;
+    if (!secret || !signature) return false;
     const expectedSignature = crypto
       .createHmac("sha256", secret)
       .update(rawBody)
       .digest("hex");
 
-    return expectedSignature === signature;
+    return safeEqualHex(expectedSignature, signature);
   } catch (err) {
     console.error("Webhook signature verification failed:", err);
     return false;
@@ -130,5 +132,5 @@ module.exports = {
   fetchPayment,
   fetchOrderPayments,
   verifyWebhookSignature,
-  getKeyId: () => key_id,
+  getKeyId: () => key_id || null,
 };

@@ -81,7 +81,9 @@ app.use(cors((req, callback) => {
   }
 }));
 
-app.use(express.json());
+app.use(express.json({
+  verify: (req, res, buffer) => { req.rawBody = Buffer.from(buffer); }
+}));
 
 // Allow cross-origin downloads from whitelisted admin domains
 app.use('/uploads', (req, res, next) => {
