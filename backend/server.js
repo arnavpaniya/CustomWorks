@@ -10,6 +10,7 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 
 const app = express();
+app.disable('x-powered-by');
 
 // Trust reverse proxy (e.g. Render load balancer) for secure cookies and correct IP detection
 app.set('trust proxy', 1);
@@ -37,7 +38,15 @@ app.use((req, res, next) => {
 });
 
 // Security Headers via Helmet
-app.use(helmet());
+app.use(helmet({
+  hsts: { maxAge: 63072000, includeSubDomains: true, preload: true },
+  frameguard: { action: 'deny' },
+  contentSecurityPolicy: false,
+}));
+app.use((req, res, next) => {
+  res.setHeader('Content-Security-Policy-Report-Only', "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+  next();
+});
 
 // CORS Configuration with strict whitelist (No Wildcards when credentials are true)
 const whitelist = [
