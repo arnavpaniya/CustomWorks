@@ -9,13 +9,15 @@ import {
   Lock,
   Tag,
   Phone,
+  CheckCircle2,
 } from "lucide-react";
+import PolicyLayout from "@/components/legal/PolicyLayout";
 import { CONTACT_EMAIL } from "@/config/contact";
 
 export const metadata: Metadata = {
   title: "Payment Policy | CustomWorks",
   description:
-    "Learn about CustomWorks' accepted payment methods, payment security, pricing, refunds, and fraud prevention policies.",
+    "Learn about CustomWorks accepted payment modes, Razorpay security, GST invoicing, and transaction protections.",
 };
 
 const sections = [
@@ -24,142 +26,107 @@ const sections = [
     title: "1. Accepted Payment Methods",
     content: (
       <>
-        <p>We accept the following payment methods:</p>
-        <ul className="list-disc list-inside space-y-1 mt-2">
-          <li><strong>Credit and Debit Cards:</strong> Visa, MasterCard, American Express, and other major credit cards.</li>
-          <li><strong>Digital Wallets:</strong> PayPal, Apple Pay, Google Pay.</li>
-          <li><strong>Net Banking:</strong> All leading banks.</li>
-          <li><strong>Other Methods:</strong> UPI, etc.</li>
-        </ul>
-        <p className="mt-3">
-          Please note that payment options may vary and are subject to availability at the time of purchase. We strive to offer a range of payment methods, but the availability of specific options may depend on factors such as location, current system capabilities, and so on.
+        <p>
+          We support all major Indian electronic payment methods through our certified gateway partner, <strong>Razorpay</strong>:
         </p>
+        <div className="grid sm:grid-cols-2 gap-3.5 mt-3">
+          <div className="p-3.5 rounded-xl bg-[#FAF5EA] border border-[#DED8CC]">
+            <strong className="text-xs uppercase font-dm-sans tracking-wider text-[#171715] block mb-1">
+              Unified Payments Interface (UPI)
+            </strong>
+            <p className="text-xs text-[#4A4843]">
+              Google Pay, PhonePe, Paytm, BHIM, and all bank UPI apps with instant zero-fee confirmation.
+            </p>
+          </div>
+
+          <div className="p-3.5 rounded-xl bg-[#FAF5EA] border border-[#DED8CC]">
+            <strong className="text-xs uppercase font-dm-sans tracking-wider text-[#171715] block mb-1">
+              Credit &amp; Debit Cards
+            </strong>
+            <p className="text-xs text-[#4A4843]">
+              Visa, MasterCard, RuPay, Maestro, and American Express issued by Indian and international banks.
+            </p>
+          </div>
+
+          <div className="p-3.5 rounded-xl bg-[#FAF5EA] border border-[#DED8CC]">
+            <strong className="text-xs uppercase font-dm-sans tracking-wider text-[#171715] block mb-1">
+              Net Banking
+            </strong>
+            <p className="text-xs text-[#4A4843]">
+              Direct bank transfers supported for over 50+ Indian commercial and public sector banks.
+            </p>
+          </div>
+
+          <div className="p-3.5 rounded-xl bg-[#FAF5EA] border border-[#DED8CC]">
+            <strong className="text-xs uppercase font-dm-sans tracking-wider text-[#171715] block mb-1">
+              Corporate Invoicing (NEFT / RTGS)
+            </strong>
+            <p className="text-xs text-[#4A4843]">
+              B2B bulk orders and annual enterprise contracts can be settled via company purchase orders and direct RTGS transfers.
+            </p>
+          </div>
+        </div>
       </>
     ),
   },
   {
     icon: ShieldCheck,
-    title: "2. Payment Processing",
-    content: (
-      <>
-        <ul className="list-disc list-inside space-y-2">
-          <li>
-            <strong>Authorization:</strong> All transactions are subject to authorization by your payment provider. Your payment will be processed upon order confirmation.
-          </li>
-          <li>
-            <strong>Payment Security:</strong> We use industry-standard encryption technologies to protect your payment information. Our payment gateway complies with PCI-DSS (Payment Card Industry Data Security Standard) requirements to ensure the security of your data.
-          </li>
-        </ul>
-      </>
-    ),
-  },
-  {
-    icon: ReceiptText,
-    title: "3. Order Confirmation",
+    title: "2. Payment Security & PCI-DSS Compliance",
     content: (
       <>
         <p>
-          <strong>Receipt:</strong> After your payment is processed, you will receive an email confirmation with the details of your order. This confirmation serves as proof of purchase and includes a summary of the items ordered, payment details, and estimated delivery date.
+          Your financial safety is our highest priority. All transaction traffic is processed through 256-bit encrypted SSL/TLS channels adhering to <strong>PCI-DSS Level 1 compliance</strong> (the highest standard in payment security).
+        </p>
+        <p className="mt-2.5">
+          <strong>Zero Card Storage:</strong> CustomWorks never captures, views, or stores your card CVV, ATM pins, or net banking passwords. Every transaction is authenticated via 2-factor OTP authorization.
         </p>
       </>
     ),
   },
   {
-    icon: BadgeDollarSign,
-    title: "4. Pricing and Currency",
+    icon: ReceiptText,
+    title: "3. GST Invoicing & Tax Compliance",
     content: (
       <>
-        <ul className="list-disc list-inside space-y-2">
-          <li>
-            <strong>Prices:</strong> All prices are listed in Indian Rupees. Prices can be subject to change without notice.
-          </li>
-          <li>
-            <strong>Taxes:</strong> Applicable taxes will be added to the order total based on the Indian government&apos;s tax regulations. The final amount will be displayed at checkout.
-          </li>
+        <p>
+          All orders placed on CustomWorks are accompanied by an official <strong>GST Tax Invoice</strong> compliant with Indian tax regulations.
+        </p>
+        <ul className="list-disc list-inside space-y-1.5 mt-2.5">
+          <li><strong>B2B Tax Credit:</strong> Businesses can input their legal company name and valid 15-character GSTIN during checkout to claim full Input Tax Credit (ITC).</li>
+          <li><strong>Digital Invoices:</strong> Official PDF tax invoices are generated automatically and sent to your registered billing email as soon as payment is confirmed.</li>
         </ul>
       </>
     ),
   },
   {
-    icon: RotateCcw,
-    title: "5. Refunds and Cancellations",
+    icon: BadgeDollarSign,
+    title: "4. Transparent Pricing & Zero Hidden Charges",
     content: (
       <>
         <p>
-          <strong>Order Cancellations:</strong> Orders can be canceled within 4 hours of placing the order. Please contact our customer service team as soon as possible to request a cancellation.
+          The total calculated price shown on the checkout screen is complete and final. We do not apply surprise convenience charges, platform fees, or hidden prepress surcharges.
+        </p>
+        <p className="mt-2.5">
+          Standard applicable GST rates (12% or 18% depending on the specific product classification) are transparently itemized prior to payment.
         </p>
       </>
     ),
   },
   {
     icon: AlertTriangle,
-    title: "6. Payment Issues",
-    content: (
-      <>
-        <ul className="list-disc list-inside space-y-2">
-          <li>
-            <strong>Declined Transactions:</strong> If your payment is declined, please check with your payment provider or bank for details. If you continue to experience issues, contact our customer service team for assistance.
-          </li>
-          <li>
-            <strong>Currency Conversion Fees:</strong> If you are using a credit or debit card issued outside India, currency conversion fees may apply as per your card issuer&apos;s policies. These fees are not charged by CustomWorks and are the responsibility of the customer.
-          </li>
-        </ul>
-      </>
-    ),
-  },
-  {
-    icon: Lock,
-    title: "7. Fraud Prevention",
+    title: "5. Failed Payments & Resolution",
     content: (
       <>
         <p>
-          <strong>Security Measures:</strong> To prevent fraudulent transactions, we may perform additional checks or request further information for verification. We reserve the right to cancel any order that we suspect may be fraudulent.
+          If your account is debited but an order confirmation does not display immediately due to bank gateway drops, your bank will automatically reconcile and reverse the charge within <strong>3 to 5 business days</strong>.
         </p>
-      </>
-    ),
-  },
-  {
-    icon: Tag,
-    title: "8. Offers and Promotions",
-    content: (
-      <>
-        <ul className="list-disc list-inside space-y-2">
-          <li>
-            <strong>Gift cards and coupon codes:</strong> If you encounter any issues with coupon codes or gift codes, please contact our customer care team at{" "}
-            <a href={`mailto:${CONTACT_EMAIL}`} className="text-brand-orange hover:underline font-medium">
+        <p className="mt-2.5">
+          If you require immediate manual verification, simply contact our billing desk at{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`} className="font-bold underline text-[#171715]">
             {CONTACT_EMAIL}
-            </a>
-            .
-          </li>
-          <li>
-            <strong>Bank offers:</strong> If you experience any issues with bank offers, please contact us for an explanation. For additional resolution, we recommend reaching out directly to the bank.
-          </li>
-        </ul>
-      </>
-    ),
-  },
-  {
-    icon: Phone,
-    title: "9. Contact Us",
-    content: (
-      <>
-        <p>For any questions or concerns regarding payments, please contact our customer service team:</p>
-        <ul className="list-disc list-inside space-y-1 mt-3">
-          <li>
-            <strong>Email:</strong>{" "}
-            <a href={`mailto:${CONTACT_EMAIL}`} className="text-brand-orange hover:underline font-medium">
-              {CONTACT_EMAIL}
-            </a>
-          </li>
-          <li><strong>Hours:</strong> Monday – Saturday, 5:00 PM – 8:00 PM IST</li>
-          <li>
-            <strong>Contact Page:</strong>{" "}
-            <a href="/contact" className="text-brand-orange hover:underline font-medium">
-              customworks.in/contact
-            </a>
-          </li>
-        </ul>
-        <p className="mt-3">We appreciate your purchase and look forward to providing you with a seamless shopping experience!</p>
+          </a>{" "}
+          with your bank reference or transaction UTR number.
+        </p>
       </>
     ),
   },
@@ -167,46 +134,34 @@ const sections = [
 
 export default function PaymentPolicyPage() {
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-      {/* Hero */}
-      <div className="text-center mb-16">
-        <div className="inline-block mb-3">
-          <span className="text-[10px] font-black uppercase tracking-widest text-brand-black bg-brand-black/5 px-2.5 py-0.5 rounded-full border border-brand-black/10">
-            Payment Policy
-          </span>
-        </div>
-        <h1 className="text-4xl sm:text-5xl font-black text-brand-black mb-4">
-          Payment Policy
-        </h1>
-        <p className="text-brand-muted text-sm">Last updated: May 2026</p>
-        <p className="text-brand-muted text-base leading-relaxed max-w-2xl mx-auto mt-4">
-          Thank you for choosing CustomWorks! To ensure a smooth and secure transaction process, please review our payment policy outlined below.
-        </p>
-      </div>
-
-      {/* Sections */}
-      <div className="space-y-6">
+    <PolicyLayout
+      title="Payment Policy"
+      subtitle="Accepted payment methods, Razorpay security protocols, GST invoice generation, and billing transparency."
+      lastUpdated="October 2026"
+      currentPath="/payment-policy"
+    >
+      <div className="space-y-5">
         {sections.map(({ icon: Icon, title, content }) => (
-          <div
+          <article
             key={title}
-            className="bg-white border border-brand-border rounded-3xl p-8 sm:p-10 shadow-md"
+            className="p-6 sm:p-8 rounded-3xl bg-[#FBF7EF] border border-[#DED8CC] shadow-[0_2px_12px_rgba(23,23,21,0.03)]"
           >
             <div className="flex items-start gap-4">
-              <div className="h-10 w-10 rounded-xl bg-brand-surface flex items-center justify-center shrink-0 mt-0.5">
-                <Icon size={18} className="text-brand-muted" />
+              <div className="w-10 h-10 rounded-xl bg-[#FAF5EA] border border-[#DED8CC] flex items-center justify-center shrink-0 mt-0.5 text-[#171715]">
+                <Icon size={18} className="stroke-[2.2]" />
               </div>
               <div className="min-w-0 flex-1">
-                <h2 className="text-xl font-bold text-brand-black mb-3">
+                <h2 className="font-anton uppercase tracking-wide text-xl sm:text-2xl text-[#171715] mb-3">
                   {title}
                 </h2>
-                <div className="text-sm text-brand-muted leading-relaxed space-y-2">
+                <div className="font-dm-sans text-xs sm:text-sm text-[#4A4843] leading-relaxed">
                   {content}
                 </div>
               </div>
             </div>
-          </div>
+          </article>
         ))}
       </div>
-    </div>
+    </PolicyLayout>
   );
 }
