@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Printer, Plus, Trash2, FileText, Save } from "lucide-react";
 import { toast, Toaster } from "sonner";
+import * as QRCode from "qrcode";
 
 interface LineItem {
   id: string;
@@ -74,7 +75,8 @@ export default function InvoiceGenerator() {
   const [orderEmail, setOrderEmail] = useState("");
   const [shippingCharge, setShippingCharge] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
-  const [adminToken, setAdminToken] = useState<string | null>(null);
+  const [adminSession, setAdminSession] = useState(false);
+  const [qrCodeUrl, setQrCodeUrl] = useState("");
 
   // Business Information States
   const [businessName, setBusinessName] = useState("CustomWorks");
@@ -128,8 +130,12 @@ export default function InvoiceGenerator() {
   useEffect(() => {
     const originalFetch = window.fetch;
     window.fetch = function (input: RequestInfo | URL, init?: RequestInit) {
+      const headers = new Headers(init?.headers);
+      const csrfCookie = document.cookie.split("; ").find((part) => part.startsWith("__Host-adminCsrf=") || part.startsWith("adminCsrf="));
+      if (csrfCookie) headers.set("X-CSRF-Token", decodeURIComponent(csrfCookie.split("=").slice(1).join("=")));
       const updatedInit = {
         ...init,
+        headers,
         credentials: "include" as const,
       };
       return originalFetch(input, updatedInit);
@@ -143,7 +149,7 @@ export default function InvoiceGenerator() {
           headers: { "Content-Type": "application/json" }
         });
         if (response.ok) {
-          setAdminToken("cookies");
+          setAdminSession(true);
         } else {
           toast.error("Access Denied: Admin session missing or expired");
           router.push("/");
@@ -163,7 +169,7 @@ export default function InvoiceGenerator() {
 
   // Fetch Order details if orderId is in URL
   useEffect(() => {
-    if (!adminToken) return;
+    if (!adminSession) return;
 
     const params = new URLSearchParams(window.location.search);
     const oId = params.get("orderId");
@@ -237,7 +243,7 @@ export default function InvoiceGenerator() {
     };
 
     fetchOrder();
-  }, [adminToken]);
+  }, [adminSession]);
 
   // Save changes to order details back to database
   const handleSaveOrder = async () => {
@@ -376,18 +382,18 @@ export default function InvoiceGenerator() {
     return "₹" + val.toFixed(2);
   };
 
-  // Generate UPI QR Code URL
-  const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(
-    `upi://pay?pa=${upiId}&pn=${encodeURIComponent(businessName)}&am=${grandTotal.toFixed(2)}&cu=INR&tn=Invoice%20${invoiceNumber}`
-  )}`;
+  useEffect(() => {
+    const params = new URLSearchParams({ pa: upiId, pn: businessName, am: grandTotal.toFixed(2), cu: "INR", tn: `Invoice ${invoiceNumber}` });
+    const payload = `upi://pay?${params.toString()}`;
+    let active = true;
+    QRCode.toDataURL(payload, { width: 256, margin: 1, errorCorrectionLevel: "M" })
+      .then((dataUrl) => { if (active) setQrCodeUrl(dataUrl); })
+      .catch(() => { if (active) setQrCodeUrl(""); });
+    return () => { active = false; };
+  }, [upiId, businessName, grandTotal, invoiceNumber]);
 
   return (
     <div className="flex h-screen w-screen bg-[#030712] text-gray-100 font-sans overflow-hidden select-none">
-      {/* Cursive font for signature */}
-      <link
-        href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap"
-        rel="stylesheet"
-      />
 
       {/* Main Container */}
       <div className="flex flex-1 h-full overflow-hidden no-print">
@@ -951,7 +957,7 @@ export default function InvoiceGenerator() {
                 <div className="col-span-3">
                   <span className="text-[8px] text-gray-500 font-bold uppercase tracking-wider block mb-1.5 font-mono">Pay using UPI:</span>
                   <div className="border border-gray-200 rounded-lg p-1.5 bg-white inline-block">
-                    <img src={qrCodeUrl} alt="UPI QR Code" className="w-[85px] h-[85px]" />
+                    {qrCodeUrl && <img src={qrCodeUrl} alt="UPI QR Code" className="w-[85px] h-[85px]" />}
                   </div>
                 </div>
 
@@ -980,7 +986,7 @@ export default function InvoiceGenerator() {
                   {/* Digital Signature */}
                   <div 
                     className="text-blue-700 text-2xl font-bold pr-4 py-1 select-none pointer-events-none"
-                    style={{ fontFamily: "'Caveat', cursive", transform: "rotate(-4deg)" }}
+                    style={{ fontFamily: "cursive", transform: "rotate(-4deg)" }}
                   >
                     Mohith
                   </div>

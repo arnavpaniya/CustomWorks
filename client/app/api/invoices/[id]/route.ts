@@ -1,10 +1,9 @@
-import { cookies } from "next/headers";
-
-export async function GET(_: Request, context: { params: Promise<{ id: string }> }) {
+export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
   if (!/^[A-Za-z0-9-]{1,50}$/.test(id)) return new Response("Not found", { status: 404 });
 
-  const token = (await cookies()).get("customerToken")?.value;
+  const authorization = request.headers.get("authorization") || "";
+  const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
   if (!token) return new Response("Not found", { status: 404 });
 
   const apiBase = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";

@@ -15,15 +15,12 @@ module.exports = (req, res, next) => {
         cookies[parts[0].trim()] = parts[1].trim();
       }
     });
-    token = cookies['adminToken'];
+    token = cookies['__Host-adminToken'] || cookies.adminToken;
   }
 
   // 2. Fallback to Authorization Header
   if (!token && req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
-    const headerToken = req.headers.authorization.split(' ')[1];
-    if (headerToken !== 'cookies') {
-      token = headerToken;
-    }
+    token = req.headers.authorization.slice('Bearer '.length);
   }
 
   if (!token) {

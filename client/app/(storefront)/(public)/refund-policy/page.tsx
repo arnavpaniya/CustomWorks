@@ -7,92 +7,94 @@ import {
   RefreshCw,
   XCircle,
   Phone,
+  ShieldCheck,
+  CheckCircle2,
 } from "lucide-react";
+import PolicyLayout from "@/components/legal/PolicyLayout";
 import { CONTACT_EMAIL } from "@/config/contact";
 
 export const metadata: Metadata = {
-  title: "Return & Refund Policy",
+  title: "Return & Replacement Policy | CustomWorks",
   description:
-    "CustomWorks return and refund policies for customized consumer products.",
+    "CustomWorks return, refund, remake, and defect replacement policies for customized merchandise orders.",
 };
 
 const sections = [
   {
     icon: PackageX,
-    title: "1. No Returns or Refunds",
+    title: "1. Custom-Made Orders & No Returns Policy",
     content: (
       <>
         <p>
-          At CustomWorks, every product is custom-made to order according to your unique specifications. Because of this personalization process, <strong>we do not accept returns or offer refunds</strong> for any completed orders.
+          At CustomWorks, every piece of merchandise is custom-manufactured to your exact specifications, quantities, and branding. Because these items cannot be restocked or resold, <strong>we do not accept returns or issue refunds for completed orders</strong>.
         </p>
-        <p className="mt-2">
-          This includes, but is not limited to:
-        </p>
-        <ul className="list-disc list-inside space-y-1 mt-2">
-          <li>Change of mind or preference.</li>
-          <li>Incorrect size selected by the customer.</li>
-          <li>Design layouts, fonts, or colors that match the mockup you approved during the ordering/design stage.</li>
+        <p className="mt-2.5 font-bold text-[#171715]">This policy covers scenarios including, but not limited to:</p>
+        <ul className="list-disc list-inside space-y-1.5 mt-2">
+          <li>Change of mind, change in business plans, or canceled corporate events.</li>
+          <li>Customer selecting incorrect garment sizes, colors, or paper GSM at checkout.</li>
+          <li>Design layouts, spelling typos, or artwork mistakes that match the proof approved by the customer.</li>
         </ul>
       </>
     ),
   },
   {
     icon: RefreshCw,
-    title: "2. Remake and Reshipment Policy",
+    title: "2. 100% Free Remake & Replacement Guarantee",
     content: (
       <>
         <p>
-          We stand by the quality of our craftsmanship. If the final products delivered to you <strong>differ in design from the approved mockup</strong>, we will remake and ship the affected products to you free of charge.
+          We take immense pride in our studio standards and craftsmanship. If your delivered order contains a <strong>manufacturing defect, printing error, or deviation from the approved digital proof</strong>, we will remake and reship the affected items <strong>100% free of charge</strong>.
         </p>
-        <p className="mt-2 font-semibold text-brand-black">
-          Important Notice:
-        </p>
-        <p className="mt-1">
-          All remake requests are strictly subject to approval by the CustomWorks team. We will verify the details of your order and production logs to check whether a mistake was actually made during the manufacturing/printing stage compared to your approved mockup.
-        </p>
+        <div className="mt-3 p-4 rounded-2xl bg-[#FAF5EA] border border-[#DED8CC] flex items-start gap-2.5">
+          <ShieldCheck size={18} className="text-[#171715] shrink-0 mt-0.5" />
+          <p className="text-xs sm:text-[13px] text-[#4A4843]">
+            <strong>Studio Quality Verification:</strong> All remake requests are inspected against our internal production logs and approved design files to confirm the manufacturing discrepancy.
+          </p>
+        </div>
       </>
     ),
   },
   {
-    icon: MessageCircle,
-    title: "3. How to Request a Remake",
+    icon: Clock,
+    title: "3. How to Submit a Replacement Claim",
     content: (
       <>
-        <p>To submit a remake request, please follow these steps within <strong>7 days of delivery</strong>:</p>
-        <ol className="list-decimal list-inside space-y-2 mt-2">
-          <li>Contact us via email at <strong>{CONTACT_EMAIL}</strong>.</li>
-          <li>State your <strong>Order Number</strong> (e.g., CW-20260501).</li>
-          <li>Provide <strong>clear photos and/or videos</strong> showing the difference between the approved mockup and the received product.</li>
+        <p>If you notice any defect or physical transit damage, follow these simple steps:</p>
+        <ol className="list-decimal list-inside space-y-2 mt-2.5 font-medium">
+          <li>
+            <strong>Notify within 48 hours:</strong> Contact our team within 48 hours of parcel delivery.
+          </li>
+          <li>
+            <strong>Provide photographic evidence:</strong> Share clear photos or unboxing videos showing the defect alongside the packing slip.
+          </li>
+          <li>
+            <strong>Submit via WhatsApp or Email:</strong> Send your order ID and media to{" "}
+            <a href="https://wa.me/919632022529" target="_blank" rel="noopener noreferrer" className="font-bold underline text-[#171715]">
+              +91 9632022529
+            </a>{" "}
+            or{" "}
+            <a href={`mailto:${CONTACT_EMAIL}`} className="font-bold underline text-[#171715]">
+              {CONTACT_EMAIL}
+            </a>.
+          </li>
         </ol>
-        <p className="mt-3">Our team will inspect your request and get back to you within <strong>24–48 hours</strong>.</p>
+        <p className="mt-3">
+          Once verified, replacement production starts immediately with priority dispatch.
+        </p>
       </>
     ),
   },
   {
     icon: XCircle,
-    title: "4. Cancellation Policy",
+    title: "4. Cancellation Window",
     content: (
       <>
-        <p>Order cancellations depend entirely on the production status of your custom items:</p>
-        <ul className="list-disc list-inside space-y-1 mt-2">
-          <li><strong>Before production</strong> (status: &ldquo;Designing&rdquo;) — Full cancellation and refund of payment is available.</li>
-          <li><strong>In production</strong> (status: &ldquo;Processing&rdquo; or later) — Cancellation is <strong>not possible</strong>, as custom materials have already been prepared, printed, or manufactured.</li>
-        </ul>
-        <p className="mt-3">If you need to cancel, please notify us immediately by email to see if production has commenced.</p>
-      </>
-    ),
-  },
-  {
-    icon: Phone,
-    title: "5. Customer Support Contact",
-    content: (
-      <>
-        <p>For any questions regarding your order or remake status, reach out directly:</p>
-        <ul className="list-disc list-inside space-y-1 mt-3">
-          <li><strong>Email:</strong> {CONTACT_EMAIL}</li>
-          <li><strong>Hours:</strong> Monday – Saturday, 10:00 AM – 7:00 PM IST</li>
-          <li><strong>Contact Page:</strong> <a href="/contact" className="text-brand-orange hover:underline font-medium">customworks.in/contact</a></li>
-        </ul>
+        <p>
+          Orders can only be cancelled before production has commenced. Because our automated prepress workflow initiates print plate calibration quickly, <strong>cancellation requests must be received within 2 hours of order placement</strong>.
+        </p>
+        <p className="mt-2.5">
+          Once artwork has entered the print queue or materials have been cut, the order cannot be cancelled or modified.
+        </p>
       </>
     ),
   },
@@ -100,46 +102,34 @@ const sections = [
 
 export default function RefundPolicyPage() {
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-      {/* Hero */}
-      <div className="text-center mb-16">
-        <div className="inline-block mb-3">
-          <span className="text-[10px] font-black uppercase tracking-widest text-brand-black bg-brand-black/5 px-2.5 py-0.5 rounded-full border border-brand-black/10">
-            Return & Refund Policy
-          </span>
-        </div>
-        <h1 className="text-4xl sm:text-5xl font-black text-brand-black mb-4">
-          Return and Refund Policy
-        </h1>
-        <p className="text-brand-muted text-sm">Last updated: June 2026</p>
-        <p className="text-brand-muted text-base leading-relaxed max-w-2xl mx-auto mt-4">
-          Because our products are customized, we do not accept returns or refunds. However, if there is a manufacturing design difference compared to your approved mockup, we will remake it.
-        </p>
-      </div>
-
-      {/* Sections */}
-      <div className="space-y-6">
+    <PolicyLayout
+      title="Return & Replacement Policy"
+      subtitle="Our commitment to custom craftsmanship, zero-defect reprints, and transparent cancellation guidelines."
+      lastUpdated="October 2026"
+      currentPath="/refund-policy"
+    >
+      <div className="space-y-5">
         {sections.map(({ icon: Icon, title, content }) => (
-          <div
+          <article
             key={title}
-            className="bg-white border border-brand-border rounded-3xl p-8 sm:p-10 shadow-md"
+            className="p-6 sm:p-8 rounded-3xl bg-[#FBF7EF] border border-[#DED8CC] shadow-[0_2px_12px_rgba(23,23,21,0.03)]"
           >
             <div className="flex items-start gap-4">
-              <div className="h-10 w-10 rounded-xl bg-brand-surface flex items-center justify-center shrink-0 mt-0.5">
-                <Icon size={18} className="text-brand-muted" />
+              <div className="w-10 h-10 rounded-xl bg-[#FAF5EA] border border-[#DED8CC] flex items-center justify-center shrink-0 mt-0.5 text-[#171715]">
+                <Icon size={18} className="stroke-[2.2]" />
               </div>
               <div className="min-w-0 flex-1">
-                <h2 className="text-xl font-bold text-brand-black mb-3">
+                <h2 className="font-anton uppercase tracking-wide text-xl sm:text-2xl text-[#171715] mb-3">
                   {title}
                 </h2>
-                <div className="text-sm text-brand-muted leading-relaxed space-y-2">
+                <div className="font-dm-sans text-xs sm:text-sm text-[#4A4843] leading-relaxed">
                   {content}
                 </div>
               </div>
             </div>
-          </div>
+          </article>
         ))}
       </div>
-    </div>
+    </PolicyLayout>
   );
 }

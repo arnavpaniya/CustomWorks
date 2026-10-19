@@ -1,0 +1,23 @@
+const { z } = require('zod');
+
+const checkoutSchema = z.object({
+  items: z.array(z.object({
+    productId: z.string().min(1).max(50),
+    variant: z.string().min(1).max(100).optional(),
+    options: z.record(z.string(), z.unknown()).default({}),
+    quantity: z.number().int().positive().max(100000),
+    customizationRefs: z.array(z.string().uuid()).max(20).default([])
+  }).strict()).min(1).max(50),
+  address: z.object({
+    name: z.string().trim().min(1).max(120),
+    phone: z.string().trim().min(7).max(25),
+    line1: z.string().trim().min(1).max(250),
+    line2: z.string().trim().max(250).default(''),
+    city: z.string().trim().min(1).max(100),
+    state: z.string().trim().min(1).max(100),
+    pincode: z.string().trim().regex(/^\d{6}$/)
+  }).strict(),
+  paymentMethod: z.literal('ONLINE').default('ONLINE')
+}).strict();
+
+module.exports = { checkoutSchema };

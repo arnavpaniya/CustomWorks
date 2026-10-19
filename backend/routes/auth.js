@@ -4,9 +4,9 @@ const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 const dns = require('dns');
 const store = require('../store');
+const { requirePermission } = require('../security/permissions');
 const authMiddleware = require('../middleware/auth');
-const { rejectAdminRegistration } = require('../security/adminRegistration');
-const { rejectAdminPasswordReset } = require('../security/adminPasswordReset');
+const DUMMY_PASSWORD_HASH = '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy';
 
 // Force IPv4-first globally in this module context if possible
 if (typeof dns.setDefaultResultOrder === "function") {
@@ -14,21 +14,28 @@ if (typeof dns.setDefaultResultOrder === "function") {
 }
 
 // Helper to set HTTP-only cookies
-function setAuthCookies(res, token, refreshToken) {
-  const isProduction = process.env.NODE_ENV === 'production';
+function cookieConfig(req) {
+  const host = (req.hostname || '').toLowerCase();
+  const local = host === 'localhost' || host === '127.0.0.1' || host === '::1';
+  const secure = process.env.COOKIE_SECURE === 'true' || (!local && process.env.COOKIE_SECURE !== 'false');
+  return { secure, accessName: secure ? '__Host-adminToken' : 'adminToken', refreshName: secure ? '__Host-adminRefreshToken' : 'adminRefreshToken' };
+}
+
+function setAuthCookies(res, token, refreshToken, req) {
+  const { secure, accessName, refreshName } = cookieConfig(req);
   
-  res.cookie('adminToken', token, {
+  res.cookie(accessName, token, {
     httpOnly: true,
-    secure: isProduction,
+    secure,
     sameSite: 'lax',
     path: '/',
     maxAge: 15 * 60 * 1000 // 15 minutes
   });
 
   if (refreshToken) {
-    res.cookie('adminRefreshToken', refreshToken, {
+    res.cookie(refreshName, refreshToken, {
       httpOnly: true,
-      secure: isProduction,
+      secure,
       sameSite: 'lax',
       path: '/',
       maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
@@ -36,25 +43,32 @@ function setAuthCookies(res, token, refreshToken) {
   }
 }
 
+function setCsrfCookie(res, req, value) {
+  const { secure } = cookieConfig(req);
+  res.cookie(secure ? '__Host-adminCsrf' : 'adminCsrf', value, {
+    httpOnly: false, secure, sameSite: 'lax', path: '/', maxAge: 7 * 24 * 60 * 60 * 1000
+  });
+}
+
 // Helper to clear cookies
-function clearAuthCookies(res) {
-  const isProduction = process.env.NODE_ENV === 'production';
-  res.clearCookie('adminToken', {
+function clearAuthCookies(res, req) {
+  const { secure, accessName, refreshName } = cookieConfig(req);
+  res.clearCookie(accessName, {
     httpOnly: true,
-    secure: isProduction,
+    secure,
     sameSite: 'lax',
     path: '/'
   });
-  res.clearCookie('adminRefreshToken', {
+  res.clearCookie(refreshName, {
     httpOnly: true,
-    secure: isProduction,
+    secure,
     sameSite: 'lax',
     path: '/'
   });
 }
 
 // GET /api/auth/admin-me (Return user info from active session)
-router.get('/admin-me', authMiddleware, (req, res) => {
+router.get('/admin-me', authMiddleware, requirePermission('admins:read'), (req, res) => {
   res.json({ 
     username: req.admin.username,
     role: req.admin.role,
@@ -72,17 +86,20 @@ router.post('/admin-login', async (req, res) => {
 
     const result = await store.pool.query('SELECT * FROM admins WHERE username = $1', [username.trim()]);
     const admin = result.rows[0];
-    if (!admin) {
-      // Prevent user enumeration by sending general error
+    const match = await bcrypt.compare(password, admin?.password || DUMMY_PASSWORD_HASH);
+    if (!admin || !match || !admin.is_verified || admin.is_active === false || (admin.locked_until && new Date(admin.locked_until) > new Date())) {
+      if (admin && admin.is_active !== false && (!admin.locked_until || new Date(admin.locked_until) <= new Date())) {
+        const failures = Number(admin.failed_attempts || 0) + 1;
+        const delaySeconds = failures >= 5 ? Math.min(3600, 30 * (2 ** Math.min(failures - 5, 7))) : 0;
+        await store.pool.query(
+          'UPDATE admins SET failed_attempts = $1, locked_until = CASE WHEN $2 > 0 THEN CURRENT_TIMESTAMP + ($2 * INTERVAL \'1 second\') ELSE locked_until END WHERE id = $3',
+          [failures, delaySeconds, admin.id]
+        );
+      }
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
-    const match = await bcrypt.compare(password, admin.password);
-    if (!match) {
-      return res.status(401).json({ error: 'Invalid credentials' });
-    }
-
-    await store.pool.query('UPDATE admins SET last_login = CURRENT_TIMESTAMP WHERE id = $1', [admin.id]);
+    await store.pool.query('UPDATE admins SET last_login = CURRENT_TIMESTAMP, failed_attempts = 0, locked_until = NULL WHERE id = $1', [admin.id]);
 
     const secret = process.env.JWT_SECRET;
     if (!secret) return res.status(503).json({ error: 'Authentication is temporarily unavailable' });
@@ -104,7 +121,8 @@ router.post('/admin-login', async (req, res) => {
     await store.pool.query('UPDATE admins SET refresh_token = $1 WHERE id = $2', [hashedRefreshToken, admin.id]);
 
     // Set secure HTTP-only cookies
-    setAuthCookies(res, token, refreshToken);
+    setAuthCookies(res, token, refreshToken, req);
+    setCsrfCookie(res, req, crypto.randomBytes(32).toString('hex'));
 
     res.json({ success: true, username: admin.username });
   } catch (err) {
@@ -113,62 +131,19 @@ router.post('/admin-login', async (req, res) => {
   }
 });
 
-// POST /api/auth/admin-register
-router.post('/admin-register', rejectAdminRegistration);
-// Public administrator password reset is disabled. Owner-run reset tooling is
-// the supported replacement and must force MFA reenrollment.
-router.post('/admin-forgot-password', rejectAdminPasswordReset);
-router.post('/admin-reset-password', rejectAdminPasswordReset);
-
-// POST /api/auth/admin-verify-email
-router.post('/admin-verify-email', async (req, res) => {
-  try {
-    const { email, token } = req.body;
-    if (!email || !token) {
-      return res.status(400).json({ error: 'Email and verification code are required' });
-    }
-
-    const result = await store.pool.query('SELECT * FROM admins WHERE email = $1', [email.trim()]);
-    const admin = result.rows[0];
-    if (!admin || !admin.verification_token) {
-      return res.status(400).json({ error: 'Invalid verification request' });
-    }
-
-    const now = new Date();
-    if (admin.verification_token_expires && new Date(admin.verification_token_expires) < now) {
-      return res.status(400).json({ error: 'Verification code has expired' });
-    }
-
-    const match = await bcrypt.compare(token.trim(), admin.verification_token);
-    if (!match) {
-      return res.status(400).json({ error: 'Invalid verification code' });
-    }
-
-    await store.pool.query(
-      'UPDATE admins SET is_verified = TRUE, verification_token = NULL, verification_token_expires = NULL WHERE id = $1',
-      [admin.id]
-    );
-
-    res.json({ success: true, message: 'Email verified successfully. You can now log in.' });
-  } catch (err) {
-    console.error('Verification error:', err);
-    res.status(500).json({ error: 'Internal Server Error' });
-  }
-});
-
 // POST /api/auth/admin-refresh-token (Token Rotation Endpoint)
 router.post('/admin-refresh-token', async (req, res) => {
   try {
     let refreshToken = null;
+    const cookies = {};
     if (req.headers.cookie) {
-      const cookies = {};
       req.headers.cookie.split(';').forEach(c => {
         const parts = c.split('=');
         if (parts.length === 2) {
           cookies[parts[0].trim()] = parts[1].trim();
         }
       });
-      refreshToken = cookies['adminRefreshToken'];
+      refreshToken = cookies['__Host-adminRefreshToken'] || cookies.adminRefreshToken;
     }
 
     if (!refreshToken) {
@@ -192,7 +167,9 @@ router.post('/admin-refresh-token', async (req, res) => {
 
     // Token Reuse Detection: If not matched, clear refresh token for security
     if (!matchedAdmin) {
-      clearAuthCookies(res);
+      clearAuthCookies(res, req);
+      const { secure } = cookieConfig(req);
+      res.clearCookie(secure ? '__Host-adminCsrf' : 'adminCsrf', { httpOnly: false, secure, sameSite: 'lax', path: '/' });
       return res.status(401).json({ error: 'Session invalid. Please log in again.' });
     }
 
@@ -216,7 +193,9 @@ router.post('/admin-refresh-token', async (req, res) => {
     await store.pool.query('UPDATE admins SET refresh_token = $1 WHERE id = $2', [hashedNewRefreshToken, matchedAdmin.id]);
 
     // Set updated cookies
-    setAuthCookies(res, newAccessToken, newRefreshToken);
+    setAuthCookies(res, newAccessToken, newRefreshToken, req);
+    const csrfToken = cookies['__Host-adminCsrf'] || cookies.adminCsrf;
+    if (csrfToken) setCsrfCookie(res, req, csrfToken);
 
     res.json({ success: true });
   } catch (err) {
@@ -233,7 +212,9 @@ router.post('/admin-logout', authMiddleware, async (req, res) => {
     await store.pool.query('UPDATE admins SET refresh_token = NULL WHERE username = $1', [username]);
     
     // Clear cookies
-    clearAuthCookies(res);
+    clearAuthCookies(res, req);
+    const { secure } = cookieConfig(req);
+    res.clearCookie(secure ? '__Host-adminCsrf' : 'adminCsrf', { httpOnly: false, secure, sameSite: 'lax', path: '/' });
     res.json({ success: true, message: 'Logged out successfully' });
   } catch (err) {
     console.error('Logout error:', err);

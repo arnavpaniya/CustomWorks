@@ -7,7 +7,10 @@ const multer = require('multer');
 const fs = require('fs');
 const path = require('path');
 const storageService = require('../services/storageService');
+const { requirePermission } = require('../security/permissions');
 const { validateUploadedFile } = require('../utils/uploadValidation');
+const { isAllowedStoredUrl } = require('../security/storedUrl');
+const uploadLimiter = require('express-rate-limit')({ windowMs: 10 * 60 * 1000, limit: 5, standardHeaders: 'draft-8', legacyHeaders: false, message: { error: 'Too many uploads. Please try again later.' } });
 
 // Configure multer for custom invoice uploads
 const storage = multer.diskStorage({
@@ -38,7 +41,7 @@ const upload = multer({
 });
 
 // POST /api/invoices/:orderId (Compile/Auto-generate local invoice)
-router.post('/:orderId', authMiddleware, async (req, res) => {
+router.post('/:orderId', authMiddleware, requirePermission('invoices:write'), async (req, res) => {
   try {
     const { orderId } = req.params;
     
@@ -58,11 +61,13 @@ router.post('/:orderId', authMiddleware, async (req, res) => {
       if (cloudUrl) {
         finalInvoiceUrl = cloudUrl;
       }
+      if (!isAllowedStoredUrl(finalInvoiceUrl, { allowInvoicePath: true })) return res.status(400).json({ error: 'Invoice URL host is not allowed' });
       updatedOrder = await store.updateOrderInvoiceUrl(orderId, finalInvoiceUrl);
       await store.updateOrderStatus(orderId, 'artwork_review', 'Invoice compiled. Order moved to Design Review.', req.admin ? req.admin.username : 'Admin');
     } else {
       // Fallback
       finalInvoiceUrl = `/uploads/invoices/${orderId}.html`;
+      if (!isAllowedStoredUrl(finalInvoiceUrl, { allowInvoicePath: true })) return res.status(400).json({ error: 'Invoice URL is invalid' });
       updatedOrder = await store.updateOrderInvoiceUrl(orderId, finalInvoiceUrl);
     }
     
@@ -82,7 +87,7 @@ router.post('/:orderId', authMiddleware, async (req, res) => {
 });
 
 // POST /api/invoices/upload/:orderId (Upload manual invoice)
-router.post('/upload/:orderId', authMiddleware, (req, res, next) => {
+router.post('/upload/:orderId', authMiddleware, requirePermission('invoices:write'), uploadLimiter, (req, res, next) => {
   upload.single('invoice')(req, res, (err) => {
     if (err) {
       return res.status(400).json({ error: err.message });
@@ -104,6 +109,7 @@ router.post('/upload/:orderId', authMiddleware, (req, res, next) => {
     if (cloudUrl) {
       invoiceUrl = cloudUrl;
     }
+    if (!isAllowedStoredUrl(invoiceUrl, { allowInvoicePath: true })) return res.status(400).json({ error: 'Invoice URL host is not allowed' });
     
     // Update DB with info
     const updatedOrder = await store.updateOrderInvoiceUrl(orderId, invoiceUrl);
@@ -127,14 +133,16 @@ router.post('/upload/:orderId', authMiddleware, (req, res, next) => {
 // GET /api/invoices/:orderId (Public download/view redirect)
 router.get('/:orderId', customerAuth, async (req, res) => {
   try {
+    await store.claimLegacyOrdersByVerifiedEmail(req.user.uid, req.user.email);
     const order = await store.getOrderById(req.params.orderId);
-    if (!order || String(order.customerSnapshot?.email || '').toLowerCase() !== String(req.user.email || '').toLowerCase()) {
+    if (!order || order.customerUid !== req.user.uid) {
       return res.status(404).send('Invoice not found.');
     }
     const targetUrl = order ? (order.invoiceUrl || order.swipeInvoiceUrl) : null;
     if (!order || !targetUrl) {
       return res.status(404).send('Invoice not found for this order.');
     }
+    if (!isAllowedStoredUrl(targetUrl, { allowInvoicePath: true })) return res.status(404).send('Invoice not found.');
     // Redirect to the actual invoice URL
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.redirect(targetUrl);

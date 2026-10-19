@@ -2,12 +2,25 @@
 // Powered by live Neon Serverless PostgreSQL with optimized pooling and async access.
 
 const { Pool } = require('pg');
+const { calculateOrderPricing } = require('./services/pricingService');
+const { applyPaymentEvent, validatePaymentEvent } = require('./services/paymentState');
+const { toCustomerOrderDto } = require('./security/orderDtos');
+
+const isProduction = process.env.NODE_ENV === 'production';
+const databaseCa = process.env.DATABASE_CA;
+if (isProduction && !databaseCa) {
+  throw new Error('DATABASE_CA is required in production for verified PostgreSQL TLS');
+}
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: {
-    rejectUnauthorized: false
-  }
+  max: Number(process.env.DB_POOL_MAX || 10),
+  idleTimeoutMillis: Number(process.env.DB_IDLE_TIMEOUT_MS || 30000),
+  connectionTimeoutMillis: Number(process.env.DB_CONNECTION_TIMEOUT_MS || 10000),
+  statement_timeout: Number(process.env.DB_STATEMENT_TIMEOUT_MS || 15000),
+  ssl: databaseCa
+    ? { rejectUnauthorized: true, ca: databaseCa }
+    : (isProduction ? undefined : { rejectUnauthorized: false })
 });
 
 // Mapper to convert row keys from snake_case database schema into storefront camelCase objects
@@ -17,6 +30,7 @@ function mapOrderToClient(row) {
     id: row.id,
     date: row.date ? (row.date instanceof Date ? row.date.toISOString() : String(row.date)) : null,
     customerSnapshot: row.customer_snapshot,
+    customerUid: row.customer_uid || null,
     shippingAddress: row.shipping_address,
     items: row.items,
     pricing: row.pricing,
@@ -76,6 +90,9 @@ async function initDb() {
         admin_notes JSONB NOT NULL DEFAULT '[]'::jsonb
       )
     `);
+    await client.query('ALTER TABLE orders ADD COLUMN IF NOT EXISTS idempotency_key VARCHAR(64);');
+    await client.query('ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_uid VARCHAR(128);');
+    await client.query('CREATE UNIQUE INDEX IF NOT EXISTS orders_idempotency_key_uidx ON orders(idempotency_key) WHERE idempotency_key IS NOT NULL;');
 
     // Create page_views table for website traffic monitoring
     await client.query(`
@@ -96,6 +113,7 @@ async function initDb() {
     await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS specifications TEXT DEFAULT \'\';');
     await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS pricing_rules TEXT DEFAULT \'\';');
     await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS upload_requirements TEXT DEFAULT \'\';');
+    await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS track_stock BOOLEAN NOT NULL DEFAULT FALSE;');
 
     // Create payments tracking table
     await client.query(`
@@ -118,15 +136,32 @@ async function initDb() {
       event_id VARCHAR(255) PRIMARY KEY,
       received_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
     )`);
+    await client.query(`CREATE TABLE IF NOT EXISTS audit_log (
+      id BIGSERIAL PRIMARY KEY,
+      actor VARCHAR(255) NOT NULL,
+      action VARCHAR(100) NOT NULL,
+      resource_type VARCHAR(100) NOT NULL,
+      resource_id VARCHAR(255),
+      reason TEXT,
+      metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )`);
 
     // Ensure Razorpay columns exist if table already exists
     await client.query('ALTER TABLE payments ADD COLUMN IF NOT EXISTS razorpay_order_id VARCHAR(100);');
     await client.query('ALTER TABLE payments ADD COLUMN IF NOT EXISTS razorpay_payment_id VARCHAR(100);');
     await client.query('ALTER TABLE payments ADD COLUMN IF NOT EXISTS razorpay_signature VARCHAR(255);');
+    await client.query('CREATE UNIQUE INDEX IF NOT EXISTS payments_order_payment_uidx ON payments(order_id, razorpay_payment_id) WHERE razorpay_payment_id IS NOT NULL;');
     await client.query('ALTER TABLE payments ALTER COLUMN cashfree_order_id DROP NOT NULL;');
 
     // Alter orders table to add artwork_review column if it doesn't exist
     await client.query('ALTER TABLE orders ADD COLUMN IF NOT EXISTS artwork_review JSONB DEFAULT \'[]\'::jsonb;');
+    await client.query('CREATE INDEX IF NOT EXISTS orders_status_idx ON orders(status);');
+    await client.query('CREATE INDEX IF NOT EXISTS orders_date_idx ON orders(date DESC);');
+    await client.query('CREATE INDEX IF NOT EXISTS orders_customer_uid_idx ON orders(customer_uid);');
+    await client.query("CREATE INDEX IF NOT EXISTS orders_customer_email_idx ON orders ((lower(customer_snapshot->>'email')));");
+    await client.query('CREATE INDEX IF NOT EXISTS payments_order_id_idx ON payments(order_id);');
+    await client.query('CREATE INDEX IF NOT EXISTS page_views_created_at_idx ON page_views(created_at);');
 
     // Create admins table
     await client.query(`
@@ -158,6 +193,11 @@ async function initDb() {
     await client.query("ALTER TABLE admins ADD COLUMN IF NOT EXISTS profile_pic TEXT DEFAULT NULL;");
     await client.query("ALTER TABLE admins ADD COLUMN IF NOT EXISTS created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP;");
     await client.query("ALTER TABLE admins ADD COLUMN IF NOT EXISTS last_login TIMESTAMP WITH TIME ZONE DEFAULT NULL;");
+    await client.query("ALTER TABLE admins ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE;");
+    await client.query("ALTER TABLE admins ADD COLUMN IF NOT EXISTS disabled_at TIMESTAMPTZ;");
+    await client.query("ALTER TABLE admins ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 0;");
+    await client.query("ALTER TABLE admins ADD COLUMN IF NOT EXISTS failed_attempts INTEGER NOT NULL DEFAULT 0;");
+    await client.query("ALTER TABLE admins ADD COLUMN IF NOT EXISTS locked_until TIMESTAMPTZ;");
 
 
 
@@ -229,7 +269,7 @@ async function initDb() {
 }
 
 // Fire async setup on module inclusion
-initDb();
+if (process.env.NODE_ENV !== 'test') initDb();
 
 module.exports = {
   pool,
@@ -247,11 +287,55 @@ module.exports = {
        ORDER BY date DESC`,
       [email]
     );
-    return res.rows.map(mapOrderToClient);
+    return res.rows.map(mapOrderToClient).map(toCustomerOrderDto);
+  },
+
+  getOrdersByCustomerIdentity: async (uid, verifiedEmail) => {
+    await module.exports.claimLegacyOrdersByVerifiedEmail(uid, verifiedEmail);
+    const res = await pool.query(
+      `SELECT * FROM orders WHERE customer_uid = $1 OR (customer_uid IS NULL AND lower(customer_snapshot->>'email') = lower($2)) ORDER BY date DESC`,
+      [uid, verifiedEmail]
+    );
+    return res.rows.map(mapOrderToClient).map(toCustomerOrderDto);
+  },
+
+  claimLegacyOrdersByVerifiedEmail: async (uid, verifiedEmail) => {
+    await pool.query(
+      `UPDATE orders SET customer_uid = $1 WHERE customer_uid IS NULL AND lower(customer_snapshot->>'email') = lower($2)`,
+      [uid, verifiedEmail]
+    );
   },
 
   createOrder: async (orderData) => {
-    const seqRes = await pool.query("SELECT nextval('order_id_seq')");
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const existing = await client.query('SELECT * FROM orders WHERE idempotency_key = $1 FOR UPDATE', [orderData.idempotencyKey]);
+      if (existing.rows[0]) {
+        await client.query('COMMIT');
+        return mapOrderToClient(existing.rows[0]);
+      }
+      const productIds = [...new Set((orderData.items || []).map(item => item.productId))];
+      const productRows = await client.query(
+        'SELECT id, name, price, stock, status, moq, pricing_rules, track_stock FROM products WHERE id = ANY($1::varchar[]) FOR UPDATE',
+        [productIds]
+      );
+      const products = new Map(productRows.rows.map(product => [product.id, product]));
+      const canonical = calculateOrderPricing({ items: orderData.items, address: orderData.checkoutAddress, products });
+      orderData.items = canonical.items;
+      orderData.pricing = canonical.pricing;
+      for (const item of orderData.items || []) {
+        const reserved = await client.query(
+          "UPDATE products SET stock = stock - $1 WHERE id = $2 AND status = 'Active' AND track_stock = TRUE AND stock >= $1 RETURNING id",
+          [item.quantity, item.productId]
+        );
+        if (reserved.rowCount === 0) {
+          const product = await client.query('SELECT track_stock FROM products WHERE id = $1 AND status = $2', [item.productId, 'Active']);
+          if (!product.rows[0]) throw Object.assign(new Error('Product is unavailable'), { code: 'PRODUCT_UNAVAILABLE' });
+          if (product.rows[0].track_stock) throw Object.assign(new Error('Insufficient stock'), { code: 'OUT_OF_STOCK' });
+        }
+      }
+    const seqRes = await client.query("SELECT nextval('order_id_seq')");
     const nextVal = seqRes.rows[0].nextval;
     const formattedNum = String(nextVal).padStart(6, '0');
     const id = `CW-${formattedNum}`;
@@ -291,12 +375,13 @@ module.exports = {
       artworkReview: []
     };
 
-    const res = await pool.query(
-      `INSERT INTO orders (id, date, customer_snapshot, shipping_address, items, pricing, payment, status, status_history, invoice_url, admin_notes, artwork_review)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING *`,
+    const res = await client.query(
+      `INSERT INTO orders (id, date, customer_uid, customer_snapshot, shipping_address, items, pricing, payment, status, status_history, invoice_url, admin_notes, artwork_review, idempotency_key)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) RETURNING *`,
       [
         dbOrder.id,
         dbOrder.date,
+        orderData.customerUid || null,
         JSON.stringify(dbOrder.customerSnapshot),
         JSON.stringify(dbOrder.shippingAddress),
         JSON.stringify(dbOrder.items),
@@ -306,10 +391,22 @@ module.exports = {
         JSON.stringify(dbOrder.statusHistory),
         dbOrder.invoiceUrl,
         JSON.stringify(dbOrder.adminNotes),
-        JSON.stringify(dbOrder.artworkReview)
+        JSON.stringify(dbOrder.artworkReview),
+        orderData.idempotencyKey
       ]
     );
+    await client.query('COMMIT');
     return res.rows[0] ? mapOrderToClient(res.rows[0]) : null;
+    } catch (error) {
+      await client.query('ROLLBACK');
+      if (error.code === '23505' && orderData.idempotencyKey) {
+        const existing = await pool.query('SELECT * FROM orders WHERE idempotency_key = $1', [orderData.idempotencyKey]);
+        if (existing.rows[0]) return mapOrderToClient(existing.rows[0]);
+      }
+      throw error;
+    } finally {
+      client.release();
+    }
   },
 
   getOrderById: async (id) => {
@@ -328,6 +425,71 @@ module.exports = {
   getOrderByGatewayId: async (gatewayId) => {
     const res = await pool.query("SELECT * FROM orders WHERE payment->>'gatewayId' = $1", [gatewayId]);
     return res.rows[0] ? mapOrderToClient(res.rows[0]) : null;
+  },
+
+  withPaymentReconciliationLock: async (callback) => {
+    const client = await pool.connect();
+    let acquired = false;
+    try {
+      const lock = await client.query('SELECT pg_try_advisory_lock($1) AS locked', [731947210]);
+      acquired = lock.rows[0]?.locked === true;
+      if (!acquired) return false;
+      const pending = await client.query(
+        `SELECT * FROM orders WHERE payment->>'status' IN ('pending', 'failed') AND status = 'pending_payment'
+         AND date < NOW() - INTERVAL '15 minutes' ORDER BY date ASC LIMIT 200`
+      );
+      await callback(pending.rows.map(mapOrderToClient));
+      return true;
+    } finally {
+      if (acquired) await client.query('SELECT pg_advisory_unlock($1)', [731947210]).catch(() => {});
+      client.release();
+    }
+  },
+
+  expirePendingOrder: async (id) => {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const selected = await client.query('SELECT * FROM orders WHERE id = $1 FOR UPDATE', [id]);
+      if (!selected.rows[0]) { await client.query('ROLLBACK'); return null; }
+      const order = mapOrderToClient(selected.rows[0]);
+      if (!['pending', 'failed'].includes(order.payment?.status)) { await client.query('COMMIT'); return order; }
+      const now = new Date().toISOString();
+      const payment = { ...order.payment, status: 'expired' };
+      const statusHistory = [...(order.statusHistory || []), { status: 'cancelled', changedAt: now, changedBy: 'Payment Reconciliation', note: 'Unpaid order expired after 24 hours.' }];
+      for (const item of order.items || []) {
+        await client.query('UPDATE products SET stock = stock + $1 WHERE id = $2 AND track_stock = TRUE', [item.quantity, item.productId]);
+      }
+      await client.query('UPDATE orders SET payment = $1, status = $2, status_history = $3 WHERE id = $4', [JSON.stringify(payment), 'cancelled', JSON.stringify(statusHistory), id]);
+      await client.query('COMMIT');
+      return { ...order, payment, status: 'cancelled', statusHistory };
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
+  },
+
+  markOrderPaymentFailed: async (id) => {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const selected = await client.query('SELECT * FROM orders WHERE id = $1 FOR UPDATE', [id]);
+      if (!selected.rows[0]) { await client.query('ROLLBACK'); return null; }
+      const order = mapOrderToClient(selected.rows[0]);
+      if (order.payment?.status !== 'pending') { await client.query('COMMIT'); return order; }
+      const payment = { ...order.payment, status: 'failed' };
+      const statusHistory = [...(order.statusHistory || []), { status: order.status, changedAt: new Date().toISOString(), changedBy: 'Payment Reconciliation', note: 'All recorded Razorpay payment attempts failed.' }];
+      await client.query('UPDATE orders SET payment = $1, status_history = $2 WHERE id = $3', [JSON.stringify(payment), JSON.stringify(statusHistory), id]);
+      await client.query('COMMIT');
+      return { ...order, payment, statusHistory };
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
   },
 
   claimWebhookEvent: async (eventId) => {
@@ -397,137 +559,157 @@ module.exports = {
     return res.rows[0] ? mapOrderToClient(res.rows[0]) : null;
   },
 
-  recordOrderPayment: async (id, user = "Mohith (Admin)") => {
-    const order = await module.exports.getOrderById(id);
-    if (!order) return null;
-
-    const due = order.payment.amountDue || order.pricing.totalAmount;
-    order.payment.status = 'paid';
-    order.payment.amountPaid = order.pricing.totalAmount;
-    order.payment.amountDue = 0;
-    order.payment.paymentHistory.push({
-      amount: due,
-      method: "upi",
-      paidAt: new Date().toISOString(),
-      note: `Manual balance clearance by admin ${user}.`
-    });
-
-    let status = order.status;
-    let statusHistory = [...order.statusHistory];
-    if (order.status === 'pending_payment') {
-      status = 'designing';
-      statusHistory.push({
-        status: 'designing',
-        changedAt: new Date().toISOString(),
-        changedBy: `${user} (Admin)`,
-        note: 'Payment received (Manual balance clearance). Order transitioned to Designing.'
-      });
-    }
-
-    const res = await pool.query(
-      'UPDATE orders SET payment = $1, status = $2, status_history = $3 WHERE id = $4 RETURNING *',
-      [JSON.stringify(order.payment), status, JSON.stringify(statusHistory), id]
-    );
-
-    // Trigger transactional email for verified manual payment
+  recordOrderPayment: async (id, { amountPaisa, reason, user }) => {
+    const client = await pool.connect();
     try {
-      const { triggerEmailNotification } = require("./utils/mailer");
-      triggerEmailNotification(id, 'payment_verified', {}, user);
-    } catch (mailErr) {
-      console.error("Failed to trigger email notification in recordOrderPayment:", mailErr);
+      await client.query('BEGIN');
+      const selected = await client.query('SELECT * FROM orders WHERE id = $1 FOR UPDATE', [id]);
+      if (!selected.rows[0]) { await client.query('ROLLBACK'); return null; }
+      const order = mapOrderToClient(selected.rows[0]);
+      const duePaisa = Math.max(0, Math.round(Number(order.payment.amountDue ?? order.pricing.totalAmount) * 100));
+      if (!Number.isSafeInteger(amountPaisa) || amountPaisa < 1 || amountPaisa > duePaisa) throw Object.assign(new Error('Manual payment exceeds the outstanding balance'), { code: 'AMOUNT_EXCEEDS_BALANCE' });
+      const paidPaisa = Math.round(Number(order.payment.amountPaid || 0) * 100) + amountPaisa;
+      const remainingPaisa = duePaisa - amountPaisa;
+      const payment = {
+        ...order.payment,
+        status: remainingPaisa === 0 ? 'paid' : 'partially_paid',
+        amountPaid: paidPaisa / 100,
+        amountDue: remainingPaisa / 100,
+        paymentHistory: [...(order.payment.paymentHistory || []), { amount: amountPaisa / 100, method: 'manual', paidAt: new Date().toISOString(), reason }]
+      };
+      let status = order.status;
+      if (remainingPaisa === 0 && status === 'pending_payment') status = 'order_received';
+      const statusHistory = [...(order.statusHistory || []), { status, changedAt: new Date().toISOString(), changedBy: user, note: `Manual payment recorded: ${reason}` }];
+      const updated = await client.query('UPDATE orders SET payment = $1, status = $2, status_history = $3 WHERE id = $4 RETURNING *', [JSON.stringify(payment), status, JSON.stringify(statusHistory), id]);
+      await client.query('INSERT INTO audit_log (actor, action, resource_type, resource_id, reason, metadata) VALUES ($1, $2, $3, $4, $5, $6)', [user, 'payment.manual', 'order', id, reason, JSON.stringify({ amountPaisa })]);
+      await client.query('COMMIT');
+      try {
+        const { triggerEmailNotification } = require('./utils/mailer');
+        if (payment.status === 'paid') triggerEmailNotification(id, 'payment_verified', {}, user);
+      } catch {}
+      return updated.rows[0] ? mapOrderToClient(updated.rows[0]) : null;
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
     }
+  },
 
-    return res.rows[0] ? mapOrderToClient(res.rows[0]) : null;
+  getLatestSuccessfulPaymentId: async (orderId) => {
+    const result = await pool.query("SELECT razorpay_payment_id FROM payments WHERE order_id = $1 AND payment_status = 'SUCCESS' AND razorpay_payment_id IS NOT NULL ORDER BY created_at DESC LIMIT 1", [orderId]);
+    return result.rows[0]?.razorpay_payment_id || null;
+  },
+
+  recordRefundRequest: async ({ orderId, user, reason, amountPaisa, refundId }) => {
+    await pool.query('INSERT INTO audit_log (actor, action, resource_type, resource_id, reason, metadata) VALUES ($1, $2, $3, $4, $5, $6)', [user, 'payment.refund_requested', 'order', orderId, reason, JSON.stringify({ amountPaisa, refundId })]);
   },
 
   completeOrderPayment: async (id, paymentDetails) => {
-    const order = await module.exports.getOrderById(id);
-    if (!order) return null;
-
-    const amountPaid = Number(paymentDetails.order_amount || paymentDetails.amount || order.pricing.totalAmount);
-    const paymentId = paymentDetails.razorpay_payment_id || paymentDetails.cf_payment_id || paymentDetails.id || 'N/A';
-    const orderGatewayId = paymentDetails.razorpay_order_id || paymentDetails.cf_order_id || paymentDetails.order_id;
-    const method = paymentDetails.payment_method || 'razorpay';
-    const paidAt = paymentDetails.payment_time || new Date().toISOString();
-
-    if (order.payment.status !== 'paid') {
-      order.payment.status = 'paid';
-      order.payment.amountPaid = amountPaid;
-      order.payment.amountDue = 0;
-      order.payment.gatewayId = orderGatewayId || order.payment.gatewayId;
-      order.payment.paymentHistory.push({
-        amount: amountPaid,
-        method: method,
-        paidAt: paidAt,
-        note: `Payment verified via Razorpay (Payment ID: ${paymentId}).`
-      });
-
-      let status = order.status;
-      let statusHistory = [...order.statusHistory];
-      if (order.status === 'pending_payment') {
-        status = 'order_received';
-        statusHistory.push({
-          status: 'order_received',
-          changedAt: new Date().toISOString(),
-          changedBy: 'System Gateway',
-          note: 'Payment received. Order transitioned to Invoicing.'
-        });
+    const client = await pool.connect();
+    let order = null;
+    let changed = false;
+    try {
+      await client.query('BEGIN');
+      const selected = await client.query('SELECT * FROM orders WHERE id = $1 FOR UPDATE', [id]);
+      if (!selected.rows[0]) { await client.query('ROLLBACK'); return null; }
+      order = mapOrderToClient(selected.rows[0]);
+      const amountPaid = Number(paymentDetails.order_amount || paymentDetails.amount || order.pricing.totalAmount);
+      const method = paymentDetails.payment_method || 'razorpay';
+      const paidAt = paymentDetails.payment_time || new Date().toISOString();
+      const statusHistory = [...(order.statusHistory || [])];
+      if (order.payment.status !== 'paid') {
+        order.payment = { ...order.payment, status: 'paid', amountPaid, amountDue: 0, gatewayId: paymentDetails.razorpay_order_id || order.payment.gatewayId };
+        order.payment.paymentHistory = [...(order.payment.paymentHistory || []), { amount: amountPaid, method, paidAt, note: 'Payment verified by Razorpay.' }];
+        if (order.status === 'pending_payment' || (order.status === 'cancelled' && order.payment.status === 'expired')) {
+          order.status = 'order_received';
+          statusHistory.push({ status: 'order_received', changedAt: paidAt, changedBy: 'System Gateway', note: 'Payment received. Order transitioned to Invoicing.' });
+        }
+        changed = true;
       }
-
-      await pool.query(
-        'UPDATE orders SET payment = $1, status = $2, status_history = $3 WHERE id = $4',
-        [JSON.stringify(order.payment), status, JSON.stringify(statusHistory), id]
-      );
+      await client.query('UPDATE orders SET payment = $1, status = $2, status_history = $3 WHERE id = $4', [JSON.stringify(order.payment), order.status, JSON.stringify(statusHistory), id]);
+      if (paymentDetails.razorpay_payment_id) {
+        await client.query(
+          `INSERT INTO payments (order_id, razorpay_order_id, razorpay_payment_id, payment_status, payment_method, amount, gateway_response)
+           VALUES ($1, $2, $3, 'SUCCESS', $4, $5, $6)
+           ON CONFLICT (order_id, razorpay_payment_id) WHERE razorpay_payment_id IS NOT NULL DO UPDATE
+           SET payment_status = 'SUCCESS', payment_method = EXCLUDED.payment_method, gateway_response = EXCLUDED.gateway_response`,
+          [id, paymentDetails.razorpay_order_id || null, paymentDetails.razorpay_payment_id, method, amountPaid, JSON.stringify({ status: 'captured', method, amountPaisa: Math.round(amountPaid * 100) })]
+        );
+      }
+      await client.query('COMMIT');
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
     }
-
-    try {
-      await pool.query(
-        `INSERT INTO payments (order_id, razorpay_order_id, razorpay_payment_id, razorpay_signature, payment_status, payment_method, amount, gateway_response)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-        [
-          id,
-          paymentDetails.razorpay_order_id || null,
-          paymentDetails.razorpay_payment_id || null,
-          paymentDetails.razorpay_signature || null,
-          paymentDetails.payment_status || 'SUCCESS',
-          method,
-          amountPaid,
-          JSON.stringify(paymentDetails)
-        ]
-      );
-    } catch (insertErr) {
-      // In case older database table still has legacy column constraints
-      await pool.query(
-        `INSERT INTO payments (order_id, razorpay_order_id, razorpay_payment_id, razorpay_signature, cashfree_order_id, cf_payment_id, payment_status, payment_method, amount, gateway_response)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
-        [
-          id,
-          paymentDetails.razorpay_order_id || null,
-          paymentDetails.razorpay_payment_id || null,
-          paymentDetails.razorpay_signature || null,
-          paymentDetails.razorpay_order_id || 'N/A',
-          paymentDetails.razorpay_payment_id || null,
-          paymentDetails.payment_status || 'SUCCESS',
-          method,
-          amountPaid,
-          JSON.stringify(paymentDetails)
-        ]
-      );
-    }
-
-    // Trigger transactional email for verified Razorpay payment
-    try {
-      const { triggerEmailNotification } = require("./utils/mailer");
-      if ((paymentDetails.payment_status || 'SUCCESS') === 'SUCCESS') {
+    if (changed) {
+      try {
+        const { triggerEmailNotification } = require('./utils/mailer');
         triggerEmailNotification(id, 'payment_verified', {}, 'System (Razorpay)');
-      } else {
-        triggerEmailNotification(id, 'payment_rejected', {}, 'System (Razorpay)');
+      } catch (mailErr) {
+        console.error('Failed to trigger payment notification:', mailErr.message);
       }
-    } catch (mailErr) {
-      console.error("Failed to trigger email notification in completeOrderPayment:", mailErr);
     }
-
     return module.exports.getOrderById(id);
+  },
+
+  applyRazorpayWebhookEvent: async (eventId, event) => {
+    const client = await pool.connect();
+    let result = { received: true };
+    let notifyOrderId = null;
+    try {
+      await client.query('BEGIN');
+      if (!validatePaymentEvent(event)) throw new Error('Invalid Razorpay payment event payload');
+      const claimed = await client.query('INSERT INTO razorpay_webhook_events (event_id) VALUES ($1) ON CONFLICT DO NOTHING RETURNING event_id', [eventId]);
+      if (!claimed.rowCount) {
+        await client.query('COMMIT');
+        return { received: true, duplicate: true };
+      }
+      const entity = event?.payload?.payment?.entity || event?.payload?.refund?.entity || event?.payload?.dispute?.entity;
+      const lookupId = entity?.order_id || entity?.payment_id;
+      if (!lookupId) { await client.query('COMMIT'); return result; }
+      const selected = await client.query(
+        `SELECT o.* FROM orders o LEFT JOIN payments p ON p.order_id = o.id
+         WHERE o.payment->>'gatewayId' = $1 OR p.razorpay_payment_id = $1
+         ORDER BY o.date DESC LIMIT 1 FOR UPDATE OF o`, [lookupId]
+      );
+      if (!selected.rows[0]) { await client.query('COMMIT'); return result; }
+      const order = mapOrderToClient(selected.rows[0]);
+      if (event.event === 'order.paid' || event.event === 'payment.captured') {
+        const amountPaisa = Number(entity.amount);
+        const expected = Number.isSafeInteger(order.pricing.totalPaisa) ? order.pricing.totalPaisa : Math.round(Number(order.pricing.totalAmount) * 100);
+        if (entity.status !== 'captured' || entity.currency !== 'INR' || amountPaisa !== expected) throw new Error('Razorpay captured amount or currency mismatch');
+      }
+      const applied = applyPaymentEvent(order, event);
+      if (!applied.changed) { await client.query('COMMIT'); return result; }
+      await client.query('UPDATE orders SET payment = $1, status = $2, status_history = $3 WHERE id = $4', [JSON.stringify(applied.payment), applied.status, JSON.stringify(applied.statusHistory), order.id]);
+      if (event.event === 'payment.captured' || event.event === 'order.paid' || event.event === 'payment.failed') {
+        const amount = Number(applied.entity.amount || 0) / 100;
+        const status = event.event === 'payment.failed' ? 'FAILED' : 'SUCCESS';
+        await client.query(
+          `INSERT INTO payments (order_id, razorpay_order_id, razorpay_payment_id, payment_status, payment_method, amount, gateway_response)
+           VALUES ($1, $2, $3, $4, $5, $6, $7)
+           ON CONFLICT (order_id, razorpay_payment_id) WHERE razorpay_payment_id IS NOT NULL DO UPDATE
+           SET payment_status = EXCLUDED.payment_status, payment_method = EXCLUDED.payment_method, gateway_response = EXCLUDED.gateway_response`,
+          [order.id, applied.entity.order_id || null, applied.entity.id || null, status, applied.entity.method || null, amount,
+            JSON.stringify({ event: event.event, status: applied.entity.status || status.toLowerCase(), method: applied.entity.method || null, amountPaisa: Number(applied.entity.amount) || 0 })]
+        );
+      }
+      await client.query('COMMIT');
+      if (event.event === 'payment.captured' || event.event === 'order.paid') notifyOrderId = order.id;
+      result = { received: true, applied: true };
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
+    if (notifyOrderId) {
+      try { require('./utils/mailer').triggerEmailNotification(notifyOrderId, 'payment_verified', {}, 'System (Razorpay)'); } catch {}
+    }
+    return result;
   },
 
   updateOrderInvoiceUrl: async (id, path) => {
@@ -715,7 +897,8 @@ module.exports = {
       description: row.description || '',
       specifications: row.specifications || '',
       pricing_rules: row.pricing_rules || '',
-      upload_requirements: row.upload_requirements || ''
+      upload_requirements: row.upload_requirements || '',
+      track_stock: row.track_stock === true
     }));
   },
 
@@ -725,7 +908,7 @@ module.exports = {
     const id = "P" + String(nextNum).padStart(3, '0');
 
     const res = await pool.query(
-      'INSERT INTO products (id, name, price, stock, status, variants, images, moq, description, specifications, pricing_rules, upload_requirements) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING *',
+      'INSERT INTO products (id, name, price, stock, status, variants, images, moq, description, specifications, pricing_rules, upload_requirements, track_stock) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING *',
       [
         id, 
         product.name, 
@@ -738,7 +921,8 @@ module.exports = {
         product.description || '',
         product.specifications || '',
         product.pricing_rules || '',
-        product.upload_requirements || ''
+        product.upload_requirements || '',
+        product.track_stock === true
       ]
     );
     
@@ -755,13 +939,14 @@ module.exports = {
       description: row.description,
       specifications: row.specifications,
       pricing_rules: row.pricing_rules,
-      upload_requirements: row.upload_requirements
+      upload_requirements: row.upload_requirements,
+      track_stock: row.track_stock === true
     } : null;
   },
 
   updateProduct: async (id, updated) => {
     const res = await pool.query(
-      'UPDATE products SET name = $1, price = $2, stock = $3, status = $4, variants = $5, images = $6, moq = $7, description = $8, specifications = $9, pricing_rules = $10, upload_requirements = $11 WHERE id = $12 RETURNING *',
+      'UPDATE products SET name = $1, price = $2, stock = $3, status = $4, variants = $5, images = $6, moq = $7, description = $8, specifications = $9, pricing_rules = $10, upload_requirements = $11, track_stock = COALESCE($12, track_stock) WHERE id = $13 RETURNING *',
       [
         updated.name, 
         Number(updated.price), 
@@ -774,6 +959,7 @@ module.exports = {
         updated.specifications || '',
         updated.pricing_rules || '',
         updated.upload_requirements || '',
+        updated.track_stock === undefined ? null : updated.track_stock === true,
         id
       ]
     );
@@ -791,7 +977,8 @@ module.exports = {
       description: row.description,
       specifications: row.specifications,
       pricing_rules: row.pricing_rules,
-      upload_requirements: row.upload_requirements
+      upload_requirements: row.upload_requirements,
+      track_stock: row.track_stock === true
     } : null;
   },
 

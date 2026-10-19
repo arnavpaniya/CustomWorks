@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { calculateShippingCharge } from "@/lib/shipping-engine";
 import { Check, CreditCard, MapPin, ShoppingBag, ShieldCheck, Smartphone, Landmark, Upload, X, Minus, Plus, Trash2, ChevronDown } from "lucide-react";
@@ -150,6 +150,7 @@ const getFullFileUrl = (url: string) => {
 export default function CheckoutPage() {
   const router = useRouter();
   const { user, loading } = useAuth();
+  const checkoutKeyRef = useRef<string | null>(null);
   const [step, setStep] = useState(1);
   
   const { 
@@ -420,40 +421,40 @@ export default function CheckoutPage() {
       setIsProcessing(true);
 
       const payload = {
-        items,
-        address: { ...address, email: user?.email || '' },
-        subtotal: sub,
-        gst,
-        shipping,
-        total: finalTotal,
+        items: items.map((item) => {
+          const product = PRODUCTS_CATALOG.find((entry) => entry.id === item.productId);
+          const summary = parseCustomSummary(item.variant || "Standard");
+          return {
+            productId: item.productId,
+            ...(item.variantId ? { variant: item.variantId } : {}),
+            options: parseOptionsFromString(summary.options, product),
+            quantity: item.quantity,
+            customizationRefs: []
+          };
+        }),
+        address,
         paymentMethod: "ONLINE"
       };
+      checkoutKeyRef.current ||= window.crypto.randomUUID();
 
-      const getCookie = (name: string) => {
-        if (typeof document === 'undefined') return '';
-        const value = `; ${document.cookie}`;
-        const parts = value.split(`; ${name}=`);
-        if (parts.length === 2) return parts.pop()?.split(';').shift() || '';
-        return '';
-      };
-      
-      const token = getCookie('customerToken');
+      const token = await user?.getIdToken();
+      if (!token) throw new Error('Please sign in again to continue.');
       const headers: Record<string, string> = {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "Idempotency-Key": checkoutKeyRef.current
       };
-      if (token) {
-        headers["Authorization"] = `Bearer ${token}`;
-      }
+      headers.Authorization = `Bearer ${token}`;
 
       const res = await fetch(process.env.NEXT_PUBLIC_API_URL ? `${process.env.NEXT_PUBLIC_API_URL}/orders/checkout` : "https://customworks.onrender.com/api/orders/checkout", {
         method: "POST",
         headers,
-        credentials: "include",
         body: JSON.stringify(payload)
       });
 
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to initiate checkout");
+      if (!res.ok) throw new Error(data.code === "CUSTOMER_EMAIL_NOT_VERIFIED"
+        ? "Please verify your email address before checkout. Check your inbox for Firebase's verification email."
+        : data.error || "Failed to initiate checkout");
 
 
 
@@ -480,20 +481,23 @@ export default function CheckoutPage() {
           color: "#0A0A0A",
         },
         handler: async function (response: any) {
-          clearCart();
           try {
             const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
-            await fetch(
-              `${apiUrl}/orders/${data.orderId}/verify-payment?razorpay_payment_id=${response.razorpay_payment_id}&razorpay_order_id=${response.razorpay_order_id}&razorpay_signature=${response.razorpay_signature}`,
-              {
-                headers,
-                credentials: "include"
-              }
-            );
+            const verification = await fetch(`${apiUrl}/orders/${data.orderId}/verify-payment`, {
+              method: "POST",
+              headers: { Authorization: headers.Authorization, "Content-Type": "application/json" },
+              body: JSON.stringify({
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_signature: response.razorpay_signature
+              })
+            });
+            const result = await verification.json();
+            if (verification.ok && result.success && result.status === "PAID") clearCart();
           } catch (e) {
             console.error("Verification fetch error:", e);
           }
-          window.location.href = `/order-success?order_id=${data.orderId}&payment_id=${response.razorpay_payment_id}`;
+          window.location.href = `/order-success?order_id=${encodeURIComponent(data.orderId)}`;
         },
         modal: {
           ondismiss: function () {

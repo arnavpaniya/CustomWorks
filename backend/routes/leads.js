@@ -1,6 +1,7 @@
 const router = require('express').Router();
 const authMiddleware = require('../middleware/auth');
 const store = require('../store');
+const { requirePermission } = require('../security/permissions');
 const rateLimit = require('express-rate-limit');
 const submitLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 5, standardHeaders: 'draft-8', legacyHeaders: false, message: { error: 'Unable to submit this enquiry right now.' } });
 const enquiryTypes = new Set(['General Enquiry', 'Custom Printing', 'Corporate & Bulk Orders', 'Existing Order', 'Other']);
@@ -90,7 +91,7 @@ router.post('/', submitLimiter, async (req, res) => {
 });
 
 // GET /api/leads (Admin only)
-router.get('/', authMiddleware, async (req, res) => {
+router.get('/', authMiddleware, requirePermission('leads:read'), async (req, res) => {
   try {
     const leads = await store.getLeads();
     res.json({ leads });
@@ -101,7 +102,7 @@ router.get('/', authMiddleware, async (req, res) => {
 });
 
 // PATCH /api/leads/:id (Admin only)
-router.patch('/:id', authMiddleware, async (req, res) => {
+router.patch('/:id', authMiddleware, requirePermission('leads:write'), async (req, res) => {
   try {
     const { status } = req.body;
     if (!status) {

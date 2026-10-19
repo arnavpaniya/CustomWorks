@@ -25,7 +25,9 @@ const createOrder = async (order) => {
 
     // Razorpay amount is in paise (1 INR = 100 paise)
     const totalAmount = order.pricing?.totalAmount || 0;
-    const amountInPaise = Math.round(Number(totalAmount) * 100);
+    const amountInPaise = Number.isSafeInteger(order.pricing?.totalPaisa)
+      ? order.pricing.totalPaisa
+      : Math.round(Number(totalAmount) * 100);
 
     const options = {
       amount: amountInPaise,
@@ -106,6 +108,14 @@ const fetchOrderPayments = async (orderId) => {
   }
 };
 
+const refundPayment = async ({ paymentId, amountPaisa, reason, orderId }) => {
+  if (!paymentId || !Number.isSafeInteger(amountPaisa) || amountPaisa <= 0) throw new Error('Invalid refund request');
+  return getClient().payments.refund(paymentId, {
+    amount: amountPaisa,
+    notes: { orderId: String(orderId), reason: String(reason).slice(0, 500) }
+  });
+};
+
 /**
  * Verifies Razorpay webhook signature
  */
@@ -131,6 +141,7 @@ module.exports = {
   fetchOrder,
   fetchPayment,
   fetchOrderPayments,
+  refundPayment,
   verifyWebhookSignature,
   getKeyId: () => key_id || null,
 };

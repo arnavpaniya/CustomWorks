@@ -7,143 +7,119 @@ import {
   AlertTriangle,
   Globe,
   Phone,
+  ShieldCheck,
 } from "lucide-react";
+import PolicyLayout from "@/components/legal/PolicyLayout";
 import { CONTACT_EMAIL } from "@/config/contact";
 
 export const metadata: Metadata = {
   title: "Shipping Policy | CustomWorks",
   description:
-    "Learn about CustomWorks' shipping methods, processing times, order tracking, and delivery policies.",
+    "Learn about CustomWorks shipping speeds, production timelines, carrier tracking, and courier partners.",
 };
 
 const sections = [
   {
     icon: Clock,
-    title: "1. Processing Time",
+    title: "1. Studio Production & Turnaround Times",
     content: (
       <>
-        <ul className="list-disc list-inside space-y-2">
-          <li>
-            All orders are processed within <strong>1–2 business days</strong>. Orders are not shipped or delivered on weekends or government holidays.
-          </li>
-          <li>
-            If we experience a high volume of orders, processing times may be delayed by a few days. We&apos;ll keep you updated if there are any significant delays.
-          </li>
+        <p>
+          Every item is bespoke-crafted in our manufacturing facility. Production timelines vary depending on configuration:
+        </p>
+        <ul className="list-disc list-inside space-y-1.5 mt-2.5">
+          <li><strong>Standard Digital Print Runs:</strong> 2 to 4 business days (Visiting cards, flyers, stickers, letterheads).</li>
+          <li><strong>Apparel &amp; Screen Printing / Embroidery:</strong> 3 to 5 business days (Custom t-shirts, hoodies, uniforms).</li>
+          <li><strong>Large Format &amp; Signage:</strong> 2 to 3 business days (Roll-up standees, banners, tent cards).</li>
+          <li><strong>Bulk Corporate Hampers:</strong> 4 to 7 business days, or as agreed upon in writing.</li>
         </ul>
+        <p className="mt-2.5 text-xs text-[#777168]">
+          * Production begins only after final digital proof approval and payment confirmation.
+        </p>
       </>
     ),
   },
   {
     icon: Truck,
-    title: "2. Shipping Methods and Rates",
+    title: "2. Shipping Methods, Carriers & Rates",
     content: (
       <>
         <p>
-          At CustomWorks, we utilize reputable third-party carriers such as <strong>India Post, DTDC, Blue Dart</strong>, and others to handle our deliveries. As we do not operate an in-house delivery service, we rely on these trusted partners to ensure your orders are delivered efficiently and securely.
+          We partner with industry-leading logistics carriers to guarantee safe, tamper-evident transport across India:
         </p>
-        <p className="mt-3">
-          Shipping rates are calculated at checkout based on your location and the shipping method selected. Offers or bulk order discounts may be applicable.
+        <div className="grid sm:grid-cols-2 gap-3.5 mt-3">
+          <div className="p-4 rounded-2xl bg-[#FAF5EA] border border-[#DED8CC]">
+            <span className="font-anton uppercase text-base text-[#171715] block mb-1">
+              Bengaluru Same-Day Express
+            </span>
+            <p className="text-xs text-[#4A4843]">
+              Available for eligible products ordered before 1:00 PM to Bengaluru pincodes (560xxx). Hand-delivered via dedicated dispatch.
+            </p>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-[#FAF5EA] border border-[#DED8CC]">
+            <span className="font-anton uppercase text-base text-[#171715] block mb-1">
+              Metro Air Express (1–2 Days)
+            </span>
+            <p className="text-xs text-[#4A4843]">
+              Fast-track air shipping to Mumbai, Delhi NCR, Hyderabad, Chennai, Kolkata, and major tier-1 business hubs via Blue Dart &amp; DTDC.
+            </p>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-[#FAF5EA] border border-[#DED8CC]">
+            <span className="font-anton uppercase text-base text-[#171715] block mb-1">
+              Pan-India Standard (3–5 Days)
+            </span>
+            <p className="text-xs text-[#4A4843]">
+              Reliable surface &amp; air coverage reaching 19,000+ Indian pincodes with full tracking.
+            </p>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-[#FAF5EA] border border-[#DED8CC]">
+            <span className="font-anton uppercase text-base text-[#171715] block mb-1">
+              Zero Shipping Over ₹999
+            </span>
+            <p className="text-xs text-[#4A4843]">
+              All retail and corporate cart totals exceeding ₹999 qualify for free standard door-to-door delivery.
+            </p>
+          </div>
+        </div>
+      </>
+    ),
+  },
+  {
+    icon: PackageSearch,
+    title: "3. Live Tracking & Dispatch Notifications",
+    content: (
+      <>
+        <p>
+          As soon as your parcel is sealed and picked up by our logistics partners, an automated notification containing your <strong>Airway Bill (AWB) number and direct tracking link</strong> is dispatched via WhatsApp and Email.
         </p>
-        <ul className="list-disc list-inside space-y-1 mt-3">
-          <li><strong>Standard Shipping:</strong> 5–7 business days</li>
-          <li><strong>Express Shipping:</strong> 2–4 business days</li>
-        </ul>
-        <p className="mt-3">
-          Please be aware that delays may arise due to unforeseen circumstances beyond our control. While we strive to maintain timely delivery, unexpected factors may impact the shipping process. Estimated delivery times are provided as a general indication and should not be considered as exact deadlines. Simply surpassing the designated delivery timeframe does not mean you are eligible for any compensation.
+        <p className="mt-2.5">
+          You can track your package milestone-by-milestone directly from your account dashboard or carrier portal.
         </p>
       </>
     ),
   },
   {
     icon: MapPin,
-    title: "3. Shipping Restrictions",
-    content: (
-      <>
-        <ul className="list-disc list-inside space-y-2">
-          <li>
-            We currently ship <strong>across India</strong>. If your region is not listed, please contact us to inquire about shipping options.
-          </li>
-          <li>
-            We do not ship to P.O. Boxes or parcel lockers. Please provide a valid street address for all orders.
-          </li>
-        </ul>
-      </>
-    ),
-  },
-  {
-    icon: PackageSearch,
-    title: "4. Order Tracking",
+    title: "4. Shipping Address Accuracy",
     content: (
       <>
         <p>
-          Once your order has shipped, you will receive a confirmation email with a tracking number. You can track your order using the link provided in the email. The order can also be tracked on our website.
-        </p>
-        <p className="mt-3">
-          <a href="/orders" className="text-brand-orange hover:underline font-medium">
-            Track your orders here →
-          </a>
+          Please ensure your recipient contact number and delivery address (including building name, floor, and 6-digit postal code) are 100% accurate. CustomWorks cannot be held responsible for carrier re-attempts or delays caused by unreachable phone numbers or incorrect addresses.
         </p>
       </>
     ),
   },
   {
     icon: AlertTriangle,
-    title: "5. Shipping Issues",
-    content: (
-      <>
-        <ul className="list-disc list-inside space-y-3">
-          <li>
-            <strong>Lost or Stolen Packages:</strong> We are not responsible for lost or stolen packages once they have been marked as delivered by the carrier. If you believe your package is lost or stolen, please contact the carrier directly for assistance.
-          </li>
-          <li>
-            <strong>Address Errors:</strong> Please ensure that your shipping address is accurate and complete before finalizing your order. We are not liable for any issues or delays resulting from orders shipped to incorrect or incomplete addresses provided by customers. It is your responsibility to verify the address details at checkout to avoid any complications with delivery.
-          </li>
-          <li>
-            <strong>Damaged Packages:</strong> We make every effort to ensure hassle-free deliveries and to prevent any damage to your items. However, in the rare event that damage occurs due to factors beyond our direct control by our delivery partners, we sincerely apologize for the inconvenience. Please be assured that we are committed to addressing such issues to the best of our ability.
-          </li>
-          <li>
-            <strong>Lost Packages:</strong> Should a product be lost during the delivery process, we will ensure that the customer receives a full refund of the amount paid. We take such situations very seriously and will work promptly to resolve the issue and compensate for any inconvenience caused. Please contact our customer service team for assistance in processing your refund.
-          </li>
-        </ul>
-      </>
-    ),
-  },
-  {
-    icon: Globe,
-    title: "6. International Shipping",
+    title: "5. Transit Damage or Lost Packages",
     content: (
       <>
         <p>
-          Currently, we do not offer international shipping. If you have specific needs or require exceptions, please reach out to our customer service team at{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`} className="text-brand-orange hover:underline font-medium">
-            {CONTACT_EMAIL}
-          </a>
-          . We will review your request and explore possible solutions to accommodate your shipping requirements.
+          All parcels are insured against transit loss. In the rare event that a package arrives tampered with or physically damaged, <strong>please do not accept the package</strong> or document the condition with photos immediately and contact our studio team within 48 hours for immediate replacement.
         </p>
-      </>
-    ),
-  },
-  {
-    icon: Phone,
-    title: "7. Contact Us",
-    content: (
-      <>
-        <p>For any shipping-related questions or concerns, please reach out to our customer service team:</p>
-        <ul className="list-disc list-inside space-y-1 mt-3">
-          <li>
-            <strong>Email:</strong>{" "}
-            <a href={`mailto:${CONTACT_EMAIL}`} className="text-brand-orange hover:underline font-medium">
-              {CONTACT_EMAIL}
-            </a>
-          </li>
-          <li><strong>Hours:</strong> Monday – Saturday, 10:00 AM – 7:00 PM IST</li>
-          <li>
-            <strong>Contact Page:</strong>{" "}
-            <a href="/contact" className="text-brand-orange hover:underline font-medium">
-              customworks.in/contact
-            </a>
-          </li>
-        </ul>
       </>
     ),
   },
@@ -151,46 +127,34 @@ const sections = [
 
 export default function ShippingPolicyPage() {
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-      {/* Hero */}
-      <div className="text-center mb-16">
-        <div className="inline-block mb-3">
-          <span className="text-[10px] font-black uppercase tracking-widest text-brand-black bg-brand-black/5 px-2.5 py-0.5 rounded-full border border-brand-black/10">
-            Shipping Policy
-          </span>
-        </div>
-        <h1 className="text-4xl sm:text-5xl font-black text-brand-black mb-4">
-          Shipping Policy
-        </h1>
-        <p className="text-brand-muted text-sm">Last updated: May 2026</p>
-        <p className="text-brand-muted text-base leading-relaxed max-w-2xl mx-auto mt-4">
-          Thank you for shopping with CustomWorks! We&apos;re excited to get your order to you. Here&apos;s everything you need to know about how we handle shipping.
-        </p>
-      </div>
-
-      {/* Sections */}
-      <div className="space-y-6">
+    <PolicyLayout
+      title="Shipping & Fulfilment Policy"
+      subtitle="Detailed production turnaround schedules, carrier logistics partners, express speeds, and tracking information."
+      lastUpdated="October 2026"
+      currentPath="/shipping-policy"
+    >
+      <div className="space-y-5">
         {sections.map(({ icon: Icon, title, content }) => (
-          <div
+          <article
             key={title}
-            className="bg-white border border-brand-border rounded-3xl p-8 sm:p-10 shadow-md"
+            className="p-6 sm:p-8 rounded-3xl bg-[#FBF7EF] border border-[#DED8CC] shadow-[0_2px_12px_rgba(23,23,21,0.03)]"
           >
             <div className="flex items-start gap-4">
-              <div className="h-10 w-10 rounded-xl bg-brand-surface flex items-center justify-center shrink-0 mt-0.5">
-                <Icon size={18} className="text-brand-muted" />
+              <div className="w-10 h-10 rounded-xl bg-[#FAF5EA] border border-[#DED8CC] flex items-center justify-center shrink-0 mt-0.5 text-[#171715]">
+                <Icon size={18} className="stroke-[2.2]" />
               </div>
               <div className="min-w-0 flex-1">
-                <h2 className="text-xl font-bold text-brand-black mb-3">
+                <h2 className="font-anton uppercase tracking-wide text-xl sm:text-2xl text-[#171715] mb-3">
                   {title}
                 </h2>
-                <div className="text-sm text-brand-muted leading-relaxed space-y-2">
+                <div className="font-dm-sans text-xs sm:text-sm text-[#4A4843] leading-relaxed">
                   {content}
                 </div>
               </div>
             </div>
-          </div>
+          </article>
         ))}
       </div>
-    </div>
+    </PolicyLayout>
   );
 }

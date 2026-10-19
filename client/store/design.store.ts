@@ -101,6 +101,11 @@ export const useDesignStore = create<DesignState>((set, get) => ({
   setStep: (step) => set({ step }),
   setProduct: (productId) => {
     const product = PRODUCTS_CATALOG.find(p => p.id === productId || p.slug === productId);
+    const targetId = product?.id || productId;
+    
+    // Avoid re-initialization if already on this product
+    if (get().productId === targetId) return;
+
     const defaultVariant = "";
     const defaultMoq = product?.moq || 10;
     
@@ -111,7 +116,7 @@ export const useDesignStore = create<DesignState>((set, get) => ({
     });
 
     set({ 
-      productId: product?.id || productId, 
+      productId: targetId, 
       variantId: defaultVariant,
       quantity: defaultMoq,
       options: initialOptions

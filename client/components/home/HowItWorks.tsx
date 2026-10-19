@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useReducedMotion } from "framer-motion";
+import styles from "./HowItWorks.module.css";
 
 /* ─────────────────────────────────────────────────────────────
    SCENE DURATIONS FROM THE ORIGINAL MOTION REEL (TOTAL = 38s)
@@ -148,75 +149,6 @@ export default function HowItWorks() {
       }}
       aria-label="How an idea becomes real — production cycle"
     >
-      {/* Scoped CSS animations faithful to the original 9:16 HTML reel */}
-      <style
-        dangerouslySetInnerHTML={{
-          __html: `
-        .cw-reel .H { font-family: "Anton", Impact, sans-serif; text-anchor: middle; letter-spacing: 2px; }
-        .cw-reel .N { font-family: "Caveat", cursive; font-weight: 700; fill: #211F1B; text-anchor: middle; }
-        .cw-reel .B { font-family: "DM Sans", system-ui, sans-serif; font-weight: 700; fill: #211F1B; text-anchor: middle; }
-        .cw-reel .ink { fill: none; stroke: #211F1B; stroke-linecap: round; stroke-linejoin: round; }
-        
-        .cw-reel .sc { opacity: 0; visibility: hidden; }
-        .cw-reel .sc.on { opacity: 1; visibility: visible; }
-        .cw-reel .sc * { transform-box: fill-box; transform-origin: center; }
-
-        .cw-reel .on .rise { animation: cwRise 1s var(--d, 0s) both cubic-bezier(.16, 1, .3, 1); }
-        .cw-reel .on .fade { animation: cwFade .6s var(--d, 0s) both; }
-        .cw-reel .on .out { animation: cwOut .4s var(--d, 0s) forwards; }
-        .cw-reel .on .pop { animation: cwPop .7s var(--d, 0s) both cubic-bezier(.2, 1.3, .4, 1); }
-        .cw-reel .on .up { animation: cwUp .9s var(--d, 0s) both cubic-bezier(.16, 1, .3, 1); }
-        .cw-reel .on .draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: cwDraw 1.1s var(--d, 0s) forwards cubic-bezier(.5, 0, .2, 1); }
-        .cw-reel .on .sx { transform-origin: left center; animation: cwSx .8s var(--d, 0s) both cubic-bezier(.16, 1, .3, 1); }
-        .cw-reel .on .sy { transform-origin: center top; animation: cwSy .7s var(--d, 0s) both cubic-bezier(.16, 1, .3, 1); }
-        .cw-reel .on .wipe { animation: cwWipe .75s cubic-bezier(.7, 0, .2, 1) both; }
-
-        @keyframes cwRise { from { transform: translateY(130%); } }
-        @keyframes cwFade { from { opacity: 0; } }
-        @keyframes cwOut { to { opacity: 0; } }
-        @keyframes cwPop { from { opacity: 0; transform: scale(.4); } }
-        @keyframes cwUp { from { opacity: 0; transform: translateY(120px) rotate(3deg); } }
-        @keyframes cwDraw { to { stroke-dashoffset: 0; } }
-        @keyframes cwSx { from { transform: scaleX(0); } }
-        @keyframes cwSy { from { transform: scaleY(0); } }
-        @keyframes cwWipe { to { transform: translateX(1100px); } }
-
-        .cw-reel .on .pC { animation: cwPC 1s .9s both cubic-bezier(.16, 1, .3, 1); }
-        .cw-reel .on .pM { animation: cwPM 1s 1.2s both cubic-bezier(.16, 1, .3, 1); }
-        .cw-reel .on .pY { animation: cwPY 1s 1.5s both cubic-bezier(.16, 1, .3, 1); }
-        .cw-reel .on .pK { animation: cwPK 1s 1.8s both cubic-bezier(.16, 1, .3, 1); }
-
-        @keyframes cwPC { from { opacity: 0; transform: translate(-170px, -130px); } }
-        @keyframes cwPM { from { opacity: 0; transform: translate(170px, -130px); } }
-        @keyframes cwPY { from { opacity: 0; transform: translateY(190px); } }
-        @keyframes cwPK { from { opacity: 0; transform: scale(1.5); } }
-
-        .cw-reel .on .shine { animation: cwShine 1.2s 3.8s both ease-in-out; }
-        @keyframes cwShine { from { transform: translateX(-200px); } to { transform: translateX(700px); } }
-
-        .cw-reel .on .drop { animation: cwDrop 1s 1.5s both cubic-bezier(.3, 0, .2, 1); }
-        @keyframes cwDrop { from { opacity: 0; transform: translateY(-300px) scale(1.5); } }
-
-        .cw-reel .on .fl { transform-origin: left center; animation: cwSx .7s 3s both cubic-bezier(.16, 1, .3, 1); }
-        .cw-reel .on .fr { transform-origin: right center; animation: cwSx .7s 3s both cubic-bezier(.16, 1, .3, 1); }
-
-        .cw-reel .on .scan { animation: cwScan 1.5s 1.6s both ease-in-out; }
-        @keyframes cwScan { from { transform: translateY(0); } to { transform: translateY(520px); } }
-
-        .cw-reel .on .spin { animation: cwSpin 14s linear infinite; }
-        @keyframes cwSpin { to { transform: rotate(360deg); } }
-
-        .cw-reel .on .exit { animation: cwExit 1.3s 1.8s both cubic-bezier(.6, 0, .9, .5); }
-        @keyframes cwExit { 15% { transform: scale(1.06); } 100% { transform: translateX(1100px) scale(1.06); } }
-        .cw-reel .on .streak { transform-origin: right center; animation: cwSx .5s 2.2s both; }
-
-        @media (prefers-reduced-motion: reduce) {
-          .cw-reel .sc * { animation: none !important; opacity: 1 !important; transform: none !important; stroke-dashoffset: 0 !important; }
-        }
-      `,
-        }}
-      />
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* ── SECTION HEADER ── */}
         <div className="text-center mb-12 sm:mb-16">
@@ -238,7 +170,7 @@ export default function HowItWorks() {
           {/* COLUMN 1: PURE BORDER-TO-BORDER MOTION REEL (NO OVERLAYS) */}
           <div className="flex flex-col items-center">
             <div className="relative w-full max-w-[340px] sm:max-w-[370px] lg:max-w-[390px] aspect-[9/15] rounded-3xl bg-[#F5F0E6] border border-[#DCD2C3] shadow-[0_20px_48px_rgba(33,31,27,0.06),0_2px_8px_rgba(33,31,27,0.03)] overflow-hidden">
-              <div className="w-full h-full cw-reel">
+              <div className={`w-full h-full cw-reel ${styles.reel}`}>
                 <svg
                   viewBox="0 0 1080 1920"
                   className="w-full h-full"

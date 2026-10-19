@@ -1,15 +1,17 @@
-import type { Metadata } from "next";
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 import { ChevronRight, Download, MessageSquare, Package, Truck, CheckCircle, Clock, Factory, AlertCircle, RefreshCw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/utils";
 import ReorderButton from "@/components/common/ReorderButton";
-import { cookies } from "next/headers";
 import OrderPoller from "@/components/common/OrderPoller";
+import InvoiceDownload from "@/components/common/InvoiceDownload";
 import { CONTACT_EMAIL } from "@/config/contact";
-
-export const metadata: Metadata = { title: "Order Details" };
+import { useAuth } from "@/lib/useAuth";
 
 const ORDER_STATUSES = [
   { key: "order_received", label: "Order Received", icon: Clock, desc: "Payment completed successfully" },
@@ -21,6 +23,13 @@ const ORDER_STATUSES = [
   { key: "dispatched", label: "Dispatched", icon: Truck, desc: "Shipped & out for delivery" },
   { key: "delivered", label: "Delivered", icon: CheckCircle, desc: "Order delivered safely" },
 ];
+
+function safeHttpsUrl(value?: string) {
+  try {
+    const url = new URL(value || '');
+    return url.protocol === 'https:' && !url.username && !url.password ? url.toString() : null;
+  } catch { return null; }
+}
 
 const statusConfig: Record<string, { label: string; variant: "default" | "success" | "warning" | "error" | "muted" }> = {
   pending_payment: { label: "Pending Payment", variant: "warning" },
@@ -38,33 +47,48 @@ const statusConfig: Record<string, { label: string; variant: "default" | "succes
 
 
 
-export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-
-  let order: any = null;
-  let error: string | null = null;
+export default function OrderDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const { user, loading: authLoading } = useAuth();
+  const [order, setOrder] = useState<any>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [orderLoading, setOrderLoading] = useState(true);
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
 
-  const cookieStore = await cookies();
-  const token = cookieStore.get("customerToken")?.value;
-  const headers: Record<string, string> = {};
-  if (token) {
-    headers["Authorization"] = `Bearer ${token}`;
-  }
+  useEffect(() => {
+    let cancelled = false;
+    const loadOrder = async () => {
+      if (authLoading) return;
+      if (!user) {
+        setError("Sign in to view this order.");
+        setOrderLoading(false);
+        return;
+      }
+      try {
+        const token = await user.getIdToken();
+        const res = await fetch(`${apiUrl}/orders/public/${encodeURIComponent(id)}`, {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store"
+        });
+        const result = await res.json().catch(() => null);
+        if (!res.ok) {
+          throw new Error(result?.code === "CUSTOMER_EMAIL_NOT_VERIFIED"
+            ? "Verify your email address to view your orders. Check your inbox for Firebase's verification email."
+            : `Order #${id} not found.`);
+        }
+        if (!cancelled) setOrder(result);
+      } catch (err) {
+        if (!cancelled) setError(err instanceof Error ? err.message : "Unable to connect to the server. Please try again later.");
+      } finally {
+        if (!cancelled) setOrderLoading(false);
+      }
+    };
+    void loadOrder();
+    return () => { cancelled = true; };
+  }, [apiUrl, authLoading, id, user]);
 
-  try {
-    const res = await fetch(`${apiUrl}/orders/public/${id}`, { 
-      headers,
-      cache: "no-store" 
-    });
-    if (res.ok) {
-      order = await res.json();
-    } else {
-      error = `Order #${id} not found.`;
-    }
-  } catch (err: any) {
-    console.error("Error fetching order detail:", err);
-    error = "Unable to connect to the server. Please try again later.";
+  if (orderLoading) {
+    return <div className="max-w-4xl mx-auto px-4 py-16 text-center text-brand-muted">Loading order details...</div>;
   }
 
   if (error || !order) {
@@ -189,11 +213,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           <ReorderButton items={orderItems} variant="outline" size="sm" />
           
           {hasInvoice && (
-            <Link href={`/api/invoices/${order.id}`} target="_blank" rel="noopener noreferrer">
-              <Button variant="outline" size="sm" className="gap-1.5 bg-white font-bold">
-                <Download size={14} /> Invoice
-              </Button>
-            </Link>
+            <InvoiceDownload orderId={order.id} />
           )}
           <Link
             href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Modify request for Order #${order.id}`)}&body=${encodeURIComponent(`Hi CustomWorks,\n\nI need to modify Order #${order.id}.`)}`}
@@ -257,7 +277,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                   {rev.revisedArtworkUrl && (
                     <div className="bg-brand-surface p-3 rounded-xl border border-brand-border">
                       <span className="text-brand-muted block font-semibold mb-1">Revised Artwork File:</span>
-                      <a href={`${apiUrl}${rev.revisedArtworkUrl}`} target="_blank" className="text-brand-orange font-bold hover:underline flex items-center gap-1">
+                      <a href={`${apiUrl}${rev.revisedArtworkUrl}`} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className="text-brand-orange font-bold hover:underline flex items-center gap-1">
                         <Download size={12} /> Download Revised File
                       </a>
                       {rev.notes && <p className="text-[11px] text-gray-500 mt-2 font-mono">Designer Notes: {rev.notes}</p>}
@@ -266,7 +286,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                   {rev.whatsappScreenshotUrl && (
                     <div className="bg-brand-surface p-3 rounded-xl border border-brand-border">
                       <span className="text-brand-muted block font-semibold mb-1">WhatsApp Approval Screenshot:</span>
-                      <a href={`${apiUrl}${rev.whatsappScreenshotUrl}`} target="_blank" className="text-brand-orange font-bold hover:underline flex items-center gap-1">
+                      <a href={`${apiUrl}${rev.whatsappScreenshotUrl}`} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className="text-brand-orange font-bold hover:underline flex items-center gap-1">
                         <Download size={12} /> View Screenshot
                       </a>
                       {rev.approvedAt && (
@@ -290,8 +310,8 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           <p className="text-sm text-brand-muted mb-4">
             Your order has been dispatched! Tracking Number: <span className="font-semibold text-brand-black">{order.trackingNumber}</span>
           </p>
-          {order.trackingUrl && (
-            <Link href={order.trackingUrl} target="_blank">
+          {safeHttpsUrl(order.trackingUrl) && (
+            <Link href={safeHttpsUrl(order.trackingUrl)!} target="_blank" rel="noopener noreferrer">
               <Button variant="outline" size="sm" className="gap-1.5 font-bold">
                 <Truck size={14} className="text-brand-orange" /> Track Shipment
               </Button>

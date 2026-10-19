@@ -1,0 +1,11 @@
+title = "CustomWorks Gitleaks"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Allow only the synthetic Razorpay test pattern in the environment guard test."
+condition = "AND"
+paths = ['''(^|/)backend/test/environmentGuard\.test\.js$''']
+regexTarget = "match"
+regexes = ['''^[r]zp_live_hidden$''']

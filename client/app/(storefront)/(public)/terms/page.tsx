@@ -11,12 +11,13 @@ import {
   Bell,
   Mail,
 } from "lucide-react";
+import PolicyLayout from "@/components/legal/PolicyLayout";
 import { CONTACT_EMAIL } from "@/config/contact";
 
 export const metadata: Metadata = {
-  title: "Terms of Service",
+  title: "Terms of Service | CustomWorks",
   description:
-    "Terms and conditions governing the use of CustomWorks products and services.",
+    "Terms and conditions governing the use of CustomWorks custom merchandise products and services.",
 };
 
 const sections = [
@@ -26,191 +27,167 @@ const sections = [
     content: (
       <>
         <p>
-          By accessing and using <strong>customworks.in</strong> (the
-          &ldquo;Platform&rdquo;), you agree to be bound by these Terms of
-          Service. If you do not agree with any part of these terms, please
-          discontinue use of the Platform immediately.
+          By accessing and using <strong>customworks.in</strong> (the &ldquo;Platform&rdquo;), you agree to be bound by these Terms of Service. If you do not agree with any part of these terms, please discontinue use of the Platform immediately.
         </p>
-        <p className="mt-2">
-          These terms apply to all users, including browsers, customers,
-          merchants, and content contributors.
+        <p className="mt-2.5">
+          These terms apply to all users, including browsers, customers, corporate teams, and content contributors.
         </p>
       </>
     ),
   },
   {
     icon: UserCheck,
-    title: "2. Account Registration",
+    title: "2. Account Registration & User Responsibility",
     content: (
       <>
-        <ul className="list-disc list-inside space-y-1">
+        <ul className="list-disc list-inside space-y-1.5">
           <li>Users must provide <strong>accurate and complete information</strong> during registration.</li>
-          <li>You are responsible for maintaining the <strong>confidentiality of your account</strong> credentials.</li>
-          <li>One account per individual or business entity. Duplicate accounts may be suspended.</li>
+          <li>You are responsible for maintaining the <strong>confidentiality of your account credentials</strong>.</li>
+          <li>One account per individual or registered business entity. Duplicate accounts may be suspended.</li>
           <li>CustomWorks reserves the right to <strong>suspend or terminate</strong> accounts that violate these terms or engage in fraudulent activity.</li>
-          <li>You must be at least <strong>18 years of age</strong> to create an account and place orders.</li>
+          <li>You must be at least <strong>18 years of age</strong> to create an account and place orders on the Platform.</li>
         </ul>
       </>
     ),
   },
   {
     icon: Palette,
-    title: "3. Products & Customization",
+    title: "3. Products, Specifications & Customization",
     content: (
       <>
-        <ul className="list-disc list-inside space-y-1">
-          <li>All products on CustomWorks are <strong>made-to-order</strong>. Each item is custom-manufactured based on your design specifications.</li>
-          <li>Colours may vary slightly between <strong>screen display and final print</strong> due to differences in monitors, printers, and substrates.</li>
-          <li>Customers are responsible for reviewing the <strong>design preview/mockup</strong> before placing an order. Once approved, the design is considered final.</li>
-          <li>CustomWorks is <strong>not responsible for errors</strong> in customer-uploaded designs (typos, wrong logos, incorrect colour codes) once the design has been approved through the customiser.</li>
+        <ul className="list-disc list-inside space-y-1.5">
+          <li>Product images are representative mockups; slight variations in color tone and texture may occur due to device display calibration and physical print substrates.</li>
+          <li>You are solely responsible for ensuring that <strong>all uploaded artwork, logos, and graphics</strong> comply with copyright and trademark laws.</li>
+          <li>CustomWorks reserves the right to reject any custom order containing <strong>offensive, defamatory, infringing, or illegal material</strong>.</li>
+          <li>Production proofs approved by the customer (digitally or via communication channels) serve as the authoritative standard for manufacturing.</li>
         </ul>
       </>
     ),
   },
   {
     icon: CreditCard,
-    title: "4. Pricing & Payment",
+    title: "4. Pricing & Payment Terms",
     content: (
       <>
-        <ul className="list-disc list-inside space-y-1">
-          <li>All prices are displayed in <strong>Indian Rupees (₹/INR)</strong> and are inclusive of GST where applicable.</li>
-          <li>Prices are subject to change without prior notice. The price at the time of order placement applies.</li>
-          <li>Payments are processed securely through <strong>Razorpay</strong> supporting UPI, credit/debit cards, net banking, and wallets.</li>
-          <li>Full payment is required before production begins for all online payment orders.</li>
-          <li>Bulk/corporate orders may have <strong>custom pricing tiers</strong> based on quantity.</li>
+        <ul className="list-disc list-inside space-y-1.5">
+          <li>All prices are displayed in <strong>Indian Rupees (INR)</strong> and are subject to applicable GST taxes.</li>
+          <li>Payment must be completed in full at checkout via our authorized payment partner (Razorpay).</li>
+          <li>We accept UPI, major credit/debit cards, and Net Banking. Cash on Delivery (COD) is not supported for custom-manufactured merchandise.</li>
+          <li>CustomWorks reserves the right to adjust catalogue pricing without prior notice; however, confirmed orders will always be honoured at the checkout rate.</li>
         </ul>
       </>
     ),
   },
   {
     icon: Copyright,
-    title: "5. Intellectual Property",
+    title: "5. Intellectual Property Rights",
     content: (
       <>
-        <ul className="list-disc list-inside space-y-1">
-          <li>Customers must have the <strong>legal right to use</strong> any designs, logos, images, or text they upload for customization.</li>
-          <li>CustomWorks is <strong>not liable for copyright or trademark infringement</strong> arising from customer-uploaded content.</li>
-          <li>The CustomWorks brand name, logo, website design, and all original content are <strong>proprietary and protected</strong> under applicable intellectual property laws.</li>
-          <li>We reserve the right to refuse production of designs that contain <strong>offensive, illegal, or infringing content</strong>.</li>
-        </ul>
+        <p>
+          You retain full ownership of any original artwork, logos, and branding you upload. By submitting content, you grant CustomWorks a limited, non-exclusive license to use the files solely for manufacturing, packaging, and fulfilling your order.
+        </p>
+        <p className="mt-2.5">
+          All platform content, graphics, layouts, UI components, code, and trademarks appearing on <strong>customworks.in</strong> are the exclusive intellectual property of CustomWorks.
+        </p>
       </>
     ),
   },
   {
     icon: Truck,
-    title: "6. Order Fulfilment & Shipping",
+    title: "6. Shipping & Fulfilment Timelines",
     content: (
       <>
-        <ul className="list-disc list-inside space-y-1">
-          <li>Estimated delivery is <strong>5–10 business days</strong> from order confirmation, depending on product type and destination.</li>
-          <li>Delivery timelines may extend during <strong>peak seasons, festivals, or high-demand periods</strong>.</li>
-          <li>Shipping charges are calculated and displayed at checkout based on weight, dimensions, and destination.</li>
-          <li><strong>Free shipping</strong> is available on orders above ₹999 within Bengaluru.</li>
-          <li>CustomWorks is not liable for delays caused by the shipping carrier, weather conditions, or customs clearance.</li>
-          <li>A valid contact number and complete address are required for successful delivery.</li>
-        </ul>
+        <p>
+          Standard merchandise production turnaround is <strong>2 to 4 business days</strong>, followed by transit time via verified courier partners (Blue Dart, DTDC, India Post). Same-Day delivery is available exclusively in Bengaluru for eligible configurations.
+        </p>
+        <p className="mt-2.5">
+          Delivery timelines are estimates. CustomWorks is not liable for carrier delays arising from extreme weather, natural events, transit blockades, or incomplete customer shipping addresses.
+        </p>
       </>
     ),
   },
   {
     icon: Shield,
-    title: "7. Limitation of Liability",
+    title: "7. Returns, Replacements & Cancellations",
     content: (
       <>
-        <ul className="list-disc list-inside space-y-1">
-          <li>CustomWorks shall not be liable for any <strong>indirect, incidental, special, or consequential damages</strong> arising from the use of our products or services.</li>
-          <li>Our maximum liability in any claim is limited to the <strong>total amount paid by you</strong> for the specific order in question.</li>
-          <li>We are not responsible for damages caused by <strong>force majeure events</strong> including natural disasters, pandemics, government restrictions, or supply chain disruptions.</li>
-        </ul>
+        <p>
+          Because every product is manufactured to order, <strong>orders cannot be cancelled or returned once production has commenced</strong>.
+        </p>
+        <p className="mt-2.5">
+          In the event of verified manufacturing defects, print misalignments, or transit damage, CustomWorks provides a <strong>100% free reprint replacement</strong> upon submission of photographic evidence within 48 hours of delivery.
+        </p>
       </>
     ),
   },
   {
     icon: Scale,
-    title: "8. Governing Law & Disputes",
+    title: "8. Limitation of Liability",
     content: (
       <>
-        <ul className="list-disc list-inside space-y-1">
-          <li>These Terms are governed by and construed in accordance with the <strong>laws of India</strong>.</li>
-          <li>Any disputes arising from these terms or the use of CustomWorks shall be subject to the <strong>exclusive jurisdiction of the courts in Bengaluru, Karnataka</strong>.</li>
-          <li>We encourage resolving disputes amicably through direct communication before pursuing legal remedies.</li>
-        </ul>
+        <p>
+          To the maximum extent permitted by applicable Indian law, CustomWorks shall not be liable for any indirect, incidental, special, or consequential damages arising from the use of our services or products.
+        </p>
+        <p className="mt-2.5">
+          Our total cumulative liability for any claim arising out of an order is strictly limited to the purchase amount paid for the affected item.
+        </p>
       </>
     ),
   },
   {
     icon: Bell,
-    title: "9. Changes to Terms",
+    title: "9. Modifications to Platform & Terms",
     content: (
       <>
-        <ul className="list-disc list-inside space-y-1">
-          <li>CustomWorks reserves the right to <strong>update or modify</strong> these Terms of Service at any time.</li>
-          <li>Continued use of the Platform after changes constitutes <strong>acceptance of the revised terms</strong>.</li>
-          <li>Significant changes will be communicated via email or an on-site notification.</li>
-          <li>It is the user&apos;s responsibility to review these terms periodically.</li>
-        </ul>
+        <p>
+          We reserve the right to update, modify, or replace any part of these Terms of Service at our sole discretion. Any revisions will be published with an updated effective date. Continued use of the platform after changes indicates acceptance of the updated terms.
+        </p>
       </>
     ),
   },
   {
     icon: Mail,
-    title: "10. Contact",
+    title: "10. Governing Law & Dispute Resolution",
     content: (
       <>
-        <p>For questions about these Terms of Service, contact us:</p>
-        <ul className="list-disc list-inside space-y-1 mt-3">
-          <li><strong>Email:</strong> {CONTACT_EMAIL}</li>
-          <li><strong>Contact Page:</strong> <a href="/contact" className="text-brand-orange hover:underline font-medium">customworks.in/contact</a></li>
-        </ul>
+        <p>
+          These Terms of Service are governed by and construed in accordance with the laws of <strong>India</strong>. Any disputes arising in connection with these terms shall be subject to the exclusive jurisdiction of the competent courts in <strong>Bengaluru, Karnataka</strong>.
+        </p>
       </>
     ),
   },
 ];
 
-export default function TermsOfServicePage() {
+export default function TermsPage() {
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-      {/* Hero */}
-      <div className="text-center mb-16">
-        <div className="inline-block mb-3">
-          <span className="text-[10px] font-black uppercase tracking-widest text-brand-black bg-brand-black/5 px-2.5 py-0.5 rounded-full border border-brand-black/10">
-            Terms of Service
-          </span>
-        </div>
-        <h1 className="text-4xl sm:text-5xl font-black text-brand-black mb-4">
-          Terms of Service
-        </h1>
-        <p className="text-brand-muted text-sm">Last updated: May 2026</p>
-        <p className="text-brand-muted text-base leading-relaxed max-w-2xl mx-auto mt-4">
-          Please read these terms carefully before using CustomWorks. By
-          accessing our platform, you agree to comply with and be bound by the
-          following terms and conditions.
-        </p>
-      </div>
-
-      {/* Sections */}
-      <div className="space-y-6">
+    <PolicyLayout
+      title="Terms of Service"
+      subtitle="The contractual guidelines, rights, and responsibilities governing orders, customization, and platform usage at CustomWorks."
+      lastUpdated="October 2026"
+      currentPath="/terms"
+    >
+      <div className="space-y-5">
         {sections.map(({ icon: Icon, title, content }) => (
-          <div
+          <article
             key={title}
-            className="bg-white border border-brand-border rounded-3xl p-8 sm:p-10 shadow-md"
+            className="p-6 sm:p-8 rounded-3xl bg-[#FBF7EF] border border-[#DED8CC] shadow-[0_2px_12px_rgba(23,23,21,0.03)]"
           >
             <div className="flex items-start gap-4">
-              <div className="h-10 w-10 rounded-xl bg-brand-surface flex items-center justify-center shrink-0 mt-0.5">
-                <Icon size={18} className="text-brand-muted" />
+              <div className="w-10 h-10 rounded-xl bg-[#FAF5EA] border border-[#DED8CC] flex items-center justify-center shrink-0 mt-0.5 text-[#171715]">
+                <Icon size={18} className="stroke-[2.2]" />
               </div>
               <div className="min-w-0 flex-1">
-                <h2 className="text-xl font-bold text-brand-black mb-3">
+                <h2 className="font-anton uppercase tracking-wide text-xl sm:text-2xl text-[#171715] mb-3">
                   {title}
                 </h2>
-                <div className="text-sm text-brand-muted leading-relaxed space-y-2">
+                <div className="font-dm-sans text-xs sm:text-sm text-[#4A4843] leading-relaxed">
                   {content}
                 </div>
               </div>
             </div>
-          </div>
+          </article>
         ))}
       </div>
-    </div>
+    </PolicyLayout>
   );
 }

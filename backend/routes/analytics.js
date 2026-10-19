@@ -1,9 +1,10 @@
 const router = require('express').Router();
 const authMiddleware = require('../middleware/auth');
 const store = require('../store');
+const { requirePermission } = require('../security/permissions');
 
 // GET /api/analytics/summary
-router.get('/summary', authMiddleware, async (req, res) => {
+router.get('/summary', authMiddleware, requirePermission('analytics:read'), async (req, res) => {
   try {
     const summary = await store.getAnalyticsSummary();
     res.json(summary);
@@ -17,7 +18,11 @@ router.get('/summary', authMiddleware, async (req, res) => {
 router.post('/track', async (req, res) => {
   try {
     const { visitorId, page, referrer } = req.body;
-    if (!visitorId || !page) {
+    if (
+      typeof visitorId !== 'string' || visitorId.length < 1 || visitorId.length > 100 ||
+      typeof page !== 'string' || page.length < 1 || page.length > 255 ||
+      (referrer !== undefined && (typeof referrer !== 'string' || referrer.length > 255))
+    ) {
       return res.status(400).json({ error: 'visitorId and page are required.' });
     }
     const ip = req.ip || req.headers['x-forwarded-for'] || '';

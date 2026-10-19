@@ -29,6 +29,13 @@ const statusConfig = {
   processing_order: { label: "Processing Order", variant: "warning" as const }
 };
 
+function safeHttpsUrl(value?: string) {
+  try {
+    const url = new URL(value || '');
+    return url.protocol === 'https:' && !url.username && !url.password ? url.toString() : null;
+  } catch { return null; }
+}
+
 interface DashboardOrderItem {
   productId?: string;
   productName?: string;
@@ -90,7 +97,10 @@ export default function AccountDashboard() {
             setOrders(data.orders);
           }
         } else {
-          setOrdersError("Failed to fetch order history from the server.");
+          const error = await res.json().catch(() => null);
+          setOrdersError(error?.code === "CUSTOMER_EMAIL_NOT_VERIFIED"
+            ? "Verify your email address to view your orders. Check your inbox for Firebase's verification email."
+            : "Failed to fetch order history from the server.");
         }
       } catch (err) {
         console.error("Failed to load customer orders:", err);
@@ -542,7 +552,7 @@ export default function AccountDashboard() {
                   const orderTotal = order.pricing?.totalAmount || order.total || 0;
                   const firstItem = order.items?.[0];
                   const product = PRODUCTS_CATALOG.find((p) => p.id === firstItem?.productId || p.name === (firstItem?.productName || firstItem?.name));
-                  const trackingUrl = order.trackingUrl;
+                  const trackingUrl = safeHttpsUrl(order.trackingUrl);
                   const trackingNumber = order.trackingNumber;
                   return (
                     <div key={order.id} className="relative flex items-center gap-3 rounded-xl border border-brand-border p-3 transition-colors hover:bg-brand-surface sm:gap-4 sm:p-4">
@@ -552,7 +562,7 @@ export default function AccountDashboard() {
                       <Link href={`/orders/${order.id}`} className="min-w-0 flex-1 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171715]">
                         <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-semibold text-brand-black">#{order.id}</p><Badge variant={status.variant}>{status.label}</Badge></div>
                         <p className="mt-0.5 truncate text-xs text-[#6B675F]">{orderDate} · {itemsCount} {itemsCount === 1 ? "item" : "items"}</p>
-                        {(trackingNumber || trackingUrl) && (trackingUrl ? <a href={trackingUrl} target="_blank" rel="noreferrer" onClick={(event) => event.stopPropagation()} className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[#3F4D00] underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171715]"><Truck size={12}/>{trackingNumber ? `Track ${trackingNumber}` : "Track shipment"}</a> : <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[#3F4D00]"><Truck size={12}/>{trackingNumber}</span>)}
+                        {(trackingNumber || trackingUrl) && (trackingUrl ? <a href={trackingUrl} target="_blank" rel="noopener noreferrer" onClick={(event) => event.stopPropagation()} className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[#3F4D00] underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171715]"><Truck size={12}/>{trackingNumber ? `Track ${trackingNumber}` : "Track shipment"}</a> : <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[#3F4D00]"><Truck size={12}/>{trackingNumber}</span>)}
                       </Link>
                       <Link href={`/orders/${order.id}`} className="flex shrink-0 items-center gap-2 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171715]"><p className="text-xs font-bold sm:text-sm">{formatPrice(orderTotal)}</p><ChevronRight size={14} className="text-[#9A9A9A]" /></Link>
                     </div>

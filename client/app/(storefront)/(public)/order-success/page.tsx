@@ -6,13 +6,12 @@ import { CheckCircle2, Loader2, XCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSearchParams } from "next/navigation";
 import { useCartStore } from "@/store/cart.store";
+import { useAuth } from "@/lib/useAuth";
 
 function SuccessContent() {
   const searchParams = useSearchParams();
   const orderId = searchParams.get("order_id") || "";
-  const paymentId = searchParams.get("payment_id") || searchParams.get("razorpay_payment_id") || "";
-  const rzpOrderId = searchParams.get("razorpay_order_id") || "";
-  const rzpSignature = searchParams.get("razorpay_signature") || "";
+  const { user } = useAuth();
 
   const [status, setStatus] = useState<"verifying" | "success" | "failed">("verifying");
   const [errorMessage, setErrorMessage] = useState("");
@@ -26,34 +25,21 @@ function SuccessContent() {
     }
 
     try {
-      const getCookie = (name: string) => {
-        if (typeof document === 'undefined') return '';
-        const value = `; ${document.cookie}`;
-        const parts = value.split(`; ${name}=`);
-        if (parts.length === 2) return parts.pop()?.split(';').shift() || '';
-        return '';
-      };
-      
-      const token = getCookie('customerToken');
-      const headers: Record<string, string> = {};
-      if (token) {
-        headers["Authorization"] = `Bearer ${token}`;
-      }
+      if (!user) throw new Error("Sign in again to confirm this order.");
+      const token = await user.getIdToken();
+      const headers = { Authorization: `Bearer ${token}` };
 
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
-      const queryParams = new URLSearchParams();
-      if (paymentId) queryParams.set("razorpay_payment_id", paymentId);
-      if (rzpOrderId) queryParams.set("razorpay_order_id", rzpOrderId);
-      if (rzpSignature) queryParams.set("razorpay_signature", rzpSignature);
-
-      const url = `${apiUrl}/orders/${orderId}/verify-payment${queryParams.toString() ? `?${queryParams.toString()}` : ""}`;
-      const res = await fetch(url, {
-        headers,
-        credentials: "include"
+      const res = await fetch(`${apiUrl}/orders/${encodeURIComponent(orderId)}/verify-payment`, {
+        method: "POST",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: "{}"
       });
       const data = await res.json();
 
-      if (res.ok && data.success) {
+      const statusResponse = res.ok && data.success ? null : await fetch(`${apiUrl}/orders/${encodeURIComponent(orderId)}/status`, { headers });
+      const statusData = statusResponse?.ok ? await statusResponse.json() : null;
+      if ((res.ok && data.success && data.status === "PAID") || statusData?.paymentStatus === "paid") {
         setStatus("success");
         // Clear cart since payment succeeded
         useCartStore.getState().clearCart();
@@ -81,7 +67,7 @@ function SuccessContent() {
 
   useEffect(() => {
     verifyPayment();
-  }, [orderId]);
+  }, [orderId, user]);
 
   if (status === "verifying") {
     return (

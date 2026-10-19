@@ -3,9 +3,19 @@ const authMiddleware = require('../middleware/auth');
 const customerAuth = require('../middleware/customerAuth');
 const store = require('../store');
 const razorpayService = require('../services/razorpayService');
+const crypto = require('node:crypto');
+const { checkoutSchema } = require('../schemas/checkout');
+const { paymentVerificationSchema } = require('../schemas/paymentVerification');
+const { requirePermission, requirePermissionIfAdmin } = require('../security/permissions');
+const { isAllowedStoredUrl } = require('../security/storedUrl');
+const { toCustomerOrderDto } = require('../security/orderDtos');
+
+function isOwnerRole(role) {
+  return ['owner', 'admin', 'superadmin'].includes(role);
+}
 
 // GET /api/orders
-router.get('/', authMiddleware, async (req, res) => {
+router.get('/', authMiddleware, requirePermission('orders:read'), async (req, res) => {
   try {
     const orders = await store.getOrders();
     res.json({ orders });
@@ -18,20 +28,24 @@ router.get('/', authMiddleware, async (req, res) => {
 // POST /api/orders/checkout (Authenticated route for storefront)
 router.post('/checkout', customerAuth, async (req, res) => {
   try {
-    const { items, address, subtotal, gst, shipping, total, paymentMethod } = req.body;
-    
-    // Basic validation
-    if (!items || !items.length || !address) {
-      return res.status(400).json({ error: 'Invalid checkout data' });
+    const parsed = checkoutSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid checkout data', code: 'INVALID_CHECKOUT' });
+    const { items, address, paymentMethod } = parsed.data;
+    const headerKey = req.get('Idempotency-Key');
+    if (!headerKey || !/^[A-Za-z0-9._:-]{8,200}$/.test(headerKey)) {
+      return res.status(400).json({ error: 'A valid Idempotency-Key header is required', code: 'IDEMPOTENCY_KEY_REQUIRED' });
     }
-
+    const idempotencyKey = crypto.createHash('sha256').update(`${req.user.email.toLowerCase()}:${headerKey}`).digest('hex');
     const orderData = {
       customerSnapshot: {
         name: address.name,
         phone: address.phone,
         email: req.user.email,
+        uid: req.user.uid,
+        signInProvider: req.user.signInProvider,
         profilePic: req.user.picture || ''
       },
+      customerUid: req.user.uid,
       shippingAddress: {
         name: address.name,
         phone: address.phone,
@@ -41,19 +55,26 @@ router.post('/checkout', customerAuth, async (req, res) => {
         state: address.state,
         pincode: address.pincode
       },
-      items: items,
-      pricing: {
-        subtotal,
-        gst,
-        shippingCharge: shipping,
-        totalAmount: total
-      },
-      paymentMethod: paymentMethod || "ONLINE"
+      items,
+      checkoutAddress: address,
+      paymentMethod,
+      idempotencyKey
     };
 
     const newOrder = await store.createOrder(orderData);
     if (!newOrder) {
       throw new Error("Failed to create order in database");
+    }
+
+    if (newOrder.payment?.gatewayId) {
+      return res.json({
+        orderId: newOrder.id,
+        razorpayOrderId: newOrder.payment.gatewayId,
+        amount: newOrder.pricing.totalPaisa,
+        currency: 'INR',
+        keyId: razorpayService.getKeyId(),
+        paymentMethod: 'ONLINE'
+      });
     }
 
     // Create Razorpay order
@@ -69,6 +90,13 @@ router.post('/checkout', customerAuth, async (req, res) => {
       paymentMethod: "ONLINE"
     });
   } catch (err) {
+    if (err.message === 'Product pricing is not configured for secure checkout') {
+      return res.status(503).json({ error: err.message, code: 'PRICING_UNAVAILABLE' });
+    }
+    if (err.code === 'OUT_OF_STOCK') return res.status(409).json({ error: 'Insufficient stock', code: 'OUT_OF_STOCK' });
+    if (/unavailable|quantity|option|variant|configured product price|too large|checkout items/i.test(err.message)) {
+      return res.status(400).json({ error: err.message, code: 'INVALID_CHECKOUT' });
+    }
     console.error("Checkout error:", err);
     res.status(500).json({ error: 'Failed to initiate checkout' });
   }
@@ -91,11 +119,8 @@ async function verifyCustomerOrAdmin(req, res, next) {
         cookies[parts[0].trim()] = parts[1].trim();
       }
     });
-    if (cookies['adminToken']) {
+    if (cookies['__Host-adminToken'] || cookies.adminToken) {
       return adminAuth(req, res, next);
-    }
-    if (cookies['customerToken']) {
-      return customerAuth(req, res, next);
     }
   }
 
@@ -105,7 +130,7 @@ async function verifyCustomerOrAdmin(req, res, next) {
     try {
       const jwt = require('jsonwebtoken');
       const decoded = jwt.decode(token, { complete: true });
-      if (decoded && decoded.header && decoded.header.kid) {
+      if (decoded && decoded.header && decoded.header.alg === 'RS256') {
         isGoogleToken = true;
       }
     } catch (e) {
@@ -126,7 +151,7 @@ async function verifyCustomerOrAdmin(req, res, next) {
 }
 
 // GET /api/orders/customer/:email
-router.get('/customer/:email', verifyCustomerOrAdmin, async (req, res) => {
+router.get('/customer/:email', verifyCustomerOrAdmin, requirePermissionIfAdmin('orders:read'), async (req, res) => {
   try {
     const email = req.params.email;
     if (!email) return res.status(400).json({ error: 'Email is required' });
@@ -136,7 +161,9 @@ router.get('/customer/:email', verifyCustomerOrAdmin, async (req, res) => {
       return res.status(404).json({ error: 'Order not found' });
     }
 
-    const orders = await store.getOrdersByCustomerEmail(email);
+    const orders = req.user
+      ? await store.getOrdersByCustomerIdentity(req.user.uid, email)
+      : await store.getOrdersByCustomerEmail(email);
     res.json({ orders });
   } catch (err) {
     console.error(err);
@@ -145,20 +172,22 @@ router.get('/customer/:email', verifyCustomerOrAdmin, async (req, res) => {
 });
 
 // GET /api/orders/public/:id
-router.get('/public/:id', verifyCustomerOrAdmin, async (req, res) => {
+router.get('/public/:id', verifyCustomerOrAdmin, requirePermissionIfAdmin('orders:read'), async (req, res) => {
   try {
+    if (req.user) await store.claimLegacyOrdersByVerifiedEmail(req.user.uid, req.user.email);
     const order = await store.getOrderById(req.params.id);
     if (!order) return res.status(404).json({ error: 'Order not found' });
 
     // IDOR ownership check
     if (req.user) {
-      const customerEmail = order.customerSnapshot?.email || '';
-      if (customerEmail.toLowerCase() !== req.user.email.toLowerCase()) {
+      const ownsByUid = order.customerUid && order.customerUid === req.user.uid;
+      const ownsLegacyByEmail = !order.customerUid && String(order.customerSnapshot?.email || '').toLowerCase() === req.user.email.toLowerCase();
+      if (!ownsByUid && !ownsLegacyByEmail) {
         return res.status(404).json({ error: 'Order not found' });
       }
     }
 
-    res.json(order);
+    res.json(req.admin ? order : toCustomerOrderDto(order));
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Internal Server Error' });
@@ -166,7 +195,7 @@ router.get('/public/:id', verifyCustomerOrAdmin, async (req, res) => {
 });
 
 // GET /api/orders/notifications (Admin only)
-router.get('/notifications', authMiddleware, async (req, res) => {
+router.get('/notifications', authMiddleware, requirePermission('orders:read'), async (req, res) => {
   try {
     const logs = await store.getWhatsappNotifications();
     res.json({ logs });
@@ -177,7 +206,7 @@ router.get('/notifications', authMiddleware, async (req, res) => {
 });
 
 // GET /api/orders/:id
-router.get('/:id', authMiddleware, async (req, res) => {
+router.get('/:id', authMiddleware, requirePermission('orders:read'), async (req, res) => {
   try {
     const order = await store.getOrderById(req.params.id);
     if (!order || order.payment.status === 'pending') return res.status(404).json({ error: 'Order not found' });
@@ -189,9 +218,10 @@ router.get('/:id', authMiddleware, async (req, res) => {
 });
 
 // PATCH /api/orders/:id/status
-router.patch('/:id/status', authMiddleware, async (req, res) => {
+router.patch('/:id/status', authMiddleware, requirePermission('orders:write'), async (req, res) => {
   try {
     const { status, note, trackingNumber, trackingUrl } = req.body;
+    if (trackingUrl !== undefined && !isAllowedStoredUrl(trackingUrl)) return res.status(400).json({ error: 'Tracking URL must use an approved HTTPS host' });
     
     const existingOrder = await store.getOrderById(req.params.id);
     if (!existingOrder || existingOrder.payment.status === 'pending') {
@@ -219,7 +249,7 @@ router.patch('/:id/status', authMiddleware, async (req, res) => {
 });
 
 // POST /api/orders/:id/notes
-router.post('/:id/notes', authMiddleware, async (req, res) => {
+router.post('/:id/notes', authMiddleware, requirePermission('orders:write'), async (req, res) => {
   try {
     const { note } = req.body;
     if (!note || !note.trim()) return res.status(400).json({ error: 'Note text is required' });
@@ -239,29 +269,76 @@ router.post('/:id/notes', authMiddleware, async (req, res) => {
 });
 
 // POST /api/orders/:id/payments
-router.post('/:id/payments', authMiddleware, async (req, res) => {
+router.post('/:id/payments', authMiddleware, requirePermission('orders:payment'), async (req, res) => {
   try {
+    if (!isOwnerRole(req.admin?.role)) return res.status(403).json({ error: 'Owner permission required' });
+    const { amountPaisa, reason } = req.body || {};
+    if (!Number.isSafeInteger(amountPaisa) || amountPaisa <= 0 || typeof reason !== 'string' || reason.trim().length < 8 || reason.length > 500) {
+      return res.status(400).json({ error: 'A positive amount and a reason of at least 8 characters are required' });
+    }
     const existingOrder = await store.getOrderById(req.params.id);
-    if (!existingOrder || existingOrder.payment.status === 'pending') {
+    if (!existingOrder) {
       return res.status(404).json({ error: 'Order not found' });
     }
 
-    const order = await store.recordOrderPayment(req.params.id, req.admin ? req.admin.username : undefined);
+    const order = await store.recordOrderPayment(req.params.id, { amountPaisa, reason: reason.trim(), user: req.admin.username });
     if (!order) return res.status(404).json({ error: 'Order not found' });
 
     // Note: Email notification for payment verification is handled inside store.js
 
     res.json(order);
   } catch (err) {
+    if (err.code === 'AMOUNT_EXCEEDS_BALANCE') return res.status(400).json({ error: 'Manual payment exceeds the outstanding balance' });
     console.error(err);
     res.status(500).json({ error: 'Internal Server Error' });
   }
 });
 
-// GET /api/orders/:id/verify-payment
-router.get('/:id/verify-payment', verifyCustomerOrAdmin, async (req, res) => {
+router.post('/:id/refunds', authMiddleware, requirePermission('orders:refund'), async (req, res) => {
   try {
+    if (!isOwnerRole(req.admin?.role)) return res.status(403).json({ error: 'Owner permission required' });
+    const { amountPaisa, reason } = req.body || {};
+    if (!Number.isSafeInteger(amountPaisa) || amountPaisa <= 0 || typeof reason !== 'string' || reason.trim().length < 8 || reason.length > 500) {
+      return res.status(400).json({ error: 'A positive amount and a reason of at least 8 characters are required' });
+    }
+    const order = await store.getOrderById(req.params.id);
+    if (!order || !['paid', 'partially_refunded'].includes(order.payment.status)) return res.status(404).json({ error: 'Refundable order not found' });
+    const availablePaisa = Math.round(Number(order.payment.amountPaid || 0) * 100) - Number(order.payment.refundedAmountPaisa || 0);
+    if (amountPaisa > availablePaisa) return res.status(400).json({ error: 'Refund exceeds the remaining paid balance' });
+    const paymentId = await store.getLatestSuccessfulPaymentId(order.id);
+    if (!paymentId) return res.status(409).json({ error: 'No captured Razorpay payment is available to refund' });
+    const refund = await razorpayService.refundPayment({ paymentId, amountPaisa, reason: reason.trim(), orderId: order.id });
+    await store.recordRefundRequest({ orderId: order.id, user: req.admin.username, reason: reason.trim(), amountPaisa, refundId: refund.id });
+    return res.status(202).json({ refundId: refund.id, status: refund.status, amount: refund.amount });
+  } catch (err) {
+    console.error('Refund request failed:', err.message);
+    return res.status(502).json({ error: 'Refund could not be submitted' });
+  }
+});
+
+// Customer-safe status endpoint. It intentionally returns no order details.
+router.get('/:id/status', verifyCustomerOrAdmin, requirePermissionIfAdmin('orders:read'), async (req, res) => {
+  try {
+    if (req.user) await store.claimLegacyOrdersByVerifiedEmail(req.user.uid, req.user.email);
+    const order = await store.getOrderById(req.params.id);
+    if (!order) return res.status(404).json({ error: 'Order not found' });
+    if (req.user) {
+      const owns = order.customerUid === req.user.uid || (!order.customerUid && String(order.customerSnapshot?.email || '').toLowerCase() === req.user.email.toLowerCase());
+      if (!owns) return res.status(404).json({ error: 'Order not found' });
+    }
+    return res.json({ paymentStatus: order.payment?.status || 'unknown', orderStatus: order.status });
+  } catch {
+    return res.status(500).json({ error: 'Unable to retrieve payment status' });
+  }
+});
+
+// POST /api/orders/:id/verify-payment
+router.post('/:id/verify-payment', verifyCustomerOrAdmin, requirePermissionIfAdmin('orders:read'), async (req, res) => {
+  try {
+    const parsedVerification = paymentVerificationSchema.safeParse(req.body || {});
+    if (!parsedVerification.success) return res.status(400).json({ error: 'Invalid payment verification data' });
     const orderId = req.params.id;
+    if (req.user) await store.claimLegacyOrdersByVerifiedEmail(req.user.uid, req.user.email);
     const order = await store.getOrderById(orderId);
     if (!order) {
       return res.status(404).json({ error: 'Order not found' });
@@ -269,8 +346,9 @@ router.get('/:id/verify-payment', verifyCustomerOrAdmin, async (req, res) => {
 
     // IDOR ownership check
     if (req.user) {
-      const customerEmail = order.customerSnapshot?.email || '';
-      if (customerEmail.toLowerCase() !== req.user.email.toLowerCase()) {
+      const ownsByUid = order.customerUid && order.customerUid === req.user.uid;
+      const ownsLegacyByEmail = !order.customerUid && String(order.customerSnapshot?.email || '').toLowerCase() === req.user.email.toLowerCase();
+      if (!ownsByUid && !ownsLegacyByEmail) {
         return res.status(403).json({ error: 'Access Denied: Cannot access resource belonging to another customer' });
       }
     }
@@ -281,7 +359,7 @@ router.get('/:id/verify-payment', verifyCustomerOrAdmin, async (req, res) => {
     }
 
     // Check if client supplied Razorpay verification params
-    const { razorpay_payment_id, razorpay_order_id, razorpay_signature } = req.query;
+    const { razorpay_payment_id, razorpay_order_id, razorpay_signature } = parsedVerification.data;
 
     let paymentDetails = null;
 
@@ -305,7 +383,8 @@ router.get('/:id/verify-payment', verifyCustomerOrAdmin, async (req, res) => {
         console.warn(`Could not fetch payment ${razorpay_payment_id} from Razorpay:`, e.message);
       }
 
-      if (!paymentEntity || paymentEntity.status !== 'captured' || paymentEntity.order_id !== order.payment.gatewayId || paymentEntity.currency !== 'INR' || paymentEntity.amount !== Math.round(Number(order.pricing.totalAmount) * 100)) {
+      const expectedAmount = Number.isSafeInteger(order.pricing.totalPaisa) ? order.pricing.totalPaisa : Math.round(Number(order.pricing.totalAmount) * 100);
+      if (!paymentEntity || paymentEntity.status !== 'captured' || paymentEntity.order_id !== order.payment.gatewayId || paymentEntity.currency !== 'INR' || paymentEntity.amount !== expectedAmount) {
         return res.status(400).json({ error: 'Payment details did not match the order' });
       }
       paymentDetails = {
@@ -327,7 +406,7 @@ router.get('/:id/verify-payment', verifyCustomerOrAdmin, async (req, res) => {
             p.status === 'captured' &&
             p.order_id === razorpayOrderId &&
             p.currency === 'INR' &&
-            p.amount === Math.round(Number(order.pricing.totalAmount) * 100)
+            p.amount === (Number.isSafeInteger(order.pricing.totalPaisa) ? order.pricing.totalPaisa : Math.round(Number(order.pricing.totalAmount) * 100))
           );
           if (capturedPayment) {
             paymentDetails = {
@@ -363,7 +442,7 @@ router.get('/:id/verify-payment', verifyCustomerOrAdmin, async (req, res) => {
 });
 
 // PUT /api/orders/:id (Update order details, admin only)
-router.put('/:id', authMiddleware, async (req, res) => {
+router.put('/:id', authMiddleware, requirePermission('orders:write'), async (req, res) => {
   try {
     const { id } = req.params;
     const { 
@@ -378,6 +457,12 @@ router.put('/:id', authMiddleware, async (req, res) => {
       swipeInvoiceId,
       swipeInvoiceUrl
     } = req.body;
+
+    if ((trackingUrl !== undefined && !isAllowedStoredUrl(trackingUrl)) ||
+        (invoiceUrl !== undefined && !isAllowedStoredUrl(invoiceUrl, { allowInvoicePath: true })) ||
+        (swipeInvoiceUrl !== undefined && !isAllowedStoredUrl(swipeInvoiceUrl, { allowInvoicePath: true }))) {
+      return res.status(400).json({ error: 'Tracking or invoice URL is invalid or uses an unapproved host' });
+    }
     
     if (!customerSnapshot || !shippingAddress || !items || !pricing || !status) {
       return res.status(400).json({ error: 'Missing required order details (customerSnapshot, shippingAddress, items, pricing, status)' });
@@ -422,29 +507,12 @@ router.post('/webhook', async (req, res) => {
     }
 
     const event = req.body;
-    if (event?.event === 'order.paid' || event?.event === 'payment.captured') {
-      const paymentEntity = event.payload?.payment?.entity;
-      if (paymentEntity?.id && paymentEntity.order_id && paymentEntity.status === 'captured' && paymentEntity.currency === 'INR') {
-        const order = await store.getOrderByGatewayId(paymentEntity.order_id);
-        if (!order || order.payment.status === 'paid') return res.json({ received: true });
-        if (paymentEntity.amount !== Math.round(Number(order.pricing.totalAmount) * 100)) {
-          return res.status(400).json({ error: 'Payment amount mismatch' });
-        }
-        const webhookId = req.headers['x-razorpay-event-id'] || paymentEntity.id;
-        if (!(await store.claimWebhookEvent(String(webhookId)))) return res.json({ received: true, duplicate: true });
-        const paymentDetails = {
-          razorpay_order_id: paymentEntity.order_id,
-          razorpay_payment_id: paymentEntity.id,
-          order_amount: (paymentEntity.amount / 100),
-          payment_status: 'PAID',
-          payment_method: paymentEntity.method || 'razorpay',
-          payment_time: new Date(paymentEntity.created_at * 1000).toISOString()
-        };
-        await store.completeOrderPayment(order.id, paymentDetails);
-      }
-    }
-
-    res.json({ received: true });
+    const headerEventId = String(req.headers['x-razorpay-event-id'] || '');
+    const eventId = headerEventId.length > 0 && headerEventId.length <= 255
+      ? headerEventId
+      : crypto.createHash('sha256').update(rawBody).digest('hex');
+    const result = await store.applyRazorpayWebhookEvent(eventId, event);
+    res.json(result);
   } catch (err) {
     console.error("Razorpay webhook processing failed:", err);
     res.status(500).json({ error: 'Webhook processing failed' });
