@@ -7,6 +7,7 @@ const multer = require('multer');
 const fs = require('fs');
 const path = require('path');
 const storageService = require('../services/storageService');
+const { requirePermission } = require('../security/permissions');
 const { validateUploadedFile } = require('../utils/uploadValidation');
 
 // Configure multer for custom invoice uploads
@@ -38,7 +39,7 @@ const upload = multer({
 });
 
 // POST /api/invoices/:orderId (Compile/Auto-generate local invoice)
-router.post('/:orderId', authMiddleware, async (req, res) => {
+router.post('/:orderId', authMiddleware, requirePermission('invoices:write'), async (req, res) => {
   try {
     const { orderId } = req.params;
     
@@ -82,7 +83,7 @@ router.post('/:orderId', authMiddleware, async (req, res) => {
 });
 
 // POST /api/invoices/upload/:orderId (Upload manual invoice)
-router.post('/upload/:orderId', authMiddleware, (req, res, next) => {
+router.post('/upload/:orderId', authMiddleware, requirePermission('invoices:write'), (req, res, next) => {
   upload.single('invoice')(req, res, (err) => {
     if (err) {
       return res.status(400).json({ error: err.message });

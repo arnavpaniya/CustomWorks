@@ -247,7 +247,7 @@ async function initDb() {
 }
 
 // Fire async setup on module inclusion
-initDb();
+if (process.env.NODE_ENV !== 'test') initDb();
 
 module.exports = {
   pool,

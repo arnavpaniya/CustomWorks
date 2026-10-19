@@ -4,6 +4,7 @@ const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 const dns = require('dns');
 const store = require('../store');
+const { requirePermission } = require('../security/permissions');
 const authMiddleware = require('../middleware/auth');
 const { rejectAdminRegistration } = require('../security/adminRegistration');
 const { rejectAdminPasswordReset } = require('../security/adminPasswordReset');
@@ -54,7 +55,7 @@ function clearAuthCookies(res) {
 }
 
 // GET /api/auth/admin-me (Return user info from active session)
-router.get('/admin-me', authMiddleware, (req, res) => {
+router.get('/admin-me', authMiddleware, requirePermission('admins:read'), (req, res) => {
   res.json({ 
     username: req.admin.username,
     role: req.admin.role,

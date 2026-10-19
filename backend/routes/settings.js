@@ -1,6 +1,8 @@
 const router = require('express').Router();
 const authMiddleware = require('../middleware/auth');
 const store = require('../store');
+const { requirePermission } = require('../security/permissions');
+const { validatePublicSetting, selectPublicSettings } = require('../security/settingsValidation');
 
 // Default website CMS and variable content fallbacks
 const DEFAULT_WEBSITE_CONTENT = {
@@ -116,8 +118,7 @@ router.get('/public', async (req, res) => {
     } catch (e) {
       console.warn("DB settings fetch failed, using defaults:", e.message);
     }
-    const merged = { ...DEFAULT_WEBSITE_CONTENT, ...dbSettings };
-    res.json({ settings: merged });
+    res.json({ settings: selectPublicSettings(DEFAULT_WEBSITE_CONTENT, dbSettings) });
   } catch (err) {
     console.error("Failed to fetch public settings:", err);
     res.json({ settings: DEFAULT_WEBSITE_CONTENT });
@@ -125,7 +126,7 @@ router.get('/public', async (req, res) => {
 });
 
 // GET /api/settings
-router.get('/', authMiddleware, async (req, res) => {
+router.get('/', authMiddleware, requirePermission('settings:read'), async (req, res) => {
   try {
     let dbSettings = {};
     try {
@@ -133,8 +134,7 @@ router.get('/', authMiddleware, async (req, res) => {
     } catch (e) {
       console.warn("DB settings fetch error:", e.message);
     }
-    const merged = { ...DEFAULT_WEBSITE_CONTENT, ...dbSettings };
-    res.json({ settings: merged });
+    res.json({ settings: selectPublicSettings(DEFAULT_WEBSITE_CONTENT, dbSettings) });
   } catch (err) {
     console.error("Failed to fetch settings:", err);
     res.status(500).json({ error: 'Internal Server Error' });
@@ -142,11 +142,13 @@ router.get('/', authMiddleware, async (req, res) => {
 });
 
 // POST /api/settings
-router.post('/', authMiddleware, async (req, res) => {
+router.post('/', authMiddleware, requirePermission('settings:write'), async (req, res) => {
   try {
     const { key, value } = req.body;
     if (!key) return res.status(400).json({ error: 'Setting key is required.' });
-    const updated = await store.updateSetting(key, typeof value === 'string' ? value : JSON.stringify(value));
+    const checked = validatePublicSetting(DEFAULT_WEBSITE_CONTENT, key, value);
+    if (!checked.valid) return res.status(400).json({ error: 'Setting key or value is not allowed.' });
+    const updated = await store.updateSetting(key, checked.value);
     res.json(updated);
   } catch (err) {
     console.error("Failed to update setting:", err);
@@ -155,16 +157,19 @@ router.post('/', authMiddleware, async (req, res) => {
 });
 
 // POST /api/settings/bulk
-router.post('/bulk', authMiddleware, async (req, res) => {
+router.post('/bulk', authMiddleware, requirePermission('settings:write'), async (req, res) => {
   try {
     const { settings } = req.body;
     if (!settings || typeof settings !== 'object') {
       return res.status(400).json({ error: 'Settings object is required.' });
     }
+    const entries = Object.entries(settings);
+    if (entries.length < 1 || entries.length > Object.keys(DEFAULT_WEBSITE_CONTENT).length) return res.status(400).json({ error: 'Settings object is invalid.' });
+    const checkedEntries = entries.map(([key, value]) => [key, validatePublicSetting(DEFAULT_WEBSITE_CONTENT, key, value)]);
+    if (checkedEntries.some(([, result]) => !result.valid)) return res.status(400).json({ error: 'Setting key or value is not allowed.' });
     const results = {};
-    for (const [key, val] of Object.entries(settings)) {
-      const stringVal = typeof val === 'string' ? val : JSON.stringify(val);
-      const updated = await store.updateSetting(key, stringVal);
+    for (const [key, checked] of checkedEntries) {
+      const updated = await store.updateSetting(key, checked.value);
       results[key] = updated.value;
     }
     res.json({ settings: results });

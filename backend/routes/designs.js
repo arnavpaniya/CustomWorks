@@ -1,6 +1,7 @@
 const router = require('express').Router();
 const authMiddleware = require('../middleware/auth');
 const store = require('../store');
+const { requirePermission } = require('../security/permissions');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
@@ -73,7 +74,7 @@ const uploadTemp = multer({
 
 
 // GET /api/designs/pending
-router.get('/pending', authMiddleware, async (req, res) => {
+router.get('/pending', authMiddleware, requirePermission('designs:read'), async (req, res) => {
   try {
     const pending = await store.getPendingDesigns();
     res.json({ pending });
@@ -84,7 +85,7 @@ router.get('/pending', authMiddleware, async (req, res) => {
 });
 
 // PATCH /api/designs/:orderId/:itemId/approve
-router.patch('/:orderId/:itemId/approve', authMiddleware, async (req, res) => {
+router.patch('/:orderId/:itemId/approve', authMiddleware, requirePermission('designs:review'), async (req, res) => {
   try {
     const { orderId, itemId } = req.params;
     const existingOrder = await store.getOrderById(orderId);
@@ -101,7 +102,7 @@ router.patch('/:orderId/:itemId/approve', authMiddleware, async (req, res) => {
 });
 
 // PATCH /api/designs/:orderId/:itemId/reject
-router.patch('/:orderId/:itemId/reject', authMiddleware, async (req, res) => {
+router.patch('/:orderId/:itemId/reject', authMiddleware, requirePermission('designs:review'), async (req, res) => {
   try {
     const { orderId, itemId } = req.params;
     const { reason } = req.body;
@@ -120,7 +121,7 @@ router.patch('/:orderId/:itemId/reject', authMiddleware, async (req, res) => {
 });
 
 // POST /api/designs/:orderId/:itemId/print-ready (Option A: Mark as print ready)
-router.post('/:orderId/:itemId/print-ready', authMiddleware, async (req, res) => {
+router.post('/:orderId/:itemId/print-ready', authMiddleware, requirePermission('designs:review'), async (req, res) => {
   try {
     const { orderId, itemId } = req.params;
     const { designerName } = req.body;
@@ -178,7 +179,7 @@ router.post('/:orderId/:itemId/print-ready', authMiddleware, async (req, res) =>
 });
 
 // POST /api/designs/:orderId/:itemId/submit-revision (Option B: Upload revised artwork)
-router.post('/:orderId/:itemId/submit-revision', authMiddleware, upload.single('revisedArtwork'), validateUploadedFile, async (req, res) => {
+router.post('/:orderId/:itemId/submit-revision', authMiddleware, requirePermission('designs:review'), upload.single('revisedArtwork'), validateUploadedFile, async (req, res) => {
   try {
     const { orderId, itemId } = req.params;
     const { designerName, notes } = req.body;
@@ -241,7 +242,7 @@ router.post('/:orderId/:itemId/submit-revision', authMiddleware, upload.single('
 });
 
 // POST /api/designs/:orderId/:itemId/submit-whatsapp-approval (Option B: Upload WhatsApp approval screenshot)
-router.post('/:orderId/:itemId/submit-whatsapp-approval', authMiddleware, upload.single('whatsappScreenshot'), validateUploadedFile, async (req, res) => {
+router.post('/:orderId/:itemId/submit-whatsapp-approval', authMiddleware, requirePermission('designs:review'), upload.single('whatsappScreenshot'), validateUploadedFile, async (req, res) => {
   try {
     const { orderId, itemId } = req.params;
     const { designerName } = req.body;

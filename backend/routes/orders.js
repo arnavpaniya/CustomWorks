@@ -6,13 +6,14 @@ const razorpayService = require('../services/razorpayService');
 const crypto = require('node:crypto');
 const { checkoutSchema } = require('../schemas/checkout');
 const { paymentVerificationSchema } = require('../schemas/paymentVerification');
+const { requirePermission, requirePermissionIfAdmin } = require('../security/permissions');
 
 function isOwnerRole(role) {
   return ['owner', 'admin', 'superadmin'].includes(role);
 }
 
 // GET /api/orders
-router.get('/', authMiddleware, async (req, res) => {
+router.get('/', authMiddleware, requirePermission('orders:read'), async (req, res) => {
   try {
     const orders = await store.getOrders();
     res.json({ orders });
@@ -148,7 +149,7 @@ async function verifyCustomerOrAdmin(req, res, next) {
 }
 
 // GET /api/orders/customer/:email
-router.get('/customer/:email', verifyCustomerOrAdmin, async (req, res) => {
+router.get('/customer/:email', verifyCustomerOrAdmin, requirePermissionIfAdmin('orders:read'), async (req, res) => {
   try {
     const email = req.params.email;
     if (!email) return res.status(400).json({ error: 'Email is required' });
@@ -169,7 +170,7 @@ router.get('/customer/:email', verifyCustomerOrAdmin, async (req, res) => {
 });
 
 // GET /api/orders/public/:id
-router.get('/public/:id', verifyCustomerOrAdmin, async (req, res) => {
+router.get('/public/:id', verifyCustomerOrAdmin, requirePermissionIfAdmin('orders:read'), async (req, res) => {
   try {
     if (req.user) await store.claimLegacyOrdersByVerifiedEmail(req.user.uid, req.user.email);
     const order = await store.getOrderById(req.params.id);
@@ -192,7 +193,7 @@ router.get('/public/:id', verifyCustomerOrAdmin, async (req, res) => {
 });
 
 // GET /api/orders/notifications (Admin only)
-router.get('/notifications', authMiddleware, async (req, res) => {
+router.get('/notifications', authMiddleware, requirePermission('orders:read'), async (req, res) => {
   try {
     const logs = await store.getWhatsappNotifications();
     res.json({ logs });
@@ -203,7 +204,7 @@ router.get('/notifications', authMiddleware, async (req, res) => {
 });
 
 // GET /api/orders/:id
-router.get('/:id', authMiddleware, async (req, res) => {
+router.get('/:id', authMiddleware, requirePermission('orders:read'), async (req, res) => {
   try {
     const order = await store.getOrderById(req.params.id);
     if (!order || order.payment.status === 'pending') return res.status(404).json({ error: 'Order not found' });
@@ -215,7 +216,7 @@ router.get('/:id', authMiddleware, async (req, res) => {
 });
 
 // PATCH /api/orders/:id/status
-router.patch('/:id/status', authMiddleware, async (req, res) => {
+router.patch('/:id/status', authMiddleware, requirePermission('orders:write'), async (req, res) => {
   try {
     const { status, note, trackingNumber, trackingUrl } = req.body;
     
@@ -245,7 +246,7 @@ router.patch('/:id/status', authMiddleware, async (req, res) => {
 });
 
 // POST /api/orders/:id/notes
-router.post('/:id/notes', authMiddleware, async (req, res) => {
+router.post('/:id/notes', authMiddleware, requirePermission('orders:write'), async (req, res) => {
   try {
     const { note } = req.body;
     if (!note || !note.trim()) return res.status(400).json({ error: 'Note text is required' });
@@ -265,7 +266,7 @@ router.post('/:id/notes', authMiddleware, async (req, res) => {
 });
 
 // POST /api/orders/:id/payments
-router.post('/:id/payments', authMiddleware, async (req, res) => {
+router.post('/:id/payments', authMiddleware, requirePermission('orders:payment'), async (req, res) => {
   try {
     if (!isOwnerRole(req.admin?.role)) return res.status(403).json({ error: 'Owner permission required' });
     const { amountPaisa, reason } = req.body || {};
@@ -290,7 +291,7 @@ router.post('/:id/payments', authMiddleware, async (req, res) => {
   }
 });
 
-router.post('/:id/refunds', authMiddleware, async (req, res) => {
+router.post('/:id/refunds', authMiddleware, requirePermission('orders:refund'), async (req, res) => {
   try {
     if (!isOwnerRole(req.admin?.role)) return res.status(403).json({ error: 'Owner permission required' });
     const { amountPaisa, reason } = req.body || {};
@@ -313,7 +314,7 @@ router.post('/:id/refunds', authMiddleware, async (req, res) => {
 });
 
 // Customer-safe status endpoint. It intentionally returns no order details.
-router.get('/:id/status', verifyCustomerOrAdmin, async (req, res) => {
+router.get('/:id/status', verifyCustomerOrAdmin, requirePermissionIfAdmin('orders:read'), async (req, res) => {
   try {
     if (req.user) await store.claimLegacyOrdersByVerifiedEmail(req.user.uid, req.user.email);
     const order = await store.getOrderById(req.params.id);
@@ -329,7 +330,7 @@ router.get('/:id/status', verifyCustomerOrAdmin, async (req, res) => {
 });
 
 // POST /api/orders/:id/verify-payment
-router.post('/:id/verify-payment', verifyCustomerOrAdmin, async (req, res) => {
+router.post('/:id/verify-payment', verifyCustomerOrAdmin, requirePermissionIfAdmin('orders:read'), async (req, res) => {
   try {
     const parsedVerification = paymentVerificationSchema.safeParse(req.body || {});
     if (!parsedVerification.success) return res.status(400).json({ error: 'Invalid payment verification data' });
@@ -438,7 +439,7 @@ router.post('/:id/verify-payment', verifyCustomerOrAdmin, async (req, res) => {
 });
 
 // PUT /api/orders/:id (Update order details, admin only)
-router.put('/:id', authMiddleware, async (req, res) => {
+router.put('/:id', authMiddleware, requirePermission('orders:write'), async (req, res) => {
   try {
     const { id } = req.params;
     const { 

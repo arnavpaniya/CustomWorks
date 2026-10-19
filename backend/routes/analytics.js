@@ -1,9 +1,10 @@
 const router = require('express').Router();
 const authMiddleware = require('../middleware/auth');
 const store = require('../store');
+const { requirePermission } = require('../security/permissions');
 
 // GET /api/analytics/summary
-router.get('/summary', authMiddleware, async (req, res) => {
+router.get('/summary', authMiddleware, requirePermission('analytics:read'), async (req, res) => {
   try {
     const summary = await store.getAnalyticsSummary();
     res.json(summary);
