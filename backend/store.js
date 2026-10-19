@@ -4,6 +4,7 @@
 const { Pool } = require('pg');
 const { calculateOrderPricing } = require('./services/pricingService');
 const { applyPaymentEvent, validatePaymentEvent } = require('./services/paymentState');
+const { toCustomerOrderDto } = require('./security/orderDtos');
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -270,7 +271,7 @@ module.exports = {
        ORDER BY date DESC`,
       [email]
     );
-    return res.rows.map(mapOrderToClient);
+    return res.rows.map(mapOrderToClient).map(toCustomerOrderDto);
   },
 
   getOrdersByCustomerIdentity: async (uid, verifiedEmail) => {
@@ -279,7 +280,7 @@ module.exports = {
       `SELECT * FROM orders WHERE customer_uid = $1 OR (customer_uid IS NULL AND lower(customer_snapshot->>'email') = lower($2)) ORDER BY date DESC`,
       [uid, verifiedEmail]
     );
-    return res.rows.map(mapOrderToClient);
+    return res.rows.map(mapOrderToClient).map(toCustomerOrderDto);
   },
 
   claimLegacyOrdersByVerifiedEmail: async (uid, verifiedEmail) => {

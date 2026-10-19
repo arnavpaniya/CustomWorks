@@ -8,6 +8,7 @@ const { checkoutSchema } = require('../schemas/checkout');
 const { paymentVerificationSchema } = require('../schemas/paymentVerification');
 const { requirePermission, requirePermissionIfAdmin } = require('../security/permissions');
 const { isAllowedStoredUrl } = require('../security/storedUrl');
+const { toCustomerOrderDto } = require('../security/orderDtos');
 
 function isOwnerRole(role) {
   return ['owner', 'admin', 'superadmin'].includes(role);
@@ -186,7 +187,7 @@ router.get('/public/:id', verifyCustomerOrAdmin, requirePermissionIfAdmin('order
       }
     }
 
-    res.json(order);
+    res.json(req.admin ? order : toCustomerOrderDto(order));
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Internal Server Error' });
