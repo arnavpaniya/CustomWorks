@@ -220,7 +220,12 @@ app.use((err, req, res, next) => {
 // Start server
 const port = process.env.PORT || 4000;
 if (process.env.NODE_ENV === 'production' && !process.env.CLOUDINARY_URL && process.env.ALLOW_LOCAL_STORAGE !== 'true') {
-  throw new Error('Production file storage requires CLOUDINARY_URL or explicit ALLOW_LOCAL_STORAGE=true');
+  if (process.env.REQUIRE_PRODUCTION_FILE_STORAGE === 'true') {
+    throw new Error('Production file storage requires CLOUDINARY_URL or explicit ALLOW_LOCAL_STORAGE=true');
+  }
+  logEvent('warn', 'local_storage_fallback_warning', {
+    message: 'Production file storage falling back to local disk storage because CLOUDINARY_URL is not set'
+  });
 }
 app.listen(port, () =>
   logEvent('info', 'server_started', { port, environment: process.env.NODE_ENV || 'development' })
