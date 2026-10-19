@@ -142,7 +142,9 @@ async function initDb() {
         verification_token_expires TIMESTAMP WITH TIME ZONE DEFAULT NULL,
         refresh_token VARCHAR(255) DEFAULT NULL,
         role VARCHAR(50) DEFAULT 'admin',
-        profile_pic TEXT DEFAULT NULL
+        profile_pic TEXT DEFAULT NULL,
+        created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        last_login TIMESTAMP WITH TIME ZONE DEFAULT NULL
       )
     `);
 
@@ -154,6 +156,8 @@ async function initDb() {
     await client.query("ALTER TABLE admins ADD COLUMN IF NOT EXISTS refresh_token VARCHAR(255) DEFAULT NULL;");
     await client.query("ALTER TABLE admins ADD COLUMN IF NOT EXISTS role VARCHAR(50) DEFAULT 'admin';");
     await client.query("ALTER TABLE admins ADD COLUMN IF NOT EXISTS profile_pic TEXT DEFAULT NULL;");
+    await client.query("ALTER TABLE admins ADD COLUMN IF NOT EXISTS created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP;");
+    await client.query("ALTER TABLE admins ADD COLUMN IF NOT EXISTS last_login TIMESTAMP WITH TIME ZONE DEFAULT NULL;");
 
 
 
