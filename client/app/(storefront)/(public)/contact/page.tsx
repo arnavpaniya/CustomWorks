@@ -102,6 +102,9 @@ export default function ContactPage() {
                 Tell us what you&apos;re looking to print, customise, or create. We&apos;ll help you
                 figure out the next step.
               </p>
+              <p className="font-dm-sans text-sm text-[#171715]/75 max-w-2xl leading-relaxed">
+                For your safety, CustomWorks will never ask for your OTP, UPI PIN, or card details over WhatsApp or email.
+              </p>
             </div>
           </div>
         </section>

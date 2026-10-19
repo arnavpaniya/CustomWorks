@@ -14,7 +14,6 @@ export default function MarqueeDivider({
   words = [
     "Crafted For You",
     "Bespoke Custom Products",
-    "Estd 2026",
     "Premium Materials",
     "Bespoke Craftsmanship",
   ],

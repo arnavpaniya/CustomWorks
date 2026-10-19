@@ -8,8 +8,12 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
+const { assertSafeNonProductionEnvironment } = require('./security/environmentGuard');
+
+assertSafeNonProductionEnvironment(process.env);
 
 const app = express();
+app.disable('x-powered-by');
 
 // Trust reverse proxy (e.g. Render load balancer) for secure cookies and correct IP detection
 app.set('trust proxy', 1);
@@ -37,7 +41,15 @@ app.use((req, res, next) => {
 });
 
 // Security Headers via Helmet
-app.use(helmet());
+app.use(helmet({
+  hsts: { maxAge: 63072000, includeSubDomains: true, preload: true },
+  frameguard: { action: 'deny' },
+  contentSecurityPolicy: false,
+}));
+app.use((req, res, next) => {
+  res.setHeader('Content-Security-Policy-Report-Only', "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+  next();
+});
 
 // CORS Configuration with strict whitelist (No Wildcards when credentials are true)
 const whitelist = [
@@ -72,7 +84,9 @@ app.use(cors((req, callback) => {
   }
 }));
 
-app.use(express.json());
+app.use(express.json({
+  verify: (req, res, buffer) => { req.rawBody = Buffer.from(buffer); }
+}));
 
 // Allow cross-origin downloads from whitelisted admin domains
 app.use('/uploads', (req, res, next) => {
@@ -98,8 +112,8 @@ const apiLimiter = rateLimit({
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 5, // Limit each IP to 5 requests (login, verification, registration)
-  handler: (req, res) => {
-    logEvent('warn', 'rate_limit_triggered_auth', { ip: req.ip, path: req.path, email: req.body.email || req.body.username });
+    handler: (req, res) => {
+    logEvent('warn', 'rate_limit_triggered_auth', { ip: req.ip, path: req.path });
     res.status(429).json({ error: 'Too many authentication attempts. Please try again in 15 minutes.' });
   }
 });

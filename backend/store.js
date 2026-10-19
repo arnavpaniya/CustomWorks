@@ -114,6 +114,10 @@ async function initDb() {
         created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
       )
     `);
+    await client.query(`CREATE TABLE IF NOT EXISTS razorpay_webhook_events (
+      event_id VARCHAR(255) PRIMARY KEY,
+      received_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )`);
 
     // Ensure Razorpay columns exist if table already exists
     await client.query('ALTER TABLE payments ADD COLUMN IF NOT EXISTS razorpay_order_id VARCHAR(100);');
@@ -138,7 +142,9 @@ async function initDb() {
         verification_token_expires TIMESTAMP WITH TIME ZONE DEFAULT NULL,
         refresh_token VARCHAR(255) DEFAULT NULL,
         role VARCHAR(50) DEFAULT 'admin',
-        profile_pic TEXT DEFAULT NULL
+        profile_pic TEXT DEFAULT NULL,
+        created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        last_login TIMESTAMP WITH TIME ZONE DEFAULT NULL
       )
     `);
 
@@ -150,6 +156,8 @@ async function initDb() {
     await client.query("ALTER TABLE admins ADD COLUMN IF NOT EXISTS refresh_token VARCHAR(255) DEFAULT NULL;");
     await client.query("ALTER TABLE admins ADD COLUMN IF NOT EXISTS role VARCHAR(50) DEFAULT 'admin';");
     await client.query("ALTER TABLE admins ADD COLUMN IF NOT EXISTS profile_pic TEXT DEFAULT NULL;");
+    await client.query("ALTER TABLE admins ADD COLUMN IF NOT EXISTS created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP;");
+    await client.query("ALTER TABLE admins ADD COLUMN IF NOT EXISTS last_login TIMESTAMP WITH TIME ZONE DEFAULT NULL;");
 
 
 
@@ -309,6 +317,27 @@ module.exports = {
     return res.rows[0] ? mapOrderToClient(res.rows[0]) : null;
   },
 
+  setOrderGatewayId: async (id, gatewayId) => {
+    const res = await pool.query(
+      `UPDATE orders SET payment = jsonb_set(payment, '{gatewayId}', to_jsonb($1::text), true) WHERE id = $2 RETURNING *`,
+      [gatewayId, id]
+    );
+    return res.rows[0] ? mapOrderToClient(res.rows[0]) : null;
+  },
+
+  getOrderByGatewayId: async (gatewayId) => {
+    const res = await pool.query("SELECT * FROM orders WHERE payment->>'gatewayId' = $1", [gatewayId]);
+    return res.rows[0] ? mapOrderToClient(res.rows[0]) : null;
+  },
+
+  claimWebhookEvent: async (eventId) => {
+    const res = await pool.query(
+      'INSERT INTO razorpay_webhook_events (event_id) VALUES ($1) ON CONFLICT DO NOTHING RETURNING event_id',
+      [eventId]
+    );
+    return res.rowCount === 1;
+  },
+
   updateOrderStatus: async (id, status, note, user = "Mohith (Admin)") => {
     const order = await module.exports.getOrderById(id);
     if (!order) return null;
@@ -425,7 +454,7 @@ module.exports = {
       order.payment.status = 'paid';
       order.payment.amountPaid = amountPaid;
       order.payment.amountDue = 0;
-      order.payment.gatewayId = paymentId !== 'N/A' ? paymentId : orderGatewayId;
+      order.payment.gatewayId = orderGatewayId || order.payment.gatewayId;
       order.payment.paymentHistory.push({
         amount: amountPaid,
         method: method,

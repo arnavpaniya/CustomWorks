@@ -1,11 +1,13 @@
 const router = require('express').Router();
 const authMiddleware = require('../middleware/auth');
+const customerAuth = require('../middleware/customerAuth');
 const store = require('../store');
 const invoiceService = require('../services/invoiceService');
 const multer = require('multer');
 const fs = require('fs');
 const path = require('path');
 const storageService = require('../services/storageService');
+const { validateUploadedFile } = require('../utils/uploadValidation');
 
 // Configure multer for custom invoice uploads
 const storage = multer.diskStorage({
@@ -17,12 +19,13 @@ const storage = multer.diskStorage({
     cb(null, dir);
   },
   filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname);
-    cb(null, `${req.params.orderId}${ext}`);
+    const ext = path.extname(path.basename(file.originalname)).toLowerCase();
+    cb(null, `${require('crypto').randomUUID()}${ext}`);
   }
 });
 
 const upload = multer({
+  limits: { fileSize: 5 * 1024 * 1024 },
   storage,
   fileFilter: (req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
@@ -86,7 +89,7 @@ router.post('/upload/:orderId', authMiddleware, (req, res, next) => {
     }
     next();
   });
-}, async (req, res) => {
+}, validateUploadedFile, async (req, res) => {
   try {
     const { orderId } = req.params;
     if (!req.file) {
@@ -122,14 +125,18 @@ router.post('/upload/:orderId', authMiddleware, (req, res, next) => {
 });
 
 // GET /api/invoices/:orderId (Public download/view redirect)
-router.get('/:orderId', async (req, res) => {
+router.get('/:orderId', customerAuth, async (req, res) => {
   try {
     const order = await store.getOrderById(req.params.orderId);
+    if (!order || String(order.customerSnapshot?.email || '').toLowerCase() !== String(req.user.email || '').toLowerCase()) {
+      return res.status(404).send('Invoice not found.');
+    }
     const targetUrl = order ? (order.invoiceUrl || order.swipeInvoiceUrl) : null;
     if (!order || !targetUrl) {
       return res.status(404).send('Invoice not found for this order.');
     }
     // Redirect to the actual invoice URL
+    res.setHeader('X-Content-Type-Options', 'nosniff');
     res.redirect(targetUrl);
   } catch (err) {
     console.error(err);

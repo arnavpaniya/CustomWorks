@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
 import HeroBanner from "@/components/home/HeroBanner";
-import OpeningSaleSection from "@/components/home/OpeningSaleSection";
 import FeaturedProducts from "@/components/home/FeaturedProducts";
 import MarqueeDivider from "@/components/home/MarqueeDivider";
 import HowItWorks from "@/components/home/HowItWorks";
 import WhyUs from "@/components/home/WhyUs";
-import CustomerShowcase from "@/components/home/CustomerShowcase";
-import Testimonials from "@/components/home/Testimonials";
-import CorporateBanner from "@/components/home/CorporateBanner";
+import ClientGlobeShowcase from "@/components/home/ClientGlobeShowcase";
 
 export const metadata: Metadata = {
   title: "CustomWorks – Design Your Own Products",
@@ -19,14 +16,11 @@ export default function HomePage() {
   return (
     <>
       <HeroBanner />
-      <OpeningSaleSection />
       <FeaturedProducts />
       <MarqueeDivider />
       <HowItWorks />
       <WhyUs />
-      <CustomerShowcase />
-      <Testimonials />
-      <CorporateBanner />
+      <ClientGlobeShowcase />
     </>
   );
 }

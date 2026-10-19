@@ -30,7 +30,23 @@ function TrackerInner() {
 
     const trackPageView = async () => {
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
-      const referrer = document.referrer || "";
+      const referrer = typeof document !== "undefined" ? document.referrer || "" : "";
+      const payload = JSON.stringify({
+        visitorId: visitorIdRef.current,
+        page: pathname + (searchParams?.toString() ? `?${searchParams.toString()}` : ""),
+        referrer,
+      });
+
+      // Prefer navigator.sendBeacon when available to avoid blocking thread or throwing uncaught fetch errors
+      if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+        try {
+          const blob = new Blob([payload], { type: "application/json" });
+          const sent = navigator.sendBeacon(`${apiUrl}/analytics/track`, blob);
+          if (sent) return;
+        } catch {
+          // Fall through to fetch
+        }
+      }
 
       try {
         await fetch(`${apiUrl}/analytics/track`, {
@@ -38,14 +54,11 @@ function TrackerInner() {
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({
-            visitorId: visitorIdRef.current,
-            page: pathname + (searchParams?.toString() ? `?${searchParams.toString()}` : ""),
-            referrer,
-          }),
+          body: payload,
+          keepalive: true,
         });
-      } catch (err) {
-        console.error("Failed to log page view:", err);
+      } catch {
+        // Analytics failures (e.g. backend sleeping or offline) are non-critical and should not trigger runtime console errors
       }
     };
 

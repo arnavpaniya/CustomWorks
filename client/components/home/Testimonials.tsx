@@ -4,6 +4,7 @@ import React from "react";
 import { Star } from "lucide-react";
 import Image from "next/image";
 import { useSiteContent, TestimonialItem } from "@/lib/site-content";
+import { TRUST_CLAIMS } from "@/config/trust-claims";
 
 function Avatar({ gender, avatarUrl }: { gender?: "man" | "woman" | "neutral"; avatarUrl?: string }) {
   if (avatarUrl) {
@@ -68,6 +69,7 @@ function SmallTestimonialCard({ t }: { t: TestimonialItem }) {
 
 export default function Testimonials() {
   const { content } = useSiteContent();
+  if (!TRUST_CLAIMS.ownerConfirmed) return null;
   const activeTestimonials = (content.testimonials || []).filter((t) => t.active !== false);
   const displayList = activeTestimonials.length > 0 ? activeTestimonials : content.testimonials;
 
@@ -77,20 +79,13 @@ export default function Testimonials() {
   return (
     <section
       id="testimonials"
-      className="scroll-mt-20 py-20 bg-zinc-50/10 border-t border-brand-border/40 relative overflow-hidden"
+      className="scroll-mt-20 py-20 bg-zinc-50/10 relative overflow-hidden"
       aria-labelledby="testimonials-heading"
     >
       <div id="customer-love" className="absolute -top-24" aria-hidden="true" />
-      {/* Subtle background decoration */}
-      <div className="absolute top-1/2 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-border/30 to-transparent pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-        <div className="inline-block mb-4">
-          <span className="text-[10px] font-black uppercase tracking-widest text-brand-orange bg-brand-orange/5 border border-brand-orange/10 px-3.5 py-1.5 rounded-full select-none">
-            Customer Love
-          </span>
-        </div>
-        <h2 id="testimonials-heading" className="text-4xl sm:text-5xl lg:text-6xl font-serif font-light text-brand-black mb-16 tracking-tight">
+        <h2 id="testimonials-heading" className="text-4xl sm:text-5xl lg:text-6xl font-serif font-light text-brand-black mb-14 tracking-tight">
           What Our Customers <span className="italic font-normal">Say</span>
         </h2>
       </div>

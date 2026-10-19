@@ -58,6 +58,7 @@ router.post('/checkout', customerAuth, async (req, res) => {
 
     // Create Razorpay order
     const razorpayOrder = await razorpayService.createOrder(newOrder);
+    await store.setOrderGatewayId(newOrder.id, razorpayOrder.id);
 
     res.json({
       orderId: newOrder.id,
@@ -132,7 +133,7 @@ router.get('/customer/:email', verifyCustomerOrAdmin, async (req, res) => {
 
     // IDOR ownership check
     if (req.user && req.user.email.toLowerCase() !== email.toLowerCase()) {
-      return res.status(403).json({ error: 'Access Denied: Cannot access resource belonging to another customer' });
+      return res.status(404).json({ error: 'Order not found' });
     }
 
     const orders = await store.getOrdersByCustomerEmail(email);
@@ -153,7 +154,7 @@ router.get('/public/:id', verifyCustomerOrAdmin, async (req, res) => {
     if (req.user) {
       const customerEmail = order.customerSnapshot?.email || '';
       if (customerEmail.toLowerCase() !== req.user.email.toLowerCase()) {
-        return res.status(403).json({ error: 'Access Denied: Cannot access resource belonging to another customer' });
+        return res.status(404).json({ error: 'Order not found' });
       }
     }
 
@@ -291,7 +292,7 @@ router.get('/:id/verify-payment', verifyCustomerOrAdmin, async (req, res) => {
         razorpay_signature
       });
 
-      if (!isValid) {
+      if (!isValid || razorpay_order_id !== order.payment.gatewayId) {
         console.warn(`Invalid Razorpay signature for order ${orderId}`);
         return res.status(400).json({ error: 'Invalid payment signature' });
       }
@@ -304,11 +305,14 @@ router.get('/:id/verify-payment', verifyCustomerOrAdmin, async (req, res) => {
         console.warn(`Could not fetch payment ${razorpay_payment_id} from Razorpay:`, e.message);
       }
 
+      if (!paymentEntity || paymentEntity.status !== 'captured' || paymentEntity.order_id !== order.payment.gatewayId || paymentEntity.currency !== 'INR' || paymentEntity.amount !== Math.round(Number(order.pricing.totalAmount) * 100)) {
+        return res.status(400).json({ error: 'Payment details did not match the order' });
+      }
       paymentDetails = {
         razorpay_order_id,
         razorpay_payment_id,
         razorpay_signature,
-        order_amount: paymentEntity ? (paymentEntity.amount / 100) : order.pricing.totalAmount,
+        order_amount: paymentEntity.amount / 100,
         payment_status: 'PAID',
         payment_method: paymentEntity?.method || 'razorpay',
         payment_time: paymentEntity ? new Date(paymentEntity.created_at * 1000).toISOString() : new Date().toISOString()
@@ -319,12 +323,17 @@ router.get('/:id/verify-payment', verifyCustomerOrAdmin, async (req, res) => {
         const razorpayOrderId = order.payment.gatewayId;
         if (razorpayOrderId && razorpayOrderId.startsWith('order_')) {
           const paymentsRes = await razorpayService.fetchOrderPayments(razorpayOrderId);
-          const capturedPayment = paymentsRes.items?.find(p => p.status === 'captured');
+          const capturedPayment = paymentsRes.items?.find(p =>
+            p.status === 'captured' &&
+            p.order_id === razorpayOrderId &&
+            p.currency === 'INR' &&
+            p.amount === Math.round(Number(order.pricing.totalAmount) * 100)
+          );
           if (capturedPayment) {
             paymentDetails = {
               razorpay_order_id: razorpayOrderId,
               razorpay_payment_id: capturedPayment.id,
-              order_amount: (capturedPayment.amount / 100),
+              order_amount: capturedPayment.amount / 100,
               payment_status: 'PAID',
               payment_method: capturedPayment.method || 'razorpay',
               payment_time: new Date(capturedPayment.created_at * 1000).toISOString()
@@ -407,26 +416,22 @@ router.put('/:id', authMiddleware, async (req, res) => {
 router.post('/webhook', async (req, res) => {
   try {
     const signature = req.headers['x-razorpay-signature'];
-    const rawBody = typeof req.rawBody !== 'undefined' ? req.rawBody : JSON.stringify(req.body);
-
-    if (signature) {
-      const isValid = razorpayService.verifyWebhookSignature(rawBody, signature);
-      if (!isValid) {
-        console.warn("Invalid Razorpay webhook signature received");
-        return res.status(400).json({ error: 'Invalid signature' });
-      }
+    const rawBody = req.rawBody;
+    if (!Buffer.isBuffer(rawBody) || !razorpayService.verifyWebhookSignature(rawBody, signature)) {
+      return res.status(400).json({ error: 'Invalid signature' });
     }
 
     const event = req.body;
-    console.log("Razorpay Webhook received event:", event?.event);
-
     if (event?.event === 'order.paid' || event?.event === 'payment.captured') {
       const paymentEntity = event.payload?.payment?.entity;
-      const orderEntity = event.payload?.order?.entity;
-      
-      const orderId = paymentEntity?.notes?.orderId || orderEntity?.receipt || paymentEntity?.notes?.order_id;
-      
-      if (orderId && paymentEntity) {
+      if (paymentEntity?.id && paymentEntity.order_id && paymentEntity.status === 'captured' && paymentEntity.currency === 'INR') {
+        const order = await store.getOrderByGatewayId(paymentEntity.order_id);
+        if (!order || order.payment.status === 'paid') return res.json({ received: true });
+        if (paymentEntity.amount !== Math.round(Number(order.pricing.totalAmount) * 100)) {
+          return res.status(400).json({ error: 'Payment amount mismatch' });
+        }
+        const webhookId = req.headers['x-razorpay-event-id'] || paymentEntity.id;
+        if (!(await store.claimWebhookEvent(String(webhookId)))) return res.json({ received: true, duplicate: true });
         const paymentDetails = {
           razorpay_order_id: paymentEntity.order_id,
           razorpay_payment_id: paymentEntity.id,
@@ -435,8 +440,7 @@ router.post('/webhook', async (req, res) => {
           payment_method: paymentEntity.method || 'razorpay',
           payment_time: new Date(paymentEntity.created_at * 1000).toISOString()
         };
-        await store.completeOrderPayment(orderId, paymentDetails);
-        console.log(`Order ${orderId} successfully marked as PAID via Razorpay webhook`);
+        await store.completeOrderPayment(order.id, paymentDetails);
       }
     }
 

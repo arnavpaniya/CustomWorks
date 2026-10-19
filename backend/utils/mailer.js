@@ -6,19 +6,25 @@ if (typeof dns.setDefaultResultOrder === "function") {
   dns.setDefaultResultOrder("ipv4first");
 }
 
-// Initialize Gmail SMTP Transporter
-const transporter = nodemailer.createTransport({
-  host: "smtp.gmail.com",
-  port: 465,
-  secure: true,
-  auth: {
-    user: "orders.customworks@gmail.com",
-    pass: process.env.GMAIL_APP_PASSWORD,
-  },
-  lookup: (hostname, options, callback) => {
-    dns.lookup(hostname, { family: 4 }, callback);
-  },
-});
+const MAIL_FROM = process.env.MAIL_FROM || "orders@customworks.in";
+const MAIL_REPLY_TO = process.env.MAIL_REPLY_TO || MAIL_FROM;
+const hasHeaderNewline = (value) => /[\r\n]/.test(String(value || ""));
+const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[char]));
+
+function createTransporter() {
+  if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
+    throw new Error("Verified-domain SMTP is not configured");
+  }
+  return nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port: Number(process.env.SMTP_PORT || 587),
+    secure: process.env.SMTP_SECURE === "true",
+    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+    lookup: (hostname, options, callback) => dns.lookup(hostname, { family: 4 }, callback),
+  });
+}
 
 
 // Retrieve settings helper (lazy load pool to avoid circular imports)
@@ -57,7 +63,7 @@ function getBrandedTemplate(clientFirstName, orderId, title, bodyHtml, ctaText =
         </div>
         <!-- Body -->
         <div style="padding: 32px 24px;">
-          <h2 style="font-size: 16px; font-weight: 700; margin-top: 0; margin-bottom: 16px; color: #111827;">Hello ${clientFirstName},</h2>
+          <h2 style="font-size: 16px; font-weight: 700; margin-top: 0; margin-bottom: 16px; color: #111827;">Hello ${escapeHtml(clientFirstName)},</h2>
           <div style="font-size: 14px; line-height: 1.6; color: #4b5563; margin-bottom: 24px;">
             ${bodyHtml}
           </div>
@@ -65,8 +71,8 @@ function getBrandedTemplate(clientFirstName, orderId, title, bodyHtml, ctaText =
             ctaText && ctaUrl
               ? `
             <div style="text-align: center; margin: 32px 0 16px 0;">
-              <a href="${ctaUrl}" style="background-color: #6366f1; color: #ffffff; padding: 12px 24px; font-size: 13px; font-weight: 600; text-decoration: none; border-radius: 8px; box-shadow: 0 4px 6px rgba(99, 102, 241, 0.2); display: inline-block;">
-                ${ctaText}
+              <a href="${escapeHtml(ctaUrl)}" style="background-color: #6366f1; color: #ffffff; padding: 12px 24px; font-size: 13px; font-weight: 600; text-decoration: none; border-radius: 8px; box-shadow: 0 4px 6px rgba(99, 102, 241, 0.2); display: inline-block;">
+                ${escapeHtml(ctaText)}
               </a>
             </div>
           `
@@ -75,7 +81,8 @@ function getBrandedTemplate(clientFirstName, orderId, title, bodyHtml, ctaText =
         </div>
         <!-- Footer -->
         <div style="background-color: #f3f4f6; padding: 24px; text-align: center; font-size: 11px; color: #9ca3af; border-top: 1px solid #e5e7eb;">
-          <p style="margin: 0 0 8px 0;">Questions? Reply directly to <a href="mailto:orders.customworks@gmail.com" style="color: #6366f1; text-decoration: none; font-weight: 500;">orders.customworks@gmail.com</a></p>
+          <p style="margin: 0 0 8px 0;">Questions? Reply directly to <a href="mailto:${escapeHtml(MAIL_FROM)}" style="color: #6366f1; text-decoration: none; font-weight: 500;">${escapeHtml(MAIL_FROM)}</a></p>
+          <p style="margin: 0 0 8px 0;">For your safety, we never ask for your OTP, UPI PIN, or card details over WhatsApp or email.</p>
           <p style="margin: 0;">&copy; 2026 CustomWorks. All rights reserved.</p>
         </div>
       </div>
@@ -165,6 +172,7 @@ const emailTemplates = {
  * @param {string} [adminUser] - which admin triggered this notification
  */
 async function triggerEmailNotification(orderId, eventKey, meta = {}, adminUser = 'System') {
+  if (hasHeaderNewline(MAIL_FROM) || hasHeaderNewline(MAIL_REPLY_TO)) throw new Error("Invalid mail header configuration");
   const template = emailTemplates[eventKey];
   if (!template) {
     console.warn(`No email template found mapping to event key: ${eventKey}`);
@@ -206,16 +214,22 @@ async function triggerEmailNotification(orderId, eventKey, meta = {}, adminUser 
     const trackingNumber = order.tracking_number || "N/A";
     const trackingUrl = order.tracking_url || "https://customworks.in/dashboard";
     
-    body = body.replace(/\{\{trackingNumber\}\}/g, trackingNumber);
-    body = body.replace(/\{\{trackingUrl\}\}/g, trackingUrl);
+    const safeTrackingUrl = (() => {
+      try {
+        const parsed = new URL(trackingUrl);
+        return ["https:", "http:"].includes(parsed.protocol) ? parsed.toString() : "https://customworks.in/dashboard";
+      } catch { return "https://customworks.in/dashboard"; }
+    })();
+    body = body.replace(/\{\{trackingNumber\}\}/g, escapeHtml(trackingNumber));
+    body = body.replace(/\{\{trackingUrl\}\}/g, escapeHtml(safeTrackingUrl));
 
     if (meta.status) {
-      body = body.replace(/\{\{status\}\}/g, meta.status.toUpperCase().replace(/_/g, " "));
+      body = body.replace(/\{\{status\}\}/g, escapeHtml(meta.status.toUpperCase().replace(/_/g, " ")));
     }
 
     let ctaUrl = template.ctaUrl;
     if (ctaUrl === "{{trackingUrl}}") {
-      ctaUrl = trackingUrl;
+      ctaUrl = safeTrackingUrl;
     }
 
     const htmlContent = getBrandedTemplate(
@@ -228,8 +242,11 @@ async function triggerEmailNotification(orderId, eventKey, meta = {}, adminUser 
     );
 
     // Send the email message via transporter
-    await transporter.sendMail({
-      from: '"CustomWorks Orders" <orders.customworks@gmail.com>',
+    const transport = createTransporter();
+    if (hasHeaderNewline(recipientEmail) || hasHeaderNewline(subject)) throw new Error("Invalid email header value");
+    await transport.sendMail({
+      from: `"CustomWorks Orders" <${MAIL_FROM}>`,
+      replyTo: MAIL_REPLY_TO,
       to: recipientEmail,
       subject,
       html: htmlContent,

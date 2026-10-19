@@ -5,6 +5,8 @@ const crypto = require('crypto');
 const dns = require('dns');
 const store = require('../store');
 const authMiddleware = require('../middleware/auth');
+const { rejectAdminRegistration } = require('../security/adminRegistration');
+const { rejectAdminPasswordReset } = require('../security/adminPasswordReset');
 
 // Force IPv4-first globally in this module context if possible
 if (typeof dns.setDefaultResultOrder === "function") {
@@ -18,7 +20,8 @@ function setAuthCookies(res, token, refreshToken) {
   res.cookie('adminToken', token, {
     httpOnly: true,
     secure: isProduction,
-    sameSite: isProduction ? 'none' : 'lax',
+    sameSite: 'lax',
+    path: '/',
     maxAge: 15 * 60 * 1000 // 15 minutes
   });
 
@@ -26,7 +29,8 @@ function setAuthCookies(res, token, refreshToken) {
     res.cookie('adminRefreshToken', refreshToken, {
       httpOnly: true,
       secure: isProduction,
-      sameSite: isProduction ? 'none' : 'lax',
+      sameSite: 'lax',
+      path: '/',
       maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
     });
   }
@@ -38,12 +42,14 @@ function clearAuthCookies(res) {
   res.clearCookie('adminToken', {
     httpOnly: true,
     secure: isProduction,
-    sameSite: isProduction ? 'none' : 'lax'
+    sameSite: 'lax',
+    path: '/'
   });
   res.clearCookie('adminRefreshToken', {
     httpOnly: true,
     secure: isProduction,
-    sameSite: isProduction ? 'none' : 'lax'
+    sameSite: 'lax',
+    path: '/'
   });
 }
 
@@ -76,7 +82,10 @@ router.post('/admin-login', async (req, res) => {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
-    const secret = process.env.JWT_SECRET || 'super_secret_customworks_key_2026_jwt_token';
+    await store.pool.query('UPDATE admins SET last_login = CURRENT_TIMESTAMP WHERE id = $1', [admin.id]);
+
+    const secret = process.env.JWT_SECRET;
+    if (!secret) return res.status(503).json({ error: 'Authentication is temporarily unavailable' });
     const token = jwt.sign(
       { 
         username: admin.username, 
@@ -105,43 +114,11 @@ router.post('/admin-login', async (req, res) => {
 });
 
 // POST /api/auth/admin-register
-router.post('/admin-register', async (req, res) => {
-  try {
-    const { username, password, email, role, profilePic } = req.body;
-    if (!username || !password || !email || !role) {
-      return res.status(400).json({ error: 'Username, password, email, and role are required' });
-    }
-
-    if (typeof role !== 'string' || role.trim().length === 0) {
-      return res.status(400).json({ error: 'Role must be a valid non-empty string' });
-    }
-    if (role.length > 50) {
-      return res.status(400).json({ error: 'Role must be 50 characters or less' });
-    }
-
-    const userResult = await store.pool.query('SELECT id FROM admins WHERE username = $1', [username.trim()]);
-    if (userResult.rows.length > 0) {
-      return res.status(400).json({ error: 'Username is already taken' });
-    }
-
-    const emailResult = await store.pool.query('SELECT id FROM admins WHERE email = $1', [email.trim()]);
-    if (emailResult.rows.length > 0) {
-      return res.status(400).json({ error: 'Email is already registered' });
-    }
-
-    const hashedPassword = await bcrypt.hash(password, 12); // Hardened bcrypt salt rounds
-    
-    await store.pool.query(
-      'INSERT INTO admins (username, password, email, role, profile_pic, is_verified, verification_token, verification_token_expires) VALUES ($1, $2, $3, $4, $5, TRUE, NULL, NULL)',
-      [username.trim(), hashedPassword, email.trim(), role, profilePic || null]
-    );
-
-    res.json({ success: true, message: 'Registration successful. You can now log in.' });
-  } catch (err) {
-    console.error('Registration error:', err);
-    res.status(500).json({ error: 'Internal Server Error' });
-  }
-});
+router.post('/admin-register', rejectAdminRegistration);
+// Public administrator password reset is disabled. Owner-run reset tooling is
+// the supported replacement and must force MFA reenrollment.
+router.post('/admin-forgot-password', rejectAdminPasswordReset);
+router.post('/admin-reset-password', rejectAdminPasswordReset);
 
 // POST /api/auth/admin-verify-email
 router.post('/admin-verify-email', async (req, res) => {
@@ -220,7 +197,8 @@ router.post('/admin-refresh-token', async (req, res) => {
     }
 
     // Rotate tokens
-    const secret = process.env.JWT_SECRET || 'super_secret_customworks_key_2026_jwt_token';
+    const secret = process.env.JWT_SECRET;
+    if (!secret) return res.status(503).json({ error: 'Authentication is temporarily unavailable' });
     const newAccessToken = jwt.sign(
       { 
         username: matchedAdmin.username, 
@@ -263,110 +241,6 @@ router.post('/admin-logout', authMiddleware, async (req, res) => {
   }
 });
 
-// POST /api/auth/admin-forgot-password
-router.post('/admin-forgot-password', async (req, res) => {
-  try {
-    const { email } = req.body;
-    if (!email) {
-      return res.status(400).json({ error: 'Email is required' });
-    }
-
-    const result = await store.pool.query('SELECT * FROM admins WHERE email = $1', [email.trim()]);
-    const admin = result.rows[0];
-    
-    // Account Enumeration Mitigation: return success even if email doesn't exist
-    if (!admin) {
-      return res.json({ message: 'If the email exists, a reset code has been sent.' });
-    }
-
-    // Generate secure 6-digit OTP
-    const otp = crypto.randomInt(100000, 999999).toString();
-    const hashedOtp = await bcrypt.hash(otp, 10);
-    const expires = new Date(Date.now() + 15 * 60 * 1000); // 15 mins
-
-    await store.pool.query(
-      'UPDATE admins SET reset_token = $1, reset_token_expires = $2 WHERE id = $3',
-      [hashedOtp, expires, admin.id]
-    );
-
-    console.log(`[PASSWORD RESET CODE] OTP for ${admin.username} (${admin.email}): ${otp}`);
-
-    // Send email using nodemailer if SMTP is configured
-    if (process.env.SMTP_HOST && process.env.SMTP_USER) {
-      try {
-        const nodemailer = require('nodemailer');
-        const transporter = nodemailer.createTransport({
-          host: process.env.SMTP_HOST,
-          port: parseInt(process.env.SMTP_PORT || '587'),
-          secure: process.env.SMTP_SECURE === 'true',
-          auth: {
-            user: process.env.SMTP_USER,
-            pass: process.env.SMTP_PASS
-          },
-          lookup: (hostname, options, callback) => {
-            dns.lookup(hostname, { family: 4 }, callback);
-          }
-        });
-
-        await transporter.sendMail({
-          from: `"CustomWorks Security" <${process.env.SMTP_USER}>`,
-          to: admin.email,
-          subject: 'Admin Password Reset Code',
-          text: `Hello ${admin.username},\n\nYour 6-digit password reset OTP is: ${otp}\n\nThis code will expire in 15 minutes.`,
-          html: `<p>Hello <strong>${admin.username}</strong>,</p><p>Your 6-digit password reset OTP is: <strong style="font-size: 18px; color: #4F46E5; letter-spacing: 2px;">${otp}</strong></p><p>This code will expire in 15 minutes.</p>`
-        });
-      } catch (emailErr) {
-        console.error('Failed to send reset email via SMTP:', emailErr.message);
-      }
-    }
-
-    res.json({ message: 'If the email exists, a reset code has been sent.' });
-  } catch (err) {
-    console.error('Forgot password error:', err);
-    res.status(500).json({ error: 'Internal Server Error' });
-  }
-});
-
-// POST /api/auth/admin-reset-password
-router.post('/admin-reset-password', async (req, res) => {
-  try {
-    const { email, token, newPassword } = req.body;
-    if (!email || !token || !newPassword) {
-      return res.status(400).json({ error: 'Email, token, and new password are required' });
-    }
-
-    const result = await store.pool.query('SELECT * FROM admins WHERE email = $1', [email.trim()]);
-    const admin = result.rows[0];
-    if (!admin || !admin.reset_token) {
-      return res.status(400).json({ error: 'Invalid reset code or email' });
-    }
-
-    const now = new Date();
-    if (admin.reset_token_expires && new Date(admin.reset_token_expires) < now) {
-      return res.status(400).json({ error: 'Reset code has expired' });
-    }
-
-    const match = await bcrypt.compare(token.trim(), admin.reset_token);
-    if (!match) {
-      return res.status(400).json({ error: 'Invalid reset code or email' });
-    }
-
-    const hashedPassword = await bcrypt.hash(newPassword, 12);
-    
-    // Update password, clear reset tokens, and revoke all refresh tokens (active sessions)
-    await store.pool.query(
-      'UPDATE admins SET password = $1, reset_token = NULL, reset_token_expires = NULL, refresh_token = NULL WHERE id = $2',
-      [hashedPassword, admin.id]
-    );
-
-    res.json({ message: 'Password has been reset successfully' });
-  } catch (err) {
-    console.error('Reset password error:', err);
-    res.status(500).json({ error: 'Internal Server Error' });
-  }
-});
-
-// POST /api/auth/admin-change-password
 router.post('/admin-change-password', authMiddleware, async (req, res) => {
   try {
     const { currentPassword, newPassword } = req.body;

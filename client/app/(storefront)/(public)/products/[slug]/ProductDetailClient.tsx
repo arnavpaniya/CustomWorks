@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { Heart, Star, Share2, ChevronRight, ChevronDown, Info, Mail, Package, MessageCircle, X, Tag, Truck, ShieldCheck, Award, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +11,7 @@ import { formatPrice } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import QuoteSubmissionForm from "@/components/customizer/QuoteSubmissionForm";
 import { PRODUCTS_CATALOG, ProductCatalogItem } from "@/lib/products-catalog";
+import { CONTACT_EMAIL } from "@/config/contact";
 import { useDynamicProducts } from "@/lib/site-content";
 import { calculatePricing } from "@/lib/pricing-engine";
 import { useDesignStore } from "@/store/design.store";
@@ -21,42 +22,13 @@ interface ProductDetailClientProps {
   slug: string;
 }
 
-const CONTACT_EMAIL = "orders.customworks@gmail.com";
+
 
 export default function ProductDetailClient({ slug }: ProductDetailClientProps) {
   const [activeImage, setActiveImage] = useState(0);
   const [showWizard, setShowWizard] = useState(false);
   const [isPricingModalOpen, setIsPricingModalOpen] = useState(false);
   const { toggleItem, hasItem } = useWishlistStore();
-  const [helpfulReviews, setHelpfulReviews] = useState<Record<number, boolean>>({});
-
-  const [reviewModalOpen, setReviewModalOpen] = useState(false);
-  const [reviewName, setReviewName] = useState("");
-  const [reviewRating, setReviewRating] = useState(5);
-  const [hoveredReviewRating, setHoveredReviewRating] = useState<number | null>(null);
-  const [reviewTitle, setReviewTitle] = useState("");
-  const [reviewBody, setReviewBody] = useState("");
-  const [reviewLoading, setReviewLoading] = useState(false);
-
-  const handleSubmitReview = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!reviewName || !reviewTitle || !reviewBody) {
-      toast.error("Please fill out all fields.");
-      return;
-    }
-    setReviewLoading(true);
-    // Simulate network delay
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    setReviewLoading(false);
-    toast.success("Review submitted for verification! Thank you.");
-    setReviewModalOpen(false);
-    // Reset form
-    setReviewName("");
-    setReviewRating(5);
-    setReviewTitle("");
-    setReviewBody("");
-  };
-
   const [pincode, setPincode] = useState("560001");
   const [isEditingPincode, setIsEditingPincode] = useState(false);
   const [pincodeInput, setPincodeInput] = useState("560001");
@@ -161,8 +133,6 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
             description: dyn.description || "",
             moq: Number(dyn.moq) || 1,
             images: dyn.images ? (Array.isArray(dyn.images) ? dyn.images : String(dyn.images).split(",").map((s: string) => s.trim()).filter(Boolean)) : ["/products/custom-tshirts/tshirt.webp"],
-            rating: 5.0,
-            reviewCount: 1,
             customizerType: "apparel" as const,
             priceTiers: [
               { min: 1, max: 9, price: Number(dyn.basePrice) || 0 },
@@ -724,7 +694,7 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                   <span>Secure Payments via Razorpay</span>
                 </div>
                 <span className="text-[9px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/50 tracking-wider">
-                  256-BIT SSL
+                  Payments by Razorpay
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -792,164 +762,6 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
       {/* Divider */}
       <div className="border-t border-[#E5E5E5] my-16" />
 
-      {/* Ratings and Reviews Section */}
-      <div className="space-y-12">
-        <div>
-          <h2 className="text-2xl font-black text-brand-black">Customer Ratings & Reviews</h2>
-          <p className="text-sm text-brand-muted mt-1">Verified reviews from verified businesses and customers</p>
-        </div>
-
-        <div className="grid lg:grid-cols-12 gap-12 items-start">
-          {/* Summary Column */}
-          <div className="lg:col-span-4 space-y-6 bg-brand-surface border border-brand-border rounded-3xl p-6 sm:p-8">
-            <div className="space-y-2">
-              <div className="flex items-baseline gap-2">
-                <span className="text-5xl font-black text-brand-black">{product.rating || 4.9}</span>
-                <span className="text-sm text-brand-muted font-medium">out of 5</span>
-              </div>
-              
-              <div className="flex items-center gap-1">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <Star
-                    key={star}
-                    size={20}
-                    className={cn(
-                      "fill-amber-400 text-amber-400 stroke-[1.5]",
-                      star > Math.round(product.rating || 4.9) && "fill-transparent text-zinc-300"
-                    )}
-                  />
-                ))}
-                <span className="text-xs text-brand-muted font-bold ml-2">
-                  {product.reviewCount || 120} total ratings
-                </span>
-              </div>
-            </div>
-
-            {/* Star breakdown progress bars */}
-            <div className="space-y-3">
-              {[
-                { stars: 5, percentage: 88 },
-                { stars: 4, percentage: 9 },
-                { stars: 3, percentage: 2 },
-                { stars: 2, percentage: 1 },
-                { stars: 1, percentage: 0 },
-              ].map((breakdown) => (
-                <div key={breakdown.stars} className="flex items-center gap-4 text-xs font-semibold text-brand-black">
-                  <span className="w-12 whitespace-nowrap">{breakdown.stars} star</span>
-                  <div className="flex-1 h-3 bg-zinc-200 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-amber-400 rounded-full transition-all duration-500"
-                      style={{ width: `${breakdown.percentage}%` }}
-                    />
-                  </div>
-                  <span className="w-8 text-right text-brand-muted">{breakdown.percentage}%</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="border-t border-brand-border pt-6 space-y-2">
-              <h4 className="text-sm font-bold text-brand-black">Review this product</h4>
-              <p className="text-xs text-brand-muted">Share your thoughts with other customers and businesses</p>
-              <Button
-                variant="outline"
-                className="w-full mt-2 border-[#E5E5E5] text-brand-black hover:bg-white hover:border-brand-black rounded-xl text-xs font-bold py-2.5"
-                onClick={() => {
-                  setReviewModalOpen(true);
-                }}
-              >
-                Write a customer review
-              </Button>
-            </div>
-          </div>
-
-          {/* Detailed Reviews List */}
-          <div className="lg:col-span-8 space-y-8">
-            <h3 className="text-lg font-bold text-brand-black border-b border-brand-border pb-4">
-              Top reviews from India
-            </h3>
-
-            <div className="space-y-8 divide-y divide-brand-border">
-              {getProductReviews(product.id, product.name, product.category).map((review, idx) => {
-                const isVoted = helpfulReviews[idx];
-                return (
-                  <div key={idx} className={cn("space-y-3", idx > 0 && "pt-8")}>
-                    {/* User profile */}
-                    <div className="flex items-center gap-3">
-                      <div className="h-9 w-9 rounded-full bg-zinc-150 border border-zinc-200 text-zinc-600 flex items-center justify-center text-xs font-bold shadow-2xs">
-                        {review.name.split(" ").map(n => n[0]).join("")}
-                      </div>
-                      <span className="text-sm font-black text-brand-black">{review.name}</span>
-                    </div>
-
-                    {/* Star rating & Title */}
-                    <div className="flex items-center gap-2">
-                      <div className="flex gap-0.5">
-                        {[1, 2, 3, 4, 5].map((star) => (
-                          <Star
-                            key={star}
-                            size={14}
-                            className={cn(
-                              "fill-amber-400 text-amber-400 stroke-[1.5]",
-                              star > review.rating && "fill-transparent text-zinc-300"
-                            )}
-                          />
-                        ))}
-                      </div>
-                      <span className="text-sm font-bold text-brand-black">{review.title}</span>
-                    </div>
-
-                    {/* Date */}
-                    <p className="text-[11px] text-brand-muted font-medium">
-                      Reviewed in India on {review.date}
-                    </p>
-
-                    {/* Verified purchase badge */}
-                    {review.verified && (
-                      <div className="inline-flex items-center gap-1 text-[11px] text-green-600 font-bold bg-green-50 px-2 py-0.5 rounded-md border border-green-200">
-                        Verified Purchase
-                      </div>
-                    )}
-
-                    {/* Review text */}
-                    <p className="text-sm text-zinc-700 leading-relaxed font-medium">
-                      {review.body}
-                    </p>
-
-                    {/* Review actions (Helpful, Report) */}
-                    <div className="flex items-center gap-4 pt-1 text-xs">
-                      <button
-                        onClick={() => {
-                          if (!isVoted) {
-                            setHelpfulReviews(prev => ({ ...prev, [idx]: true }));
-                            toast.success("Feedback submitted. Thank you!");
-                          }
-                        }}
-                        className={cn(
-                          "px-3 py-1.5 rounded-lg border border-[#E5E5E5] text-brand-black font-bold hover:bg-brand-surface hover:border-brand-black transition-all cursor-pointer shadow-3xs active:scale-95",
-                          isVoted && "bg-zinc-100 text-zinc-500 border-transparent hover:bg-zinc-100 hover:border-transparent active:scale-100 pointer-events-none"
-                        )}
-                      >
-                        {isVoted ? "✓ Helpful" : "Helpful"}
-                      </button>
-                      <span className="text-brand-muted text-[11px] font-semibold">
-                        {isVoted ? review.helpful + 1 : review.helpful} people found this helpful
-                      </span>
-                      <span className="text-zinc-300">|</span>
-                      <button
-                        onClick={() => toast.success("Review reported. Our content team will review it.")}
-                        className="text-brand-muted hover:text-brand-orange font-semibold transition-colors cursor-pointer"
-                      >
-                        Report
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </div>
-
       {/* Quote Submission Form Modal */}
       {showWizard && (
         <QuoteSubmissionForm
@@ -959,130 +771,7 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
         />
       )}
 
-      {/* Write Review Modal */}
-      <AnimatePresence>
-        {reviewModalOpen && (
-          <div 
-            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
-            onClick={() => setReviewModalOpen(false)}
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              transition={{ duration: 0.2 }}
-              className="bg-white rounded-3xl border border-zinc-200 p-6 sm:p-8 w-full max-w-md shadow-2xl overflow-hidden relative z-10 text-left text-brand-black"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Header */}
-              <div className="flex items-center justify-between border-b border-zinc-100 pb-4 mb-6">
-                <div>
-                  <h3 className="font-black text-lg text-brand-black">Write a Review</h3>
-                  <p className="text-xs text-brand-muted mt-0.5 line-clamp-1">{product.name}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setReviewModalOpen(false)}
-                  className="p-1.5 text-zinc-400 hover:text-brand-black rounded-full hover:bg-zinc-100 transition-colors cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
 
-              {/* Form */}
-              <form onSubmit={handleSubmitReview} className="space-y-4">
-                {/* Rating selection */}
-                <div className="space-y-2">
-                  <label className="text-xs font-bold text-brand-black uppercase tracking-wider block">Rating</label>
-                  <div className="flex gap-1.5">
-                    {[1, 2, 3, 4, 5].map((star) => {
-                      const isHighlighted = (hoveredReviewRating !== null ? star <= hoveredReviewRating : star <= reviewRating);
-                      return (
-                        <button
-                          key={star}
-                          type="button"
-                          onMouseEnter={() => setHoveredReviewRating(star)}
-                          onMouseLeave={() => setHoveredReviewRating(null)}
-                          onClick={() => setReviewRating(star)}
-                          className="text-amber-400 p-0.5 transition-transform hover:scale-110 active:scale-95 cursor-pointer"
-                        >
-                          <Star 
-                            size={24} 
-                            className={cn(
-                              "stroke-[1.5]",
-                              isHighlighted ? "fill-amber-400 text-amber-400" : "fill-transparent text-zinc-300"
-                            )} 
-                          />
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Name */}
-                <div className="space-y-1.5">
-                  <label htmlFor="reviewer-name" className="text-xs font-bold text-brand-black uppercase tracking-wider block">Your Name</label>
-                  <input
-                    id="reviewer-name"
-                    type="text"
-                    required
-                    value={reviewName}
-                    onChange={(e) => setReviewName(e.target.value)}
-                    placeholder="e.g. Rahul Mehta"
-                    className="w-full px-4 py-2.5 border border-zinc-200 rounded-xl text-sm focus:outline-none focus:border-brand-black shadow-3xs"
-                  />
-                </div>
-
-                {/* Title */}
-                <div className="space-y-1.5">
-                  <label htmlFor="review-title" className="text-xs font-bold text-brand-black uppercase tracking-wider block">Review Title</label>
-                  <input
-                    id="review-title"
-                    type="text"
-                    required
-                    value={reviewTitle}
-                    onChange={(e) => setReviewTitle(e.target.value)}
-                    placeholder="e.g. Excellent fit and material"
-                    className="w-full px-4 py-2.5 border border-zinc-200 rounded-xl text-sm focus:outline-none focus:border-brand-black shadow-3xs"
-                  />
-                </div>
-
-                {/* Review Body */}
-                <div className="space-y-1.5">
-                  <label htmlFor="review-body" className="text-xs font-bold text-brand-black uppercase tracking-wider block">Review</label>
-                  <textarea
-                    id="review-body"
-                    required
-                    rows={4}
-                    value={reviewBody}
-                    onChange={(e) => setReviewBody(e.target.value)}
-                    placeholder="Share your thoughts about this product's printing, material, or fit..."
-                    className="w-full px-4 py-2.5 border border-zinc-200 rounded-xl text-sm focus:outline-none focus:border-brand-black shadow-3xs resize-none"
-                  />
-                </div>
-
-                {/* Submit button */}
-                <div className="pt-2">
-                  <Button
-                    type="submit"
-                    disabled={reviewLoading}
-                    className="w-full h-11 flex items-center justify-center gap-2 bg-brand-orange text-white hover:bg-brand-orange/95 font-bold rounded-xl"
-                  >
-                    {reviewLoading ? (
-                      <>
-                        <span className="w-4 h-4 animate-spin border-2 border-white border-t-transparent rounded-full" />
-                        Submitting...
-                      </>
-                    ) : (
-                      "Submit Review"
-                    )}
-                  </Button>
-                </div>
-              </form>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
       
       {/* Pricing Modal */}
       {isPricingModalOpen && product.priceTiers && (
@@ -1247,166 +936,3 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
   );
 }
 
-interface ReviewData {
-  name: string;
-  rating: number;
-  title: string;
-  date: string;
-  body: string;
-  verified: boolean;
-  helpful: number;
-}
-
-function getProductReviews(productId: string, productName: string, category: string): ReviewData[] {
-  if (category === "Business Cards") {
-    return [
-      {
-        name: "Vikram Sen",
-        rating: 5,
-        title: "Spectacular print quality and crisp cardstock!",
-        date: "14 May 2026",
-        body: `We ordered 500 visiting cards for our executives. The matte finish is extremely smooth and the 350 GSM weight feels rich and professional. The brand logo colors matched our digital palette perfectly. Will buy again.`,
-        verified: true,
-        helpful: 18,
-      },
-      {
-        name: "Neha G.",
-        rating: 5,
-        title: "Exact color matching and perfectly cut edges",
-        date: "28 April 2026",
-        body: `Ordered the square-cut visiting cards for my design studio. The alignment is perfect, print is sharp, and there is no color bleeding at the borders. Really appreciate the clean packing and fast dispatch.`,
-        verified: true,
-        helpful: 12,
-      },
-      {
-        name: "Anand K.",
-        rating: 4,
-        title: "Very good quality, slight delay in shipping",
-        date: "09 March 2026",
-        body: `The card quality is excellent and the layout customizer was quite easy to use. The cards look super professional. Docked one star because the courier delivery took 2 days longer than expected, but the product itself is top-notch.`,
-        verified: true,
-        helpful: 4,
-      }
-    ];
-  } else if (category === "Apparel & Uniforms") {
-    return [
-      {
-        name: "Sandeep Varma",
-        rating: 5,
-        title: "Premium fabric and excellent embroidery detailing",
-        date: "18 June 2026",
-        body: `Bought these for our startup team. The embroidery on the left chest logo is neat with zero loose threads. Fabric is highly breathable and premium cotton. After three washes, the color remains dark with no shrinkage.`,
-        verified: true,
-        helpful: 29,
-      },
-      {
-        name: "Pooja Malhotra",
-        rating: 5,
-        title: "Perfect fit and very comfortable",
-        date: "02 June 2026",
-        body: `Our custom hoodies arrived last week in neat individual packages. The sizing is exact according to the chart, and the inner lining is warm and extremely soft. Our team is absolutely loving the new merch!`,
-        verified: true,
-        helpful: 15,
-      },
-      {
-        name: "Raghav J.",
-        rating: 4,
-        title: "Great quality print, but order a size up if you prefer loose fit",
-        date: "12 May 2026",
-        body: `The polo shirts are thick and look great. The print on the back is clean and didn't crack. Sizing runs a bit snug, so I would suggest ordering one size up for a relaxed fit. B2B support was helpful during ordering.`,
-        verified: true,
-        helpful: 9,
-      }
-    ];
-  } else if (category === "Stickers & Tags" || productId === "custom-stickers") {
-    return [
-      {
-        name: "Divya N.",
-        rating: 5,
-        title: "Strong adhesion and beautiful matte print!",
-        date: "21 June 2026",
-        body: `Using these custom stickers for our coffee jar packaging. The adhesive is strong, they don't peel off at the corners, and they are genuinely waterproof. The die-cutting is clean and precise. Highly satisfied!`,
-        verified: true,
-        helpful: 22,
-      },
-      {
-        name: "Rohan D.",
-        rating: 5,
-        title: "Best vinyl stickers I've ordered online",
-        date: "05 May 2026",
-        body: `Got these stickers printed with my artwork for laptop decals. The colors are punchy, the resolution is sharp, and the vinyl material has a premium texture. Easily peelable too. Outstanding work!`,
-        verified: true,
-        helpful: 14,
-      },
-      {
-        name: "Anish S.",
-        rating: 4,
-        title: "Great print quality, make sure to request custom cut on WhatsApp",
-        date: "18 April 2026",
-        body: `The printing is highly professional. Please note that they come as uncut sheets by default, but I messaged their support team on WhatsApp and they cut them to shapes for me. Very cooperative team.`,
-        verified: true,
-        helpful: 8,
-      }
-    ];
-  } else if (category === "Corporate Gifting" || productId.includes("diary") || productId.includes("calendar")) {
-    return [
-      {
-        name: "Amitabh Sen",
-        rating: 5,
-        title: "Exceptional finish - perfect for executive gifting",
-        date: "12 July 2026",
-        body: `Ordered a batch of corporate diaries with custom engraving. The leatherette cover has a premium soft feel and the debossed logo looks extremely classy. The package was securely boxed with no damage.`,
-        verified: true,
-        helpful: 34,
-      },
-      {
-        name: "Shalini Shah",
-        rating: 5,
-        title: "Sophisticated and clean corporate design",
-        date: "29 June 2026",
-        body: `We chose these for our new-hire onboarding kits. The paper quality inside the diaries is smooth and thick (ink doesn't bleed through). Everyone has praised the finish. CustomWorks has set a high standard.`,
-        verified: true,
-        helpful: 19,
-      },
-      {
-        name: "Preeti V.",
-        rating: 4,
-        title: "Beautiful calendar, premium card stock",
-        date: "14 January 2026",
-        body: `The custom table calendars look beautiful on our office desks. High resolution prints and solid wire-O binding. Took a few days to process the bulk order, but they communicated layout mockups at every step.`,
-        verified: true,
-        helpful: 7,
-      }
-    ];
-  } else {
-    return [
-      {
-        name: "Rishi Kumar",
-        rating: 5,
-        title: "Vibrant colors and very sharp print resolution",
-        date: "19 July 2026",
-        body: `Ordered bulk prints for our brand promotion event. The text is perfectly legible even in small fonts, and the colors are true to our original vector PDF. Excellent paper stock and clean packing.`,
-        verified: true,
-        helpful: 16,
-      },
-      {
-        name: "Madhavi L.",
-        rating: 5,
-        title: "Outstanding service and premium packaging",
-        date: "04 July 2026",
-        body: `Excellent finish and robust materials. The standee/banner mechanism is durable and holds steady. The layout check team on WhatsApp verified our dimensions before printing to prevent sizing errors. Outstanding customer support!`,
-        verified: true,
-        helpful: 11,
-      },
-      {
-        name: "Jitin Sharma",
-        rating: 4,
-        title: "Highly professional print, great pricing",
-        date: "25 May 2026",
-        body: `We compared bulk prices across three sites, and CustomWorks was the most cost-effective. The final print quality is top tier. The box packaging kept the banners safe from creases. Highly recommended for B2B.`,
-        verified: true,
-        helpful: 5,
-      }
-    ];
-  }
-}

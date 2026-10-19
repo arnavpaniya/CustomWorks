@@ -342,25 +342,25 @@ export default function StudioPreloader() {
       }, 450);
     };
 
-    // Kinetic Scene Pacing (~3.2s total energetic, readable pacing):
-    // 0.00s – 0.65s: Scene 1 (NOT ORDINARY.)
-    // 0.65s – 1.30s: Scene 2 (THINK DIFFERENT.)
-    // 1.30s – 1.95s: Scene 3 (YOUR IDEA. YOUR RULES.)
-    // 1.95s – 2.60s: Scene 4 (MAKE IT YOURS. - Climax)
-    // 2.60s – 3.20s: Scene 5 (Brand Wordmark Reveal & Hold)
-    // 3.20s – 3.65s: Scene 6 (Silkscreen Press Lift Reveal into Homepage)
-    const t1 = setTimeout(() => setScene("s02_think_different"), 650);
-    const t2 = setTimeout(() => setScene("s03_your_rules"), 1300);
-    const t3 = setTimeout(() => setScene("s04_make_it_yours"), 1950);
-    const t4 = setTimeout(() => setScene("s05_brand_reveal"), 2600);
+    // Kinetic Scene Pacing (~5.4s total comfortable, readable pacing):
+    // 0.0s – 1.1s: Scene 1 (NOT ORDINARY.)
+    // 1.1s – 2.2s: Scene 2 (THINK DIFFERENT.)
+    // 2.2s – 3.3s: Scene 3 (YOUR IDEA. YOUR RULES.)
+    // 3.3s – 4.4s: Scene 4 (MAKE IT YOURS. - Climax)
+    // 4.4s – 5.4s: Scene 5 (Brand Wordmark Reveal & Hold)
+    // 5.4s – 5.9s: Scene 6 (Silkscreen Press Lift Reveal into Homepage)
+    const t1 = setTimeout(() => setScene("s02_think_different"), 1100);
+    const t2 = setTimeout(() => setScene("s03_your_rules"), 2200);
+    const t3 = setTimeout(() => setScene("s04_make_it_yours"), 3300);
+    const t4 = setTimeout(() => setScene("s05_brand_reveal"), 4400);
     const t5 = setTimeout(() => {
       notifyPreloaderExit();
       setScene("s06_exit");
-    }, 3200);
+    }, 5400);
     const t6 = setTimeout(() => {
       setScene("complete");
       setShouldRender(false);
-    }, 3650);
+    }, 5900);
 
     // ESC key or click to dismiss immediately
     const handleKeyDown = (e: KeyboardEvent) => {

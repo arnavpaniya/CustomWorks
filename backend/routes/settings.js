@@ -13,7 +13,7 @@ const DEFAULT_WEBSITE_CONTENT = {
   site_contact: JSON.stringify({
     phone: "+91 96320 22529",
     whatsapp: "919632022529",
-    email: "orders.customworks@gmail.com",
+    email: "orders@customworks.in",
     address: "Bangalore, Karnataka, India",
     supportNote: "(we reply fast 💬)",
     mapUrl: "https://maps.google.com"

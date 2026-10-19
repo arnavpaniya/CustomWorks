@@ -13,6 +13,7 @@ import {
   FileText,
   Info,
 } from "lucide-react";
+import { CONTACT_EMAIL } from "@/config/contact";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | CustomWorks",
@@ -31,8 +32,8 @@ const sections = [
         </p>
         <p className="mt-3">
           If you have any questions or concerns regarding this policy, please contact us at{" "}
-          <a href="mailto:orders.customworks@gmail.com" className="text-brand-orange hover:underline font-medium">
-            orders.customworks@gmail.com
+          <a href={`mailto:${CONTACT_EMAIL}`} className="text-brand-orange hover:underline font-medium">
+            {CONTACT_EMAIL}
           </a>
           .
         </p>
@@ -230,8 +231,8 @@ const sections = [
         <ul className="list-disc list-inside space-y-1 mt-3">
           <li>
             <strong>Email:</strong>{" "}
-            <a href="mailto:orders.customworks@gmail.com" className="text-brand-orange hover:underline font-medium">
-              orders.customworks@gmail.com
+            <a href={`mailto:${CONTACT_EMAIL}`} className="text-brand-orange hover:underline font-medium">
+              {CONTACT_EMAIL}
             </a>
           </li>
           <li>

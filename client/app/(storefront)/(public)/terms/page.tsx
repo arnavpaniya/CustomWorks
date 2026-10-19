@@ -11,6 +11,7 @@ import {
   Bell,
   Mail,
 } from "lucide-react";
+import { CONTACT_EMAIL } from "@/config/contact";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
@@ -158,7 +159,7 @@ const sections = [
       <>
         <p>For questions about these Terms of Service, contact us:</p>
         <ul className="list-disc list-inside space-y-1 mt-3">
-          <li><strong>Email:</strong> orders.customworks@gmail.com</li>
+          <li><strong>Email:</strong> {CONTACT_EMAIL}</li>
           <li><strong>Contact Page:</strong> <a href="/contact" className="text-brand-orange hover:underline font-medium">customworks.in/contact</a></li>
         </ul>
       </>
