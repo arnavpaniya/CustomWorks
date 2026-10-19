@@ -8,6 +8,9 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
+const { assertSafeNonProductionEnvironment } = require('./security/environmentGuard');
+
+assertSafeNonProductionEnvironment(process.env);
 
 const app = express();
 app.disable('x-powered-by');
