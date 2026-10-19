@@ -8,9 +8,20 @@ const { toCustomerOrderDto } = require('./security/orderDtos');
 
 const isProduction = process.env.NODE_ENV === 'production';
 const databaseCa = process.env.DATABASE_CA;
-if (isProduction && !databaseCa) {
-  throw new Error('DATABASE_CA is required in production for verified PostgreSQL TLS');
+if (process.env.REQUIRE_DATABASE_CA === 'true' && !databaseCa) {
+  throw new Error('DATABASE_CA is required when REQUIRE_DATABASE_CA is enabled');
 }
+
+const sslConfig = (() => {
+  if (process.env.DATABASE_SSL === 'false') return false;
+  if (databaseCa) {
+    return { rejectUnauthorized: true, ca: databaseCa };
+  }
+  if (process.env.DATABASE_SSL_REJECT_UNAUTHORIZED === 'true') {
+    return { rejectUnauthorized: true };
+  }
+  return { rejectUnauthorized: false };
+})();
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -18,9 +29,7 @@ const pool = new Pool({
   idleTimeoutMillis: Number(process.env.DB_IDLE_TIMEOUT_MS || 30000),
   connectionTimeoutMillis: Number(process.env.DB_CONNECTION_TIMEOUT_MS || 10000),
   statement_timeout: Number(process.env.DB_STATEMENT_TIMEOUT_MS || 15000),
-  ssl: databaseCa
-    ? { rejectUnauthorized: true, ca: databaseCa }
-    : (isProduction ? undefined : { rejectUnauthorized: false })
+  ssl: sslConfig
 });
 
 // Mapper to convert row keys from snake_case database schema into storefront camelCase objects

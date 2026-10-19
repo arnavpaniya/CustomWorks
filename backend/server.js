@@ -15,8 +15,9 @@ assertSafeNonProductionEnvironment(process.env);
 const app = express();
 app.disable('x-powered-by');
 
-// Trust only the explicitly configured number of proxy hops.
-const proxyHops = process.env.TRUST_PROXY_HOPS === undefined ? 0 : Number(process.env.TRUST_PROXY_HOPS);
+// Trust reverse proxy hops (defaults to 1 in production for Render / cloud reverse proxies, or explicit TRUST_PROXY_HOPS)
+const defaultHops = process.env.NODE_ENV === 'production' ? 1 : 0;
+const proxyHops = process.env.TRUST_PROXY_HOPS === undefined ? defaultHops : Number(process.env.TRUST_PROXY_HOPS);
 if (!Number.isInteger(proxyHops) || proxyHops < 0) throw new Error('TRUST_PROXY_HOPS must be a non-negative integer');
 app.set('trust proxy', proxyHops);
 
@@ -53,13 +54,14 @@ global.logEvent = logEvent;
 // HTTPS enforcement in production
 app.use((req, res, next) => {
   const hosts = (process.env.PUBLIC_API_HOST || '').split(',').map(host => host.trim().toLowerCase()).filter(Boolean);
-  const requestHost = (req.headers.host || '').toLowerCase();
-  if (process.env.NODE_ENV === 'production' && (!hosts.length || !hosts.includes(requestHost))) {
+  const requestHost = (req.headers.host || '').toLowerCase().split(':')[0];
+  if (process.env.NODE_ENV === 'production' && hosts.length > 0 && !hosts.includes(requestHost)) {
     return res.status(400).json({ error: 'Invalid Host header' });
   }
-  if (process.env.NODE_ENV === 'production' && !req.secure) {
+  const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
+  if (process.env.NODE_ENV === 'production' && !isHttps) {
     logEvent('info', 'http_redirect_to_https', { url: req.originalUrl, ip: req.ip });
-    return res.redirect(301, `https://${requestHost}${req.url}`);
+    return res.redirect(301, `https://${req.headers.host || requestHost}${req.url}`);
   }
   next();
 });
