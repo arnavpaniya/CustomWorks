@@ -25,7 +25,9 @@ const createOrder = async (order) => {
 
     // Razorpay amount is in paise (1 INR = 100 paise)
     const totalAmount = order.pricing?.totalAmount || 0;
-    const amountInPaise = Math.round(Number(totalAmount) * 100);
+    const amountInPaise = Number.isSafeInteger(order.pricing?.totalPaisa)
+      ? order.pricing.totalPaisa
+      : Math.round(Number(totalAmount) * 100);
 
     const options = {
       amount: amountInPaise,

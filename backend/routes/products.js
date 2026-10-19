@@ -35,11 +35,11 @@ router.get('/public', async (req, res) => {
 // POST /api/products
 router.post('/', authMiddleware, async (req, res) => {
   try {
-    const { name, price, stock, status, variants, images, moq, description, specifications, pricing_rules, upload_requirements } = req.body;
+    const { name, price, stock, status, variants, images, moq, description, specifications, pricing_rules, upload_requirements, track_stock } = req.body;
     if (!name || price === undefined || stock === undefined) {
       return res.status(400).json({ error: 'Name, price, and stock are required' });
     }
-    const newProduct = await store.addProduct({ name, price, stock, status, variants, images, moq, description, specifications, pricing_rules, upload_requirements });
+    const newProduct = await store.addProduct({ name, price, stock, status, variants, images, moq, description, specifications, pricing_rules, upload_requirements, track_stock });
     res.status(201).json(newProduct);
   } catch (err) {
     console.error(err);
@@ -50,8 +50,8 @@ router.post('/', authMiddleware, async (req, res) => {
 // PUT /api/products/:id
 router.put('/:id', authMiddleware, async (req, res) => {
   try {
-    const { name, price, stock, status, variants, images, moq, description, specifications, pricing_rules, upload_requirements } = req.body;
-    const updated = await store.updateProduct(req.params.id, { name, price, stock, status, variants, images, moq, description, specifications, pricing_rules, upload_requirements });
+    const { name, price, stock, status, variants, images, moq, description, specifications, pricing_rules, upload_requirements, track_stock } = req.body;
+    const updated = await store.updateProduct(req.params.id, { name, price, stock, status, variants, images, moq, description, specifications, pricing_rules, upload_requirements, track_stock });
     if (!updated) return res.status(404).json({ error: 'Product not found' });
     res.json(updated);
   } catch (err) {

@@ -13,6 +13,8 @@ Provider and production-console work is intentionally not performed from this lo
 - [ ] Export the current PostgreSQL product catalog through an approved read-only procedure. Compare each product ID, status, base price, MOQ, variants, pricing rules, GST rate/exemption, and free-shipping rule with `client/lib/products-catalog.ts` and the client pricing/shipping engines.
 - [ ] Resolve each difference with the business owner and enter explicit server-readable pricing rules in the admin catalog. Checkout must remain unavailable for products lacking complete server rules.
 - [ ] Verify representative tier, option, tax, shipping-zone, and pincode totals against approved business examples before enabling the new checkout for customers.
+- [ ] Configure each active product's `pricing_rules` JSON using version 1: `{"version":1,"gstRateBps":1200,"gstExempt":false,"freeShipping":false,"variants":{"standard":{"pricePaisa":125}},"options":{"finish":{"values":[{"value":"matte","adjustmentPaisa":0}]}},"tiers":[{"min":1,"max":100,"pricePaisa":125}]}`. Rules are stored in the existing `products.pricing_rules` field; prices/options/tiers must be approved server-side values. `tiers`, `variants`, and `options` are optional. Missing/invalid rule JSON causes checkout to return `PRICING_UNAVAILABLE`.
+- [ ] Confirm the front end's product options and serialized variant IDs have matching entries in the database rules. The production DB was not queried, so specific catalog mismatches and a full parity matrix are **Unknown**.
 
 ## External configuration verification
 

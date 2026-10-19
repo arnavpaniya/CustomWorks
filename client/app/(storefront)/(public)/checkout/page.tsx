@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { calculateShippingCharge } from "@/lib/shipping-engine";
 import { Check, CreditCard, MapPin, ShoppingBag, ShieldCheck, Smartphone, Landmark, Upload, X, Minus, Plus, Trash2, ChevronDown } from "lucide-react";
@@ -150,6 +150,7 @@ const getFullFileUrl = (url: string) => {
 export default function CheckoutPage() {
   const router = useRouter();
   const { user, loading } = useAuth();
+  const checkoutKeyRef = useRef<string | null>(null);
   const [step, setStep] = useState(1);
   
   const { 
@@ -420,14 +421,21 @@ export default function CheckoutPage() {
       setIsProcessing(true);
 
       const payload = {
-        items,
-        address: { ...address, email: user?.email || '' },
-        subtotal: sub,
-        gst,
-        shipping,
-        total: finalTotal,
+        items: items.map((item) => {
+          const product = PRODUCTS_CATALOG.find((entry) => entry.id === item.productId);
+          const summary = parseCustomSummary(item.variant || "Standard");
+          return {
+            productId: item.productId,
+            ...(item.variantId ? { variant: item.variantId } : {}),
+            options: parseOptionsFromString(summary.options, product),
+            quantity: item.quantity,
+            customizationRefs: []
+          };
+        }),
+        address,
         paymentMethod: "ONLINE"
       };
+      checkoutKeyRef.current ||= window.crypto.randomUUID();
 
       const getCookie = (name: string) => {
         if (typeof document === 'undefined') return '';
@@ -439,7 +447,8 @@ export default function CheckoutPage() {
       
       const token = getCookie('customerToken');
       const headers: Record<string, string> = {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "Idempotency-Key": checkoutKeyRef.current
       };
       if (token) {
         headers["Authorization"] = `Bearer ${token}`;

@@ -3,6 +3,8 @@ const authMiddleware = require('../middleware/auth');
 const customerAuth = require('../middleware/customerAuth');
 const store = require('../store');
 const razorpayService = require('../services/razorpayService');
+const crypto = require('node:crypto');
+const { checkoutSchema } = require('../schemas/checkout');
 
 // GET /api/orders
 router.get('/', authMiddleware, async (req, res) => {
@@ -18,13 +20,14 @@ router.get('/', authMiddleware, async (req, res) => {
 // POST /api/orders/checkout (Authenticated route for storefront)
 router.post('/checkout', customerAuth, async (req, res) => {
   try {
-    const { items, address, subtotal, gst, shipping, total, paymentMethod } = req.body;
-    
-    // Basic validation
-    if (!items || !items.length || !address) {
-      return res.status(400).json({ error: 'Invalid checkout data' });
+    const parsed = checkoutSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid checkout data', code: 'INVALID_CHECKOUT' });
+    const { items, address, paymentMethod } = parsed.data;
+    const headerKey = req.get('Idempotency-Key');
+    if (!headerKey || !/^[A-Za-z0-9._:-]{8,200}$/.test(headerKey)) {
+      return res.status(400).json({ error: 'A valid Idempotency-Key header is required', code: 'IDEMPOTENCY_KEY_REQUIRED' });
     }
-
+    const idempotencyKey = crypto.createHash('sha256').update(`${req.user.email.toLowerCase()}:${headerKey}`).digest('hex');
     const orderData = {
       customerSnapshot: {
         name: address.name,
@@ -41,19 +44,26 @@ router.post('/checkout', customerAuth, async (req, res) => {
         state: address.state,
         pincode: address.pincode
       },
-      items: items,
-      pricing: {
-        subtotal,
-        gst,
-        shippingCharge: shipping,
-        totalAmount: total
-      },
-      paymentMethod: paymentMethod || "ONLINE"
+      items,
+      checkoutAddress: address,
+      paymentMethod,
+      idempotencyKey
     };
 
     const newOrder = await store.createOrder(orderData);
     if (!newOrder) {
       throw new Error("Failed to create order in database");
+    }
+
+    if (newOrder.payment?.gatewayId) {
+      return res.json({
+        orderId: newOrder.id,
+        razorpayOrderId: newOrder.payment.gatewayId,
+        amount: newOrder.pricing.totalPaisa,
+        currency: 'INR',
+        keyId: razorpayService.getKeyId(),
+        paymentMethod: 'ONLINE'
+      });
     }
 
     // Create Razorpay order
@@ -69,6 +79,13 @@ router.post('/checkout', customerAuth, async (req, res) => {
       paymentMethod: "ONLINE"
     });
   } catch (err) {
+    if (err.message === 'Product pricing is not configured for secure checkout') {
+      return res.status(503).json({ error: err.message, code: 'PRICING_UNAVAILABLE' });
+    }
+    if (err.code === 'OUT_OF_STOCK') return res.status(409).json({ error: 'Insufficient stock', code: 'OUT_OF_STOCK' });
+    if (/unavailable|quantity|option|variant|configured product price|too large|checkout items/i.test(err.message)) {
+      return res.status(400).json({ error: err.message, code: 'INVALID_CHECKOUT' });
+    }
     console.error("Checkout error:", err);
     res.status(500).json({ error: 'Failed to initiate checkout' });
   }

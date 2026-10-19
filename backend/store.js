@@ -2,6 +2,7 @@
 // Powered by live Neon Serverless PostgreSQL with optimized pooling and async access.
 
 const { Pool } = require('pg');
+const { calculateOrderPricing } = require('./services/pricingService');
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -76,6 +77,8 @@ async function initDb() {
         admin_notes JSONB NOT NULL DEFAULT '[]'::jsonb
       )
     `);
+    await client.query('ALTER TABLE orders ADD COLUMN IF NOT EXISTS idempotency_key VARCHAR(64);');
+    await client.query('CREATE UNIQUE INDEX IF NOT EXISTS orders_idempotency_key_uidx ON orders(idempotency_key) WHERE idempotency_key IS NOT NULL;');
 
     // Create page_views table for website traffic monitoring
     await client.query(`
@@ -96,6 +99,7 @@ async function initDb() {
     await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS specifications TEXT DEFAULT \'\';');
     await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS pricing_rules TEXT DEFAULT \'\';');
     await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS upload_requirements TEXT DEFAULT \'\';');
+    await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS track_stock BOOLEAN NOT NULL DEFAULT FALSE;');
 
     // Create payments tracking table
     await client.query(`
@@ -251,7 +255,35 @@ module.exports = {
   },
 
   createOrder: async (orderData) => {
-    const seqRes = await pool.query("SELECT nextval('order_id_seq')");
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const existing = await client.query('SELECT * FROM orders WHERE idempotency_key = $1 FOR UPDATE', [orderData.idempotencyKey]);
+      if (existing.rows[0]) {
+        await client.query('COMMIT');
+        return mapOrderToClient(existing.rows[0]);
+      }
+      const productIds = [...new Set((orderData.items || []).map(item => item.productId))];
+      const productRows = await client.query(
+        'SELECT id, name, price, stock, status, moq, pricing_rules, track_stock FROM products WHERE id = ANY($1::varchar[]) FOR UPDATE',
+        [productIds]
+      );
+      const products = new Map(productRows.rows.map(product => [product.id, product]));
+      const canonical = calculateOrderPricing({ items: orderData.items, address: orderData.checkoutAddress, products });
+      orderData.items = canonical.items;
+      orderData.pricing = canonical.pricing;
+      for (const item of orderData.items || []) {
+        const reserved = await client.query(
+          "UPDATE products SET stock = stock - $1 WHERE id = $2 AND status = 'Active' AND track_stock = TRUE AND stock >= $1 RETURNING id",
+          [item.quantity, item.productId]
+        );
+        if (reserved.rowCount === 0) {
+          const product = await client.query('SELECT track_stock FROM products WHERE id = $1 AND status = $2', [item.productId, 'Active']);
+          if (!product.rows[0]) throw Object.assign(new Error('Product is unavailable'), { code: 'PRODUCT_UNAVAILABLE' });
+          if (product.rows[0].track_stock) throw Object.assign(new Error('Insufficient stock'), { code: 'OUT_OF_STOCK' });
+        }
+      }
+    const seqRes = await client.query("SELECT nextval('order_id_seq')");
     const nextVal = seqRes.rows[0].nextval;
     const formattedNum = String(nextVal).padStart(6, '0');
     const id = `CW-${formattedNum}`;
@@ -291,9 +323,9 @@ module.exports = {
       artworkReview: []
     };
 
-    const res = await pool.query(
-      `INSERT INTO orders (id, date, customer_snapshot, shipping_address, items, pricing, payment, status, status_history, invoice_url, admin_notes, artwork_review)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING *`,
+    const res = await client.query(
+      `INSERT INTO orders (id, date, customer_snapshot, shipping_address, items, pricing, payment, status, status_history, invoice_url, admin_notes, artwork_review, idempotency_key)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING *`,
       [
         dbOrder.id,
         dbOrder.date,
@@ -306,10 +338,22 @@ module.exports = {
         JSON.stringify(dbOrder.statusHistory),
         dbOrder.invoiceUrl,
         JSON.stringify(dbOrder.adminNotes),
-        JSON.stringify(dbOrder.artworkReview)
+        JSON.stringify(dbOrder.artworkReview),
+        orderData.idempotencyKey
       ]
     );
+    await client.query('COMMIT');
     return res.rows[0] ? mapOrderToClient(res.rows[0]) : null;
+    } catch (error) {
+      await client.query('ROLLBACK');
+      if (error.code === '23505' && orderData.idempotencyKey) {
+        const existing = await pool.query('SELECT * FROM orders WHERE idempotency_key = $1', [orderData.idempotencyKey]);
+        if (existing.rows[0]) return mapOrderToClient(existing.rows[0]);
+      }
+      throw error;
+    } finally {
+      client.release();
+    }
   },
 
   getOrderById: async (id) => {
@@ -715,7 +759,8 @@ module.exports = {
       description: row.description || '',
       specifications: row.specifications || '',
       pricing_rules: row.pricing_rules || '',
-      upload_requirements: row.upload_requirements || ''
+      upload_requirements: row.upload_requirements || '',
+      track_stock: row.track_stock === true
     }));
   },
 
@@ -725,7 +770,7 @@ module.exports = {
     const id = "P" + String(nextNum).padStart(3, '0');
 
     const res = await pool.query(
-      'INSERT INTO products (id, name, price, stock, status, variants, images, moq, description, specifications, pricing_rules, upload_requirements) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING *',
+      'INSERT INTO products (id, name, price, stock, status, variants, images, moq, description, specifications, pricing_rules, upload_requirements, track_stock) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING *',
       [
         id, 
         product.name, 
@@ -738,7 +783,8 @@ module.exports = {
         product.description || '',
         product.specifications || '',
         product.pricing_rules || '',
-        product.upload_requirements || ''
+        product.upload_requirements || '',
+        product.track_stock === true
       ]
     );
     
@@ -755,13 +801,14 @@ module.exports = {
       description: row.description,
       specifications: row.specifications,
       pricing_rules: row.pricing_rules,
-      upload_requirements: row.upload_requirements
+      upload_requirements: row.upload_requirements,
+      track_stock: row.track_stock === true
     } : null;
   },
 
   updateProduct: async (id, updated) => {
     const res = await pool.query(
-      'UPDATE products SET name = $1, price = $2, stock = $3, status = $4, variants = $5, images = $6, moq = $7, description = $8, specifications = $9, pricing_rules = $10, upload_requirements = $11 WHERE id = $12 RETURNING *',
+      'UPDATE products SET name = $1, price = $2, stock = $3, status = $4, variants = $5, images = $6, moq = $7, description = $8, specifications = $9, pricing_rules = $10, upload_requirements = $11, track_stock = COALESCE($12, track_stock) WHERE id = $13 RETURNING *',
       [
         updated.name, 
         Number(updated.price), 
@@ -774,6 +821,7 @@ module.exports = {
         updated.specifications || '',
         updated.pricing_rules || '',
         updated.upload_requirements || '',
+        updated.track_stock === undefined ? null : updated.track_stock === true,
         id
       ]
     );
@@ -791,7 +839,8 @@ module.exports = {
       description: row.description,
       specifications: row.specifications,
       pricing_rules: row.pricing_rules,
-      upload_requirements: row.upload_requirements
+      upload_requirements: row.upload_requirements,
+      track_stock: row.track_stock === true
     } : null;
   },
 
