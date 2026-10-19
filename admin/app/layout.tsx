@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Admin | CustomWorks Operations",
-  description: "Secure operational control center for CustomWorks.",
+  description: "CustomWorks administrator sign-in.",
   robots: { index: false, follow: false },
   icons: {
     icon: "/images/Customworks favicon.png",
