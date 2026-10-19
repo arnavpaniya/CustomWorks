@@ -4156,7 +4156,7 @@ export default function AdminDashboard() {
                                       <a
                                         href={`/invoice-generator?orderId=${o.id}`}
                                         target="_blank"
-                                        rel="noreferrer"
+                                        rel="noopener noreferrer"
                                         className="glow-button-secondary text-[10px] font-bold uppercase tracking-wider py-1.5 px-3 rounded-lg transition-all inline-flex items-center gap-1.5 text-gray-300 hover:text-white mr-2 font-mono"
                                       >
                                         <FileText className="w-3.5 h-3.5 text-indigo-400" />
@@ -4166,7 +4166,7 @@ export default function AdminDashboard() {
                                         <a
                                           href={`${API_URL}/invoices/${o.id}`}
                                           target="_blank"
-                                          rel="noreferrer"
+                                          rel="noopener noreferrer"
                                           className="glow-button-secondary text-[10px] font-bold uppercase tracking-wider py-1.5 px-3 rounded-lg transition-all inline-flex items-center gap-1 text-gray-300 hover:text-white mr-2 font-mono"
                                         >
                                           <FileDown className="w-3 h-3 text-[#6366f1]" />
