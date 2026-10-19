@@ -24,6 +24,13 @@ const ORDER_STATUSES = [
   { key: "delivered", label: "Delivered", icon: CheckCircle, desc: "Order delivered safely" },
 ];
 
+function safeHttpsUrl(value?: string) {
+  try {
+    const url = new URL(value || '');
+    return url.protocol === 'https:' && !url.username && !url.password ? url.toString() : null;
+  } catch { return null; }
+}
+
 const statusConfig: Record<string, { label: string; variant: "default" | "success" | "warning" | "error" | "muted" }> = {
   pending_payment: { label: "Pending Payment", variant: "warning" },
   order_received: { label: "Order Received", variant: "default" },
@@ -303,8 +310,8 @@ export default function OrderDetailPage() {
           <p className="text-sm text-brand-muted mb-4">
             Your order has been dispatched! Tracking Number: <span className="font-semibold text-brand-black">{order.trackingNumber}</span>
           </p>
-          {order.trackingUrl && (
-            <Link href={order.trackingUrl} target="_blank">
+          {safeHttpsUrl(order.trackingUrl) && (
+            <Link href={safeHttpsUrl(order.trackingUrl)!} target="_blank" rel="noopener noreferrer">
               <Button variant="outline" size="sm" className="gap-1.5 font-bold">
                 <Truck size={14} className="text-brand-orange" /> Track Shipment
               </Button>

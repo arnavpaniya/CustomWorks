@@ -7,6 +7,7 @@ const crypto = require('node:crypto');
 const { checkoutSchema } = require('../schemas/checkout');
 const { paymentVerificationSchema } = require('../schemas/paymentVerification');
 const { requirePermission, requirePermissionIfAdmin } = require('../security/permissions');
+const { isAllowedStoredUrl } = require('../security/storedUrl');
 
 function isOwnerRole(role) {
   return ['owner', 'admin', 'superadmin'].includes(role);
@@ -219,6 +220,7 @@ router.get('/:id', authMiddleware, requirePermission('orders:read'), async (req,
 router.patch('/:id/status', authMiddleware, requirePermission('orders:write'), async (req, res) => {
   try {
     const { status, note, trackingNumber, trackingUrl } = req.body;
+    if (trackingUrl !== undefined && !isAllowedStoredUrl(trackingUrl)) return res.status(400).json({ error: 'Tracking URL must use an approved HTTPS host' });
     
     const existingOrder = await store.getOrderById(req.params.id);
     if (!existingOrder || existingOrder.payment.status === 'pending') {
@@ -454,6 +456,12 @@ router.put('/:id', authMiddleware, requirePermission('orders:write'), async (req
       swipeInvoiceId,
       swipeInvoiceUrl
     } = req.body;
+
+    if ((trackingUrl !== undefined && !isAllowedStoredUrl(trackingUrl)) ||
+        (invoiceUrl !== undefined && !isAllowedStoredUrl(invoiceUrl, { allowInvoicePath: true })) ||
+        (swipeInvoiceUrl !== undefined && !isAllowedStoredUrl(swipeInvoiceUrl, { allowInvoicePath: true }))) {
+      return res.status(400).json({ error: 'Tracking or invoice URL is invalid or uses an unapproved host' });
+    }
     
     if (!customerSnapshot || !shippingAddress || !items || !pricing || !status) {
       return res.status(400).json({ error: 'Missing required order details (customerSnapshot, shippingAddress, items, pricing, status)' });

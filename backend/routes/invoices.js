@@ -142,6 +142,7 @@ router.get('/:orderId', customerAuth, async (req, res) => {
     if (!order || !targetUrl) {
       return res.status(404).send('Invoice not found for this order.');
     }
+    if (!isAllowedStoredUrl(targetUrl, { allowInvoicePath: true })) return res.status(404).send('Invoice not found.');
     // Redirect to the actual invoice URL
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.redirect(targetUrl);
