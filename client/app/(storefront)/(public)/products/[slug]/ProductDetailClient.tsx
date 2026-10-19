@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -113,8 +113,9 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
   const catalogProduct = PRODUCTS_CATALOG.find((p) => p.slug === slug || p.id === slug);
   const dyn = products.find((p) => p.slug === slug || p.id === slug);
 
-  const product: ProductCatalogItem | undefined = catalogProduct
-    ? {
+  const product: ProductCatalogItem | undefined = useMemo(() => {
+    if (catalogProduct) {
+      return {
         ...catalogProduct,
         basePrice: dyn && typeof dyn.basePrice === "number" && dyn.basePrice > 0 ? dyn.basePrice : catalogProduct.basePrice,
         description: dyn?.description || catalogProduct.description,
@@ -122,30 +123,34 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
         images: dyn?.images
           ? (Array.isArray(dyn.images) ? dyn.images : String(dyn.images).split(",").map((s: string) => s.trim()).filter(Boolean))
           : catalogProduct.images,
-      }
-    : (dyn
-        ? {
-            id: dyn.id,
-            slug: dyn.slug || dyn.id,
-            name: dyn.name,
-            category: dyn.category || "Custom",
-            basePrice: Number(dyn.basePrice) || 0,
-            description: dyn.description || "",
-            moq: Number(dyn.moq) || 1,
-            images: dyn.images ? (Array.isArray(dyn.images) ? dyn.images : String(dyn.images).split(",").map((s: string) => s.trim()).filter(Boolean)) : ["/products/custom-tshirts/tshirt.webp"],
-            customizerType: "apparel" as const,
-            priceTiers: [
-              { min: 1, max: 9, price: Number(dyn.basePrice) || 0 },
-              { min: 10, max: 49, price: Math.round((Number(dyn.basePrice) || 0) * 0.9) },
-              { min: 50, max: 9999, price: Math.round((Number(dyn.basePrice) || 0) * 0.8) }
-            ],
-            options: []
-          }
-        : undefined);
+      };
+    }
+    if (dyn) {
+      return {
+        id: dyn.id,
+        slug: dyn.slug || dyn.id,
+        name: dyn.name,
+        category: dyn.category || "Custom",
+        basePrice: Number(dyn.basePrice) || 0,
+        description: dyn.description || "",
+        moq: Number(dyn.moq) || 1,
+        images: dyn.images ? (Array.isArray(dyn.images) ? dyn.images : String(dyn.images).split(",").map((s: string) => s.trim()).filter(Boolean)) : ["/products/custom-tshirts/tshirt.webp"],
+        customizerType: "apparel" as const,
+        priceTiers: [
+          { min: 1, max: 9, price: Number(dyn.basePrice) || 0 },
+          { min: 10, max: 49, price: Math.round((Number(dyn.basePrice) || 0) * 0.9) },
+          { min: 50, max: 9999, price: Math.round((Number(dyn.basePrice) || 0) * 0.8) }
+        ],
+        options: []
+      };
+    }
+    return undefined;
+  }, [catalogProduct, dyn]);
 
   const isFavorite = hasItem(product?.id || "");
   
   const setProduct = useDesignStore((s) => s.setProduct);
+  const currentStoreProductId = useDesignStore((s) => s.productId);
   const selectedVariantId = useDesignStore((s) => s.variantId);
   const setVariant = useDesignStore((s) => s.setVariant);
   const quantity = useDesignStore((s) => s.quantity);
@@ -167,12 +172,12 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
     return result.unitPrice;
   };
 
-  // Initialize the design store with this product on mount
+  // Initialize the design store with this product on mount only if not already active
   useEffect(() => {
-    if (product) {
+    if (product?.id && currentStoreProductId !== product.id) {
       setProduct(product.id);
     }
-  }, [product, setProduct]);
+  }, [product?.id, currentStoreProductId, setProduct]);
 
   if (!product) {
     return (
