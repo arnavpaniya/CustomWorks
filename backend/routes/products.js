@@ -5,7 +5,7 @@ const jwt = require('jsonwebtoken');
 const { requirePermission, requirePermissionIfAdmin } = require('../security/permissions');
 
 function optionalAdminAuth(req, res, next) {
-  const hasAdminCookie = (req.headers.cookie || '').split(';').some(part => part.trim().startsWith('adminToken='));
+  const hasAdminCookie = (req.headers.cookie || '').split(';').some(part => part.trim().startsWith('adminToken=') || part.trim().startsWith('__Host-adminToken='));
   const bearer = (req.headers.authorization || '').match(/^Bearer\s+(.+)$/i)?.[1];
   const decoded = bearer ? jwt.decode(bearer, { complete: true }) : null;
   const looksLikeAdminJwt = decoded?.header?.alg === 'HS256';

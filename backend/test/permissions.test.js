@@ -32,8 +32,7 @@ test('every protected route declares a permission or is a documented public/sess
     ['invoices', require('../routes/invoices'), new Set(['GET /:orderId'])],
     ['leads', require('../routes/leads'), new Set(['POST /'])],
     ['auth', require('../routes/auth'), new Set([
-      'POST /admin-login', 'POST /admin-refresh-token', 'POST /admin-register', 'POST /admin-forgot-password',
-      'POST /admin-reset-password', 'POST /admin-verify-email', 'POST /admin-logout', 'POST /admin-change-password'
+      'POST /admin-login', 'POST /admin-refresh-token', 'POST /admin-logout', 'POST /admin-change-password'
     ])]
   ];
   const seen = new Set();

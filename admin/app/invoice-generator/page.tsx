@@ -74,7 +74,7 @@ export default function InvoiceGenerator() {
   const [orderEmail, setOrderEmail] = useState("");
   const [shippingCharge, setShippingCharge] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
-  const [adminToken, setAdminToken] = useState<string | null>(null);
+  const [adminSession, setAdminSession] = useState(false);
 
   // Business Information States
   const [businessName, setBusinessName] = useState("CustomWorks");
@@ -143,7 +143,7 @@ export default function InvoiceGenerator() {
           headers: { "Content-Type": "application/json" }
         });
         if (response.ok) {
-          setAdminToken("cookies");
+          setAdminSession(true);
         } else {
           toast.error("Access Denied: Admin session missing or expired");
           router.push("/");
@@ -163,7 +163,7 @@ export default function InvoiceGenerator() {
 
   // Fetch Order details if orderId is in URL
   useEffect(() => {
-    if (!adminToken) return;
+    if (!adminSession) return;
 
     const params = new URLSearchParams(window.location.search);
     const oId = params.get("orderId");
@@ -237,7 +237,7 @@ export default function InvoiceGenerator() {
     };
 
     fetchOrder();
-  }, [adminToken]);
+  }, [adminSession]);
 
   // Save changes to order details back to database
   const handleSaveOrder = async () => {

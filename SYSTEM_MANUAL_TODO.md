@@ -28,6 +28,13 @@ Provider and production-console work is intentionally not performed from this lo
 - [ ] Configure verified SMTP sender DNS records (SPF, DKIM, DMARC) and confirm sender ownership.
 - [ ] Confirm Cloudflare Access/API gate, production hostnames, trusted proxy hop count, and public API hostname from the deployment dashboard.
 
+## Administrator access
+
+- [ ] Before enabling the new admin login behavior, inventory existing admin rows with a read-only query and confirm each intended operator has `is_verified = true` and `is_active = true`. Unverified/disabled users receive the same generic login failure.
+- [ ] Plan a controlled owner enrollment for TOTP. The current code does not yet enforce MFA, issue invite tokens, or provide recovery-code enrollment; do not treat D6 as implemented.
+- [ ] The current refresh token remains a single hashed value per admin. Opaque session families, reuse-triggered family revocation, per-IP lockout, and token-version checks on every request are outstanding.
+- [ ] Confirm the admin console and API share the expected cookie domain/origin behavior after deployment. Non-local secure cookies use the `__Host-` prefix; localhost uses the unprefixed development cookie.
+
 ## Customer-facing copy
 
 - [ ] Approve each trust claim in `client/config/trust-claims.ts` before it appears publicly.

@@ -117,7 +117,7 @@ async function verifyCustomerOrAdmin(req, res, next) {
         cookies[parts[0].trim()] = parts[1].trim();
       }
     });
-    if (cookies['adminToken']) {
+    if (cookies['__Host-adminToken'] || cookies.adminToken) {
       return adminAuth(req, res, next);
     }
   }

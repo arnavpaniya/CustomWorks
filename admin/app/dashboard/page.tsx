@@ -228,7 +228,7 @@ export default function AdminDashboard() {
   const router = useRouter();
   
   // Navigation & Auth States
-  const [adminToken, setAdminToken] = useState<string | null>(null);
+  const [adminSession, setAdminSession] = useState(false);
   const [operatorName, setOperatorName] = useState("Admin");
   const [operatorRole, setOperatorRole] = useState("admin");
   const [operatorProfilePic, setOperatorProfilePic] = useState("");
@@ -491,7 +491,7 @@ export default function AdminDashboard() {
           });
           if (response.ok) {
             const data = await response.json();
-            setAdminToken("cookies");
+            setAdminSession(true);
             setOperatorName(data.username || user || "Admin");
             setOperatorRole(data.role || "admin");
             setOperatorProfilePic(data.profilePic || "");
@@ -531,7 +531,6 @@ export default function AdminDashboard() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${adminToken}`
         },
         body: JSON.stringify({ currentPassword, newPassword: newPasswordState })
       });
@@ -557,13 +556,12 @@ export default function AdminDashboard() {
     }
   };
 
-  const fetchData = async (tokenOverride?: string, silent: boolean = false) => {
-    const token = tokenOverride || adminToken;
-    if (!token) return;
+  const fetchData = async (_tokenOverride?: string, silent: boolean = false) => {
+    if (!adminSession) return;
 
     try {
       if (!silent) setLoading(true);
-      const headers = { Authorization: `Bearer ${token}` };
+      const headers: HeadersInit = {};
 
       // Parallel data fetching for instant response
       const [ordersRes, designsRes, analyticsRes, productsRes, leadsRes, waLogsRes] = await Promise.all([
@@ -595,7 +593,7 @@ export default function AdminDashboard() {
       // Fetch email notification and website settings
       try {
         const settingsRes = await fetch(`${API_URL}/settings`, {
-          headers: { Authorization: `Bearer ${token}` },
+          headers: {},
         });
         if (settingsRes.ok) {
           const settingsData = await settingsRes.json();
@@ -637,23 +635,23 @@ export default function AdminDashboard() {
   };
 
   useEffect(() => {
-    if (adminToken) {
+    if (adminSession) {
       fetchData();
     }
-  }, [adminToken]);
+  }, [adminSession]);
 
   // Background polling to keep dashboard metrics and order states updated
   useEffect(() => {
-    if (!adminToken) return;
+    if (!adminSession) return;
 
     const interval = setInterval(() => {
       // Fetch dashboard data silently
-      fetchData(adminToken, true);
+      fetchData(undefined, true);
 
       // If drawer is open, also fetch details for the inspected order silently
       if (inspectedOrderId) {
         fetch(`${API_URL}/orders/${inspectedOrderId}`, {
-          headers: { Authorization: `Bearer ${adminToken}` },
+          headers: {},
         })
           .then((res) => {
             if (res.ok) return res.json();
@@ -667,16 +665,16 @@ export default function AdminDashboard() {
     }, 15000); // poll every 15 seconds
 
     return () => clearInterval(interval);
-  }, [adminToken, inspectedOrderId]);
+  }, [adminSession, inspectedOrderId]);
 
   // Fetch inspected order details when drawer is opened
   useEffect(() => {
-    if (inspectedOrderId && adminToken) {
+    if (inspectedOrderId && adminSession) {
       const fetchOrderDetails = async () => {
         try {
           setDrawerLoading(true);
           const response = await fetch(`${API_URL}/orders/${inspectedOrderId}`, {
-            headers: { Authorization: `Bearer ${adminToken}` },
+            headers: {},
           });
           if (!response.ok) throw new Error("Order details fetch failed");
           const orderData = await response.json();
@@ -694,7 +692,7 @@ export default function AdminDashboard() {
       setIsEditingOrder(false);
       setEditFormOrder(null);
     }
-  }, [inspectedOrderId, adminToken]);
+  }, [inspectedOrderId, adminSession]);
 
   // Weekly Revenue Growth Chart Mount
   useEffect(() => {
@@ -928,7 +926,7 @@ export default function AdminDashboard() {
 
   // Status progression workflow trigger
   const handleAdvanceStatus = async (orderId: string, nextStatus: string) => {
-    if (!adminToken) return;
+    if (!adminSession) return;
 
     let trackingNumber = "";
     let trackingUrl = "";
@@ -951,7 +949,6 @@ export default function AdminDashboard() {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${adminToken}`,
         },
         body: JSON.stringify({ 
           status: nextStatus,
@@ -975,13 +972,12 @@ export default function AdminDashboard() {
 
   // Manual payment settlement trigger
   const handleRecordSettlement = async (orderId: string) => {
-    if (!adminToken) return;
+    if (!adminSession) return;
     try {
       const response = await fetch(`${API_URL}/orders/${orderId}/payments`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${adminToken}`,
         },
       });
 
@@ -1001,14 +997,13 @@ export default function AdminDashboard() {
 
   // Save manual order changes
   const handleSaveOrderEdits = async () => {
-    if (!adminToken || !editFormOrder || !inspectedOrderId) return;
+    if (!adminSession || !editFormOrder || !inspectedOrderId) return;
 
     try {
       const response = await fetch(`${API_URL}/orders/${inspectedOrderId}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${adminToken}`,
         },
         body: JSON.stringify({
           customerSnapshot: editFormOrder.customerSnapshot,
@@ -1043,13 +1038,12 @@ export default function AdminDashboard() {
 
   // Compile PDF Invoice Trigger
   const handleCompileInvoice = async (orderId: string) => {
-    if (!adminToken) return;
+    if (!adminSession) return;
     try {
       const response = await fetch(`${API_URL}/invoices/${orderId}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${adminToken}`,
         },
       });
 
@@ -1064,7 +1058,7 @@ export default function AdminDashboard() {
 
   // Upload Custom PDF/HTML Invoice
   const handleUploadInvoice = async (orderId: string, file: File) => {
-    if (!adminToken) return;
+    if (!adminSession) return;
     const formData = new FormData();
     formData.append("invoice", file);
 
@@ -1072,7 +1066,6 @@ export default function AdminDashboard() {
       const response = await fetch(`${API_URL}/invoices/upload/${orderId}`, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${adminToken}`,
         },
         body: formData,
       });
@@ -1109,13 +1102,12 @@ export default function AdminDashboard() {
 
   // CRM Note Submission handler
   const handleAddNote = async (orderId: string) => {
-    if (!newNote.trim() || !adminToken) return;
+    if (!newNote.trim() || !adminSession) return;
     try {
       const response = await fetch(`${API_URL}/orders/${orderId}/notes`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${adminToken}`,
         },
         body: JSON.stringify({ note: newNote }),
       });
@@ -1136,13 +1128,12 @@ export default function AdminDashboard() {
 
   // Design Approvals handlers
   const handleApproveDesign = async (orderId: string, itemId: string) => {
-    if (!adminToken) return;
+    if (!adminSession) return;
     try {
       const response = await fetch(`${API_URL}/designs/${orderId}/${itemId}/approve`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${adminToken}`,
         },
       });
 
@@ -1156,13 +1147,12 @@ export default function AdminDashboard() {
   };
 
   const handleSubmitRevision = async () => {
-    if (!revisionTarget || !revisionReason.trim() || !adminToken) return;
+    if (!revisionTarget || !revisionReason.trim() || !adminSession) return;
     try {
       const response = await fetch(`${API_URL}/designs/${revisionTarget.orderId}/${revisionTarget.itemId}/reject`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${adminToken}`,
         },
         body: JSON.stringify({ reason: revisionReason }),
       });
@@ -1179,13 +1169,12 @@ export default function AdminDashboard() {
   };
 
   const handleMarkPrintReady = async (orderId: string, itemId: string) => {
-    if (!adminToken) return;
+    if (!adminSession) return;
     try {
       const response = await fetch(`${API_URL}/designs/${orderId}/${itemId}/print-ready`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${adminToken}`,
         },
         body: JSON.stringify({ designerName: operatorName }),
       });
@@ -1204,7 +1193,7 @@ export default function AdminDashboard() {
   };
 
   const handleUploadRevisedArtwork = async (orderId: string, itemId: string) => {
-    if (!adminToken) return;
+    if (!adminSession) return;
     const file = revisedFiles[itemId];
     const notes = revisionNotes[itemId] || "";
     if (!file) {
@@ -1221,7 +1210,6 @@ export default function AdminDashboard() {
       const response = await fetch(`${API_URL}/designs/${orderId}/${itemId}/submit-revision`, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${adminToken}`,
         },
         body: formData,
       });
@@ -1253,7 +1241,7 @@ export default function AdminDashboard() {
   };
 
   const handleUploadWhatsappScreenshot = async (orderId: string, itemId: string) => {
-    if (!adminToken) return;
+    if (!adminSession) return;
     const file = waScreenshotFiles[itemId];
     if (!file) {
       toast.error("Please select a WhatsApp approval screenshot file first.");
@@ -1268,7 +1256,6 @@ export default function AdminDashboard() {
       const response = await fetch(`${API_URL}/designs/${orderId}/${itemId}/submit-whatsapp-approval`, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${adminToken}`,
         },
         body: formData,
       });
@@ -1295,13 +1282,12 @@ export default function AdminDashboard() {
   };
 
   const handleUpdateLeadStatus = async (leadId: string, status: string) => {
-    if (!adminToken) return;
+    if (!adminSession) return;
     try {
       const response = await fetch(`${API_URL}/leads/${leadId}`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${adminToken}`,
         },
         body: JSON.stringify({ status }),
       });
@@ -1354,7 +1340,7 @@ export default function AdminDashboard() {
 
   const handleSaveProduct = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!adminToken) return;
+    if (!adminSession) return;
 
     const payload = {
       name: prodForm.name.trim(),
@@ -1378,7 +1364,6 @@ export default function AdminDashboard() {
         method,
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${adminToken}`,
         },
         body: JSON.stringify(payload),
       });
@@ -1394,13 +1379,13 @@ export default function AdminDashboard() {
   };
 
   const handleDeleteProduct = async (prodId: string) => {
-    if (!adminToken) return;
+    if (!adminSession) return;
     if (!confirm(`Are you absolutely sure you want to remove product ${prodId} from the customizer catalogue?`)) return;
 
     try {
       const response = await fetch(`${API_URL}/products/${prodId}`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${adminToken}` },
+        headers: {},
       });
 
       if (!response.ok) throw new Error("Product deletion failed");
@@ -1689,13 +1674,13 @@ export default function AdminDashboard() {
 
   // --- Reports & Exports: Toggle Email Setting ---
   const toggleEmailSetting = async (key: string) => {
-    if (!adminToken) return;
+    if (!adminSession) return;
     const current = emailSettings[key];
     const newValue = current === 'true' ? 'false' : 'true';
     try {
       await fetch(`${API_URL}/settings`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ key, value: newValue }),
       });
       setEmailSettings(prev => ({ ...prev, [key]: newValue }));
@@ -1707,7 +1692,7 @@ export default function AdminDashboard() {
 
   // --- Website Studio & CMS Sync Helper ---
   const saveWebsiteChanges = async (partialContent?: Partial<typeof defaultWebsiteState>, successMsg?: string) => {
-    if (!adminToken) {
+    if (!adminSession) {
       toast.error("Operator session expired. Please re-authenticate.");
       return;
     }
@@ -1734,7 +1719,6 @@ export default function AdminDashboard() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${adminToken}`,
         },
         body: JSON.stringify(payload),
       });

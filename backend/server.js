@@ -129,10 +129,6 @@ const checkoutLimiter = rateLimit({
 
 // Apply Rate Limiters to specific routes
 app.use('/api/auth/admin-login', authLimiter);
-app.use('/api/auth/admin-register', authLimiter);
-app.use('/api/auth/admin-forgot-password', authLimiter);
-app.use('/api/auth/admin-reset-password', authLimiter);
-app.use('/api/auth/admin-verify-email', authLimiter);
 
 app.use('/api/orders/checkout', checkoutLimiter);
 app.use('/api/leads', checkoutLimiter);
