@@ -20,13 +20,30 @@ const proxyHops = process.env.TRUST_PROXY_HOPS === undefined ? 0 : Number(proces
 if (!Number.isInteger(proxyHops) || proxyHops < 0) throw new Error('TRUST_PROXY_HOPS must be a non-negative integer');
 app.set('trust proxy', proxyHops);
 
-// Structured JSON Logging Helper
+const REDACTED_KEYS = new Set([
+  'authorization', 'cookie', 'set-cookie', 'token', 'secret', 'password',
+  'signature', 'gateway_response', 'gatewayResponse', 'refreshToken',
+  'accesstoken', 'razorpay_signature', 'razorpaysignature'
+]);
+
+function redactLogValue(value, key = '') {
+  if (REDACTED_KEYS.has(key.toLowerCase())) return '[REDACTED]';
+  if (Array.isArray(value)) return value.map(item => redactLogValue(item));
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([childKey, childValue]) => [
+      childKey,
+      redactLogValue(childValue, childKey)
+    ]));
+  }
+  return value;
+}
+
 function logEvent(level, event, metadata = {}) {
   console.log(JSON.stringify({
     timestamp: new Date().toISOString(),
     level,
     event,
-    ...metadata
+    ...redactLogValue(metadata)
   }));
 }
 
@@ -140,11 +157,23 @@ const checkoutLimiter = rateLimit({
   }
 });
 
+const analyticsLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  handler: (req, res) => {
+    logEvent('warn', 'rate_limit_triggered_analytics', { ip: req.ip, path: req.path });
+    res.status(429).json({ error: 'Analytics request limit reached. Please try again later.' });
+  }
+});
+
 // Apply Rate Limiters to specific routes
 app.use('/api/auth/admin-login', authLimiter);
 
 app.use('/api/orders/checkout', checkoutLimiter);
 app.use('/api/leads', checkoutLimiter);
+app.use('/api/analytics/track', analyticsLimiter);
 
 app.use('/api/', apiLimiter);
 
