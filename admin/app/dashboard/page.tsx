@@ -467,8 +467,12 @@ export default function AdminDashboard() {
   useEffect(() => {
     const originalFetch = window.fetch;
     window.fetch = function (input: RequestInfo | URL, init?: RequestInit) {
+      const headers = new Headers(init?.headers);
+      const csrfCookie = document.cookie.split("; ").find((part) => part.startsWith("__Host-adminCsrf=") || part.startsWith("adminCsrf="));
+      if (csrfCookie) headers.set("X-CSRF-Token", decodeURIComponent(csrfCookie.split("=").slice(1).join("=")));
       const updatedInit = {
         ...init,
+        headers,
         credentials: "include" as const,
       };
       return originalFetch(input, updatedInit);

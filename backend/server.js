@@ -9,14 +9,17 @@ const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const { assertSafeNonProductionEnvironment } = require('./security/environmentGuard');
+const { csrfFailure } = require('./security/csrf');
 
 assertSafeNonProductionEnvironment(process.env);
 
 const app = express();
 app.disable('x-powered-by');
 
-// Trust reverse proxy (e.g. Render load balancer) for secure cookies and correct IP detection
-app.set('trust proxy', 1);
+// Trust only the explicitly configured number of proxy hops.
+const proxyHops = process.env.TRUST_PROXY_HOPS === undefined ? 0 : Number(process.env.TRUST_PROXY_HOPS);
+if (!Number.isInteger(proxyHops) || proxyHops < 0) throw new Error('TRUST_PROXY_HOPS must be a non-negative integer');
+app.set('trust proxy', proxyHops);
 
 // Structured JSON Logging Helper
 function logEvent(level, event, metadata = {}) {
@@ -33,9 +36,14 @@ global.logEvent = logEvent;
 
 // HTTPS enforcement in production
 app.use((req, res, next) => {
-  if (process.env.NODE_ENV === 'production' && !req.secure && req.headers['x-forwarded-proto'] !== 'https') {
+  const hosts = (process.env.PUBLIC_API_HOST || '').split(',').map(host => host.trim().toLowerCase()).filter(Boolean);
+  const requestHost = (req.headers.host || '').toLowerCase();
+  if (process.env.NODE_ENV === 'production' && (!hosts.length || !hosts.includes(requestHost))) {
+    return res.status(400).json({ error: 'Invalid Host header' });
+  }
+  if (process.env.NODE_ENV === 'production' && !req.secure) {
     logEvent('info', 'http_redirect_to_https', { url: req.originalUrl, ip: req.ip });
-    return res.redirect(301, `https://${req.headers.host}${req.url}`);
+    return res.redirect(301, `https://${requestHost}${req.url}`);
   }
   next();
 });
@@ -53,12 +61,13 @@ app.use((req, res, next) => {
 
 // CORS Configuration with strict whitelist (No Wildcards when credentials are true)
 const whitelist = [
-  'http://localhost:3000',
-  'http://localhost:3001',
-  'http://localhost:3002',
   'https://customworks.in',
   'https://admin.customworks.in'
 ];
+
+if (process.env.NODE_ENV !== 'production') {
+  whitelist.push('http://localhost:3000', 'http://localhost:3001', 'http://localhost:3002');
+}
 
 if (process.env.ALLOWED_ORIGINS) {
   process.env.ALLOWED_ORIGINS.split(',').forEach(origin => {
@@ -74,19 +83,34 @@ app.use(cors((req, callback) => {
     corsOptions = {
       origin: true,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization', 'Cookie'],
+      allowedHeaders: ['Content-Type', 'Authorization', 'Cookie', 'X-CSRF-Token'],
       credentials: true
     };
     callback(null, corsOptions);
   } else {
     logEvent('warn', 'cors_rejected_origin', { origin, ip: req.ip });
-    callback(new Error('Not allowed by CORS'));
+    callback(null, { origin: false });
   }
 }));
+app.use((req, res, next) => {
+  const origin = req.header('Origin');
+  if (origin && !whitelist.includes(origin)) return res.status(403).json({ error: 'Origin is not allowed' });
+  next();
+});
 
 app.use(express.json({
   verify: (req, res, buffer) => { req.rawBody = Buffer.from(buffer); }
 }));
+
+app.use((req, res, next) => {
+  if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) return next();
+  const error = csrfFailure({
+    method: req.method, cookieHeader: req.headers.cookie, authorization: req.get('authorization'),
+    originHeader: req.get('origin'), refererHeader: req.get('referer'), fetchSite: req.get('sec-fetch-site'),
+    csrfHeader: req.get('x-csrf-token'), whitelist, nodeEnv: process.env.NODE_ENV, jwtSecret: process.env.JWT_SECRET
+  });
+  return error ? res.status(403).json({ error }) : next();
+});
 
 // Allow cross-origin downloads from whitelisted admin domains
 app.use('/uploads', (req, res, next) => {

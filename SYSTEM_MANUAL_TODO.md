@@ -27,6 +27,8 @@ Provider and production-console work is intentionally not performed from this lo
 - [ ] Before applying the payment unique index, run a read-only duplicate check on `(order_id, razorpay_payment_id)` and resolve duplicates through an approved process; never delete payment records automatically.
 - [ ] Configure verified SMTP sender DNS records (SPF, DKIM, DMARC) and confirm sender ownership.
 - [ ] Confirm Cloudflare Access/API gate, production hostnames, trusted proxy hop count, and public API hostname from the deployment dashboard.
+- [ ] Set backend `PUBLIC_API_HOST` to the exact comma-separated production API hostnames and `TRUST_PROXY_HOPS` to the verified reverse-proxy hop count before production startup; the production API now returns 400 when the Host is absent from this allowlist.
+- [ ] Configure `REQUIRE_ACCESS_GATE_API` and a verified Cloudflare Access JWT/service-token strategy. The backend API gate is not implemented yet, so do not assume the admin console's existing gate protects direct API access.
 
 ## Administrator access
 

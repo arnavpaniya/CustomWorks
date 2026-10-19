@@ -15,8 +15,8 @@ if (typeof dns.setDefaultResultOrder === "function") {
 
 // Helper to set HTTP-only cookies
 function cookieConfig(req) {
-  const host = (req.get('host') || '').split(':')[0].toLowerCase();
-  const local = host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
+  const host = (req.hostname || '').toLowerCase();
+  const local = host === 'localhost' || host === '127.0.0.1' || host === '::1';
   const secure = process.env.COOKIE_SECURE === 'true' || (!local && process.env.COOKIE_SECURE !== 'false');
   return { secure, accessName: secure ? '__Host-adminToken' : 'adminToken', refreshName: secure ? '__Host-adminRefreshToken' : 'adminRefreshToken' };
 }
@@ -41,6 +41,13 @@ function setAuthCookies(res, token, refreshToken, req) {
       maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
     });
   }
+}
+
+function setCsrfCookie(res, req, value) {
+  const { secure } = cookieConfig(req);
+  res.cookie(secure ? '__Host-adminCsrf' : 'adminCsrf', value, {
+    httpOnly: false, secure, sameSite: 'lax', path: '/', maxAge: 7 * 24 * 60 * 60 * 1000
+  });
 }
 
 // Helper to clear cookies
@@ -115,6 +122,7 @@ router.post('/admin-login', async (req, res) => {
 
     // Set secure HTTP-only cookies
     setAuthCookies(res, token, refreshToken, req);
+    setCsrfCookie(res, req, crypto.randomBytes(32).toString('hex'));
 
     res.json({ success: true, username: admin.username });
   } catch (err) {
@@ -127,8 +135,8 @@ router.post('/admin-login', async (req, res) => {
 router.post('/admin-refresh-token', async (req, res) => {
   try {
     let refreshToken = null;
+    const cookies = {};
     if (req.headers.cookie) {
-      const cookies = {};
       req.headers.cookie.split(';').forEach(c => {
         const parts = c.split('=');
         if (parts.length === 2) {
@@ -160,6 +168,8 @@ router.post('/admin-refresh-token', async (req, res) => {
     // Token Reuse Detection: If not matched, clear refresh token for security
     if (!matchedAdmin) {
       clearAuthCookies(res, req);
+      const { secure } = cookieConfig(req);
+      res.clearCookie(secure ? '__Host-adminCsrf' : 'adminCsrf', { httpOnly: false, secure, sameSite: 'lax', path: '/' });
       return res.status(401).json({ error: 'Session invalid. Please log in again.' });
     }
 
@@ -184,6 +194,8 @@ router.post('/admin-refresh-token', async (req, res) => {
 
     // Set updated cookies
     setAuthCookies(res, newAccessToken, newRefreshToken, req);
+    const csrfToken = cookies['__Host-adminCsrf'] || cookies.adminCsrf;
+    if (csrfToken) setCsrfCookie(res, req, csrfToken);
 
     res.json({ success: true });
   } catch (err) {
@@ -201,6 +213,8 @@ router.post('/admin-logout', authMiddleware, async (req, res) => {
     
     // Clear cookies
     clearAuthCookies(res, req);
+    const { secure } = cookieConfig(req);
+    res.clearCookie(secure ? '__Host-adminCsrf' : 'adminCsrf', { httpOnly: false, secure, sameSite: 'lax', path: '/' });
     res.json({ success: true, message: 'Logged out successfully' });
   } catch (err) {
     console.error('Logout error:', err);
