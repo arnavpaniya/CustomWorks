@@ -1,26 +1,31 @@
 # Project Continuity Snapshot
 
-**Last Updated**: 2026-10-19
-**Last Task**: Studio Preloader Pacing Calibration & Hero Left-Side Harmonization.
-- **Preloader Calibration in [`StudioPreloader.tsx`](file:///Users/arnavpaniya/CustomWorks/client/components/common/StudioPreloader.tsx)**:
-  - Relaxed the overly rushed 650ms scene pacing to a comfortable ~1.1s per scene (~5.4s total):
-    - Scene 1 (`0.0s – 1.1s`): "NOT ORDINARY." + Animated Pencil Underline
-    - Scene 2 (`1.1s – 2.2s`): "THINK DIFFERENT." + Hand-Drawn Arrow & Blue Stroke
-    - Scene 3 (`2.2s – 3.3s`): "YOUR IDEA. YOUR RULES." + Lime Block & Down Arrow
-    - Scene 4 (`3.3s – 4.4s`): "MAKE IT YOURS." + Orange-Red Paint Swath & Starburst
-    - Scene 5 (`4.4s – 5.4s`): Brand Wordmark Reveal & Editorial Studio Hold
-    - Scene 6 (`5.4s – 5.9s`): Silkscreen Press Lift Reveal into Homepage
-  - Updated Hero safety fallback in [`HeroBanner.tsx`](file:///Users/arnavpaniya/CustomWorks/client/components/home/HeroBanner.tsx) to 6500ms to maintain synchronized entrance animations.
-  - Retained instant `SKIP [ESC]` and in-memory single-play per session.
-- **Desktop Hero Left-Side Curated Merch Flat-Lay Kit in [`HeroBanner.tsx`](file:///Users/arnavpaniya/CustomWorks/client/components/home/HeroBanner.tsx)**:
-  - Restored the **Custom Insulated Water Bottle** (`bottle_cutout-v2.webp`) tucked between the t-shirt hem and cap with organic studio depth (`top-[33%] left-2.5 xl:left-3`, `rotate: -6`), eliminating the empty middle void.
-  - Set the **Cream Crewneck T-Shirt** to a natural, upright flat-lay posture (`rotate: 3`, `top-10 xl:top-11 left-0 xl:left-2`, `w-[410px] xl:w-[460px]`), keeping collar, ribbing, and front artwork unclipped.
-  - Positioned the **Die-Cut Peel Sticker** at `top-[20%] left-[19%] xl:left-[19.5%]` (`rotate: 14`), completely clearing the red sun and Japanese character graphic on the t-shirt.
-  - Grounded the **Dad Cap** with realistic physical proportions (`sm:w-[200px] md:w-[235px] lg:w-[270px] xl:w-[300px]`, `rotate: -4`) over the blue painterly background stroke, avoiding oversized scaling.
-- **Analytics & API Resilience Fixes**:
-  - In [`AnalyticsTracker.tsx`](file:///Users/arnavpaniya/CustomWorks/client/components/common/AnalyticsTracker.tsx): Used non-blocking `navigator.sendBeacon` when available with `keepalive: true` fetch fallback, wrapping errors silently so offline/sleeping backends do not trigger fatal red `Failed to fetch` console error popups in Next.js development.
-  - In [`site-content.ts`](file:///Users/arnavpaniya/CustomWorks/client/lib/site-content.ts): Increased abort timeout from 2.5s to 5.0s to allow cold-start backends to respond without premature abort errors, with seamless fallback to static defaults.
-- Production build verified clean (24/24 routes in 2.5s).
+**Last Updated**: 2026-10-20
+**Last Task**: Complete Products / Shop Page Redesign into Creative Production Studio Catalogue.
+- **Redesigned Products Page Architecture**:
+  1. **Global Navbar**: Existing navbar with active lime indicator on Shop link.
+  2. **Editorial Shop Hero ([`ShopHero.tsx`](file:///Users/arnavpaniya/CustomWorks/client/components/product/ShopHero.tsx))**:
+     - Anton display heading `SHOP` (`clamp(4.2rem, 11vw, 8.5rem)`), `MORE THAN MERCH` badge, supporting text, Caveat hand-drawn annotations.
+     - Art-directed real product collage (visiting cards, 100% bio-wash black tee, engraved drinkware).
+     - Smooth scrolling `Explore Products` CTA to `#catalogue`.
+  3. **Category Navigation ([`ShopCategoryNav.tsx`](file:///Users/arnavpaniya/CustomWorks/client/components/product/ShopCategoryNav.tsx))**:
+     - All 8 real categories + "All Products" with Lucide icons (CreditCard, Shirt, BadgeCheck, Gift, Megaphone, BookOpen, Tag, Printer).
+     - Desktop: Horizontal card row (76–82px), active lime border (`border-2 border-[#C9FF00]`) and active indicator pill.
+     - Mobile: Smooth horizontal touch scroll rail.
+  4. **Catalogue Toolbar ([`ShopToolbar.tsx`](file:///Users/arnavpaniya/CustomWorks/client/components/product/ShopToolbar.tsx))**:
+     - Real-time product count, sort select (Featured, Newest, Price Low/High, Name A-Z), mobile filter trigger with active filter count badge, and desktop 3/4 column density toggle.
+  5. **Filters & Responsive Grid**:
+     - **Desktop Filter Sidebar ([`ShopFilterSidebar.tsx`](file:///Users/arnavpaniya/CustomWorks/client/components/product/ShopFilterSidebar.tsx))**: Ivory surface, Category counts, Price cap slider (₹1 to max), MOQ filter (Single Piece vs Bulk Runs), Customizer format, Special tags (Opening Sale, New Releases), Reset All.
+     - **Mobile Filter Drawer ([`ShopMobileFilterDrawer.tsx`](file:///Users/arnavpaniya/CustomWorks/client/components/product/ShopMobileFilterDrawer.tsx))**: Slide-up bottom sheet with backdrop, scrollable filter body, sticky Apply & Reset footer, body scroll lock, ESC key support.
+     - **Active Filter Chips**: Interactive chip bar above grid with one-click individual filter dismissal.
+  6. **Product Cards ([`ProductCard.tsx`](file:///Users/arnavpaniya/CustomWorks/client/components/product/ProductCard.tsx))**:
+     - Warm ivory `#FBF7EF` surface, border `#DED8CC`, 1:1 aspect ratio image container, second image reveal on hover when available.
+     - 40x40px touch wishlist button connected to `useWishlistStore()`.
+     - Real badges, MOQ metadata, formatted price, and direct `Customize` action linking to `/products/[slug]`.
+  7. **Customisation Promotional Banner ([`CustomPromoBanner.tsx`](file:///Users/arnavpaniya/CustomWorks/client/components/product/CustomPromoBanner.tsx))**:
+     - Ink black `#171715` studio panel with Anton heading, Caveat note, real project showcase (IEEE lanyards, DecodeX ID cards), and electric lime CTA linking to `/corporate#quote`.
+  8. **Global Footer**: Preserved existing minimal editorial footer with 11-letter wordmark reveal.
+- **Verification**: Next.js production build verified clean (`npm --prefix client run build`), 24/24 routes generated in 2.2s with zero TypeScript / lint errors.
 
 ## Architecture & Subsystems
 - **`client/`**: Next.js 16 (Turbopack, Tailwind CSS v4, Framer Motion, Zustand). Port `3000`.
