@@ -1,0 +1,91 @@
+.reel :global(.H) {
+  font-family: "Anton", Impact, sans-serif;
+  text-anchor: middle;
+  letter-spacing: 2px;
+}
+
+.reel :global(.N) {
+  font-family: "Caveat", cursive;
+  font-weight: 700;
+  fill: #211f1b;
+  text-anchor: middle;
+}
+
+.reel :global(.B) {
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-weight: 700;
+  fill: #211f1b;
+  text-anchor: middle;
+}
+
+.reel :global(.ink) {
+  fill: none;
+  stroke: #211f1b;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.reel :global(.sc) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.reel :global(.sc.on) {
+  opacity: 1;
+  visibility: visible;
+}
+
+.reel :global(.sc) :global(*) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.reel :global(.on) :global(.rise) { animation: cwRise 1s var(--d, 0s) both cubic-bezier(.16, 1, .3, 1); }
+.reel :global(.on) :global(.fade) { animation: cwFade .6s var(--d, 0s) both; }
+.reel :global(.on) :global(.out) { animation: cwOut .4s var(--d, 0s) forwards; }
+.reel :global(.on) :global(.pop) { animation: cwPop .7s var(--d, 0s) both cubic-bezier(.2, 1.3, .4, 1); }
+.reel :global(.on) :global(.up) { animation: cwUp .9s var(--d, 0s) both cubic-bezier(.16, 1, .3, 1); }
+.reel :global(.on) :global(.draw) { stroke-dasharray: 1; stroke-dashoffset: 1; animation: cwDraw 1.1s var(--d, 0s) forwards cubic-bezier(.5, 0, .2, 1); }
+.reel :global(.on) :global(.sx) { transform-origin: left center; animation: cwSx .8s var(--d, 0s) both cubic-bezier(.16, 1, .3, 1); }
+.reel :global(.on) :global(.sy) { transform-origin: center top; animation: cwSy .7s var(--d, 0s) both cubic-bezier(.16, 1, .3, 1); }
+.reel :global(.on) :global(.wipe) { animation: cwWipe .75s cubic-bezier(.7, 0, .2, 1) both; }
+.reel :global(.on) :global(.pC) { animation: cwPC 1s .9s both cubic-bezier(.16, 1, .3, 1); }
+.reel :global(.on) :global(.pM) { animation: cwPM 1s 1.2s both cubic-bezier(.16, 1, .3, 1); }
+.reel :global(.on) :global(.pY) { animation: cwPY 1s 1.5s both cubic-bezier(.16, 1, .3, 1); }
+.reel :global(.on) :global(.pK) { animation: cwPK 1s 1.8s both cubic-bezier(.16, 1, .3, 1); }
+.reel :global(.on) :global(.shine) { animation: cwShine 1.2s 3.8s both ease-in-out; }
+.reel :global(.on) :global(.drop) { animation: cwDrop 1s 1.5s both cubic-bezier(.3, 0, .2, 1); }
+.reel :global(.on) :global(.fl) { transform-origin: left center; animation: cwSx .7s 3s both cubic-bezier(.16, 1, .3, 1); }
+.reel :global(.on) :global(.fr) { transform-origin: right center; animation: cwSx .7s 3s both cubic-bezier(.16, 1, .3, 1); }
+.reel :global(.on) :global(.scan) { animation: cwScan 1.5s 1.6s both ease-in-out; }
+.reel :global(.on) :global(.spin) { animation: cwSpin 14s linear infinite; }
+.reel :global(.on) :global(.exit) { animation: cwExit 1.3s 1.8s both cubic-bezier(.6, 0, .9, .5); }
+.reel :global(.on) :global(.streak) { transform-origin: right center; animation: cwSx .5s 2.2s both; }
+
+@keyframes cwRise { from { transform: translateY(130%); } }
+@keyframes cwFade { from { opacity: 0; } }
+@keyframes cwOut { to { opacity: 0; } }
+@keyframes cwPop { from { opacity: 0; transform: scale(.4); } }
+@keyframes cwUp { from { opacity: 0; transform: translateY(120px) rotate(3deg); } }
+@keyframes cwDraw { to { stroke-dashoffset: 0; } }
+@keyframes cwSx { from { transform: scaleX(0); } }
+@keyframes cwSy { from { transform: scaleY(0); } }
+@keyframes cwWipe { to { transform: translateX(1100px); } }
+@keyframes cwPC { from { opacity: 0; transform: translate(-170px, -130px); } }
+@keyframes cwPM { from { opacity: 0; transform: translate(170px, -130px); } }
+@keyframes cwPY { from { opacity: 0; transform: translateY(190px); } }
+@keyframes cwPK { from { opacity: 0; transform: scale(1.5); } }
+@keyframes cwShine { from { transform: translateX(-200px); } to { transform: translateX(700px); } }
+@keyframes cwDrop { from { opacity: 0; transform: translateY(-300px) scale(1.5); } }
+@keyframes cwScan { from { transform: translateY(0); } to { transform: translateY(520px); } }
+@keyframes cwSpin { to { transform: rotate(360deg); } }
+@keyframes cwExit { 15% { transform: scale(1.06); } 100% { transform: translateX(1100px) scale(1.06); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .reel :global(.sc) :global(*) {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+}

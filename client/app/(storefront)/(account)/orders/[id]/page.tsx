@@ -277,7 +277,7 @@ export default function OrderDetailPage() {
                   {rev.revisedArtworkUrl && (
                     <div className="bg-brand-surface p-3 rounded-xl border border-brand-border">
                       <span className="text-brand-muted block font-semibold mb-1">Revised Artwork File:</span>
-                      <a href={`${apiUrl}${rev.revisedArtworkUrl}`} target="_blank" className="text-brand-orange font-bold hover:underline flex items-center gap-1">
+                      <a href={`${apiUrl}${rev.revisedArtworkUrl}`} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className="text-brand-orange font-bold hover:underline flex items-center gap-1">
                         <Download size={12} /> Download Revised File
                       </a>
                       {rev.notes && <p className="text-[11px] text-gray-500 mt-2 font-mono">Designer Notes: {rev.notes}</p>}
@@ -286,7 +286,7 @@ export default function OrderDetailPage() {
                   {rev.whatsappScreenshotUrl && (
                     <div className="bg-brand-surface p-3 rounded-xl border border-brand-border">
                       <span className="text-brand-muted block font-semibold mb-1">WhatsApp Approval Screenshot:</span>
-                      <a href={`${apiUrl}${rev.whatsappScreenshotUrl}`} target="_blank" className="text-brand-orange font-bold hover:underline flex items-center gap-1">
+                      <a href={`${apiUrl}${rev.whatsappScreenshotUrl}`} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className="text-brand-orange font-bold hover:underline flex items-center gap-1">
                         <Download size={12} /> View Screenshot
                       </a>
                       {rev.approvedAt && (
