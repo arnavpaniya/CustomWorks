@@ -35,11 +35,36 @@ export default function ProductsClientPage({
     return products && products.length > 0 ? products : PRODUCTS_CATALOG;
   }, [products]);
 
-  // Unique categories derived directly from active product list
+  // Ordered standard categories list for consistent editorial layout
+  const ALL_STANDARD_CATEGORIES = useMemo(
+    () => [
+      "All",
+      "Business Cards",
+      "Apparel & Uniforms",
+      "Corporate Identity",
+      "Corporate Gifting",
+      "Marketing & Promotions",
+      "Office & Stationery",
+      "Stickers & Tags",
+      "Office & Speciality Printing",
+    ],
+    []
+  );
+
+  // Unique categories derived directly from active product list in clean editorial order
   const categories = useMemo(() => {
-    const set = new Set(allProducts.map((p) => p.category));
-    return ["All", ...Array.from(set)];
-  }, [allProducts]);
+    const presentCategories = new Set(allProducts.map((p) => p.category).filter(Boolean));
+    const ordered = ALL_STANDARD_CATEGORIES.filter(
+      (cat) => cat === "All" || presentCategories.has(cat)
+    );
+    // Append any extra dynamic categories from CMS not in standard list
+    presentCategories.forEach((cat) => {
+      if (!ordered.includes(cat)) {
+        ordered.push(cat);
+      }
+    });
+    return ordered;
+  }, [allProducts, ALL_STANDARD_CATEGORIES]);
 
   // Compute category item counts
   const categoryCounts = useMemo(() => {
@@ -107,23 +132,36 @@ export default function ProductsClientPage({
     setVisibleCount(ITEMS_PER_PAGE);
   }, [maxAvailablePrice]);
 
-  // Category selection handler (updates filter and syncs URL without page reload)
+  // Category selection handler (instant client-side update with zero page or hero reloading)
   const handleSelectCategory = useCallback(
     (cat: string) => {
       setFilters((prev) => ({ ...prev, category: cat }));
       setVisibleCount(ITEMS_PER_PAGE);
 
-      const params = new URLSearchParams(searchParams.toString());
-      if (cat === "All") {
-        params.delete("category");
-      } else {
-        params.set("category", cat);
+      if (typeof window !== "undefined") {
+        const params = new URLSearchParams(window.location.search);
+        if (cat === "All") {
+          params.delete("category");
+        } else {
+          params.set("category", cat);
+        }
+        const newQuery = params.toString();
+        window.history.replaceState(null, "", `/products${newQuery ? `?${newQuery}` : ""}`);
       }
-      const newQuery = params.toString();
-      router.replace(`/products${newQuery ? `?${newQuery}` : ""}`, { scroll: false });
     },
-    [router, searchParams]
+    []
   );
+
+  // Sync state if user clicks browser back/forward buttons
+  useEffect(() => {
+    const handlePopState = () => {
+      const params = new URLSearchParams(window.location.search);
+      const cat = params.get("category") || "All";
+      setFilters((prev) => ({ ...prev, category: cat }));
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
 
   // Filter & Sort Pipeline
   const filteredProducts = useMemo(() => {
@@ -197,7 +235,7 @@ export default function ProductsClientPage({
   return (
     <div className="w-full min-h-screen bg-[#F5F0E6] text-[#171715]">
       
-      {/* 1. SHOP EDITORIAL HERO COMPOSITION */}
+      {/* 1. SHOP EDITORIAL HERO BANNER (MEMOIZED, ZERO RELOADING) */}
       <ShopHero />
 
       {/* 2. CATEGORY HORIZONTAL ROW & RAIL */}

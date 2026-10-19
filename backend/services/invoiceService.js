@@ -1,6 +1,12 @@
 const fs = require('fs');
 const path = require('path');
 
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[character]);
+}
+
 class InvoiceService {
   /**
    * Generates a local, printable HTML invoice for an order
@@ -8,6 +14,8 @@ class InvoiceService {
    */
   async createInvoice(order) {
     try {
+      const orderId = String(order.id ?? '');
+      if (!/^[A-Za-z0-9_-]{1,80}$/.test(orderId)) throw new Error('Invalid invoice order ID');
       // Create uploads/invoices directory if it doesn't exist
       const uploadsDir = path.join(__dirname, '../uploads/invoices');
       if (!fs.existsSync(uploadsDir)) {
@@ -25,13 +33,14 @@ class InvoiceService {
         const description = item.customSummary || item.variant || '';
         const unitPrice = Number(item.price || 0).toFixed(2);
         const totalItemPrice = Number((item.price || 0) * (item.quantity || 1)).toFixed(2);
+        const quantity = Number.isSafeInteger(Number(item.quantity)) && Number(item.quantity) > 0 ? Number(item.quantity) : 1;
         return `
           <tr>
             <td>
-              <div class="item-name">${item.name || 'Custom Product'}</div>
-              ${description ? `<div class="item-desc">${description}</div>` : ''}
+              <div class="item-name">${escapeHtml(item.name || 'Custom Product')}</div>
+              ${description ? `<div class="item-desc">${escapeHtml(description)}</div>` : ''}
             </td>
-            <td class="item-qty" style="text-align: right;">${item.quantity || 1}</td>
+            <td class="item-qty" style="text-align: right;">${quantity}</td>
             <td class="item-price" style="text-align: right;">₹${unitPrice}</td>
             <td class="item-total" style="text-align: right;">₹${totalItemPrice}</td>
           </tr>
@@ -62,11 +71,7 @@ class InvoiceService {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Invoice - ${order.id}</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <title>Invoice - ${escapeHtml(orderId)}</title>
   <style>
     body {
       font-family: 'Inter', sans-serif;
@@ -341,9 +346,9 @@ class InvoiceService {
 </head>
 <body>
   <div class="btn-group">
-    <button class="download-btn" onclick="downloadPDF()">
+    <button class="download-btn" onclick="window.print()">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-      Download PDF
+      Print / Save as PDF
     </button>
     <button class="print-btn" onclick="window.print()">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
@@ -364,7 +369,7 @@ class InvoiceService {
       </div>
       <div class="invoice-info">
         <h1 class="invoice-title">Tax Invoice</h1>
-        <div class="info-row"><strong>Invoice No:</strong> ${order.id}</div>
+        <div class="info-row"><strong>Invoice No:</strong> ${escapeHtml(orderId)}</div>
         <div class="info-row"><strong>Date:</strong> ${formattedDate}</div>
         <div>
           <span class="status-badge" style="border: ${paymentStatusBorder};">${paymentStatus}</span>
@@ -376,19 +381,19 @@ class InvoiceService {
       <div>
         <div class="section-title">Billing To</div>
         <div class="address-box">
-          <div class="address-name">${order.customerSnapshot.name}</div>
-          <div>Phone: ${order.customerSnapshot.phone || 'N/A'}</div>
-          <div>Email: ${order.customerSnapshot.email || 'N/A'}</div>
+          <div class="address-name">${escapeHtml(order.customerSnapshot?.name || 'Customer')}</div>
+          <div>Phone: ${escapeHtml(order.customerSnapshot?.phone || 'N/A')}</div>
+          <div>Email: ${escapeHtml(order.customerSnapshot?.email || 'N/A')}</div>
         </div>
       </div>
       <div>
         <div class="section-title">Shipping Address</div>
         <div class="address-box">
-          <div class="address-name">${order.shippingAddress.name}</div>
-          <div>${order.shippingAddress.line1}</div>
-          ${order.shippingAddress.line2 ? `<div>${order.shippingAddress.line2}</div>` : ''}
-          <div>${order.shippingAddress.city}, ${order.shippingAddress.state} - ${order.shippingAddress.pincode}</div>
-          <div>Phone: ${order.shippingAddress.phone || 'N/A'}</div>
+          <div class="address-name">${escapeHtml(order.shippingAddress?.name || '')}</div>
+          <div>${escapeHtml(order.shippingAddress?.line1 || '')}</div>
+          ${order.shippingAddress?.line2 ? `<div>${escapeHtml(order.shippingAddress.line2)}</div>` : ''}
+          <div>${escapeHtml(order.shippingAddress?.city || '')}, ${escapeHtml(order.shippingAddress?.state || '')} - ${escapeHtml(order.shippingAddress?.pincode || '')}</div>
+          <div>Phone: ${escapeHtml(order.shippingAddress?.phone || 'N/A')}</div>
         </div>
       </div>
     </div>
@@ -479,28 +484,15 @@ class InvoiceService {
     </div>
   </div>
 
-  <script>
-    function downloadPDF() {
-      const container = document.querySelector('.invoice-container');
-      const opt = {
-        margin:       [10, 10, 10, 10],
-        filename:     'Invoice-${order.id}.pdf',
-        image:        { type: 'jpeg', quality: 0.98 },
-        html2canvas:  { scale: 2.5, useCORS: true, letterRendering: true },
-        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      };
-      html2pdf().from(container).set(opt).save();
-    }
-  </script>
 </body>
 </html>`;
 
-      const filePath = path.join(uploadsDir, `${order.id}.html`);
+      const filePath = path.join(uploadsDir, `${orderId}.html`);
       fs.writeFileSync(filePath, htmlContent, 'utf8');
 
       return {
-        invoiceId: `CW-INV-${order.id}`,
-        invoiceUrl: `/uploads/invoices/${order.id}.html`
+        invoiceId: `CW-INV-${orderId}`,
+        invoiceUrl: `/uploads/invoices/${orderId}.html`
       };
     } catch (error) {
       console.error('Failed to create local invoice:', error.message);
@@ -510,3 +502,4 @@ class InvoiceService {
 }
 
 module.exports = new InvoiceService();
+module.exports.escapeHtml = escapeHtml;

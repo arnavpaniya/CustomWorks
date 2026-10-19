@@ -9,6 +9,7 @@ const path = require('path');
 const storageService = require('../services/storageService');
 const { requirePermission } = require('../security/permissions');
 const { validateUploadedFile } = require('../utils/uploadValidation');
+const { isAllowedStoredUrl } = require('../security/storedUrl');
 const uploadLimiter = require('express-rate-limit')({ windowMs: 10 * 60 * 1000, limit: 5, standardHeaders: 'draft-8', legacyHeaders: false, message: { error: 'Too many uploads. Please try again later.' } });
 
 // Configure multer for custom invoice uploads
@@ -60,11 +61,13 @@ router.post('/:orderId', authMiddleware, requirePermission('invoices:write'), as
       if (cloudUrl) {
         finalInvoiceUrl = cloudUrl;
       }
+      if (!isAllowedStoredUrl(finalInvoiceUrl, { allowInvoicePath: true })) return res.status(400).json({ error: 'Invoice URL host is not allowed' });
       updatedOrder = await store.updateOrderInvoiceUrl(orderId, finalInvoiceUrl);
       await store.updateOrderStatus(orderId, 'artwork_review', 'Invoice compiled. Order moved to Design Review.', req.admin ? req.admin.username : 'Admin');
     } else {
       // Fallback
       finalInvoiceUrl = `/uploads/invoices/${orderId}.html`;
+      if (!isAllowedStoredUrl(finalInvoiceUrl, { allowInvoicePath: true })) return res.status(400).json({ error: 'Invoice URL is invalid' });
       updatedOrder = await store.updateOrderInvoiceUrl(orderId, finalInvoiceUrl);
     }
     
@@ -106,6 +109,7 @@ router.post('/upload/:orderId', authMiddleware, requirePermission('invoices:writ
     if (cloudUrl) {
       invoiceUrl = cloudUrl;
     }
+    if (!isAllowedStoredUrl(invoiceUrl, { allowInvoicePath: true })) return res.status(400).json({ error: 'Invoice URL host is not allowed' });
     
     // Update DB with info
     const updatedOrder = await store.updateOrderInvoiceUrl(orderId, invoiceUrl);

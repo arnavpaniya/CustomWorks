@@ -48,9 +48,9 @@ export default function ShopToolbar({
         
         {/* LEFT: Category Headline & Result Count */}
         <div className="flex items-baseline gap-2.5">
-          <h2 className="font-anton uppercase tracking-wide text-2xl sm:text-3xl text-[#171715] leading-none">
+          <h1 className="font-anton uppercase tracking-wide text-2xl sm:text-3xl text-[#171715] leading-none">
             {categoryTitle === "All" ? "ALL PRODUCTS" : categoryTitle}
-          </h2>
+          </h1>
           <span className="font-mono text-xs sm:text-sm text-[#777168] font-medium">
             ({totalCount} {totalCount === 1 ? "item" : "items"})
           </span>

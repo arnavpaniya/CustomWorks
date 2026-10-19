@@ -20,14 +20,6 @@ export default function CustomPromoBanner() {
           
           {/* LEFT: EDITORIAL COPY & CTA */}
           <div className="text-left max-w-xl">
-            {/* Top Eyebrow */}
-            <div className="inline-flex items-center gap-2 mb-3">
-              <span className="h-2 w-2 rounded-full bg-[#C9FF00] ring-4 ring-[#C9FF00]/20" />
-              <span className="font-mono text-xs uppercase tracking-widest text-[#C9FF00] font-semibold">
-                STUDIO PRODUCTION & BESPOKE RUNS
-              </span>
-            </div>
-
             {/* Main Headline */}
             <h3 className="font-anton uppercase text-2xl sm:text-3xl md:text-4xl lg:text-[42px] tracking-tight leading-[1.08] text-[#FBF7EF]">
               LOOKING FOR SOMETHING{" "}

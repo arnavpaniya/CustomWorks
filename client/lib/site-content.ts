@@ -349,23 +349,66 @@ export function useDynamicProducts() {
         if (!res.ok) throw new Error("Status " + res.status);
         const data = await res.json();
         if (data && Array.isArray(data.products) && data.products.length > 0) {
-          // Map backend products to storefront Product structure if needed, or merge
-          const mapped: Product[] = data.products.map((p: any) => ({
-            id: String(p.id),
-            name: p.name,
-            category: p.category || "Apparel & Uniforms",
-            slug: p.slug || p.id.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-            basePrice: Number(p.price) || 0,
-            images: p.images
-              ? [p.images.startsWith("http") || p.images.startsWith("/") ? p.images : `/products/${p.images}`]
-              : ["/products/custom-tshirts/tshirt.webp"],
-            badge: p.status === "Active" ? undefined : p.status,
-            moq: Number(p.moq) || 1,
-            description: p.description || "",
-          }));
+          // Map backend products to storefront Product structure, enriching with catalog metadata
+          const mapped: Product[] = data.products.map((p: any) => {
+            const catalogMatch = PRODUCTS_CATALOG.find(
+              (cp) =>
+                cp.id === p.id ||
+                cp.slug === p.slug ||
+                cp.name?.toLowerCase().trim() === (p.name || "").toLowerCase().trim()
+            );
+
+            // Determine image(s)
+            let resolvedImages: string[] = [];
+            if (p.images) {
+              if (Array.isArray(p.images) && p.images.length > 0) {
+                resolvedImages = p.images;
+              } else if (typeof p.images === "string" && p.images.trim()) {
+                const imgStr = p.images.trim();
+                resolvedImages = [
+                  imgStr.startsWith("http") || imgStr.startsWith("/") ? imgStr : `/products/${imgStr}`,
+                ];
+              }
+            }
+            if (resolvedImages.length === 0 && catalogMatch?.images) {
+              resolvedImages = catalogMatch.images;
+            }
+            if (resolvedImages.length === 0) {
+              resolvedImages = ["/products/custom-tshirts/tshirt.webp"];
+            }
+
+            // Determine category: preserve explicit custom categories, otherwise use catalog definition
+            const rawCat = p.category?.trim();
+            const resolvedCategory =
+              (rawCat && rawCat !== "Apparel & Uniforms" ? rawCat : catalogMatch?.category) ||
+              rawCat ||
+              catalogMatch?.category ||
+              "Apparel & Uniforms";
+
+            return {
+              id: String(p.id),
+              name: p.name || catalogMatch?.name || "Product",
+              category: resolvedCategory,
+              slug: p.slug || catalogMatch?.slug || p.id.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+              basePrice: Number(p.price) || catalogMatch?.basePrice || 0,
+              images: resolvedImages,
+              badge: p.status === "Active" ? catalogMatch?.badge : (p.status || catalogMatch?.badge),
+              moq: Number(p.moq) || catalogMatch?.moq || 1,
+              description: p.description || catalogMatch?.description || "",
+              rating: catalogMatch?.rating,
+              reviewCount: catalogMatch?.reviewCount,
+              isNew: catalogMatch?.isNew,
+              isQuoteOnly: catalogMatch?.isQuoteOnly,
+              gstRate: catalogMatch?.gstRate,
+              originalPrice: catalogMatch?.originalPrice,
+              customizerType: catalogMatch?.customizerType,
+              priceTiers: catalogMatch?.priceTiers,
+              options: catalogMatch?.options,
+            };
+          });
 
           if (isMounted) {
-            // Put backend products first, followed by catalog products
+            // Put backend products first, followed by remaining catalog products
             const existingIds = new Set(mapped.map((p) => p.id));
             const remaining = PRODUCTS_CATALOG.filter((cp) => !existingIds.has(cp.id));
             setProducts([...mapped, ...remaining]);

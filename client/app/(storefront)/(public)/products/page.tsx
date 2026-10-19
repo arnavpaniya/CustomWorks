@@ -38,7 +38,6 @@ export default async function ProductsPage(props: {
   return (
     <Suspense fallback={<ProductsLoading />}>
       <ProductsClientPage
-        key={`${searchQuery}-${urlCategory}`}
         searchQuery={searchQuery}
         urlCategory={urlCategory}
       />
