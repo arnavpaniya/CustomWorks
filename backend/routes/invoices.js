@@ -9,6 +9,7 @@ const path = require('path');
 const storageService = require('../services/storageService');
 const { requirePermission } = require('../security/permissions');
 const { validateUploadedFile } = require('../utils/uploadValidation');
+const uploadLimiter = require('express-rate-limit')({ windowMs: 10 * 60 * 1000, limit: 5, standardHeaders: 'draft-8', legacyHeaders: false, message: { error: 'Too many uploads. Please try again later.' } });
 
 // Configure multer for custom invoice uploads
 const storage = multer.diskStorage({
@@ -83,7 +84,7 @@ router.post('/:orderId', authMiddleware, requirePermission('invoices:write'), as
 });
 
 // POST /api/invoices/upload/:orderId (Upload manual invoice)
-router.post('/upload/:orderId', authMiddleware, requirePermission('invoices:write'), (req, res, next) => {
+router.post('/upload/:orderId', authMiddleware, requirePermission('invoices:write'), uploadLimiter, (req, res, next) => {
   upload.single('invoice')(req, res, (err) => {
     if (err) {
       return res.status(400).json({ error: err.message });

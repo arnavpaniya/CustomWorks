@@ -64,10 +64,14 @@ const uploadTemp = multer({
   limits: { fileSize: 10 * 1024 * 1024 }, // Enforce 10MB limit
   fileFilter: (req, file, cb) => {
     const ext = path.extname(path.basename(file.originalname)).toLowerCase();
-    if (['.png', '.jpg', '.jpeg', '.pdf', '.psd', '.zip'].includes(ext)) {
+    const allowed = ['.png', '.jpg', '.jpeg', '.pdf'];
+    if (process.env.ALLOW_ARCHIVE_UPLOADS === 'true') allowed.push('.psd', '.zip');
+    if (allowed.includes(ext)) {
       cb(null, true);
     } else {
-      cb(new Error('Format not supported. Allowed formats: PNG, JPG, JPEG, PDF, PSD, ZIP'));
+      cb(new Error(process.env.ALLOW_ARCHIVE_UPLOADS === 'true'
+        ? 'Format not supported. Allowed formats: PNG, JPG, JPEG, PDF, PSD, ZIP'
+        : 'Format not supported. ZIP and PSD uploads are disabled.'));
     }
   }
 });
@@ -179,7 +183,7 @@ router.post('/:orderId/:itemId/print-ready', authMiddleware, requirePermission('
 });
 
 // POST /api/designs/:orderId/:itemId/submit-revision (Option B: Upload revised artwork)
-router.post('/:orderId/:itemId/submit-revision', authMiddleware, requirePermission('designs:review'), upload.single('revisedArtwork'), validateUploadedFile, async (req, res) => {
+router.post('/:orderId/:itemId/submit-revision', authMiddleware, requirePermission('designs:review'), uploadLimiter, upload.single('revisedArtwork'), validateUploadedFile, async (req, res) => {
   try {
     const { orderId, itemId } = req.params;
     const { designerName, notes } = req.body;
@@ -242,7 +246,7 @@ router.post('/:orderId/:itemId/submit-revision', authMiddleware, requirePermissi
 });
 
 // POST /api/designs/:orderId/:itemId/submit-whatsapp-approval (Option B: Upload WhatsApp approval screenshot)
-router.post('/:orderId/:itemId/submit-whatsapp-approval', authMiddleware, requirePermission('designs:review'), upload.single('whatsappScreenshot'), validateUploadedFile, async (req, res) => {
+router.post('/:orderId/:itemId/submit-whatsapp-approval', authMiddleware, requirePermission('designs:review'), uploadLimiter, upload.single('whatsappScreenshot'), validateUploadedFile, async (req, res) => {
   try {
     const { orderId, itemId } = req.params;
     const { designerName } = req.body;

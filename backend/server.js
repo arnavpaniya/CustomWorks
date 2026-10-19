@@ -3,7 +3,6 @@ const dns = require('dns');
 if (typeof dns.setDefaultResultOrder === 'function') {
   dns.setDefaultResultOrder('ipv4first');
 }
-const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -112,17 +111,6 @@ app.use((req, res, next) => {
   return error ? res.status(403).json({ error }) : next();
 });
 
-// Allow cross-origin downloads from whitelisted admin domains
-app.use('/uploads', (req, res, next) => {
-  const origin = req.header('Origin');
-  if (origin && whitelist.includes(origin)) {
-    res.setHeader('Access-Control-Allow-Origin', origin);
-  }
-  res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
-  next();
-});
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
-
 // Enforce Rate Limiters (Sliding Window / Token Bucket equivalent via express-rate-limit)
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
@@ -200,6 +188,9 @@ app.use((err, req, res, next) => {
 
 // Start server
 const port = process.env.PORT || 4000;
+if (process.env.NODE_ENV === 'production' && !process.env.CLOUDINARY_URL && process.env.ALLOW_LOCAL_STORAGE !== 'true') {
+  throw new Error('Production file storage requires CLOUDINARY_URL or explicit ALLOW_LOCAL_STORAGE=true');
+}
 app.listen(port, () =>
   logEvent('info', 'server_started', { port, environment: process.env.NODE_ENV || 'development' })
 );
