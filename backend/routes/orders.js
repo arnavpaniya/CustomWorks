@@ -5,6 +5,11 @@ const store = require('../store');
 const razorpayService = require('../services/razorpayService');
 const crypto = require('node:crypto');
 const { checkoutSchema } = require('../schemas/checkout');
+const { paymentVerificationSchema } = require('../schemas/paymentVerification');
+
+function isOwnerRole(role) {
+  return ['owner', 'admin', 'superadmin'].includes(role);
+}
 
 // GET /api/orders
 router.get('/', authMiddleware, async (req, res) => {
@@ -262,26 +267,72 @@ router.post('/:id/notes', authMiddleware, async (req, res) => {
 // POST /api/orders/:id/payments
 router.post('/:id/payments', authMiddleware, async (req, res) => {
   try {
+    if (!isOwnerRole(req.admin?.role)) return res.status(403).json({ error: 'Owner permission required' });
+    const { amountPaisa, reason } = req.body || {};
+    if (!Number.isSafeInteger(amountPaisa) || amountPaisa <= 0 || typeof reason !== 'string' || reason.trim().length < 8 || reason.length > 500) {
+      return res.status(400).json({ error: 'A positive amount and a reason of at least 8 characters are required' });
+    }
     const existingOrder = await store.getOrderById(req.params.id);
-    if (!existingOrder || existingOrder.payment.status === 'pending') {
+    if (!existingOrder) {
       return res.status(404).json({ error: 'Order not found' });
     }
 
-    const order = await store.recordOrderPayment(req.params.id, req.admin ? req.admin.username : undefined);
+    const order = await store.recordOrderPayment(req.params.id, { amountPaisa, reason: reason.trim(), user: req.admin.username });
     if (!order) return res.status(404).json({ error: 'Order not found' });
 
     // Note: Email notification for payment verification is handled inside store.js
 
     res.json(order);
   } catch (err) {
+    if (err.code === 'AMOUNT_EXCEEDS_BALANCE') return res.status(400).json({ error: 'Manual payment exceeds the outstanding balance' });
     console.error(err);
     res.status(500).json({ error: 'Internal Server Error' });
   }
 });
 
-// GET /api/orders/:id/verify-payment
-router.get('/:id/verify-payment', verifyCustomerOrAdmin, async (req, res) => {
+router.post('/:id/refunds', authMiddleware, async (req, res) => {
   try {
+    if (!isOwnerRole(req.admin?.role)) return res.status(403).json({ error: 'Owner permission required' });
+    const { amountPaisa, reason } = req.body || {};
+    if (!Number.isSafeInteger(amountPaisa) || amountPaisa <= 0 || typeof reason !== 'string' || reason.trim().length < 8 || reason.length > 500) {
+      return res.status(400).json({ error: 'A positive amount and a reason of at least 8 characters are required' });
+    }
+    const order = await store.getOrderById(req.params.id);
+    if (!order || !['paid', 'partially_refunded'].includes(order.payment.status)) return res.status(404).json({ error: 'Refundable order not found' });
+    const availablePaisa = Math.round(Number(order.payment.amountPaid || 0) * 100) - Number(order.payment.refundedAmountPaisa || 0);
+    if (amountPaisa > availablePaisa) return res.status(400).json({ error: 'Refund exceeds the remaining paid balance' });
+    const paymentId = await store.getLatestSuccessfulPaymentId(order.id);
+    if (!paymentId) return res.status(409).json({ error: 'No captured Razorpay payment is available to refund' });
+    const refund = await razorpayService.refundPayment({ paymentId, amountPaisa, reason: reason.trim(), orderId: order.id });
+    await store.recordRefundRequest({ orderId: order.id, user: req.admin.username, reason: reason.trim(), amountPaisa, refundId: refund.id });
+    return res.status(202).json({ refundId: refund.id, status: refund.status, amount: refund.amount });
+  } catch (err) {
+    console.error('Refund request failed:', err.message);
+    return res.status(502).json({ error: 'Refund could not be submitted' });
+  }
+});
+
+// Customer-safe status endpoint. It intentionally returns no order details.
+router.get('/:id/status', verifyCustomerOrAdmin, async (req, res) => {
+  try {
+    if (req.user) await store.claimLegacyOrdersByVerifiedEmail(req.user.uid, req.user.email);
+    const order = await store.getOrderById(req.params.id);
+    if (!order) return res.status(404).json({ error: 'Order not found' });
+    if (req.user) {
+      const owns = order.customerUid === req.user.uid || (!order.customerUid && String(order.customerSnapshot?.email || '').toLowerCase() === req.user.email.toLowerCase());
+      if (!owns) return res.status(404).json({ error: 'Order not found' });
+    }
+    return res.json({ paymentStatus: order.payment?.status || 'unknown', orderStatus: order.status });
+  } catch {
+    return res.status(500).json({ error: 'Unable to retrieve payment status' });
+  }
+});
+
+// POST /api/orders/:id/verify-payment
+router.post('/:id/verify-payment', verifyCustomerOrAdmin, async (req, res) => {
+  try {
+    const parsedVerification = paymentVerificationSchema.safeParse(req.body || {});
+    if (!parsedVerification.success) return res.status(400).json({ error: 'Invalid payment verification data' });
     const orderId = req.params.id;
     if (req.user) await store.claimLegacyOrdersByVerifiedEmail(req.user.uid, req.user.email);
     const order = await store.getOrderById(orderId);
@@ -304,7 +355,7 @@ router.get('/:id/verify-payment', verifyCustomerOrAdmin, async (req, res) => {
     }
 
     // Check if client supplied Razorpay verification params
-    const { razorpay_payment_id, razorpay_order_id, razorpay_signature } = req.query;
+    const { razorpay_payment_id, razorpay_order_id, razorpay_signature } = parsedVerification.data;
 
     let paymentDetails = null;
 
@@ -328,7 +379,8 @@ router.get('/:id/verify-payment', verifyCustomerOrAdmin, async (req, res) => {
         console.warn(`Could not fetch payment ${razorpay_payment_id} from Razorpay:`, e.message);
       }
 
-      if (!paymentEntity || paymentEntity.status !== 'captured' || paymentEntity.order_id !== order.payment.gatewayId || paymentEntity.currency !== 'INR' || paymentEntity.amount !== Math.round(Number(order.pricing.totalAmount) * 100)) {
+      const expectedAmount = Number.isSafeInteger(order.pricing.totalPaisa) ? order.pricing.totalPaisa : Math.round(Number(order.pricing.totalAmount) * 100);
+      if (!paymentEntity || paymentEntity.status !== 'captured' || paymentEntity.order_id !== order.payment.gatewayId || paymentEntity.currency !== 'INR' || paymentEntity.amount !== expectedAmount) {
         return res.status(400).json({ error: 'Payment details did not match the order' });
       }
       paymentDetails = {
@@ -350,7 +402,7 @@ router.get('/:id/verify-payment', verifyCustomerOrAdmin, async (req, res) => {
             p.status === 'captured' &&
             p.order_id === razorpayOrderId &&
             p.currency === 'INR' &&
-            p.amount === Math.round(Number(order.pricing.totalAmount) * 100)
+            p.amount === (Number.isSafeInteger(order.pricing.totalPaisa) ? order.pricing.totalPaisa : Math.round(Number(order.pricing.totalAmount) * 100))
           );
           if (capturedPayment) {
             paymentDetails = {
@@ -445,29 +497,12 @@ router.post('/webhook', async (req, res) => {
     }
 
     const event = req.body;
-    if (event?.event === 'order.paid' || event?.event === 'payment.captured') {
-      const paymentEntity = event.payload?.payment?.entity;
-      if (paymentEntity?.id && paymentEntity.order_id && paymentEntity.status === 'captured' && paymentEntity.currency === 'INR') {
-        const order = await store.getOrderByGatewayId(paymentEntity.order_id);
-        if (!order || order.payment.status === 'paid') return res.json({ received: true });
-        if (paymentEntity.amount !== Math.round(Number(order.pricing.totalAmount) * 100)) {
-          return res.status(400).json({ error: 'Payment amount mismatch' });
-        }
-        const webhookId = req.headers['x-razorpay-event-id'] || paymentEntity.id;
-        if (!(await store.claimWebhookEvent(String(webhookId)))) return res.json({ received: true, duplicate: true });
-        const paymentDetails = {
-          razorpay_order_id: paymentEntity.order_id,
-          razorpay_payment_id: paymentEntity.id,
-          order_amount: (paymentEntity.amount / 100),
-          payment_status: 'PAID',
-          payment_method: paymentEntity.method || 'razorpay',
-          payment_time: new Date(paymentEntity.created_at * 1000).toISOString()
-        };
-        await store.completeOrderPayment(order.id, paymentDetails);
-      }
-    }
-
-    res.json({ received: true });
+    const headerEventId = String(req.headers['x-razorpay-event-id'] || '');
+    const eventId = headerEventId.length > 0 && headerEventId.length <= 255
+      ? headerEventId
+      : crypto.createHash('sha256').update(rawBody).digest('hex');
+    const result = await store.applyRazorpayWebhookEvent(eventId, event);
+    res.json(result);
   } catch (err) {
     console.error("Razorpay webhook processing failed:", err);
     res.status(500).json({ error: 'Webhook processing failed' });

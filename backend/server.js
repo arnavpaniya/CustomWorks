@@ -149,6 +149,8 @@ app.use('/api/products',  require('./routes/products'));
 app.use('/api/leads',     require('./routes/leads'));
 app.use('/api/settings',  require('./routes/settings'));
 
+require('./jobs/reconcilePayments').startPaymentReconciliationJob();
+
 // Health check
 app.get('/api/health', (_, res) => res.json({ status: 'ok' }));
 

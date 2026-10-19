@@ -108,6 +108,14 @@ const fetchOrderPayments = async (orderId) => {
   }
 };
 
+const refundPayment = async ({ paymentId, amountPaisa, reason, orderId }) => {
+  if (!paymentId || !Number.isSafeInteger(amountPaisa) || amountPaisa <= 0) throw new Error('Invalid refund request');
+  return getClient().payments.refund(paymentId, {
+    amount: amountPaisa,
+    notes: { orderId: String(orderId), reason: String(reason).slice(0, 500) }
+  });
+};
+
 /**
  * Verifies Razorpay webhook signature
  */
@@ -133,6 +141,7 @@ module.exports = {
   fetchOrder,
   fetchPayment,
   fetchOrderPayments,
+  refundPayment,
   verifyWebhookSignature,
   getKeyId: () => key_id || null,
 };

@@ -481,19 +481,23 @@ export default function CheckoutPage() {
           color: "#0A0A0A",
         },
         handler: async function (response: any) {
-          clearCart();
           try {
             const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
-            await fetch(
-              `${apiUrl}/orders/${data.orderId}/verify-payment?razorpay_payment_id=${response.razorpay_payment_id}&razorpay_order_id=${response.razorpay_order_id}&razorpay_signature=${response.razorpay_signature}`,
-              {
-                headers
-              }
-            );
+            const verification = await fetch(`${apiUrl}/orders/${data.orderId}/verify-payment`, {
+              method: "POST",
+              headers: { Authorization: headers.Authorization, "Content-Type": "application/json" },
+              body: JSON.stringify({
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_signature: response.razorpay_signature
+              })
+            });
+            const result = await verification.json();
+            if (verification.ok && result.success && result.status === "PAID") clearCart();
           } catch (e) {
             console.error("Verification fetch error:", e);
           }
-          window.location.href = `/order-success?order_id=${data.orderId}&payment_id=${response.razorpay_payment_id}`;
+          window.location.href = `/order-success?order_id=${encodeURIComponent(data.orderId)}`;
         },
         modal: {
           ondismiss: function () {

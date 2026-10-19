@@ -23,6 +23,8 @@ Provider and production-console work is intentionally not performed from this lo
 - [ ] Confirm Cloudinary asset privacy and decide how to migrate existing public assets before changing delivery modes.
 - [ ] Confirm PostgreSQL provider CA bundle, runtime/migration roles, backups/PITR, network allowlist, and restore procedure.
 - [ ] Configure Redis for shared API rate limits if required by the deployment topology.
+- [ ] In Razorpay Dashboard, open **Account & Settings → Webhooks**, verify the backend webhook URL, and enable `order.paid`, `payment.captured`, `payment.failed`, `refund.created`, `refund.processed`, `refund.failed`, and the supported `payment.dispute.*` events. Send test events after the deployment is ready.
+- [ ] Before applying the payment unique index, run a read-only duplicate check on `(order_id, razorpay_payment_id)` and resolve duplicates through an approved process; never delete payment records automatically.
 - [ ] Configure verified SMTP sender DNS records (SPF, DKIM, DMARC) and confirm sender ownership.
 - [ ] Confirm Cloudflare Access/API gate, production hostnames, trusted proxy hop count, and public API hostname from the deployment dashboard.
 

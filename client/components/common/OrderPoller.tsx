@@ -29,13 +29,13 @@ export default function OrderPoller({ orderId, initialStatus }: OrderPollerProps
         const token = await user.getIdToken();
         const headers = { Authorization: `Bearer ${token}` };
 
-        const res = await fetch(`${apiUrl}/orders/${orderId}/verify-payment`, {
+        const res = await fetch(`${apiUrl}/orders/${encodeURIComponent(orderId)}/status`, {
           headers,
         });
         
         if (res.ok) {
           const data = await res.json();
-          if (data.success && data.status === "PAID") {
+          if (data.paymentStatus === "paid") {
             verifiedRef.current = true;
             toast.success("Payment verified successfully! Updating order details...");
             // Force a reload to fetch the full updated order page state
