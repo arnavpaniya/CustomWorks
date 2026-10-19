@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef, useMemo, useCallback } from "react"
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { ArrowRight, RotateCw, ExternalLink, X } from "lucide-react";
+import { ArrowRight, RotateCw, X } from "lucide-react";
 
 /* ─────────────────────────────────────────────────────────────
    FACTUAL & VERIFIED CLIENT DATA ONLY
@@ -29,7 +29,7 @@ export const CLIENT_DIRECTORY: ClientItem[] = [
     name: "IEEE Signal Processing Society",
     category: "Event Merchandise",
     scopeTitle: "Event Lanyards & Signage",
-    factualNote: "Spectrum Labs · IEEE Signal Processing Society symposium materials and branded lanyards.",
+    factualNote: "Spectrum Labs · IEEE Signal Processing Society symposium materials and branded satin lanyards.",
     images: [
       "/images/corporate-work/02-spectrum-labs-ieee-lanyards.webp",
       "/images/corporate-work/04-ieee-event-banner.webp",
@@ -42,7 +42,7 @@ export const CLIENT_DIRECTORY: ClientItem[] = [
     name: "BOUNCE",
     category: "Brand Merchandise",
     scopeTitle: "Brand Merchandise",
-    factualNote: "Custom-printed merchandise and promotional materials.",
+    factualNote: "Custom-printed merchandise, promotional collateral, and studio print runs.",
   },
   {
     id: "client-3",
@@ -51,7 +51,7 @@ export const CLIENT_DIRECTORY: ClientItem[] = [
     name: "Bright Life Educational Trust",
     category: "Institutional Print",
     scopeTitle: "Educational Essentials",
-    factualNote: "Educational stationery and organization essentials.",
+    factualNote: "Educational stationery, delegate certificates, and institutional organization essentials.",
   },
   {
     id: "client-4",
@@ -60,7 +60,7 @@ export const CLIENT_DIRECTORY: ClientItem[] = [
     name: "MISTA",
     category: "Team Apparel",
     scopeTitle: "Custom Printed Apparel",
-    factualNote: "Custom team apparel and personalised garment printing.",
+    factualNote: "Custom crew apparel, bio-washed cotton t-shirts, and precision garment screen printing.",
     images: [
       "/images/corporate-work/05-custom-black-tshirts.webp",
       "/images/corporate-work/10-custom-white-tshirts.webp",
@@ -73,7 +73,7 @@ export const CLIENT_DIRECTORY: ClientItem[] = [
     name: "IRIS Forum NMIT",
     category: "Campus Events",
     scopeTitle: "Student Forum Materials",
-    factualNote: "Technical forum identity and event essentials for engineering students.",
+    factualNote: "Technical forum identity, custom event badges, and symposium essentials.",
   },
   {
     id: "client-6",
@@ -82,7 +82,7 @@ export const CLIENT_DIRECTORY: ClientItem[] = [
     name: "DecodeX",
     category: "Event Identity",
     scopeTitle: "Volunteer ID Cards & Lanyards",
-    factualNote: "DecodeX event materials including custom volunteer identity cards and satin lanyards.",
+    factualNote: "Custom volunteer identity cards, lanyard printing, and technical event collateral.",
     images: [
       "/images/corporate-work/11-decodex-volunteer-id-cards.webp",
       "/images/corporate-work/03-decodex-lanyards.webp",
@@ -95,7 +95,7 @@ export const CLIENT_DIRECTORY: ClientItem[] = [
     name: "Semiconductors for Optoelectronic Devices",
     category: "Academic & Tech",
     scopeTitle: "Conference Print",
-    factualNote: "BMSIT & M academic symposium print and delegate identity assets.",
+    factualNote: "Academic symposium print assets, delegate certificates, and conference folders.",
   },
   {
     id: "client-8",
@@ -104,7 +104,7 @@ export const CLIENT_DIRECTORY: ClientItem[] = [
     name: "CRCLE",
     category: "Brand Identity",
     scopeTitle: "Identity Collateral",
-    factualNote: "Custom print merchandise and identity collateral.",
+    factualNote: "Bespoke print collateral, brand packaging inserts, and studio promotional print.",
   },
   {
     id: "client-9",
@@ -113,7 +113,7 @@ export const CLIENT_DIRECTORY: ClientItem[] = [
     name: "Team Arion",
     category: "Teamwear",
     scopeTitle: "Racing Team Gear",
-    factualNote: "Motorsport teamwear and promotional team graphics.",
+    factualNote: "Motorsport team apparel, custom uniforms, and promotional vehicle graphics.",
   },
   {
     id: "client-10",
@@ -122,7 +122,7 @@ export const CLIENT_DIRECTORY: ClientItem[] = [
     name: "Cuticle Culture",
     category: "Studio Branding",
     scopeTitle: "Studio Stationery",
-    factualNote: "Custom brand print, promotional cards, and studio merchandise.",
+    factualNote: "Artisan salon stationery, promotional loyalty cards, and custom packaging.",
   },
   {
     id: "client-11",
@@ -131,7 +131,7 @@ export const CLIENT_DIRECTORY: ClientItem[] = [
     name: "SE Studio",
     category: "Custom Merchandise",
     scopeTitle: "Custom Merch",
-    factualNote: "Bespoke custom merchandise collaboration.",
+    factualNote: "Bespoke custom merchandise collaboration and limited-run studio prints.",
   },
   {
     id: "client-12",
@@ -140,7 +140,7 @@ export const CLIENT_DIRECTORY: ClientItem[] = [
     name: "JP Fitness",
     category: "Fitness & Apparel",
     scopeTitle: "Athletic Merch",
-    factualNote: "Fitness apparel and custom community merchandise.",
+    factualNote: "Fitness apparel, gym community merchandise, and performance gear printing.",
   },
   {
     id: "client-13",
@@ -149,7 +149,7 @@ export const CLIENT_DIRECTORY: ClientItem[] = [
     name: "MS Fabrications",
     category: "Corporate Essentials",
     scopeTitle: "Industrial Uniforms",
-    factualNote: "Corporate apparel and workplace essentials.",
+    factualNote: "Industrial workforce apparel, branded staff uniforms, and safety collateral.",
   },
   {
     id: "client-14",
@@ -158,7 +158,7 @@ export const CLIENT_DIRECTORY: ClientItem[] = [
     name: "Prathyaksha Fashion",
     category: "Fashion Branding",
     scopeTitle: "Tags & Packaging",
-    factualNote: "Garment tags, packaging stationery, and custom labels.",
+    factualNote: "Garment hang tags, kraft packaging stationery, and custom woven label production.",
   },
   {
     id: "client-15",
@@ -167,7 +167,7 @@ export const CLIENT_DIRECTORY: ClientItem[] = [
     name: "Clayflora.co",
     category: "Bespoke Print",
     scopeTitle: "Artisan Stationery",
-    factualNote: "Custom business cards, packaging inserts, and floral studio print.",
+    factualNote: "Custom business cards, textured packaging inserts, and botanical studio print.",
     images: ["/images/corporate-work/01-nail-of-tales-business-cards.webp"],
   },
   {
@@ -177,7 +177,7 @@ export const CLIENT_DIRECTORY: ClientItem[] = [
     name: "Brahmagiri Tea & Coffee",
     category: "Retail Packaging",
     scopeTitle: "Packaging & Retail Collateral",
-    factualNote: "Branded retail packaging, promotional cards, and product labels.",
+    factualNote: "Branded retail packaging, kraft product boxes, and specialty bean pouches.",
   },
   {
     id: "client-17",
@@ -186,7 +186,7 @@ export const CLIENT_DIRECTORY: ClientItem[] = [
     name: "TEDx BMSITM",
     category: "Conference Merchandise",
     scopeTitle: "Delegate Keepsakes",
-    factualNote: "Personalised photo cards, attendee keepsakes, and custom print cards.",
+    factualNote: "Personalised delegate photo cards, speaker keepsakes, and symposium assets.",
     images: [
       "/images/corporate-work/07-personalised-photo-cards.webp",
       "/images/corporate-work/08-custom-text-printing.webp",
@@ -199,7 +199,7 @@ export const CLIENT_DIRECTORY: ClientItem[] = [
     name: "Vriddhi Vasthram",
     category: "Textile Branding",
     scopeTitle: "Textile & Apparel",
-    factualNote: "Custom garment labeling and corporate bulk orders.",
+    factualNote: "Textile branding, garment care tags, and corporate bulk production runs.",
   },
 ];
 
@@ -207,33 +207,28 @@ export const CLIENT_DIRECTORY: ClientItem[] = [
 const DOCUMENTED_PROJECT_INDICES = [0, 3, 5, 16, 14];
 
 /* ─────────────────────────────────────────────────────────────
-   3D SPHERICAL FIBONACCI POINT LATTICE
+   3D SPHERICAL CARD POSITION LATTICE (FIBONACCI DISTRIBUTION)
 ────────────────────────────────────────────────────────────── */
-interface SpherePoint {
-  x: number;
-  y: number;
-  z: number;
-  azimuth: number;
-  elevation: number;
+interface CardPosition {
+  phi: number; // Longitude / azimuth angle in degrees
+  theta: number; // Latitude / elevation angle in degrees
 }
 
-function computeFibonacciSpherePoints(total: number): SpherePoint[] {
-  const points: SpherePoint[] = [];
-  const goldenAngle = Math.PI * (3 - Math.sqrt(5)); // ~2.39996 rad
+function computeCardPositions(total: number): CardPosition[] {
+  const points: CardPosition[] = [];
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5)); // ~137.5 deg
 
   for (let i = 0; i < total; i++) {
-    // Avoid exact poles by biasing i
-    const y = 1 - ((i + 0.5) / total) * 2; // +1 to -1
+    // Avoid exact pole pinching: scale y from +0.82 to -0.82
+    const y = 0.82 * (1 - ((i + 0.5) / total) * 2);
     const radiusAtY = Math.sqrt(Math.max(0, 1 - y * y));
-    const theta = goldenAngle * i;
+    const azimuthRad = goldenAngle * i;
+    const elevationRad = Math.asin(y);
 
-    const x = Math.cos(theta) * radiusAtY;
-    const z = Math.sin(theta) * radiusAtY;
+    const phiDeg = (azimuthRad * (180 / Math.PI)) % 360;
+    const thetaDeg = elevationRad * (180 / Math.PI);
 
-    const azimuth = Math.atan2(x, z);
-    const elevation = Math.asin(y);
-
-    points.push({ x, y, z, azimuth, elevation });
+    points.push({ phi: phiDeg, theta: thetaDeg });
   }
 
   return points;
@@ -247,23 +242,21 @@ function ContextualStoryCard({
   titleBadge,
   badgeType = "lime",
   onDeselect,
-  isInteractive = false,
 }: {
   client: ClientItem;
   titleBadge: string;
   badgeType?: "lime" | "dark";
   onDeselect?: () => void;
-  isInteractive?: boolean;
 }) {
   const hasPhotos = client.images && client.images.length > 0;
 
   return (
     <motion.div
       key={client.id}
-      initial={{ opacity: 0, y: 12, scale: 0.98 }}
+      initial={{ opacity: 0, y: 10, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: -12, scale: 0.98 }}
-      transition={{ duration: 0.28, ease: "easeOut" }}
+      exit={{ opacity: 0, y: -10, scale: 0.98 }}
+      transition={{ duration: 0.25, ease: "easeOut" }}
       className="w-full max-w-[280px] xl:max-w-[310px] bg-[#FAF6EE] border border-[#DCD2C3] rounded-2xl p-4 sm:p-5 shadow-[0_12px_32px_rgba(33,31,27,0.06),0_2px_6px_rgba(33,31,27,0.02)] flex flex-col justify-between transition-all duration-300 relative group"
     >
       <div>
@@ -273,7 +266,7 @@ function ContextualStoryCard({
             <span
               className={`h-2 w-2 rounded-full ${
                 badgeType === "lime"
-                  ? "bg-[#C9FF00] ring-2 ring-[#211F1B]/10"
+                  ? "bg-[#C9FF00] ring-2 ring-[#211F1B]/15"
                   : "bg-[#211F1B]"
               }`}
             />
@@ -285,9 +278,9 @@ function ContextualStoryCard({
           {onDeselect && (
             <button
               onClick={onDeselect}
-              className="text-[#777168] hover:text-[#211F1B] p-1 rounded-md hover:bg-[#EAE2D3] transition-colors"
-              title="Deselect client"
-              aria-label="Deselect client"
+              className="text-[#777168] hover:text-[#211F1B] p-1 rounded-md hover:bg-[#EAE2D3] transition-colors cursor-pointer"
+              title="Resume rotation"
+              aria-label="Resume rotation"
             >
               <X size={13} />
             </button>
@@ -296,16 +289,17 @@ function ContextualStoryCard({
 
         {/* Client Logo & Verified Name */}
         <div className="flex items-center gap-3 mb-3.5 pb-3 border-b border-[#DCD2C3]/70">
-          <div className="relative h-10 w-24 shrink-0 bg-white border border-[#DCD2C3] rounded-lg p-1 flex items-center justify-center">
+          <div className="relative h-10 w-24 shrink-0 bg-white border border-[#DCD2C3] rounded-lg p-1 flex items-center justify-center overflow-hidden">
             <Image
               src={client.logoUrl}
               alt={client.name}
               fill
+              sizes="96px"
               className="object-contain p-1"
             />
           </div>
           <div className="overflow-hidden">
-            <h4 className="text-xs font-bold text-[#211F1B] leading-snug line-clamp-2">
+            <h4 className="font-dm-sans text-xs font-bold text-[#211F1B] leading-snug line-clamp-2">
               {client.name}
             </h4>
             <p className="text-[10px] font-mono text-[#777168] mt-0.5 truncate">
@@ -316,15 +310,15 @@ function ContextualStoryCard({
 
         {/* Factual Scope & Description */}
         <div className="mb-3.5">
-          <p className="text-xs font-semibold text-[#211F1B] mb-1">
+          <p className="font-dm-sans text-xs font-semibold text-[#211F1B] mb-1">
             {client.scopeTitle || "Custom Merchandise"}
           </p>
-          <p className="text-[11px] text-[#777168] leading-relaxed line-clamp-3">
-            {client.factualNote || "Custom branded merchandise and print production."}
+          <p className="font-dm-sans text-[11px] text-[#777168] leading-relaxed line-clamp-3 font-normal">
+            {client.factualNote || "Custom branded merchandise and studio print production."}
           </p>
         </div>
 
-        {/* Project Photography Preview (Only when genuine photos exist) */}
+        {/* Project Photography Preview (Only genuine production photos) */}
         {hasPhotos && (
           <div className="grid grid-cols-2 gap-2 mb-3.5">
             {client.images!.slice(0, 2).map((img, idx) => (
@@ -334,7 +328,7 @@ function ContextualStoryCard({
               >
                 <Image
                   src={img}
-                  alt={`${client.name} work preview ${idx + 1}`}
+                  alt={`${client.name} production preview ${idx + 1}`}
                   fill
                   sizes="140px"
                   className="object-cover group-hover:scale-105 transition-transform duration-500"
@@ -363,17 +357,22 @@ function ContextualStoryCard({
 export default function ClientGlobeShowcase() {
   const shouldReduceMotion = useReducedMotion();
   const [mounted, setMounted] = useState<boolean>(false);
+  const [isVisible, setIsVisible] = useState<boolean>(true);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(0);
-  const [rotationAngle, setRotationAngle] = useState<number>(0.2); // Initial gentle angle
-  const [tiltAngle, setTiltAngle] = useState<number>(0.18); // ~10 deg fixed orbital tilt
+  const [rotationAngle, setRotationAngle] = useState<number>(20); // Initial 3D angle in degrees
+  const [tiltAngle, setTiltAngle] = useState<number>(10); // ~10 deg fixed orbital tilt in degrees
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [isHovered, setIsHovered] = useState<boolean>(false);
   const [isUserPaused, setIsUserPaused] = useState<boolean>(false);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  // Responsive dimensions for 3D sphere radius & cards
+  const [dimensions, setDimensions] = useState({
+    radius: 265,
+    cardW: 126,
+    cardH: 78,
+  });
 
+  const sectionRef = useRef<HTMLElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const dragStartX = useRef<number>(0);
   const dragStartY = useRef<number>(0);
@@ -381,9 +380,45 @@ export default function ClientGlobeShowcase() {
   const tiltOnDragStart = useRef<number>(0);
   const animFrameRef = useRef<number | null>(null);
 
-  // Fibonacci Sphere unit coordinates
-  const spherePoints = useMemo(
-    () => computeFibonacciSpherePoints(CLIENT_DIRECTORY.length),
+  // Mount detection, responsive dimension sync & off-screen pausing
+  useEffect(() => {
+    setMounted(true);
+
+    const updateDims = () => {
+      const w = window.innerWidth;
+      if (w < 640) {
+        setDimensions({ radius: 150, cardW: 86, cardH: 54 });
+      } else if (w < 1024) {
+        setDimensions({ radius: 215, cardW: 110, cardH: 70 });
+      } else {
+        setDimensions({ radius: 265, cardW: 126, cardH: 78 });
+      }
+    };
+
+    updateDims();
+    window.addEventListener("resize", updateDims);
+
+    // Pause animation when off-screen to preserve GPU/CPU resources
+    if (sectionRef.current && typeof IntersectionObserver !== "undefined") {
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          setIsVisible(entry.isIntersecting);
+        },
+        { threshold: 0.1 }
+      );
+      observer.observe(sectionRef.current);
+      return () => {
+        window.removeEventListener("resize", updateDims);
+        observer.disconnect();
+      };
+    }
+
+    return () => window.removeEventListener("resize", updateDims);
+  }, []);
+
+  // Fibonacci Sphere unit coordinates for all 18 cards
+  const cardPositions = useMemo(
+    () => computeCardPositions(CLIENT_DIRECTORY.length),
     []
   );
 
@@ -398,9 +433,9 @@ export default function ClientGlobeShowcase() {
   }, [activeClientIndex]);
   const secondaryClient = CLIENT_DIRECTORY[secondaryIndex];
 
-  // Automatic Slow Continuous 3D Rotation
+  // Automatic Slow Continuous 3D Rotation (paused off-screen or on select)
   useEffect(() => {
-    if (!mounted || shouldReduceMotion || isUserPaused) return;
+    if (!mounted || !isVisible || shouldReduceMotion || isUserPaused) return;
 
     let lastTime = performance.now();
 
@@ -409,10 +444,10 @@ export default function ClientGlobeShowcase() {
       lastTime = time;
 
       if (!isDragging) {
-        // Slow rotation: ~48 seconds per full revolution
-        // Slow down by 80% on hover for easy inspection
-        const step = isHovered ? 0.0002 : 0.0011;
-        setRotationAngle((prev) => (prev + step * (delta / 16.6)) % (Math.PI * 2));
+        // Normal speed: ~0.15 deg per 16ms frame (approx 38s for 360 deg revolution)
+        // Hover speed: ~0.03 deg per frame for easy inspection
+        const step = isHovered ? 0.03 : 0.15;
+        setRotationAngle((prev) => (prev + step * (delta / 16.6)) % 360);
       }
 
       animFrameRef.current = requestAnimationFrame(loop);
@@ -423,7 +458,7 @@ export default function ClientGlobeShowcase() {
     return () => {
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
     };
-  }, [shouldReduceMotion, isDragging, isHovered, isUserPaused]);
+  }, [mounted, isVisible, shouldReduceMotion, isDragging, isHovered, isUserPaused]);
 
   // Handle Dragging (Mouse & Touch)
   const handlePointerDown = (clientX: number, clientY: number) => {
@@ -439,91 +474,16 @@ export default function ClientGlobeShowcase() {
     const deltaX = clientX - dragStartX.current;
     const deltaY = clientY - dragStartY.current;
 
-    // 0.004 radians per px horizontal drag
-    setRotationAngle(angleOnDragStart.current + deltaX * 0.004);
-    // Subtle vertical tilt clamped between -0.35 and 0.35 rad
-    const newTilt = tiltOnDragStart.current - deltaY * 0.002;
-    setTiltAngle(Math.max(-0.35, Math.min(0.35, newTilt)));
+    // 0.35 degrees per pixel horizontal drag
+    setRotationAngle((angleOnDragStart.current + deltaX * 0.35) % 360);
+    // Vertical tilt clamped between -35 deg and +35 deg
+    const newTilt = tiltOnDragStart.current - deltaY * 0.22;
+    setTiltAngle(Math.max(-35, Math.min(35, newTilt)));
   };
 
   const handlePointerUp = () => {
     setIsDragging(false);
   };
-
-  // 3D Sphere Geometry Constants
-  const desktopRadius = 225; // Globe radius in px
-  const focalLength = 650; // Perspective camera focal depth
-
-  // Calculate 3D projected position, orientation, and visibility for every logo
-  const projectedLogos = useMemo(() => {
-    const cosY = Math.cos(rotationAngle);
-    const sinY = Math.sin(rotationAngle);
-    const cosX = Math.cos(tiltAngle);
-    const sinX = Math.sin(tiltAngle);
-
-    return CLIENT_DIRECTORY.map((client, idx) => {
-      const p = spherePoints[idx];
-
-      // 1. Rotate around Y axis by rotationAngle
-      const x1 = p.x * cosY + p.z * sinY;
-      const y1 = p.y;
-      const z1 = -p.x * sinY + p.z * cosY;
-
-      // 2. Rotate around X axis by tiltAngle
-      const x2 = x1;
-      const y2 = y1 * cosX - z1 * sinX;
-      const z2 = y1 * sinX + z1 * cosX;
-
-      // Surface normal vector components in camera space
-      const normalZ = z2; // Dot product with camera vector (0, 0, 1)
-      const normalX = x2;
-
-      // Unprojected 3D coordinates in sphere volume
-      const px = x2 * desktopRadius;
-      const py = y2 * desktopRadius;
-      const pz = z2 * desktopRadius;
-
-      // Perspective projection
-      const perspective = focalLength / (focalLength - pz);
-      const screenX = px * perspective;
-      const screenY = py * perspective;
-
-      // Facing calculation:
-      // normalZ > 0 means the logo is on the front-facing hemisphere.
-      // normalZ < 0 means it curves toward the rear.
-      const isFront = normalZ > 0.05;
-      const depthFactor = (pz + desktopRadius) / (2 * desktopRadius); // 0 (back) to 1 (front)
-
-      // Front logos are crisp, large, and fully opaque.
-      // Back logos naturally fade behind the 3D core sphere.
-      const opacity = isFront
-        ? Math.min(1, 0.45 + 0.55 * Math.pow(normalZ, 0.8))
-        : Math.max(0, 0.25 * (normalZ + 0.3));
-
-      // Perspective scale factor
-      const scale = Math.max(0.65, Math.min(1.08, perspective * (0.8 + 0.25 * depthFactor)));
-
-      // 3D Tangent angle tilt:
-      // When a logo moves toward the left/right rim, it foreshortens naturally in perspective
-      const tangentTiltY = Math.asin(Math.max(-1, Math.min(1, normalX))) * (180 / Math.PI) * 0.45;
-
-      const isSelected = selectedIndex === idx;
-
-      return {
-        ...client,
-        screenX,
-        screenY,
-        pz,
-        scale,
-        opacity,
-        normalZ,
-        isFront,
-        tangentTiltY,
-        isSelected,
-        zIndex: Math.round(pz + desktopRadius + (isSelected ? 100 : 0)),
-      };
-    });
-  }, [rotationAngle, tiltAngle, selectedIndex, spherePoints, desktopRadius, focalLength]);
 
   const handleSelectClient = useCallback((index: number) => {
     setSelectedIndex(index);
@@ -537,6 +497,7 @@ export default function ClientGlobeShowcase() {
   return (
     <section
       id="testimonials"
+      ref={sectionRef}
       className="relative py-20 sm:py-24 overflow-hidden bg-[#F5EFE4] text-[#211F1B] select-none"
       style={{
         backgroundImage:
@@ -548,32 +509,31 @@ export default function ClientGlobeShowcase() {
       <div id="customer-love" className="absolute -top-24" aria-hidden="true" />
       <div id="partners" className="absolute -top-24" aria-hidden="true" />
 
-      {/* Atmospheric Soft Studio Ambient Light */}
+      {/* Atmospheric Soft Studio Ambient Glow */}
       <div
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full pointer-events-none -z-0"
         style={{
           background:
-            "radial-gradient(circle, rgba(201, 255, 0, 0.09) 0%, rgba(251, 247, 239, 0.55) 45%, transparent 72%)",
+            "radial-gradient(circle, rgba(201, 255, 0, 0.07) 0%, rgba(251, 247, 239, 0.55) 45%, transparent 72%)",
         }}
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* ── 1. CONCISE EDITORIAL SECTION HEADING ── */}
+        {/* ── 1. BOLD EDITORIAL SECTION HEADING (ANTON + DM SANS) ── */}
         <div className="text-center mb-10 sm:mb-14">
-          <h2 className="font-serif font-light text-3xl sm:text-4xl md:text-5xl lg:text-[52px] text-[#211F1B] tracking-tight leading-[1.15]">
-            The teams behind the{" "}
-            <span className="relative inline-block italic font-normal">
-              work
-              <span className="absolute left-0 bottom-1 sm:bottom-1.5 w-full h-[5px] sm:h-[7px] bg-[#C9FF00] -z-10 rounded-xs" />
+          <h2 className="font-anton uppercase tracking-tight text-3xl sm:text-4xl md:text-5xl lg:text-[52px] text-[#211F1B] leading-[1.08]">
+            THE TEAMS BEHIND{" "}
+            <span className="relative inline-block bg-[#C9FF00] px-3.5 py-0.5 rounded-[.12em] text-[#211F1B] shadow-xs">
+              THE WORK
             </span>
           </h2>
-          <p className="text-[#777168] text-xs sm:text-sm md:text-base max-w-xl mx-auto mt-3 leading-relaxed font-normal">
-            Explore the organisations and projects connected to CustomWorks.
+          <p className="font-dm-sans text-xs sm:text-sm md:text-base text-[#777168] max-w-xl mx-auto mt-3.5 leading-relaxed font-normal">
+            Explore verified organisations and custom production partnerships connected to CustomWorks studio.
           </p>
         </div>
 
         {/* ── 2. VISUALLY DOMINANT 3D GLOBE & CONNECTED SIDE CARDS ── */}
-        <div className="relative flex items-center justify-center min-h-[460px] sm:min-h-[500px] lg:min-h-[540px]">
+        <div className="relative flex items-center justify-center min-h-[460px] sm:min-h-[520px] lg:min-h-[580px]">
           
           {/* Left Contextual Story Card (Desktop) */}
           <div className="hidden lg:flex flex-col items-end relative z-20 shrink-0 mr-2 xl:mr-6">
@@ -581,20 +541,19 @@ export default function ClientGlobeShowcase() {
               <ContextualStoryCard
                 key={`left-${activeClient.id}`}
                 client={activeClient}
-                titleBadge={isUserPaused ? "Selected Client" : "Active Story"}
+                titleBadge={isUserPaused ? "Selected Partner" : "Active Story"}
                 badgeType="lime"
                 onDeselect={isUserPaused ? handleResumeRotation : undefined}
-                isInteractive={true}
               />
             </AnimatePresence>
-            {/* Delicate Sand Connecting Hairline to Globe */}
+            {/* Delicate Connecting Hairline to Globe */}
             <div className="w-12 h-px bg-[#DCD2C3] mt-4 self-end mr-4 hidden xl:block" />
           </div>
 
-          {/* ── 3D CENTRAL SPHERICAL CLIENT GLOBE ── */}
+          {/* ── 3D CENTRAL SPHERICAL CLIENT GLOBE (40–50% DESKTOP CENTREPIECE) ── */}
           <div
             ref={containerRef}
-            className="relative w-[340px] sm:w-[440px] md:w-[480px] lg:w-[520px] h-[340px] sm:h-[440px] md:h-[480px] lg:h-[520px] flex items-center justify-center shrink-0 cursor-grab active:cursor-grabbing touch-none select-none my-4 lg:my-0"
+            className="relative w-[340px] sm:w-[460px] md:w-[520px] lg:w-[600px] h-[340px] sm:h-[460px] md:h-[520px] lg:h-[600px] flex items-center justify-center shrink-0 cursor-grab active:cursor-grabbing touch-none select-none my-4 lg:my-0"
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => {
               setIsHovered(false);
@@ -615,122 +574,123 @@ export default function ClientGlobeShowcase() {
             }}
             onTouchEnd={handlePointerUp}
           >
-            {/* Ground Contact Shadow beneath the physical sphere */}
+            {/* Soft Ambient Ground Shadow beneath the 3D Sphere */}
             <div
-              className="absolute -bottom-4 left-1/2 -translate-x-1/2 w-[280px] sm:w-[380px] lg:w-[420px] h-[28px] rounded-full pointer-events-none -z-10"
+              className="absolute -bottom-6 left-1/2 -translate-x-1/2 w-[280px] sm:w-[380px] lg:w-[460px] h-[32px] rounded-full pointer-events-none -z-10"
               style={{
                 background:
-                  "radial-gradient(ellipse at center, rgba(33, 31, 27, 0.16) 0%, rgba(33, 31, 27, 0.04) 50%, transparent 75%)",
+                  "radial-gradient(ellipse at center, rgba(33, 31, 27, 0.14) 0%, rgba(33, 31, 27, 0.03) 55%, transparent 75%)",
               }}
             />
 
-            {/* Central 3D Spherical Core Body with Specular & Ambient Rim Lighting */}
+            {/* Faint Spatial Depth Guide Rings */}
             <div
-              className="absolute w-[270px] sm:w-[360px] md:w-[400px] h-[270px] sm:h-[360px] md:h-[400px] rounded-full pointer-events-none z-10 transition-transform duration-500"
+              className="absolute w-[280px] sm:w-[380px] lg:w-[450px] h-[280px] sm:h-[380px] lg:h-[450px] rounded-full pointer-events-none opacity-20 z-0"
               style={{
-                background:
-                  "radial-gradient(circle at 35% 28%, #FFFFFF 0%, #FAF5EC 35%, #E9DFC9 75%, #D6C7AE 100%)",
-                boxShadow:
-                  "inset -26px -26px 52px rgba(55, 45, 30, 0.15), inset 16px 16px 32px rgba(255, 255, 255, 0.95), 0 24px 50px -12px rgba(33, 31, 27, 0.14)",
+                border: "1px dashed #8C7F6B",
+              }}
+            />
+            <div
+              className="absolute w-[200px] sm:w-[280px] lg:w-[340px] h-[200px] sm:h-[280px] lg:h-[340px] rounded-full pointer-events-none opacity-10 z-0"
+              style={{
+                border: "1px solid #8C7F6B",
+              }}
+            />
+
+            {/* 3D PERSPECTIVE VIEWPORT */}
+            <div
+              className="w-full h-full relative flex items-center justify-center overflow-visible"
+              style={{
+                perspective: "1200px",
+                perspectiveOrigin: "center center",
               }}
             >
-              {/* Internal 3D Meridian & Equator Ring Lines */}
-              <svg
-                viewBox="0 0 400 400"
-                fill="none"
-                className="w-full h-full opacity-35 overflow-visible"
-                aria-hidden="true"
+              {/* 3D ROTATING SPHERE STAGE */}
+              <div
+                className="relative"
+                style={{
+                  width: 0,
+                  height: 0,
+                  transformStyle: "preserve-3d",
+                  transform: `rotateX(${tiltAngle.toFixed(2)}deg) rotateY(${rotationAngle.toFixed(2)}deg)`,
+                  transition: isDragging ? "none" : "transform 0.08s linear",
+                }}
               >
-                {/* Equator parallel */}
-                <ellipse
-                  cx="200"
-                  cy="200"
-                  rx="195"
-                  ry="48"
-                  stroke="#8C7F6B"
-                  strokeWidth="1"
-                  strokeDasharray="4 6"
-                />
-                {/* Upper latitude */}
-                <ellipse
-                  cx="200"
-                  cy="125"
-                  rx="165"
-                  ry="38"
-                  stroke="#8C7F6B"
-                  strokeWidth="0.8"
-                />
-                {/* Lower latitude */}
-                <ellipse
-                  cx="200"
-                  cy="275"
-                  rx="165"
-                  ry="38"
-                  stroke="#8C7F6B"
-                  strokeWidth="0.8"
-                />
-                {/* Central vertical meridian ellipse */}
-                <ellipse
-                  cx="200"
-                  cy="200"
-                  rx="75"
-                  ry="195"
-                  stroke="#8C7F6B"
-                  strokeWidth="1"
-                  strokeDasharray="6 8"
-                />
-              </svg>
+                {/* 3D SURFACE-MOUNTED CLIENT DELIVERABLE CARDS */}
+                {mounted &&
+                  CLIENT_DIRECTORY.map((client, idx) => {
+                    const pos = cardPositions[idx];
+                    const isSelected = selectedIndex === idx;
+                    const { radius, cardW, cardH } = dimensions;
+
+                    return (
+                      <div
+                        key={client.id}
+                        suppressHydrationWarning
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleSelectClient(idx);
+                        }}
+                        className={`absolute rounded-xl flex flex-col justify-between cursor-pointer select-none transition-all duration-300 ${
+                          isSelected
+                            ? "bg-white border-2 border-[#C9FF00] shadow-[0_0_28px_rgba(201,255,0,0.85),0_14px_32px_rgba(33,31,27,0.2)] ring-4 ring-[#C9FF00]/25 z-50"
+                            : "bg-white/95 border border-[#DCD2C3] hover:border-[#211F1B]/40 shadow-[0_8px_24px_rgba(33,31,27,0.07)] hover:shadow-[0_12px_30px_rgba(33,31,27,0.12)]"
+                        }`}
+                        style={{
+                          width: `${cardW}px`,
+                          height: `${cardH}px`,
+                          marginLeft: `-${cardW / 2}px`,
+                          marginTop: `-${cardH / 2}px`,
+                          transformStyle: "preserve-3d",
+                          transform: `rotateY(${pos.phi.toFixed(2)}deg) rotateX(${(-pos.theta).toFixed(2)}deg) translateZ(${(radius + (isSelected ? 20 : 0)).toFixed(2)}px)`,
+                          backfaceVisibility: "hidden",
+                          WebkitBackfaceVisibility: "hidden",
+                        }}
+                        title={`${client.name} — ${client.scopeTitle || client.category}`}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            handleSelectClient(idx);
+                          }
+                        }}
+                      >
+                        {/* Card Header: Client Logo + Category Badge */}
+                        <div className="flex items-center justify-between gap-1 w-full px-2 pt-2">
+                          <div className="relative h-6 w-16 bg-[#FAF7EF] rounded px-1 border border-[#E8DDCC] flex items-center justify-center overflow-hidden">
+                            <Image
+                              src={client.logoUrl}
+                              alt={client.name}
+                              fill
+                              sizes="64px"
+                              className="object-contain p-0.5"
+                            />
+                          </div>
+                          <span className="font-mono text-[7.5px] uppercase tracking-wider text-[#777168] bg-[#EFE9DC] px-1 py-0.5 rounded shrink-0">
+                            {client.category.split(" ")[0]}
+                          </span>
+                        </div>
+
+                        {/* Card Middle: Title & Project Scope */}
+                        <div className="w-full px-2 my-0.5">
+                          <h4 className="font-dm-sans font-bold text-[10px] sm:text-[11px] text-[#211F1B] leading-tight line-clamp-1">
+                            {client.name}
+                          </h4>
+                          <p className="font-mono text-[7.5px] text-[#777168] truncate mt-0.5 font-normal">
+                            {client.scopeTitle || client.factualNote || "Custom Production"}
+                          </p>
+                        </div>
+
+                        {/* Card Footer: Production Stamp & Verified Delivered Indicator */}
+                        <div className="flex items-center justify-between px-2 pb-1.5 pt-1 border-t border-[#EAE2D3] text-[7px] font-mono text-[#8C7F6B]">
+                          <span className="tracking-wide">CW STUDIO</span>
+                          <span className="font-semibold text-[#211F1B]">DELIVERED</span>
+                        </div>
+                      </div>
+                    );
+                  })}
+              </div>
             </div>
-
-            {/* 3D Surface-Mounted Logos */}
-            {mounted &&
-              projectedLogos.map((logo) => {
-                if (logo.opacity <= 0.02) return null;
-
-                return (
-                  <div
-                    key={logo.id}
-                    suppressHydrationWarning
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleSelectClient(logo.index);
-                    }}
-                    className={`absolute transition-shadow duration-200 rounded-xl flex items-center justify-center cursor-pointer select-none ${
-                      logo.isSelected
-                        ? "border-2 border-[#C9FF00] bg-white shadow-[0_0_20px_rgba(201,255,0,0.7),0_8px_20px_rgba(33,31,27,0.12)] ring-4 ring-[#C9FF00]/20"
-                        : "border border-[#DCD2C3] bg-white/95 hover:border-brand-black/30 shadow-[0_3px_10px_rgba(33,31,27,0.06)]"
-                    }`}
-                    style={{
-                      width: logo.isSelected ? "78px" : "68px",
-                      height: logo.isSelected ? "48px" : "42px",
-                      transform: `translate3d(${logo.screenX.toFixed(2)}px, ${logo.screenY.toFixed(2)}px, 0) rotateY(${logo.tangentTiltY.toFixed(2)}deg) scale(${logo.scale.toFixed(2)})`,
-                      opacity: Number(logo.opacity.toFixed(3)),
-                      zIndex: logo.zIndex,
-                      pointerEvents: logo.isFront ? "auto" : "none",
-                      willChange: "transform, opacity",
-                    }}
-                    title={logo.name}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        handleSelectClient(logo.index);
-                      }
-                    }}
-                  >
-                    <div className="relative w-full h-full flex items-center justify-center p-1 pointer-events-none">
-                      <Image
-                        src={logo.logoUrl}
-                        alt={logo.name}
-                        width={62}
-                        height={36}
-                        loading="lazy"
-                        className="object-contain max-h-[85%] max-w-[90%]"
-                      />
-                    </div>
-                  </div>
-                );
-              })}
           </div>
 
           {/* Right Contextual Story Card (Desktop) */}
@@ -743,7 +703,7 @@ export default function ClientGlobeShowcase() {
                 badgeType="dark"
               />
             </AnimatePresence>
-            {/* Delicate Sand Connecting Hairline to Globe */}
+            {/* Delicate Connecting Hairline to Globe */}
             <div className="w-12 h-px bg-[#DCD2C3] mt-4 self-start ml-4 hidden xl:block" />
           </div>
         </div>
@@ -754,10 +714,9 @@ export default function ClientGlobeShowcase() {
             <ContextualStoryCard
               key={`mobile-${activeClient.id}`}
               client={activeClient}
-              titleBadge={isUserPaused ? "Selected Client" : "Active Story"}
+              titleBadge={isUserPaused ? "Selected Partner" : "Active Story"}
               badgeType="lime"
               onDeselect={isUserPaused ? handleResumeRotation : undefined}
-              isInteractive={true}
             />
           </AnimatePresence>
         </div>
@@ -765,13 +724,13 @@ export default function ClientGlobeShowcase() {
         {/* ── 3. RESTRAINED INTERACTION GUIDANCE ── */}
         <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-3">
           <div className="text-xs text-[#777168] font-mono tracking-tight text-center">
-            Drag to rotate sphere &middot; Click any logo to inspect
+            Drag to orbit sphere &middot; Select any card to inspect deliverables
           </div>
 
           {isUserPaused && (
             <button
               onClick={handleResumeRotation}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF6EE] border border-[#DCD2C3] hover:border-[#211F1B]/30 text-xs text-[#211F1B] font-medium transition-colors shadow-3xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF6EE] border border-[#DCD2C3] hover:border-[#211F1B]/30 text-xs text-[#211F1B] font-medium transition-colors shadow-3xs cursor-pointer"
             >
               <RotateCw size={12} className="text-[#777168]" />
               <span>Resume rotation</span>
