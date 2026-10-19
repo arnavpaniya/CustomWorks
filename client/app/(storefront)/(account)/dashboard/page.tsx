@@ -90,7 +90,10 @@ export default function AccountDashboard() {
             setOrders(data.orders);
           }
         } else {
-          setOrdersError("Failed to fetch order history from the server.");
+          const error = await res.json().catch(() => null);
+          setOrdersError(error?.code === "CUSTOMER_EMAIL_NOT_VERIFIED"
+            ? "Verify your email address to view your orders. Check your inbox for Firebase's verification email."
+            : "Failed to fetch order history from the server.");
         }
       } catch (err) {
         console.error("Failed to load customer orders:", err);

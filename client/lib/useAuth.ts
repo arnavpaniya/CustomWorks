@@ -18,15 +18,6 @@ export function useAuth() {
         auth,
         (firebaseUser) => {
           setUser(firebaseUser);
-          if (firebaseUser) {
-            firebaseUser.getIdToken().then((token) => {
-              document.cookie = `customerToken=${token}; path=/; max-age=3600; SameSite=Lax; Secure`;
-            }).catch((err) => {
-              console.error("Failed to set customerToken cookie:", err);
-            });
-          } else {
-            document.cookie = "customerToken=; path=/; max-age=0; SameSite=Lax; Secure";
-          }
           setLoading(false);
         },
         (error) => {

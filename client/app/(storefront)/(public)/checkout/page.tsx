@@ -437,32 +437,24 @@ export default function CheckoutPage() {
       };
       checkoutKeyRef.current ||= window.crypto.randomUUID();
 
-      const getCookie = (name: string) => {
-        if (typeof document === 'undefined') return '';
-        const value = `; ${document.cookie}`;
-        const parts = value.split(`; ${name}=`);
-        if (parts.length === 2) return parts.pop()?.split(';').shift() || '';
-        return '';
-      };
-      
-      const token = getCookie('customerToken');
+      const token = await user?.getIdToken();
+      if (!token) throw new Error('Please sign in again to continue.');
       const headers: Record<string, string> = {
         "Content-Type": "application/json",
         "Idempotency-Key": checkoutKeyRef.current
       };
-      if (token) {
-        headers["Authorization"] = `Bearer ${token}`;
-      }
+      headers.Authorization = `Bearer ${token}`;
 
       const res = await fetch(process.env.NEXT_PUBLIC_API_URL ? `${process.env.NEXT_PUBLIC_API_URL}/orders/checkout` : "https://customworks.onrender.com/api/orders/checkout", {
         method: "POST",
         headers,
-        credentials: "include",
         body: JSON.stringify(payload)
       });
 
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to initiate checkout");
+      if (!res.ok) throw new Error(data.code === "CUSTOMER_EMAIL_NOT_VERIFIED"
+        ? "Please verify your email address before checkout. Check your inbox for Firebase's verification email."
+        : data.error || "Failed to initiate checkout");
 
 
 
@@ -495,8 +487,7 @@ export default function CheckoutPage() {
             await fetch(
               `${apiUrl}/orders/${data.orderId}/verify-payment?razorpay_payment_id=${response.razorpay_payment_id}&razorpay_order_id=${response.razorpay_order_id}&razorpay_signature=${response.razorpay_signature}`,
               {
-                headers,
-                credentials: "include"
+                headers
               }
             );
           } catch (e) {

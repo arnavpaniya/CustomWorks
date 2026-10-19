@@ -19,6 +19,7 @@ Provider and production-console work is intentionally not performed from this lo
 ## External configuration verification
 
 - [ ] Confirm Firebase email verification policy, authorized domains, provider allowlist, and server credential setup for revocation checks.
+- [ ] For revocation-aware Firebase checks, add a service account JSON to the backend runtime as `FIREBASE_SERVICE_ACCOUNT_JSON` through the host's secret manager and ensure its IAM scope permits Firebase Auth user/token verification. Without it, the API validates signature/issuer/audience/expiry but cannot detect revoked tokens until normal token expiry.
 - [ ] Confirm Cloudinary asset privacy and decide how to migrate existing public assets before changing delivery modes.
 - [ ] Confirm PostgreSQL provider CA bundle, runtime/migration roles, backups/PITR, network allowlist, and restore procedure.
 - [ ] Configure Redis for shared API rate limits if required by the deployment topology.

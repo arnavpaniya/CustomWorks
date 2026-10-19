@@ -127,8 +127,9 @@ router.post('/upload/:orderId', authMiddleware, (req, res, next) => {
 // GET /api/invoices/:orderId (Public download/view redirect)
 router.get('/:orderId', customerAuth, async (req, res) => {
   try {
+    await store.claimLegacyOrdersByVerifiedEmail(req.user.uid, req.user.email);
     const order = await store.getOrderById(req.params.orderId);
-    if (!order || String(order.customerSnapshot?.email || '').toLowerCase() !== String(req.user.email || '').toLowerCase()) {
+    if (!order || order.customerUid !== req.user.uid) {
       return res.status(404).send('Invoice not found.');
     }
     const targetUrl = order ? (order.invoiceUrl || order.swipeInvoiceUrl) : null;

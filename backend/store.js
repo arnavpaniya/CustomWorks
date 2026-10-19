@@ -18,6 +18,7 @@ function mapOrderToClient(row) {
     id: row.id,
     date: row.date ? (row.date instanceof Date ? row.date.toISOString() : String(row.date)) : null,
     customerSnapshot: row.customer_snapshot,
+    customerUid: row.customer_uid || null,
     shippingAddress: row.shipping_address,
     items: row.items,
     pricing: row.pricing,
@@ -78,6 +79,7 @@ async function initDb() {
       )
     `);
     await client.query('ALTER TABLE orders ADD COLUMN IF NOT EXISTS idempotency_key VARCHAR(64);');
+    await client.query('ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_uid VARCHAR(128);');
     await client.query('CREATE UNIQUE INDEX IF NOT EXISTS orders_idempotency_key_uidx ON orders(idempotency_key) WHERE idempotency_key IS NOT NULL;');
 
     // Create page_views table for website traffic monitoring
@@ -254,6 +256,22 @@ module.exports = {
     return res.rows.map(mapOrderToClient);
   },
 
+  getOrdersByCustomerIdentity: async (uid, verifiedEmail) => {
+    await module.exports.claimLegacyOrdersByVerifiedEmail(uid, verifiedEmail);
+    const res = await pool.query(
+      `SELECT * FROM orders WHERE customer_uid = $1 OR (customer_uid IS NULL AND lower(customer_snapshot->>'email') = lower($2)) ORDER BY date DESC`,
+      [uid, verifiedEmail]
+    );
+    return res.rows.map(mapOrderToClient);
+  },
+
+  claimLegacyOrdersByVerifiedEmail: async (uid, verifiedEmail) => {
+    await pool.query(
+      `UPDATE orders SET customer_uid = $1 WHERE customer_uid IS NULL AND lower(customer_snapshot->>'email') = lower($2)`,
+      [uid, verifiedEmail]
+    );
+  },
+
   createOrder: async (orderData) => {
     const client = await pool.connect();
     try {
@@ -324,11 +342,12 @@ module.exports = {
     };
 
     const res = await client.query(
-      `INSERT INTO orders (id, date, customer_snapshot, shipping_address, items, pricing, payment, status, status_history, invoice_url, admin_notes, artwork_review, idempotency_key)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING *`,
+      `INSERT INTO orders (id, date, customer_uid, customer_snapshot, shipping_address, items, pricing, payment, status, status_history, invoice_url, admin_notes, artwork_review, idempotency_key)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) RETURNING *`,
       [
         dbOrder.id,
         dbOrder.date,
+        orderData.customerUid || null,
         JSON.stringify(dbOrder.customerSnapshot),
         JSON.stringify(dbOrder.shippingAddress),
         JSON.stringify(dbOrder.items),

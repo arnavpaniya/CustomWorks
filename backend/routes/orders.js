@@ -33,8 +33,11 @@ router.post('/checkout', customerAuth, async (req, res) => {
         name: address.name,
         phone: address.phone,
         email: req.user.email,
+        uid: req.user.uid,
+        signInProvider: req.user.signInProvider,
         profilePic: req.user.picture || ''
       },
+      customerUid: req.user.uid,
       shippingAddress: {
         name: address.name,
         phone: address.phone,
@@ -111,9 +114,6 @@ async function verifyCustomerOrAdmin(req, res, next) {
     if (cookies['adminToken']) {
       return adminAuth(req, res, next);
     }
-    if (cookies['customerToken']) {
-      return customerAuth(req, res, next);
-    }
   }
 
   // 2. Check Authorization Header
@@ -122,7 +122,7 @@ async function verifyCustomerOrAdmin(req, res, next) {
     try {
       const jwt = require('jsonwebtoken');
       const decoded = jwt.decode(token, { complete: true });
-      if (decoded && decoded.header && decoded.header.kid) {
+      if (decoded && decoded.header && decoded.header.alg === 'RS256') {
         isGoogleToken = true;
       }
     } catch (e) {
@@ -153,7 +153,9 @@ router.get('/customer/:email', verifyCustomerOrAdmin, async (req, res) => {
       return res.status(404).json({ error: 'Order not found' });
     }
 
-    const orders = await store.getOrdersByCustomerEmail(email);
+    const orders = req.user
+      ? await store.getOrdersByCustomerIdentity(req.user.uid, email)
+      : await store.getOrdersByCustomerEmail(email);
     res.json({ orders });
   } catch (err) {
     console.error(err);
@@ -164,13 +166,15 @@ router.get('/customer/:email', verifyCustomerOrAdmin, async (req, res) => {
 // GET /api/orders/public/:id
 router.get('/public/:id', verifyCustomerOrAdmin, async (req, res) => {
   try {
+    if (req.user) await store.claimLegacyOrdersByVerifiedEmail(req.user.uid, req.user.email);
     const order = await store.getOrderById(req.params.id);
     if (!order) return res.status(404).json({ error: 'Order not found' });
 
     // IDOR ownership check
     if (req.user) {
-      const customerEmail = order.customerSnapshot?.email || '';
-      if (customerEmail.toLowerCase() !== req.user.email.toLowerCase()) {
+      const ownsByUid = order.customerUid && order.customerUid === req.user.uid;
+      const ownsLegacyByEmail = !order.customerUid && String(order.customerSnapshot?.email || '').toLowerCase() === req.user.email.toLowerCase();
+      if (!ownsByUid && !ownsLegacyByEmail) {
         return res.status(404).json({ error: 'Order not found' });
       }
     }
@@ -279,6 +283,7 @@ router.post('/:id/payments', authMiddleware, async (req, res) => {
 router.get('/:id/verify-payment', verifyCustomerOrAdmin, async (req, res) => {
   try {
     const orderId = req.params.id;
+    if (req.user) await store.claimLegacyOrdersByVerifiedEmail(req.user.uid, req.user.email);
     const order = await store.getOrderById(orderId);
     if (!order) {
       return res.status(404).json({ error: 'Order not found' });
@@ -286,8 +291,9 @@ router.get('/:id/verify-payment', verifyCustomerOrAdmin, async (req, res) => {
 
     // IDOR ownership check
     if (req.user) {
-      const customerEmail = order.customerSnapshot?.email || '';
-      if (customerEmail.toLowerCase() !== req.user.email.toLowerCase()) {
+      const ownsByUid = order.customerUid && order.customerUid === req.user.uid;
+      const ownsLegacyByEmail = !order.customerUid && String(order.customerSnapshot?.email || '').toLowerCase() === req.user.email.toLowerCase();
+      if (!ownsByUid && !ownsLegacyByEmail) {
         return res.status(403).json({ error: 'Access Denied: Cannot access resource belonging to another customer' });
       }
     }
