@@ -176,6 +176,10 @@ app.use('/api/leads', checkoutLimiter);
 app.use('/api/analytics/track', analyticsLimiter);
 
 app.use('/api/', apiLimiter);
+app.use('/api/', (req, res, next) => {
+  if (req.path !== '/health') res.setHeader('Cache-Control', 'no-store');
+  next();
+});
 
 // Routes
 app.use('/api/auth',      require('./routes/auth'));
