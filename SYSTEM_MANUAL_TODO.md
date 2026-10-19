@@ -4,8 +4,8 @@ Provider and production-console work is intentionally not performed from this lo
 
 ## Credentials
 
-- [ ] In Razorpay Dashboard, revoke the exposed live API key pair and create a replacement pair. Update the backend production environment (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`) and redeploy. Never paste the values into this repository or a support message.
-- [ ] In Razorpay Dashboard, regenerate the webhook signing secret, update `RAZORPAY_WEBHOOK_SECRET` in the backend production environment, update the webhook endpoint configuration, then send a test event and verify the event is accepted.
+- [ ] Razorpay key-history findings are in commits `42c3430a825b6ff58bdabcdda11543ab39e7b683`, `84ab4800d133b5f63560400a880ef37185164477`, `a05c4adb00405955c164198a043cd782e4aa12b1`, and `77d84c49683a0520b6aeacd22b631603aeab9477` in `client/app/(storefront)/(public)/checkout/page.tsx` and `backend/services/razorpayService.js`. Do not rewrite history. In Razorpay Dashboard, switch to **Live Mode → Account & Settings → API Keys**, regenerate the live pair, save it only in a secure password manager, and update the backend host's `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` secrets. Redeploy and confirm the previous pair is rejected. Current menu wording may vary by account permissions.
+- [ ] In Razorpay Dashboard, open **Account & Settings → Webhooks**, edit the backend webhook endpoint, regenerate its secret, save it in the backend host as `RAZORPAY_WEBHOOK_SECRET`, and save the webhook configuration. Send a test event and confirm the API returns success. Configure test and live modes separately where available.
 - [ ] Confirm old credentials no longer work. Rotation cannot be verified from this repository; history remains unchanged as requested.
 
 ## Catalog and pricing
