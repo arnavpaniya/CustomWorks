@@ -6,11 +6,21 @@ const { calculateOrderPricing } = require('./services/pricingService');
 const { applyPaymentEvent, validatePaymentEvent } = require('./services/paymentState');
 const { toCustomerOrderDto } = require('./security/orderDtos');
 
+const isProduction = process.env.NODE_ENV === 'production';
+const databaseCa = process.env.DATABASE_CA;
+if (isProduction && !databaseCa) {
+  throw new Error('DATABASE_CA is required in production for verified PostgreSQL TLS');
+}
+
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: {
-    rejectUnauthorized: false
-  }
+  max: Number(process.env.DB_POOL_MAX || 10),
+  idleTimeoutMillis: Number(process.env.DB_IDLE_TIMEOUT_MS || 30000),
+  connectionTimeoutMillis: Number(process.env.DB_CONNECTION_TIMEOUT_MS || 10000),
+  statement_timeout: Number(process.env.DB_STATEMENT_TIMEOUT_MS || 15000),
+  ssl: databaseCa
+    ? { rejectUnauthorized: true, ca: databaseCa }
+    : (isProduction ? undefined : { rejectUnauthorized: false })
 });
 
 // Mapper to convert row keys from snake_case database schema into storefront camelCase objects
@@ -146,6 +156,12 @@ async function initDb() {
 
     // Alter orders table to add artwork_review column if it doesn't exist
     await client.query('ALTER TABLE orders ADD COLUMN IF NOT EXISTS artwork_review JSONB DEFAULT \'[]\'::jsonb;');
+    await client.query('CREATE INDEX IF NOT EXISTS orders_status_idx ON orders(status);');
+    await client.query('CREATE INDEX IF NOT EXISTS orders_date_idx ON orders(date DESC);');
+    await client.query('CREATE INDEX IF NOT EXISTS orders_customer_uid_idx ON orders(customer_uid);');
+    await client.query("CREATE INDEX IF NOT EXISTS orders_customer_email_idx ON orders ((lower(customer_snapshot->>'email')));");
+    await client.query('CREATE INDEX IF NOT EXISTS payments_order_id_idx ON payments(order_id);');
+    await client.query('CREATE INDEX IF NOT EXISTS page_views_created_at_idx ON page_views(created_at);');
 
     // Create admins table
     await client.query(`

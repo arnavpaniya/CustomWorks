@@ -98,6 +98,7 @@ app.use((req, res, next) => {
 });
 
 app.use(express.json({
+  limit: process.env.JSON_BODY_LIMIT || '256kb',
   verify: (req, res, buffer) => { req.rawBody = Buffer.from(buffer); }
 }));
 
@@ -163,19 +164,14 @@ require('./jobs/reconcilePayments').startPaymentReconciliationJob();
 app.get('/api/health', (_, res) => res.json({ status: 'ok' }));
 
 // Root welcome route
-app.get('/', (_, res) => res.json({ 
-  message: 'CustomWorks API is up and running! 🚀',
-  status: 'active',
-  version: '1.0.0'
-}));
+app.get('/', (_, res) => res.json({ status: 'ok' }));
 
 // Global error handling middleware (sanitizes error stack traces in production)
 app.use((err, req, res, next) => {
   const isProduction = process.env.NODE_ENV === 'production';
   
   logEvent('error', 'unhandled_application_error', {
-    message: err.message,
-    stack: err.stack,
+    message: process.env.NODE_ENV === 'production' ? 'request_failed' : err.message,
     path: req.path,
     method: req.method,
     ip: req.ip
