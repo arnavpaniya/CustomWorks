@@ -24,9 +24,10 @@ import {
   ThumbsUp,
   CheckCircle2,
   MessageSquarePlus,
+  Tag,
 } from "lucide-react";
 import { formatPrice, cn } from "@/lib/utils";
-import { PRODUCTS_CATALOG, ProductCatalogItem } from "@/lib/products-catalog";
+import { PRODUCTS_CATALOG, ProductCatalogItem, PriceTier } from "@/lib/products-catalog";
 import { useDynamicProducts } from "@/lib/site-content";
 import { calculatePricing } from "@/lib/pricing-engine";
 import { useDesignStore } from "@/store/design.store";
@@ -74,6 +75,7 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
   const [activeTab, setActiveTab] = useState<TabType>("details");
   const [showWizard, setShowWizard] = useState(false);
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
+  const [isPricingModalOpen, setIsPricingModalOpen] = useState(false);
   const [isFullscreenImageOpen, setIsFullscreenImageOpen] = useState(false);
   const [relatedIndex, setRelatedIndex] = useState(0);
   const [showStickyBar, setShowStickyBar] = useState(false);
@@ -670,6 +672,32 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
   const totalPrice = priceResult.totalPrice;
   const isEmailEnquiry = priceResult.isEmailEnquiry;
 
+  // Computed volume price tiers: use product.priceTiers if available, or generate standard bulk discount brackets
+  const displayTiers: PriceTier[] = useMemo(() => {
+    if (!product) return [];
+    if (product.priceTiers && product.priceTiers.length > 0) {
+      return product.priceTiers;
+    }
+    const base = product.basePrice || 299;
+    const moq = Math.max(1, product.moq || 1);
+    return [
+      { min: moq, max: Math.max(moq, 9), price: base },
+      { min: Math.max(moq + 1, 10), max: 49, price: Math.round(base * 0.9) },
+      { min: 50, max: 99, price: Math.round(base * 0.82) },
+      { min: 100, max: 9999, price: Math.round(base * 0.75) },
+    ];
+  }, [product]);
+
+  // Adjusted tier rate calculation considering options
+  const getAdjustedTierPrice = useCallback(
+    (qty: number) => {
+      if (!product) return 0;
+      const result = calculatePricing(product, selectedVariantId, qty, options);
+      return result.unitPrice;
+    },
+    [product, selectedVariantId, options]
+  );
+
   // Direct quick Add to Cart handler
   const handleDirectAddToCart = () => {
     if (!product) return;
@@ -863,9 +891,22 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                   </span>
                 )}
               </div>
-              <p className="font-dm-sans text-xs text-[#777168] mt-0.5">
-                Inclusive of all taxes {quantity > 1 && `\u00B7 Total: ${formatPrice(totalPrice)} for ${quantity} pcs`}
-              </p>
+              <div className="flex items-center justify-between gap-2 mt-0.5 flex-wrap">
+                <p className="font-dm-sans text-xs text-[#777168]">
+                  Inclusive of all taxes {quantity > 1 && `\u00B7 Total: ${formatPrice(totalPrice)} for ${quantity} pcs`}
+                </p>
+                {!isEmailEnquiry && displayTiers.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setIsPricingModalOpen(true)}
+                    className="font-dm-sans text-[11px] font-bold text-[#171715] hover:underline cursor-pointer inline-flex items-center gap-1"
+                  >
+                    <Tag size={11} className="shrink-0" />
+                    <span>Wholesale Tiers</span>
+                    <ChevronRight size={11} />
+                  </button>
+                )}
+              </div>
             </div>
 
             {/* Rating Stars & Count */}
@@ -1121,6 +1162,24 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                 </span>
               </div>
             </div>
+
+            {/* Volume Tier Pricing Pop-up Trigger */}
+            {!isEmailEnquiry && displayTiers.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setIsPricingModalOpen(true)}
+                className="w-full flex items-center justify-between p-2.5 sm:p-3 rounded-2xl bg-[#FAF5EA] hover:bg-[#ECE4D6] border border-[#DED8CC] transition-all cursor-pointer group"
+              >
+                <div className="flex items-center gap-2 text-xs font-dm-sans font-bold text-[#171715]">
+                  <Tag size={14} className="text-[#171715] shrink-0" />
+                  <span>Volume Discount Rates</span>
+                </div>
+                <div className="flex items-center gap-1 font-dm-sans text-xs font-bold text-[#171715] group-hover:underline">
+                  <span>View Tiers</span>
+                  <ChevronRight size={14} className="stroke-[2.5]" />
+                </div>
+              </button>
+            )}
 
             {/* GROUP 5: PRIMARY AND SECONDARY CTA BUTTONS (PILL STYLE) */}
             <div className="space-y-2.5 pt-2">
@@ -1767,6 +1826,141 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
           </div>
         </div>
       )}
+
+      {/* 6.5 VOLUME PRICING TIER MODAL */}
+      <AnimatePresence>
+        {isPricingModalOpen && displayTiers.length > 0 && (
+          <div
+            onClick={() => setIsPricingModalOpen(false)}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171715]/75 backdrop-blur-xs"
+          >
+            <motion.div
+              onClick={(e) => e.stopPropagation()}
+              initial={{ opacity: 0, scale: 0.95, y: 15 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 15 }}
+              transition={{ duration: 0.2 }}
+              className="bg-[#FBF7EF] text-[#171715] rounded-3xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.4)] w-full max-w-md overflow-hidden border border-[#DED8CC]"
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between border-b border-[#DED8CC] p-5 sm:p-6 bg-[#FAF5EA]">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-2xl bg-[#C9FF00] text-[#171715] flex items-center justify-center shadow-xs">
+                    <Tag size={20} />
+                  </div>
+                  <div>
+                    <h3 className="font-anton uppercase tracking-tight text-xl text-[#171715] leading-tight">
+                      Volume Discount Rates
+                    </h3>
+                    <p className="font-dm-sans text-xs text-[#777168] mt-0.5">
+                      Select a tier or increase quantity to save more
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsPricingModalOpen(false)}
+                  className="w-8 h-8 rounded-full bg-[#ECE4D6] hover:bg-[#DED8CC] flex items-center justify-center text-[#171715] transition-colors cursor-pointer"
+                  aria-label="Close"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+
+              {/* Body / Tiers Table */}
+              <div className="p-5 sm:p-6 space-y-4">
+                <div className="rounded-2xl border border-[#DED8CC] overflow-hidden bg-white/70">
+                  <div className="grid grid-cols-12 bg-[#ECE4D6] px-4 py-2.5 font-dm-sans font-bold text-xs text-[#171715] uppercase tracking-wider">
+                    <div className="col-span-5">Quantity</div>
+                    <div className="col-span-4 text-right">Rate / Unit</div>
+                    <div className="col-span-3 text-right">Savings</div>
+                  </div>
+                  <div className="divide-y divide-[#DED8CC]/70 font-dm-sans text-xs">
+                    {displayTiers.map((tier, index) => {
+                      const tierUnit = getAdjustedTierPrice(tier.min);
+                      const baseRate = getAdjustedTierPrice(displayTiers[0].min);
+                      const discountPercent =
+                        baseRate > tierUnit && baseRate > 0
+                          ? Math.round(((baseRate - tierUnit) / baseRate) * 100)
+                          : 0;
+                      const isActiveTier =
+                        quantity >= tier.min &&
+                        (tier.max === undefined || tier.max === null || quantity <= tier.max);
+
+                      return (
+                        <div
+                          key={index}
+                          onClick={() => {
+                            setQuantity(tier.min);
+                            setIsPricingModalOpen(false);
+                            toast.success(
+                              `Quantity updated to ${tier.min} pcs (${formatPrice(tierUnit)}/pc)`
+                            );
+                          }}
+                          className={cn(
+                            "grid grid-cols-12 items-center px-4 py-3 cursor-pointer transition-colors",
+                            isActiveTier
+                              ? "bg-[#C9FF00]/25 font-bold text-[#171715]"
+                              : "hover:bg-[#FAF5EA] text-[#4A4843]"
+                          )}
+                        >
+                          <div className="col-span-5 flex items-center gap-2">
+                            <span className="font-mono text-sm font-bold text-[#171715]">
+                              {tier.max && tier.max < 9999
+                                ? `${tier.min} - ${tier.max}`
+                                : `${tier.min}+`}
+                            </span>
+                            <span className="text-[11px] text-[#777168]">pcs</span>
+                            {isActiveTier && (
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] bg-[#171715] text-[#C9FF00] font-bold">
+                                Active
+                              </span>
+                            )}
+                          </div>
+                          <div className="col-span-4 text-right font-mono font-bold text-sm text-[#171715]">
+                            {formatPrice(tierUnit)}
+                          </div>
+                          <div className="col-span-3 text-right">
+                            {discountPercent > 0 ? (
+                              <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#C9FF00] text-[#171715]">
+                                -{discountPercent}%
+                              </span>
+                            ) : (
+                              <span className="text-[11px] text-[#777168]">Standard</span>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="rounded-xl bg-[#FAF5EA] border border-[#DED8CC] p-3 text-xs font-dm-sans text-[#777168] flex items-start gap-2">
+                  <div className="w-1.5 h-1.5 rounded-full bg-[#171715] mt-1.5 shrink-0" />
+                  <span>
+                    Rates automatically apply to selected garment sizes, colors, and customizations. Click any row to automatically set the quantity.
+                  </span>
+                </div>
+              </div>
+
+              {/* Footer */}
+              <div className="border-t border-[#DED8CC] p-4 bg-[#FAF5EA] flex items-center justify-between">
+                <div className="font-dm-sans text-xs text-[#777168]">
+                  Current: <strong className="text-[#171715]">{quantity} pcs</strong> &middot;{" "}
+                  <strong className="text-[#171715]">{formatPrice(unitPrice)}/pc</strong>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsPricingModalOpen(false)}
+                  className="px-5 py-2 rounded-xl bg-[#171715] text-[#FBF7EF] font-anton tracking-wider text-xs uppercase hover:bg-black transition-colors cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
 
       {/* 7. FULLSCREEN IMAGE VIEWER MODAL */}
       {isFullscreenImageOpen && (
