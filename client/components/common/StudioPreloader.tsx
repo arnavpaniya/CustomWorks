@@ -283,8 +283,18 @@ let hasSeenPreloaderInMemory = false;
 
 export default function StudioPreloader() {
   const pathname = usePathname();
+
+  // Skip on account, authentication, or checkout transactions
+  const isExcludedRoute =
+    pathname?.startsWith("/login") ||
+    pathname?.startsWith("/register") ||
+    pathname?.startsWith("/checkout") ||
+    pathname?.startsWith("/orders") ||
+    pathname?.startsWith("/dashboard");
+
   const [scene, setScene] = useState<PreloaderScene>("s01_not_ordinary");
-  const [shouldRender, setShouldRender] = useState(false);
+  // Initialize to true for non-excluded routes so SSR outputs the preloader immediately in initial HTML, preventing any flash of the homepage
+  const [shouldRender, setShouldRender] = useState(() => !isExcludedRoute && !hasSeenPreloaderInMemory);
 
   // Determine Lifecycle & Timeline Orchestration
   useEffect(() => {
@@ -297,14 +307,6 @@ export default function StudioPreloader() {
       searchParams.get("preview_preloader") === "true" ||
       searchParams.get("replay") === "1";
 
-    // Skip on account, authentication, or checkout transactions
-    const isExcludedRoute =
-      pathname?.startsWith("/login") ||
-      pathname?.startsWith("/register") ||
-      pathname?.startsWith("/checkout") ||
-      pathname?.startsWith("/orders") ||
-      pathname?.startsWith("/dashboard");
-
     const notifyPreloaderExit = () => {
       hasSeenPreloaderInMemory = true;
       if (typeof window !== "undefined") {
@@ -315,11 +317,13 @@ export default function StudioPreloader() {
 
     if (isExcludedRoute && !forceReplay) {
       notifyPreloaderExit();
+      setShouldRender(false);
       return;
     }
 
     if (hasSeenPreloaderInMemory && !forceReplay) {
       notifyPreloaderExit();
+      setShouldRender(false);
       return;
     }
 
@@ -327,11 +331,15 @@ export default function StudioPreloader() {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReducedMotion && !forceReplay) {
       notifyPreloaderExit();
+      setShouldRender(false);
       return;
     }
 
-    setShouldRender(true);
-    setScene("s01_not_ordinary");
+    if (forceReplay) {
+      hasSeenPreloaderInMemory = false;
+      setShouldRender(true);
+      setScene("s01_not_ordinary");
+    }
 
     const exitImmediately = () => {
       notifyPreloaderExit();
