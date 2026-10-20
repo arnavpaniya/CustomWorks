@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const products = PRODUCTS_CATALOG.filter((product) => product.category === category);
   const image = absoluteUrl(products[0]?.images[0] || "/images/shop-hero-banner.png");
   return {
-    title: `${category} | Custom printed products`.slice(0, 60),
+    title: category.slice(0, 45),
     description: `Browse ${category.toLowerCase()} available for custom printing from CustomWorks.`.slice(0, 155),
     alternates: { canonical: `/categories/${slug}` },
     openGraph: { type: "website", title: category, description: `Browse ${category.toLowerCase()} available for custom printing.`, url: `${SITE_URL}/categories/${slug}`, images: [{ url: image, width: 1200, height: 1200, alt: `${category} products` }] },
