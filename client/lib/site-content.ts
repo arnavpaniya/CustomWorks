@@ -226,10 +226,14 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
     experience: "4+ Years",
   },
   variables: {
-    min_order_free_shipping: "999",
+    min_order_free_shipping: "1000",
+    standard_delivery_fee: "50",
     support_hours: "Mon - Sat: 9:30 AM - 7:30 PM",
     turnaround_days: "3 to 5 business days",
-    gst_percent: "18%",
+    gst_percent: "18",
+    volume_discount_tier_1_pct: "10",
+    volume_discount_tier_2_pct: "18",
+    volume_discount_tier_3_pct: "25",
   },
 };
 
@@ -237,6 +241,10 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
 let cachedSiteContent: SiteContentData | null = null;
 let fetchPromise: Promise<SiteContentData> | null = null;
 const listeners = new Set<(data: SiteContentData) => void>();
+
+export function getCachedSiteContent(): SiteContentData {
+  return cachedSiteContent || DEFAULT_SITE_CONTENT;
+}
 
 function safeParseJson<T>(raw: any, fallback: T): T {
   if (!raw) return fallback;
@@ -385,6 +393,28 @@ export function useDynamicProducts() {
               catalogMatch?.category ||
               "Apparel & Uniforms";
 
+            // Resolve dynamic options / variants if provided by backend or catalog
+            let resolvedOptions = p.options || catalogMatch?.options;
+            if (!resolvedOptions && p.variants && Array.isArray(p.variants) && p.variants.length > 0) {
+              resolvedOptions = [
+                {
+                  id: "variant",
+                  name: "Options",
+                  key: "variant",
+                  type: "select" as const,
+                  choices: p.variants.map((v: any) => ({
+                    value: typeof v === "string" ? v : v.name || v.id,
+                    label: typeof v === "string" ? v : v.name || v.id,
+                    priceDelta: Number(v.priceDelta) || 0,
+                  })),
+                  defaultValue: typeof p.variants[0] === "string" ? p.variants[0] : p.variants[0].name || p.variants[0].id,
+                },
+              ];
+            }
+
+            // Resolve dynamic price tiers from backend pricing_rules or priceTiers
+            const resolvedTiers = p.priceTiers || p.pricing_rules || catalogMatch?.priceTiers;
+
             return {
               id: String(p.id),
               name: p.name || catalogMatch?.name || "Product",
@@ -395,15 +425,17 @@ export function useDynamicProducts() {
               badge: p.status === "Active" ? catalogMatch?.badge : (p.status || catalogMatch?.badge),
               moq: Number(p.moq) || catalogMatch?.moq || 1,
               description: p.description || catalogMatch?.description || "",
-              rating: catalogMatch?.rating,
-              reviewCount: catalogMatch?.reviewCount,
+              specifications: p.specifications || (catalogMatch as any)?.specifications,
+              careInstructions: p.careInstructions || p.care_instructions || (catalogMatch as any)?.careInstructions,
+              rating: Number(p.rating) || catalogMatch?.rating,
+              reviewCount: Number(p.reviewCount) || catalogMatch?.reviewCount,
               isNew: catalogMatch?.isNew,
               isQuoteOnly: catalogMatch?.isQuoteOnly,
               gstRate: catalogMatch?.gstRate,
               originalPrice: catalogMatch?.originalPrice,
               customizerType: catalogMatch?.customizerType,
-              priceTiers: catalogMatch?.priceTiers,
-              options: catalogMatch?.options,
+              priceTiers: resolvedTiers,
+              options: resolvedOptions,
             };
           });
 

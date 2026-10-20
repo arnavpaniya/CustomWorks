@@ -11,6 +11,7 @@ import {
   Navigation,
 } from "lucide-react";
 import { CONTACT_CONFIG } from "@/config/contact";
+import { useSiteContent } from "@/lib/site-content";
 import SmartEnquiryForm from "@/components/contact/SmartEnquiryForm";
 import ShopLocationMap from "@/components/contact/ShopLocationMap";
 
@@ -40,7 +41,17 @@ const InstagramIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
 );
 
 export default function ContactPage() {
+  const { content } = useSiteContent();
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+
+  const directEmail = content.contact?.email || CONTACT_CONFIG.direct.email;
+  const directPhone = content.contact?.phone || CONTACT_CONFIG.direct.phoneDisplay;
+  const directWhatsApp = content.contact?.whatsapp || CONTACT_CONFIG.direct.whatsappNumber;
+  const directWhatsAppUrl = content.links?.whatsapp || `https://wa.me/${directWhatsApp}`;
+  const directInstagramUrl = content.links?.instagram || CONTACT_CONFIG.direct.instagramUrl;
+  const directAddress = content.contact?.address || CONTACT_CONFIG.location.formattedAddress;
+  const directMapUrl = content.contact?.mapUrl || CONTACT_CONFIG.location.directionsUrl;
+  const supportNote = content.contact?.supportNote || "(we reply fast 💬)";
 
   useEffect(() => {
     const handleScroll = () => {
@@ -131,7 +142,7 @@ export default function ContactPage() {
               <div className="divide-y divide-[#171715]/20 font-dm-sans">
                 {/* 1. Email */}
                 <a
-                  href={`mailto:${CONTACT_CONFIG.direct.email}`}
+                  href={`mailto:${directEmail}`}
                   className="group min-h-16 py-3 flex items-center justify-between gap-2 text-[#171715] hover:text-[#4A4843] transition-colors"
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -140,7 +151,7 @@ export default function ContactPage() {
                       Email
                     </span>
                     <span className="min-w-0 break-all font-bold text-sm sm:text-base">
-                      {CONTACT_CONFIG.direct.email}
+                      {directEmail}
                     </span>
                   </div>
                   <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
@@ -148,7 +159,7 @@ export default function ContactPage() {
 
                 {/* 2. WhatsApp */}
                 <a
-                  href={CONTACT_CONFIG.direct.whatsappUrl}
+                  href={directWhatsAppUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group min-h-16 py-3 flex items-center justify-between gap-2 text-[#171715] hover:text-[#4A4843] transition-colors"
@@ -159,12 +170,12 @@ export default function ContactPage() {
                       WhatsApp
                     </span>
                     <span className="min-w-0 wrap-break-word font-bold text-sm sm:text-base">
-                      {CONTACT_CONFIG.direct.phoneDisplay}
+                      {directPhone}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="font-caveat font-bold text-sm text-[#171715]/75 -rotate-2 hidden sm:inline">
-                      (we reply fast 💬)
+                      {supportNote}
                     </span>
                     <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
                   </div>
@@ -172,7 +183,7 @@ export default function ContactPage() {
 
                 {/* 3. Instagram */}
                 <a
-                  href={CONTACT_CONFIG.direct.instagramUrl}
+                  href={directInstagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group min-h-16 py-3 flex items-center justify-between gap-2 text-[#171715] hover:text-[#4A4843] transition-colors"
@@ -201,14 +212,14 @@ export default function ContactPage() {
                         {CONTACT_CONFIG.location.name}
                       </div>
                       <div className="font-dm-sans text-sm text-[#171715]/80 mt-0.5 leading-relaxed">
-                        <span className="block max-w-[30ch]">{CONTACT_CONFIG.location.formattedAddress}</span>
+                        <span className="block max-w-[30ch]">{directAddress}</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Direct Directions Action Link */}
                   <a
-                    href={CONTACT_CONFIG.location.directionsUrl}
+                    href={directMapUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="min-h-13.5 inline-flex items-center gap-2 bg-[#171715] hover:bg-[#C9FF00] text-[#FAF5EA] hover:text-[#171715] font-dm-sans font-bold text-xs uppercase tracking-wider py-2.5 px-4 transition-all duration-150 border border-[#171715]"

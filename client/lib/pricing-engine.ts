@@ -314,7 +314,22 @@ export function calculatePricing(
   // 7. Standard Tier Lookup (Envelopes, Calendars, Diaries, Brochures, Promotional Cards, etc.)
   const tiersToUse: PriceTier[] = product.priceTiers || [];
 
-  let unitPrice = lookupTierPrice(tiersToUse, quantity);
+  let unitPrice = 0;
+  if (tiersToUse.length > 0) {
+    unitPrice = lookupTierPrice(tiersToUse, quantity);
+  } else {
+    // Dynamic volume scaling based on basePrice when product has no explicit tier matrix
+    const base = product.basePrice || 0;
+    if (quantity >= 100) {
+      unitPrice = Math.round(base * 0.75); // 25% bulk volume discount
+    } else if (quantity >= 50) {
+      unitPrice = Math.round(base * 0.82); // 18% bulk volume discount
+    } else if (quantity >= 10) {
+      unitPrice = Math.round(base * 0.90); // 10% volume discount
+    } else {
+      unitPrice = base;
+    }
+  }
 
   // Apply generic option adjustments if options exist and have priceAdj
   if (product.options) {

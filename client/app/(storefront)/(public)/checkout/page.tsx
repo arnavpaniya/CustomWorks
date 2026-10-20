@@ -15,6 +15,7 @@ import { getUserProfile } from "@/lib/profile-service";
 import { useRouter } from "next/navigation";
 import { PRODUCTS_CATALOG } from "@/lib/products-catalog";
 import { calculatePricing } from "@/lib/pricing-engine";
+import { useSiteContent } from "@/lib/site-content";
 
 const STEPS = [
   { id: 1, label: "Address", icon: MapPin },
@@ -318,11 +319,17 @@ export default function CheckoutPage() {
     }
   }, [user]);
 
+  const { content } = useSiteContent();
+  const freeShippingThreshold = Number(content?.variables?.min_order_free_shipping) || 1000;
+  const standardDeliveryFee = Number(content?.variables?.standard_delivery_fee) || 50;
+  const dynamicGstPercent = Number(content?.variables?.gst_percent) || 18;
+  const turnaroundDays = content?.variables?.turnaround_days || "3-5";
+
   const sub = subtotal();
-  // Compute GST dynamically based on item-specific gstRate
+  // Compute GST dynamically based on item-specific gstRate or global store variable
   const gst = items
     .filter((i) => !i.gstExempt)
-    .reduce((sum, i) => sum + (i.price * i.quantity) * ((i.gstRate || 18) / 100), 0);
+    .reduce((sum, i) => sum + (i.price * i.quantity) * ((i.gstRate ?? dynamicGstPercent) / 100), 0);
   const allFreeShipping = items.length > 0 && items.every((i) => i.freeShipping);
   const shipping = allFreeShipping ? 0 : getShippingCharge();
   const finalTotal = total();
@@ -593,8 +600,8 @@ export default function CheckoutPage() {
                         {
                           id: "standard",
                           title: "Standard Shipping",
-                          desc: sub >= 1000 ? "FREE (above ₹1,000)" : "₹50 (3-5 business days)",
-                          cost: sub >= 1000 ? 0 : 50,
+                          desc: sub >= freeShippingThreshold ? `FREE (above ₹${freeShippingThreshold.toLocaleString("en-IN")})` : `₹${standardDeliveryFee} (${turnaroundDays} business days)`,
+                          cost: sub >= freeShippingThreshold ? 0 : standardDeliveryFee,
                         },
                         {
                           id: "express",
@@ -948,7 +955,7 @@ export default function CheckoutPage() {
             <h3 className="font-bold text-sm text-[#0A0A0A] mb-4">Order Summary</h3>
             <div className="space-y-2.5 text-sm">
               <div className="flex justify-between"><span className="text-[#6B6B6B]">Subtotal</span><span>{formatPrice(sub)}</span></div>
-              <div className="flex justify-between"><span className="text-[#6B6B6B]">GST (18%)</span><span>{formatPrice(gst)}</span></div>
+              <div className="flex justify-between"><span className="text-[#6B6B6B]">GST ({dynamicGstPercent}%)</span><span>{formatPrice(gst)}</span></div>
               <div className="flex justify-between">
                 <span className="text-[#6B6B6B]">Shipping</span>
                 <div className="text-right">

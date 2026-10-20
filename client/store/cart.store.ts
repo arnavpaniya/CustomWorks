@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { PRODUCTS_CATALOG } from "@/lib/products-catalog";
+import { getCachedSiteContent } from "@/lib/site-content";
 
 export interface CartItem {
   id: string;
@@ -52,7 +53,8 @@ export const useCartStore = create<CartState>()(
       addItem: (item) => {
         const id = `${item.productId}-${item.variantId ?? "default"}-${Date.now()}`;
         const catalogItem = PRODUCTS_CATALOG.find(p => p.id === item.productId);
-        const gstRate = item.gstRate ?? catalogItem?.gstRate ?? 18;
+        const dynamicGst = Number(getCachedSiteContent()?.variables?.gst_percent) || 18;
+        const gstRate = item.gstRate ?? catalogItem?.gstRate ?? dynamicGst;
         set((s) => ({ items: [...s.items, { ...item, id, gstRate }] }));
       },
 
@@ -94,14 +96,18 @@ export const useCartStore = create<CartState>()(
         }
         const sub = s.subtotal();
         const method = s.shippingMethod || "standard";
+        const content = getCachedSiteContent();
+        const minFreeShipping = Number(content?.variables?.min_order_free_shipping) || 1000;
+        const stdFee = Number(content?.variables?.standard_delivery_fee) || 50;
+
         if (method === "standard") {
-          return sub >= 1000 ? 0 : 50;
+          return sub >= minFreeShipping ? 0 : stdFee;
         } else if (method === "express") {
           return sub >= 5000 ? 0 : 99;
         } else if (method === "founder") {
           return 25000;
         }
-        return 50;
+        return stdFee;
       },
 
       subtotal: () =>
@@ -110,10 +116,12 @@ export const useCartStore = create<CartState>()(
       total: () => {
         const s = get();
         const sub = s.subtotal();
-        // Compute GST dynamically based on item-specific gstRate
+        const content = getCachedSiteContent();
+        const dynamicGst = Number(content?.variables?.gst_percent) || 18;
+        // Compute GST dynamically based on item-specific gstRate or global setting
         const gst = s.items
           .filter((i) => !i.gstExempt)
-          .reduce((sum, i) => sum + (i.price * i.quantity) * ((i.gstRate || 18) / 100), 0);
+          .reduce((sum, i) => sum + (i.price * i.quantity) * ((i.gstRate ?? dynamicGst) / 100), 0);
         // If ALL items are free-shipping, force shipping to 0
         const allFreeShipping = s.items.length > 0 && s.items.every((i) => i.freeShipping);
         const shipping = allFreeShipping ? 0 : s.getShippingCharge();

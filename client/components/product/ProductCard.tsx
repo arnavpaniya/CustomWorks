@@ -24,6 +24,13 @@ export interface Product {
   description?: string;
   moq?: number;
   customizerType?: string;
+  priceTiers?: any[];
+  options?: any[];
+  specifications?: string[] | Record<string, string>;
+  careInstructions?: string[];
+  gstRate?: number;
+  gstExempt?: boolean;
+  freeShipping?: boolean;
 }
 
 interface ProductCardProps {

@@ -450,7 +450,7 @@ export default function AdminDashboard() {
   };
 
   const [websiteContent, setWebsiteContent] = useState(defaultWebsiteState);
-  const [cmsSubTab, setCmsSubTab] = useState<"testimonials" | "clients" | "spotlight" | "stats" | "hero_announcement" | "contact_links" | "variables">("testimonials");
+  const [cmsSubTab, setCmsSubTab] = useState<"pricing_rules" | "contact_links" | "testimonials" | "clients" | "spotlight" | "stats" | "hero_announcement" | "variables">("pricing_rules");
   const [cmsSaving, setCmsSaving] = useState(false);
 
   // Modals for CMS
@@ -2228,13 +2228,14 @@ export default function AdminDashboard() {
                   {/* Sub-navigation tabs */}
                   <div className="flex items-center gap-2 overflow-x-auto pb-1 border-b border-white/5 scrollbar-none">
                     {[
+                      { id: "pricing_rules", label: "Pricing & Shipping Rules", count: null },
+                      { id: "contact_links", label: "Contact Info & Links", count: null },
+                      { id: "variables", label: "Custom Variables", count: Object.keys(websiteContent.variables || {}).length },
                       { id: "testimonials", label: "Testimonials Desk", count: websiteContent.testimonials?.length || 0 },
                       { id: "clients", label: "Partner Brands", count: websiteContent.clients?.length || 0 },
                       { id: "spotlight", label: "Spotlight Product & Sale", count: null },
                       { id: "stats", label: "Trust Statistics", count: null },
                       { id: "hero_announcement", label: "Hero & Announcement", count: null },
-                      { id: "contact_links", label: "Contact Info & Links", count: null },
-                      { id: "variables", label: "Custom Variables", count: Object.keys(websiteContent.variables || {}).length },
                     ].map((tab) => {
                       const isCurrent = cmsSubTab === tab.id;
                       return (
@@ -3315,6 +3316,206 @@ export default function AdminDashboard() {
                             ))}
                           </tbody>
                         </table>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* SUBTAB: PRICING & SHIPPING RULES */}
+                  {cmsSubTab === "pricing_rules" && (
+                    <div className="glass-panel rounded-2xl p-6 space-y-6">
+                      <div className="border-b border-white/5 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="glow-badge-emerald text-[9px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full font-bold">
+                              Storewide Rates &amp; Thresholds
+                            </span>
+                          </div>
+                          <h4 className="text-sm font-bold text-white">Pricing Rules, Bulk Tiers &amp; Delivery Thresholds</h4>
+                          <p className="text-[11px] text-gray-400">
+                            Configure dynamic free shipping limits, tax rates, standard delivery charges, and volume discount percentages.
+                          </p>
+                        </div>
+                        <button
+                          onClick={() => saveWebsiteChanges(undefined, "Pricing & shipping rules saved!")}
+                          className="glow-button px-4 py-2 text-xs font-bold font-mono rounded-xl cursor-pointer self-start sm:self-auto"
+                        >
+                          Save Pricing Rules
+                        </button>
+                      </div>
+
+                      {/* Thresholds & Shipping Grid */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">
+                            Free Shipping Threshold (₹)
+                          </label>
+                          <input
+                            type="text"
+                            value={websiteContent.variables?.min_order_free_shipping || "1000"}
+                            onChange={(e) =>
+                              setWebsiteContent((prev) => ({
+                                ...prev,
+                                variables: { ...(prev.variables || {}), min_order_free_shipping: e.target.value },
+                              }))
+                            }
+                            placeholder="e.g. 1000"
+                            className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono"
+                          />
+                          <p className="text-[10px] text-gray-500">Orders above this cart value receive complimentary delivery.</p>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">
+                            Standard Flat Delivery Fee (₹)
+                          </label>
+                          <input
+                            type="text"
+                            value={websiteContent.variables?.standard_delivery_fee || "50"}
+                            onChange={(e) =>
+                              setWebsiteContent((prev) => ({
+                                ...prev,
+                                variables: { ...(prev.variables || {}), standard_delivery_fee: e.target.value },
+                              }))
+                            }
+                            placeholder="e.g. 50"
+                            className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono"
+                          />
+                          <p className="text-[10px] text-gray-500">Applied to standard domestic dispatches below threshold.</p>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">
+                            GST Tax Rate (%)
+                          </label>
+                          <input
+                            type="text"
+                            value={websiteContent.variables?.gst_percent || "18"}
+                            onChange={(e) =>
+                              setWebsiteContent((prev) => ({
+                                ...prev,
+                                variables: { ...(prev.variables || {}), gst_percent: e.target.value },
+                              }))
+                            }
+                            placeholder="e.g. 18"
+                            className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono"
+                          />
+                          <p className="text-[10px] text-gray-500">Standard GST percentage applied at checkout invoices.</p>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">
+                            Standard Turnaround Time
+                          </label>
+                          <input
+                            type="text"
+                            value={websiteContent.variables?.turnaround_days || "3 to 5 business days"}
+                            onChange={(e) =>
+                              setWebsiteContent((prev) => ({
+                                ...prev,
+                                variables: { ...(prev.variables || {}), turnaround_days: e.target.value },
+                              }))
+                            }
+                            placeholder="e.g. 3 to 5 business days"
+                            className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
+                          />
+                          <p className="text-[10px] text-gray-500">Displayed across product fulfilment &amp; shipping tabs.</p>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">
+                            Studio Support Operating Hours
+                          </label>
+                          <input
+                            type="text"
+                            value={websiteContent.variables?.support_hours || "Mon - Sat: 9:30 AM - 7:30 PM"}
+                            onChange={(e) =>
+                              setWebsiteContent((prev) => ({
+                                ...prev,
+                                variables: { ...(prev.variables || {}), support_hours: e.target.value },
+                              }))
+                            }
+                            placeholder="e.g. Mon - Sat: 9:30 AM - 7:30 PM"
+                            className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
+                          />
+                          <p className="text-[10px] text-gray-500">Shown in customer support dialogs and contact desk.</p>
+                        </div>
+                      </div>
+
+                      {/* Storewide Bulk Volume Discount Tiers */}
+                      <div className="border-t border-white/5 pt-5 space-y-4">
+                        <div>
+                          <h5 className="text-xs font-bold text-white uppercase font-mono tracking-wider">
+                            Storewide Volume Discount Scaling (Fallback Brackets)
+                          </h5>
+                          <p className="text-[10px] text-gray-400">
+                            Automatic quantity-based unit discounts when a product has no custom price matrix.
+                          </p>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                          <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 space-y-2">
+                            <span className="text-[10px] font-bold text-indigo-400 font-mono block">Tier 1 Bracket (10 – 49 pcs)</span>
+                            <div className="flex items-center gap-2">
+                              <input
+                                type="number"
+                                min={0}
+                                max={100}
+                                value={websiteContent.variables?.volume_discount_tier_1_pct || "10"}
+                                onChange={(e) =>
+                                  setWebsiteContent((prev) => ({
+                                    ...prev,
+                                    variables: { ...(prev.variables || {}), volume_discount_tier_1_pct: e.target.value },
+                                  }))
+                                }
+                                className="w-20 h-9 px-3 bg-white/5 border border-white/10 rounded-lg text-xs text-white font-mono"
+                              />
+                              <span className="text-xs text-gray-400 font-bold">% Discount</span>
+                            </div>
+                            <p className="text-[9.5px] text-gray-500">Applied automatically to 10–49 unit orders.</p>
+                          </div>
+
+                          <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 space-y-2">
+                            <span className="text-[10px] font-bold text-indigo-400 font-mono block">Tier 2 Bracket (50 – 99 pcs)</span>
+                            <div className="flex items-center gap-2">
+                              <input
+                                type="number"
+                                min={0}
+                                max={100}
+                                value={websiteContent.variables?.volume_discount_tier_2_pct || "18"}
+                                onChange={(e) =>
+                                  setWebsiteContent((prev) => ({
+                                    ...prev,
+                                    variables: { ...(prev.variables || {}), volume_discount_tier_2_pct: e.target.value },
+                                  }))
+                                }
+                                className="w-20 h-9 px-3 bg-white/5 border border-white/10 rounded-lg text-xs text-white font-mono"
+                              />
+                              <span className="text-xs text-gray-400 font-bold">% Discount</span>
+                            </div>
+                            <p className="text-[9.5px] text-gray-500">Applied automatically to 50–99 unit orders.</p>
+                          </div>
+
+                          <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 space-y-2">
+                            <span className="text-[10px] font-bold text-indigo-400 font-mono block">Tier 3 Bracket (100+ pcs)</span>
+                            <div className="flex items-center gap-2">
+                              <input
+                                type="number"
+                                min={0}
+                                max={100}
+                                value={websiteContent.variables?.volume_discount_tier_3_pct || "25"}
+                                onChange={(e) =>
+                                  setWebsiteContent((prev) => ({
+                                    ...prev,
+                                    variables: { ...(prev.variables || {}), volume_discount_tier_3_pct: e.target.value },
+                                  }))
+                                }
+                                className="w-20 h-9 px-3 bg-white/5 border border-white/10 rounded-lg text-xs text-white font-mono"
+                              />
+                              <span className="text-xs text-gray-400 font-bold">% Discount</span>
+                            </div>
+                            <p className="text-[9.5px] text-gray-500">Wholesale rate for 100+ units.</p>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   )}

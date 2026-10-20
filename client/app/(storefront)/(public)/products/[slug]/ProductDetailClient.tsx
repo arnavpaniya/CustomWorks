@@ -28,7 +28,7 @@ import {
 } from "lucide-react";
 import { formatPrice, cn } from "@/lib/utils";
 import { PRODUCTS_CATALOG, ProductCatalogItem, PriceTier } from "@/lib/products-catalog";
-import { useDynamicProducts } from "@/lib/site-content";
+import { useDynamicProducts, useSiteContent } from "@/lib/site-content";
 import { calculatePricing } from "@/lib/pricing-engine";
 import { useDesignStore } from "@/store/design.store";
 import { useWishlistStore } from "@/store/wishlist.store";
@@ -99,8 +99,9 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
 
   const purchaseSectionRef = useRef<HTMLDivElement>(null);
 
-  // Load and merge product data from catalog and dynamic CMS
+  // Load and merge product data from dynamic CMS, settings and catalog
   const { products } = useDynamicProducts();
+  const { content } = useSiteContent();
   const catalogProduct = useMemo(
     () => PRODUCTS_CATALOG.find((p) => p.slug === slug || p.id === slug),
     [slug]
@@ -114,6 +115,8 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
     if (catalogProduct) {
       return {
         ...catalogProduct,
+        name: dyn?.name || catalogProduct.name,
+        category: dyn?.category || catalogProduct.category,
         basePrice:
           dyn && typeof dyn.basePrice === "number" && dyn.basePrice > 0
             ? dyn.basePrice
@@ -128,6 +131,12 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                 .map((s: string) => s.trim())
                 .filter(Boolean)
           : catalogProduct.images,
+        priceTiers: dyn?.priceTiers && dyn.priceTiers.length > 0 ? dyn.priceTiers : catalogProduct.priceTiers,
+        options: dyn?.options && dyn.options.length > 0 ? dyn.options : catalogProduct.options,
+        specifications: (dyn as any)?.specifications || (catalogProduct as any)?.specifications,
+        careInstructions: (dyn as any)?.careInstructions || (catalogProduct as any)?.careInstructions,
+        rating: (dyn as any)?.rating || catalogProduct.rating,
+        reviewCount: (dyn as any)?.reviewCount || catalogProduct.reviewCount,
       };
     }
     if (dyn) {
@@ -148,12 +157,14 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                 .filter(Boolean)
           : ["/products/custom-tshirts/tshirt.webp"],
         customizerType: "apparel" as const,
-        priceTiers: [
+        priceTiers: dyn.priceTiers && dyn.priceTiers.length > 0 ? dyn.priceTiers : [
           { min: 1, max: 9, price: Number(dyn.basePrice) || 0 },
           { min: 10, max: 49, price: Math.round((Number(dyn.basePrice) || 0) * 0.9) },
           { min: 50, max: 9999, price: Math.round((Number(dyn.basePrice) || 0) * 0.8) },
         ],
-        options: [],
+        options: dyn.options || [],
+        specifications: (dyn as any)?.specifications,
+        careInstructions: (dyn as any)?.careInstructions,
       };
     }
     return undefined;
@@ -197,23 +208,170 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
     );
   }, [product]);
 
-  // Parse structured specifications from bullet points
+  // Dynamic specifications derived directly from product data, description bullets, or catalog attributes
   const specLines = useMemo(() => {
-    if (!product?.description) return [];
-    return product.description
-      .split("\n")
-      .map((line) => line.trim())
-      .filter((line) => line.startsWith("•") || line.startsWith("-"))
-      .map((line) => {
-        const cleaned = line.replace(/^[•\-]\s*/, "");
-        const [key, ...vals] = cleaned.split(":");
-        return {
-          label: key?.trim() || "Feature",
-          value: vals.join(":")?.trim() || "",
-        };
-      })
-      .filter((s) => s.value);
+    if (!product) return [];
+
+    // 1. Direct structured specifications if provided (object or array from CMS/backend)
+    const rawSpecs = (product as any).specifications;
+    if (rawSpecs) {
+      if (Array.isArray(rawSpecs) && rawSpecs.length > 0) {
+        return rawSpecs.map((item: any) =>
+          typeof item === "string"
+            ? { label: "Specification", value: item }
+            : { label: item.label || item.key || "Feature", value: item.value || String(item) }
+        );
+      }
+      if (typeof rawSpecs === "object" && Object.keys(rawSpecs).length > 0) {
+        return Object.entries(rawSpecs).map(([key, val]) => ({
+          label: key.charAt(0).toUpperCase() + key.slice(1).replace(/([A-Z])/g, " $1"),
+          value: String(val),
+        }));
+      }
+    }
+
+    // 2. Parse from description bullet points
+    if (product.description) {
+      const parsed = product.description
+        .split("\n")
+        .map((line) => line.trim())
+        .filter((line) => line.startsWith("•") || line.startsWith("-") || line.startsWith("*"))
+        .map((line) => {
+          const cleaned = line.replace(/^[•\-*]\s*/, "");
+          const [key, ...vals] = cleaned.split(":");
+          return {
+            label: key?.trim() || "Feature",
+            value: vals.join(":")?.trim() || "",
+          };
+        })
+        .filter((s) => s.value);
+
+      if (parsed.length > 0) return parsed;
+    }
+
+    // 3. Dynamic attributes derived from the actual product properties (NEVER fake cotton t-shirt defaults)
+    const dynamicAttrs: { label: string; value: string }[] = [];
+    if (product.category) {
+      dynamicAttrs.push({ label: "Category", value: product.category });
+    }
+    if (product.moq && product.moq > 1) {
+      dynamicAttrs.push({ label: "Minimum Order", value: `${product.moq} units` });
+    } else {
+      dynamicAttrs.push({ label: "Order Quantity", value: "No Minimum Order (Single piece available)" });
+    }
+    if (product.options && product.options.length > 0) {
+      product.options.forEach((opt) => {
+        if (opt.choices && opt.choices.length > 0) {
+          dynamicAttrs.push({
+            label: opt.name,
+            value: opt.choices.map((c) => c.label).join(", "),
+          });
+        }
+      });
+    }
+    dynamicAttrs.push({
+      label: "Customization",
+      value: "Full vector branding & artwork printing supported",
+    });
+
+    return dynamicAttrs;
   }, [product]);
+
+  // Dynamic feature icon chips derived directly from product properties
+  const productChips = useMemo(() => {
+    if (!product) return [];
+
+    let chip1Label = isApparel ? "100% Cotton" : "Studio Stock";
+    let chip1Sub = isApparel ? "Bio-Wash" : "Standard";
+
+    const matSpec = specLines.find(
+      (s) =>
+        s.label.toLowerCase().includes("material") ||
+        s.label.toLowerCase().includes("paper") ||
+        s.label.toLowerCase().includes("stock") ||
+        s.label.toLowerCase().includes("fabric") ||
+        s.label.toLowerCase().includes("gsm")
+    );
+    if (matSpec) {
+      chip1Label = matSpec.value.split("•")[0].split(",")[0].trim();
+      chip1Sub = matSpec.label;
+    } else if (product.category === "Business Cards") {
+      chip1Label = "350 GSM Card";
+      chip1Sub = "Heavy Matte";
+    } else if (product.category.includes("Gifting") || product.name.toLowerCase().includes("mug")) {
+      chip1Label = "Food Grade";
+      chip1Sub = "BPA Free";
+    } else if (product.category.includes("Sticker")) {
+      chip1Label = "Vinyl Stock";
+      chip1Sub = "Waterproof";
+    }
+
+    const chip2Label = "High Quality Print";
+    const chip2Sub = isApparel ? "Screen / DTF" : "Digital Offset";
+
+    const chip3Label = product.moq > 1 ? `MOQ: ${product.moq} pcs` : "Zero MOQ";
+    const chip3Sub = product.moq > 1 ? "Bulk Discount" : "Single Piece";
+
+    const chip4Label = "Quality Assured";
+    const chip4Sub = "100% Inspected";
+
+    return [
+      { icon: isApparel ? Shirt : Sparkles, label: chip1Label, sub: chip1Sub },
+      { icon: Sparkles, label: chip2Label, sub: chip2Sub },
+      { icon: Feather, label: chip3Label, sub: chip3Sub },
+      { icon: ShieldCheck, label: chip4Label, sub: chip4Sub },
+    ];
+  }, [product, isApparel, specLines]);
+
+  // Dynamic care instructions derived from product or category (never hardcoded cotton defaults)
+  const careInstructions = useMemo(() => {
+    if (!product) return [];
+    const directCare = (product as any).careInstructions || (product as any).specifications?.care;
+    if (directCare) {
+      return Array.isArray(directCare) ? directCare : [String(directCare)];
+    }
+    const cat = (product.category || "").toLowerCase();
+    const name = (product.name || "").toLowerCase();
+
+    if (isApparel || cat.includes("apparel") || name.includes("t-shirt") || name.includes("hoodie")) {
+      return [
+        "Machine wash cold with similar colors inside out.",
+        "Do not iron directly over the print or embroidery.",
+        "Tumble dry low or hang dry in shade for longest fabric life.",
+      ];
+    }
+    if (cat.includes("drinkware") || name.includes("mug") || name.includes("bottle") || name.includes("cup")) {
+      return [
+        "Hand wash recommended with a soft sponge and mild soap.",
+        "Avoid abrasive scrubbers or steel wool directly on the printed surface.",
+        "Rinse thoroughly and air dry before storing.",
+      ];
+    }
+    if (cat.includes("sticker") || cat.includes("tag") || name.includes("label")) {
+      return [
+        "Apply to clean, flat, oil-free, and dust-free surfaces for optimal adhesion.",
+        "Press firmly across the graphic from center to edges to eliminate air bubbles.",
+        "Water-resistant finish: wipe gently with a damp microfiber cloth if dusty.",
+      ];
+    }
+    return [
+      "Store flat in a dry, humidity-controlled environment away from direct sunlight.",
+      "Keep away from liquids and moisture to prevent paper warping or ink bleed.",
+      "Handle by the edges to prevent skin oils from marking matte or uncoated finishes.",
+    ];
+  }, [product, isApparel]);
+
+  // Dynamic shipping and delivery info derived from site variables and product MOQ
+  const shippingInfo = useMemo(() => {
+    if (!product) return null;
+    const turnaround = content.variables?.turnaround_days || (product.moq >= 100 ? "3 to 5 business days for bulk production" : "1 to 2 business days standard dispatch");
+    const city = content.contact?.address?.split(",")[0]?.trim() || "Bengaluru";
+    return {
+      turnaround,
+      city,
+      moqText: product.moq > 1 ? `Minimum order quantity: ${product.moq} pcs.` : "No minimum order requirement (single piece available).",
+    };
+  }, [product, content]);
 
   // Clean description body
   const cleanDescription = useMemo(() => {
@@ -672,7 +830,7 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
   const totalPrice = priceResult.totalPrice;
   const isEmailEnquiry = priceResult.isEmailEnquiry;
 
-  // Computed volume price tiers: use product.priceTiers if available, or generate standard bulk discount brackets
+  // Computed volume price tiers: use product.priceTiers if available, or generate dynamic bulk discount brackets from CMS
   const displayTiers: PriceTier[] = useMemo(() => {
     if (!product) return [];
     if (product.priceTiers && product.priceTiers.length > 0) {
@@ -680,13 +838,16 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
     }
     const base = product.basePrice || 299;
     const moq = Math.max(1, product.moq || 1);
+    const d1 = Number(content.variables?.volume_discount_tier_1_pct || 10) / 100;
+    const d2 = Number(content.variables?.volume_discount_tier_2_pct || 18) / 100;
+    const d3 = Number(content.variables?.volume_discount_tier_3_pct || 25) / 100;
     return [
       { min: moq, max: Math.max(moq, 9), price: base },
-      { min: Math.max(moq + 1, 10), max: 49, price: Math.round(base * 0.9) },
-      { min: 50, max: 99, price: Math.round(base * 0.82) },
-      { min: 100, max: 9999, price: Math.round(base * 0.75) },
+      { min: Math.max(moq + 1, 10), max: 49, price: Math.round(base * (1 - d1)) },
+      { min: 50, max: 99, price: Math.round(base * (1 - d2)) },
+      { min: 100, max: 9999, price: Math.round(base * (1 - d3)) },
     ];
-  }, [product]);
+  }, [product, content.variables]);
 
   // Adjusted tier rate calculation considering options
   const getAdjustedTierPrice = useCallback(
@@ -912,12 +1073,20 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
             {/* Rating Stars & Count */}
             <div className="flex items-center gap-1.5 text-xs font-dm-sans">
               <div className="flex text-[#171715] gap-0.5">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} size={14} className="fill-[#171715] text-[#171715]" />
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <Star
+                    key={star}
+                    size={14}
+                    className={
+                      star <= Math.round(Number(averageRating))
+                        ? "fill-[#FFD84D] text-[#171715]"
+                        : "fill-transparent text-[#DED8CC]"
+                    }
+                  />
                 ))}
               </div>
-              <span className="font-bold text-[#171715]">4.8</span>
-              <span className="text-[#777168]">(124 verified reviews)</span>
+              <span className="font-bold text-[#171715]">{averageRating}</span>
+              <span className="text-[#777168]">({totalReviewsCount} verified reviews)</span>
             </div>
 
             {/* Short Editorial Description */}
@@ -925,41 +1094,25 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
               {cleanDescription || product.description}
             </p>
 
-            {/* 4 Feature Icon Chips (Matching Reference) */}
+            {/* 4 Dynamic Feature Icon Chips */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
-              <div className="p-2.5 rounded-xl bg-[#FAF5EA] border border-[#DED8CC] flex flex-col items-center justify-center text-center">
-                <Shirt size={18} className="text-[#171715] mb-1 stroke-[1.8]" />
-                <span className="font-dm-sans text-[11px] font-bold text-[#171715] leading-tight">
-                  {isApparel ? "100% Cotton" : "350 GSM Card"}
-                </span>
-                <span className="font-dm-sans text-[9.5px] text-[#777168]">
-                  {isApparel ? "Bio-Wash" : "Heavy Stock"}
-                </span>
-              </div>
-
-              <div className="p-2.5 rounded-xl bg-[#FAF5EA] border border-[#DED8CC] flex flex-col items-center justify-center text-center">
-                <Sparkles size={18} className="text-[#171715] mb-1 stroke-[1.8]" />
-                <span className="font-dm-sans text-[11px] font-bold text-[#171715] leading-tight">
-                  High Quality Print
-                </span>
-                <span className="font-dm-sans text-[9.5px] text-[#777168]">Studio Grade</span>
-              </div>
-
-              <div className="p-2.5 rounded-xl bg-[#FAF5EA] border border-[#DED8CC] flex flex-col items-center justify-center text-center">
-                <Feather size={18} className="text-[#171715] mb-1 stroke-[1.8]" />
-                <span className="font-dm-sans text-[11px] font-bold text-[#171715] leading-tight">
-                  Soft &amp; Comfortable
-                </span>
-                <span className="font-dm-sans text-[9.5px] text-[#777168]">All-Day Wear</span>
-              </div>
-
-              <div className="p-2.5 rounded-xl bg-[#FAF5EA] border border-[#DED8CC] flex flex-col items-center justify-center text-center">
-                <ShieldCheck size={18} className="text-[#171715] mb-1 stroke-[1.8]" />
-                <span className="font-dm-sans text-[11px] font-bold text-[#171715] leading-tight">
-                  Durable Finish
-                </span>
-                <span className="font-dm-sans text-[9.5px] text-[#777168]">Fade Proof</span>
-              </div>
+              {productChips.map((chip, idx) => {
+                const ChipIcon = chip.icon;
+                return (
+                  <div
+                    key={idx}
+                    className="p-2.5 rounded-xl bg-[#FAF5EA] border border-[#DED8CC] flex flex-col items-center justify-center text-center overflow-hidden"
+                  >
+                    <ChipIcon size={18} className="text-[#171715] mb-1 stroke-[1.8] shrink-0" />
+                    <span className="font-dm-sans text-[11px] font-bold text-[#171715] leading-tight truncate max-w-full">
+                      {chip.label}
+                    </span>
+                    <span className="font-dm-sans text-[9.5px] text-[#777168] truncate max-w-full">
+                      {chip.sub}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
 
             {/* Trust Strip (Pan-India, Easy Returns, Secure Payments) */}
@@ -1300,43 +1453,14 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
 
                   {/* Bulleted Specs */}
                   <ul className="space-y-2 pt-2 font-dm-sans text-xs sm:text-sm text-[#4A4843]">
-                    {specLines.length > 0 ? (
-                      specLines.map((s, i) => (
-                        <li key={i} className="flex items-start gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#171715] mt-1.5 shrink-0" />
-                          <span>
-                            <strong className="text-[#171715]">{s.label}:</strong> {s.value}
-                          </span>
-                        </li>
-                      ))
-                    ) : (
-                      <>
-                        <li className="flex items-start gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#171715] mt-1.5 shrink-0" />
-                          <span>
-                            <strong className="text-[#171715]">Material:</strong> 100% Bio-Wash Premium Cotton
-                          </span>
-                        </li>
-                        <li className="flex items-start gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#171715] mt-1.5 shrink-0" />
-                          <span>
-                            <strong className="text-[#171715]">Fit:</strong> Unisex Modern Studio Fit
-                          </span>
-                        </li>
-                        <li className="flex items-start gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#171715] mt-1.5 shrink-0" />
-                          <span>
-                            <strong className="text-[#171715]">Print:</strong> High-Resolution Long Lasting Screen &amp; Direct-to-Film
-                          </span>
-                        </li>
-                        <li className="flex items-start gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#171715] mt-1.5 shrink-0" />
-                          <span>
-                            <strong className="text-[#171715]">Available Sizes:</strong> S, M, L, XL, XXL
-                          </span>
-                        </li>
-                      </>
-                    )}
+                    {specLines.map((s, i) => (
+                      <li key={i} className="flex items-start gap-2">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#171715] mt-1.5 shrink-0" />
+                        <span>
+                          <strong className="text-[#171715]">{s.label}:</strong> {s.value}
+                        </span>
+                      </li>
+                    ))}
                   </ul>
                 </div>
               )}
@@ -1347,10 +1471,13 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                     Fulfilment &amp; Delivery
                   </h3>
                   <p>
-                    Orders are processed and calibrated in 1 to 2 business days. Express Same-Day delivery is available in Bengaluru for orders placed before 1:00 PM.
+                    Production and turnaround: <strong>{shippingInfo?.turnaround}</strong>. Express delivery available across {shippingInfo?.city} for priority dispatches.
                   </p>
                   <p>
-                    All shipments are tracked milestone-by-milestone via Blue Dart, DTDC, and India Post.
+                    {shippingInfo?.moqText} Every order is individually inspected and securely packed in reinforced, moisture-resistant packaging.
+                  </p>
+                  <p>
+                    All consignments are tracked milestone-by-milestone via premium courier networks (Blue Dart, DTDC, and India Post) with instant SMS and WhatsApp tracking updates.
                   </p>
                 </div>
               )}
@@ -1361,9 +1488,9 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                     Care &amp; Handling Instructions
                   </h3>
                   <ul className="list-disc list-inside space-y-1.5">
-                    <li>Machine wash cold with similar colors inside out.</li>
-                    <li>Do not iron directly over the print or embroidery.</li>
-                    <li>Tumble dry low or hang dry in shade for longest fabric life.</li>
+                    {careInstructions.map((inst, i) => (
+                      <li key={i}>{inst}</li>
+                    ))}
                   </ul>
                 </div>
               )}

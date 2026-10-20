@@ -21,6 +21,7 @@ import { formatPrice, cn } from "@/lib/utils";
 import { useDesignStore } from "@/store/design.store";
 import { useCartStore } from "@/store/cart.store";
 import { PRODUCTS_CATALOG } from "@/lib/products-catalog";
+import { useSiteContent } from "@/lib/site-content";
 import { toast } from "sonner";
 
 interface Props {
@@ -29,9 +30,9 @@ interface Props {
   onClose: () => void;
 }
 
-const WHATSAPP_NUMBER = "919632022529";
-
 export default function QuoteSubmissionForm({ productId, productName, onClose }: Props) {
+  const { content } = useSiteContent();
+  const whatsappNumber = content.contact?.whatsapp || "919632022529";
   const design = useDesignStore();
   const cart = useCartStore();
 
@@ -168,7 +169,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
       }
 
       const text = generateQuoteText(fileUrls.join(", "));
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, "_blank");
+      window.open(`https://wa.me/${whatsappNumber}?text=${text}`, "_blank");
       onClose();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Error preparing WhatsApp quote";

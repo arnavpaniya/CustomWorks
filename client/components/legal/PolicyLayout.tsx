@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { ChevronRight, Mail, MessageCircle, ShieldCheck, FileText } from "lucide-react";
 import { CONTACT_EMAIL } from "@/config/contact";
+import { useSiteContent } from "@/lib/site-content";
 
 export interface PolicyNavOption {
   label: string;
@@ -34,6 +35,10 @@ export default function PolicyLayout({
   currentPath,
   children,
 }: PolicyLayoutProps) {
+  const { content } = useSiteContent();
+  const studioEmail = content.contact?.email || CONTACT_EMAIL;
+  const whatsappHref = content.links?.whatsapp || `https://wa.me/${content.contact?.whatsapp || "919632022529"}`;
+
   return (
     <div className="w-full min-h-screen bg-[#F5F0E6] text-[#171715]">
       {/* 1. BREADCRUMB STRIP */}
@@ -131,7 +136,7 @@ export default function PolicyLayout({
 
             <div className="flex items-center gap-3 shrink-0 flex-wrap">
               <a
-                href={`mailto:${CONTACT_EMAIL}`}
+                href={`mailto:${studioEmail}`}
                 className="h-11 px-4 sm:px-5 rounded-xl bg-[#FBF7EF] hover:bg-white text-[#171715] font-dm-sans font-bold text-xs sm:text-sm border border-[#DED8CC] hover:border-[#171715] flex items-center gap-2 transition-colors cursor-pointer shadow-2xs"
               >
                 <Mail size={15} />
@@ -139,7 +144,7 @@ export default function PolicyLayout({
               </a>
 
               <a
-                href="https://wa.me/919632022529"
+                href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="h-11 px-4 sm:px-5 rounded-xl bg-[#C9FF00] hover:bg-[#b8eb00] text-[#171715] font-dm-sans font-bold text-xs sm:text-sm border border-[#171715]/10 shadow-[0_4px_12px_rgba(201,255,0,0.3)] flex items-center gap-2 transition-all cursor-pointer active:scale-97"

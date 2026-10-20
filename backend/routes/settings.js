@@ -102,10 +102,14 @@ const DEFAULT_WEBSITE_CONTENT = {
     }))
   ),
   site_variables: JSON.stringify({
-    min_order_free_shipping: "999",
+    min_order_free_shipping: "1000",
+    standard_delivery_fee: "50",
     support_hours: "Mon - Sat: 9:30 AM - 7:30 PM",
     turnaround_days: "3 to 5 business days",
-    gst_percent: "18%"
+    gst_percent: "18",
+    volume_discount_tier_1_pct: "10",
+    volume_discount_tier_2_pct: "18",
+    volume_discount_tier_3_pct: "25",
   })
 };
 

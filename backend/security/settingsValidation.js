@@ -15,6 +15,13 @@ function validateShape(template, value, keyPath = '') {
   }
   if (isRecord(template)) {
     if (!isRecord(value)) return false;
+    // For site_variables and open dictionary settings, allow flexible string key-value pairs
+    if (keyPath === 'site_variables' || keyPath === '') {
+      const allStrings = Object.entries(value).every(
+        ([k, v]) => typeof k === 'string' && typeof v === 'string' && v.length <= 4000
+      );
+      if (allStrings) return true;
+    }
     const expected = Object.keys(template).sort();
     const received = Object.keys(value).sort();
     return expected.length === received.length && expected.every((key, i) => key === received[i] && validateShape(template[key], value[key], key));
