@@ -279,63 +279,12 @@ export default function HeroBanner() {
           2. PRODUCT CUTOUTS (TACTILE FLAT-LAY PLACEMENT ENTRANCE)
       ────────────────────────────────────────────────────────────── */}
 
-      {/* A. Upper-Left: Custom Cream Crewneck T-Shirt (Natural upright flat-lay posture with collar fully visible) */}
+      {/* A. Upper-Left: Custom Dad Cap (Floats higher with enlarged presence above T-shirt) */}
       <motion.div
-        initial={shouldReduceMotion ? false : { opacity: 0, scale: 1.05, y: -24, x: -20, rotate: 0 }}
-        animate={isReady ? { opacity: 1, scale: 1, y: 0, x: 0, rotate: 2 } : { opacity: 0, scale: 1.05, y: -24, x: -20, rotate: 0 }}
-        transition={{ duration: 0.85, delay: shouldReduceMotion ? 0 : 0.15, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute top-2 sm:top-3 md:top-5 lg:top-7 xl:top-8 -left-6 sm:-left-4 md:-left-2 lg:left-0 xl:left-2 w-[165px] xs:w-[190px] sm:w-[260px] md:w-[320px] lg:w-[375px] xl:w-[415px] z-10 select-none pointer-events-none hidden sm:block transform-gpu"
-      >
-        <Image
-          src="/images/hero/tshirt-v2.webp"
-          alt="Custom Printed T-Shirt"
-          width={500}
-          height={500}
-          loading="eager"
-          className="w-full h-auto object-contain drop-shadow-[0_20px_36px_rgba(0,0,0,0.25)] drop-shadow-[0_6px_14px_rgba(0,0,0,0.14)]"
-        />
-      </motion.div>
-
-      {/* B. Die-Cut Peel Sticker: Slapped dynamically near headline and sleeve cuff (completely clears chest graphic) */}
-      <motion.div
-        initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.4, y: -18, rotate: -8 }}
-        animate={isReady ? { opacity: 1, scale: 1, y: 0, rotate: 8 } : { opacity: 0, scale: 0.4, y: -18, rotate: -8 }}
-        transition={{ duration: 0.6, delay: shouldReduceMotion ? 0 : 0.35, type: "spring", stiffness: 260, damping: 16 }}
-        className="absolute top-[20%] sm:top-[19%] md:top-[19%] lg:top-[18%] xl:top-[18%] left-[16%] sm:left-[17%] md:left-[17.5%] lg:left-[18%] xl:left-[18.5%] w-[65px] xs:w-[75px] sm:w-[85px] md:w-[100px] lg:w-[115px] xl:w-[125px] z-14 select-none pointer-events-none hidden sm:block transform-gpu"
-      >
-        <Image
-          src="/images/hero/sticker.webp"
-          alt="Hackathon Die-Cut Custom Sticker"
-          width={400}
-          height={320}
-          loading="eager"
-          className="w-full h-auto object-contain drop-shadow-[0_12px_24px_rgba(0,0,0,0.25)] drop-shadow-[0_4px_8px_rgba(0,0,0,0.12)] hover:rotate-6 transition-transform"
-        />
-      </motion.div>
-
-      {/* C. Mid-Left: Custom Insulated Water Bottle (Slender realistic profile tucked along outer margin) */}
-      <motion.div
-        initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.95, y: -20, x: -25, rotate: -10 }}
-        animate={isReady ? { opacity: 1, scale: 1, y: 0, x: 0, rotate: -7 } : { opacity: 0, scale: 0.95, y: -20, x: -25, rotate: -10 }}
-        transition={{ duration: 0.8, delay: shouldReduceMotion ? 0 : 0.28, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute top-[39%] sm:top-[38%] md:top-[38%] lg:top-[38%] xl:top-[38%] left-0 sm:left-1 md:left-2 lg:left-3 xl:left-4 w-[120px] xs:w-[140px] sm:w-[155px] md:w-[175px] lg:w-[195px] xl:w-[215px] z-11 select-none pointer-events-none hidden sm:block transform-gpu"
-      >
-        <Image
-          src="/images/hero/bottle_cutout-v2.webp"
-          alt="Custom Insulated Water Bottle"
-          width={500}
-          height={500}
-          loading="eager"
-          className="w-full h-auto object-contain drop-shadow-[0_24px_38px_rgba(0,0,0,0.28)] drop-shadow-[0_8px_16px_rgba(0,0,0,0.16)]"
-        />
-      </motion.div>
-
-      {/* D. Lower-Left Foreground: Custom Dad Cap (Grounded with deliberate inward offset to complete curved studio arc) */}
-      <motion.div
-        initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.94, y: 35, rotate: -8 }}
-        animate={isReady ? { opacity: 1, scale: 1, y: 0, rotate: -3 } : { opacity: 0, scale: 0.94, y: 35, rotate: -8 }}
-        transition={{ duration: 0.8, delay: shouldReduceMotion ? 0 : 0.38, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute sm:bottom-3 md:bottom-4 lg:bottom-5 xl:bottom-6 sm:left-8 md:left-12 lg:left-14 xl:left-16 sm:w-[190px] md:w-[220px] lg:w-[245px] xl:w-[270px] z-13 select-none pointer-events-none hidden sm:block transform-gpu"
+        initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.94, y: -24, x: -16, rotate: -8 }}
+        animate={isReady ? { opacity: 1, scale: 1, y: 0, x: 0, rotate: -4 } : { opacity: 0, scale: 0.94, y: -24, x: -16, rotate: -8 }}
+        transition={{ duration: 0.8, delay: shouldReduceMotion ? 0 : 0.2, ease: [0.16, 1, 0.3, 1] }}
+        className="absolute top-8 sm:top-9 md:top-10 lg:top-12 xl:top-13 left-2 sm:left-3 md:left-5 lg:left-7 xl:left-8 w-[155px] sm:w-[185px] md:w-[215px] lg:w-[245px] xl:w-[275px] z-12 select-none pointer-events-none hidden sm:block transform-gpu"
       >
         <Image
           src="/images/hero/cap-v2.webp"
@@ -343,7 +292,60 @@ export default function HeroBanner() {
           width={500}
           height={500}
           loading="eager"
-          className="w-full h-auto object-contain drop-shadow-[0_16px_28px_rgba(0,0,0,0.22)] drop-shadow-[0_4px_10px_rgba(0,0,0,0.12)]"
+          className="w-full h-auto object-contain drop-shadow-[0_18px_32px_rgba(0,0,0,0.24)] drop-shadow-[0_4px_10px_rgba(0,0,0,0.12)]"
+        />
+      </motion.div>
+
+      {/* B. Mid-Left: Custom Cream Crewneck T-Shirt (Enlarged main hero piece, tilted toward the left) */}
+      <motion.div
+        initial={shouldReduceMotion ? false : { opacity: 0, scale: 1.05, y: -20, x: -20, rotate: -2 }}
+        animate={isReady ? { opacity: 1, scale: 1, y: 0, x: 0, rotate: -5 } : { opacity: 0, scale: 1.05, y: -20, x: -20, rotate: -2 }}
+        transition={{ duration: 0.85, delay: shouldReduceMotion ? 0 : 0.28, ease: [0.16, 1, 0.3, 1] }}
+        className="absolute top-[20%] sm:top-[21%] md:top-[21%] lg:top-[22%] xl:top-[22%] -left-10 sm:-left-8 md:-left-6 lg:-left-4 xl:-left-2 w-[285px] sm:w-[310px] md:w-[375px] lg:w-[435px] xl:w-[485px] z-10 select-none pointer-events-none hidden sm:block transform-gpu"
+      >
+        <div className="relative w-full h-auto">
+          <Image
+            src="/images/hero/tshirt-v2.webp"
+            alt="Custom Printed T-Shirt"
+            width={500}
+            height={500}
+            loading="eager"
+            className="w-full h-auto object-contain drop-shadow-[0_22px_40px_rgba(0,0,0,0.26)] drop-shadow-[0_6px_14px_rgba(0,0,0,0.14)]"
+          />
+
+          {/* Die-Cut Peel Sticker: Slapped at the bottom-left corner of the T-shirt with enlarged size */}
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.4, y: 15, rotate: -12 }}
+            animate={isReady ? { opacity: 1, scale: 1, y: 0, rotate: 10 } : { opacity: 0, scale: 0.4, y: 15, rotate: -12 }}
+            transition={{ duration: 0.6, delay: shouldReduceMotion ? 0 : 0.42, type: "spring", stiffness: 240, damping: 16 }}
+            className="absolute bottom-[6%] sm:bottom-[8%] left-[6%] sm:left-[8%] w-[85px] sm:w-[105px] md:w-[125px] lg:w-[150px] xl:w-[170px] z-15 select-none pointer-events-none transform-gpu"
+          >
+            <Image
+              src="/images/hero/sticker.webp"
+              alt="Hackathon Die-Cut Custom Sticker"
+              width={400}
+              height={320}
+              loading="eager"
+              className="w-full h-auto object-contain drop-shadow-[0_12px_24px_rgba(0,0,0,0.28)] drop-shadow-[0_4px_8px_rgba(0,0,0,0.14)] hover:rotate-6 transition-transform"
+            />
+          </motion.div>
+        </div>
+      </motion.div>
+
+      {/* C. Lower-Left: Custom Insulated Water Bottle (Shifted lower, shifted rightward, and tilted dynamically more to the right) */}
+      <motion.div
+        initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.95, y: 30, x: -20, rotate: 12 }}
+        animate={isReady ? { opacity: 1, scale: 1, y: 0, x: 0, rotate: 22 } : { opacity: 0, scale: 0.95, y: 30, x: -20, rotate: 12 }}
+        transition={{ duration: 0.8, delay: shouldReduceMotion ? 0 : 0.35, ease: [0.16, 1, 0.3, 1] }}
+        className="absolute bottom-1 sm:bottom-2 md:bottom-3 lg:bottom-4 xl:bottom-5 left-6 sm:left-9 md:left-14 lg:left-18 xl:left-24 w-[165px] sm:w-[215px] md:w-[250px] lg:w-[285px] xl:w-[320px] z-13 select-none pointer-events-none hidden sm:block transform-gpu"
+      >
+        <Image
+          src="/images/hero/bottle_cutout-v2.webp"
+          alt="Custom Insulated Water Bottle"
+          width={500}
+          height={500}
+          loading="eager"
+          className="w-full h-auto object-contain drop-shadow-[0_26px_42px_rgba(0,0,0,0.30)] drop-shadow-[0_8px_18px_rgba(0,0,0,0.18)]"
         />
       </motion.div>
 
@@ -401,23 +403,6 @@ export default function HeroBanner() {
         />
       </motion.div>
 
-      {/* 2. Mobile Center Die-Cut Peel Sticker (Enlarged Sweet-Spot) */}
-      <motion.div
-        initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.4, y: 15, rotate: -8 }}
-        animate={isReady ? { opacity: 1, scale: 1, y: 0, rotate: 8 } : { opacity: 0, scale: 0.4, y: 15, rotate: -8 }}
-        transition={{ duration: 0.6, delay: shouldReduceMotion ? 0 : 0.45, type: "spring", stiffness: 240, damping: 16 }}
-        className="sm:hidden absolute bottom-[115px] xs:bottom-[128px] left-[32%] xs:left-[36%] w-[105px] xs:w-[125px] z-14 select-none pointer-events-none transform-gpu"
-      >
-        <Image
-          src="/images/hero/sticker.webp"
-          alt="Hackathon Die-Cut Custom Sticker"
-          width={400}
-          height={320}
-          loading="eager"
-          sizes="(max-width: 640px) 125px, 0px"
-          className="w-full h-auto object-contain drop-shadow-[0_8px_14px_rgba(0,0,0,0.38)]"
-        />
-      </motion.div>
 
       {/* 3. Mobile Custom Insulated Water Bottle (Shifted further right, top tilted slightly left, size enlarged) */}
       <motion.div
