@@ -13,6 +13,7 @@ import PolicyLayout from "@/components/legal/PolicyLayout";
 import { CONTACT_EMAIL } from "@/config/contact";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/shipping-policy" },
   title: "Shipping Policy | CustomWorks",
   description:
     "Learn about CustomWorks shipping speeds, production timelines, carrier tracking, and courier partners.",

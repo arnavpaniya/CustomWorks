@@ -15,6 +15,7 @@ import PolicyLayout from "@/components/legal/PolicyLayout";
 import { CONTACT_EMAIL } from "@/config/contact";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/terms" },
   title: "Terms of Service | CustomWorks",
   description:
     "Terms and conditions governing the use of CustomWorks custom merchandise products and services.",

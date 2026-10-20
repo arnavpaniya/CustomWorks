@@ -14,6 +14,7 @@ import PolicyLayout from "@/components/legal/PolicyLayout";
 import { CONTACT_EMAIL } from "@/config/contact";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/refund-policy" },
   title: "Return & Replacement Policy | CustomWorks",
   description:
     "CustomWorks return, refund, remake, and defect replacement policies for customized merchandise orders.",

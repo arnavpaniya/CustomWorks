@@ -15,6 +15,7 @@ import PolicyLayout from "@/components/legal/PolicyLayout";
 import { CONTACT_EMAIL } from "@/config/contact";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/payment-policy" },
   title: "Payment Policy | CustomWorks",
   description:
     "Learn about CustomWorks accepted payment modes, Razorpay security, GST invoicing, and transaction protections.",
