@@ -131,6 +131,10 @@ export default function InvoiceGenerator() {
     const originalFetch = window.fetch;
     window.fetch = function (input: RequestInfo | URL, init?: RequestInit) {
       const headers = new Headers(init?.headers);
+      const token = localStorage.getItem("adminToken");
+      if (token && !headers.has("Authorization")) {
+        headers.set("Authorization", `Bearer ${token}`);
+      }
       const csrfCookie = document.cookie.split("; ").find((part) => part.startsWith("__Host-adminCsrf=") || part.startsWith("adminCsrf="));
       if (csrfCookie) headers.set("X-CSRF-Token", decodeURIComponent(csrfCookie.split("=").slice(1).join("=")));
       const updatedInit = {
@@ -144,9 +148,14 @@ export default function InvoiceGenerator() {
     const checkSession = async () => {
       try {
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+        const token = localStorage.getItem("adminToken");
+        const headers: Record<string, string> = { "Content-Type": "application/json" };
+        if (token) headers["Authorization"] = `Bearer ${token}`;
+
         const response = await fetch(`${apiUrl}/auth/admin-me`, {
           method: "GET",
-          headers: { "Content-Type": "application/json" }
+          headers,
+          credentials: "include"
         });
         if (response.ok) {
           setAdminSession(true);

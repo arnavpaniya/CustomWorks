@@ -23,11 +23,12 @@ function cookieConfig(req) {
 
 function setAuthCookies(res, token, refreshToken, req) {
   const { secure, accessName, refreshName } = cookieConfig(req);
+  const sameSite = process.env.COOKIE_SAME_SITE || (secure ? 'none' : 'lax');
   
   res.cookie(accessName, token, {
     httpOnly: true,
     secure,
-    sameSite: 'lax',
+    sameSite,
     path: '/',
     maxAge: 15 * 60 * 1000 // 15 minutes
   });
@@ -36,7 +37,7 @@ function setAuthCookies(res, token, refreshToken, req) {
     res.cookie(refreshName, refreshToken, {
       httpOnly: true,
       secure,
-      sameSite: 'lax',
+      sameSite,
       path: '/',
       maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
     });
@@ -124,7 +125,7 @@ router.post('/admin-login', async (req, res) => {
     setAuthCookies(res, token, refreshToken, req);
     setCsrfCookie(res, req, crypto.randomBytes(32).toString('hex'));
 
-    res.json({ success: true, username: admin.username });
+    res.json({ success: true, username: admin.username, token });
   } catch (err) {
     console.error('Login error:', err);
     res.status(500).json({ error: 'Internal Server Error' });
@@ -197,7 +198,7 @@ router.post('/admin-refresh-token', async (req, res) => {
     const csrfToken = cookies['__Host-adminCsrf'] || cookies.adminCsrf;
     if (csrfToken) setCsrfCookie(res, req, csrfToken);
 
-    res.json({ success: true });
+    res.json({ success: true, token: newAccessToken });
   } catch (err) {
     console.error('Refresh token error:', err);
     res.status(500).json({ error: 'Internal Server Error' });

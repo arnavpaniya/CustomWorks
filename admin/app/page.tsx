@@ -25,9 +25,13 @@ export default function AdminLoginPage() {
       if (typeof window !== "undefined") {
         try {
           const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+          const token = localStorage.getItem("adminToken");
+          const headers: Record<string, string> = { "Content-Type": "application/json" };
+          if (token) headers["Authorization"] = `Bearer ${token}`;
+
           const response = await fetch(`${apiUrl}/auth/admin-me`, {
             method: "GET",
-            headers: { "Content-Type": "application/json" },
+            headers,
             credentials: "include"
           });
           if (response.ok) {
@@ -61,7 +65,10 @@ export default function AdminLoginPage() {
         throw new Error(data.error || "Invalid username or password");
       }
 
-      // Store username (non-sensitive info)
+      // Store session token and username
+      if (data.token) {
+        localStorage.setItem("adminToken", data.token);
+      }
       localStorage.setItem("adminUser", data.username);
 
       // Redirect to dashboard
