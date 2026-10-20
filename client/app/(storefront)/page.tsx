@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import HeroBanner from "@/components/home/HeroBanner";
-import FeaturedProducts from "@/components/home/FeaturedProducts";
-import MarqueeDivider from "@/components/home/MarqueeDivider";
+import CategoryGallery from "@/components/home/CategoryGallery";
+import SelectedProducts from "@/components/home/SelectedProducts";
+import CorporateBulkSection from "@/components/home/CorporateBulkSection";
 import HowItWorks from "@/components/home/HowItWorks";
-import WhyUs from "@/components/home/WhyUs";
 import ClientGlobeShowcase from "@/components/home/ClientGlobeShowcase";
+import WhyCustomWorks from "@/components/home/WhyCustomWorks";
+import FinalCtaSection from "@/components/home/FinalCtaSection";
 
 export const metadata: Metadata = {
   title: "CustomWorks – Design Your Own Products",
@@ -15,12 +17,29 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <>
+      {/* 01. HERO (PRESERVED UNTOUCHED PER USER INSTRUCTION) */}
       <HeroBanner />
-      <FeaturedProducts />
-      <MarqueeDivider />
+
+      {/* 02. SHOP BY CATEGORY */}
+      <CategoryGallery />
+
+      {/* 03. SELECTED PRODUCTS */}
+      <SelectedProducts />
+
+      {/* 04. CORPORATE & BULK ORDERS */}
+      <CorporateBulkSection />
+
+      {/* 05. HOW IT WORKS */}
       <HowItWorks />
-      <WhyUs />
+
+      {/* 06. OUR CLIENTS & SELECTED WORK */}
       <ClientGlobeShowcase />
+
+      {/* 07. WHY CUSTOMWORKS? */}
+      <WhyCustomWorks />
+
+      {/* 08. FINAL CALL TO ACTION */}
+      <FinalCtaSection />
     </>
   );
 }
