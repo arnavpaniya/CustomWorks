@@ -46,8 +46,8 @@ export default function ShopCategoryNav({
       aria-label="Shop categories navigation"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Horizontal Category Rail on mobile/tablet, 9-column grid on desktop */}
-        <div className="flex items-stretch gap-2 sm:gap-2.5 overflow-x-auto pb-2 lg:pb-0 scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-9">
+        {/* Responsive Category Grid: 3 cols on mobile, 5 on tablet, 9 on desktop (Zero chipping, no horizontal cutoffs) */}
+        <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2 sm:gap-2.5">
           {categories.map((category) => {
             const isActive = activeCategory === category;
             const Icon = CATEGORY_ICON_MAP[category] || Sparkles;
@@ -60,7 +60,7 @@ export default function ShopCategoryNav({
                 role="tab"
                 aria-selected={isActive}
                 title={`${category}${typeof count === "number" ? ` (${count})` : ""}`}
-                className={`group relative flex flex-col items-center justify-between p-2.5 sm:p-3 rounded-2xl transition-all duration-200 cursor-pointer shrink-0 w-[100px] sm:w-[114px] lg:w-full h-[96px] sm:h-[102px] xl:h-[106px] text-center focus-visible:outline-2 focus-visible:outline-[#171715] active:scale-97 ${
+                className={`group relative flex flex-col items-center justify-between p-2 sm:p-2.5 xl:p-3 rounded-2xl transition-all duration-200 cursor-pointer w-full min-h-[96px] sm:min-h-[102px] xl:min-h-[108px] h-full text-center focus-visible:outline-2 focus-visible:outline-[#171715] active:scale-97 ${
                   isActive
                     ? "bg-[#FBF7EF] border-2 border-[#C9FF00] shadow-[0_4px_16px_rgba(201,255,0,0.35),0_2px_6px_rgba(23,23,21,0.06)]"
                     : "bg-[#FBF7EF]/85 hover:bg-[#FBF7EF] border border-[#DED8CC] hover:border-[#171715]/30 shadow-[0_2px_6px_rgba(23,23,21,0.03)]"
@@ -77,9 +77,9 @@ export default function ShopCategoryNav({
                   <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.2]" />
                 </div>
 
-                {/* Category Label (No ellipsis truncation, clean multi-line display) */}
+                {/* Category Label (clean wrapping, no clipping or chipping off) */}
                 <span
-                  className={`font-dm-sans text-[10.5px] sm:text-[11px] xl:text-[12px] leading-[1.18] px-0.5 my-auto transition-colors line-clamp-3 ${
+                  className={`font-dm-sans text-[10.5px] sm:text-[11px] xl:text-[12px] leading-[1.2] px-0.5 my-auto transition-colors break-words text-center ${
                     isActive
                       ? "font-bold text-[#171715]"
                       : "font-medium text-[#4A4843] group-hover:text-[#171715]"

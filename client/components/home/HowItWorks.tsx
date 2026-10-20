@@ -931,21 +931,20 @@ export default function HowItWorks() {
                     <g
                       className="pop"
                       style={{ "--d": "0.5s" } as React.CSSProperties}
-                      transform="translate(540 560)"
+                      transform="translate(540 530)"
                     >
-                      <text
-                        className="H"
-                        x="0"
-                        y="0"
-                        fontSize="140"
-                        style={{ fill: "#211F1B", letterSpacing: "4px" }}
-                      >
-                        CUSTOMWORKS
-                      </text>
+                      <image
+                        href="/images/logo-light-v2.png"
+                        x="-330"
+                        y="-190"
+                        width="660"
+                        height="376"
+                        preserveAspectRatio="xMidYMid meet"
+                      />
                       <text
                         className="N"
                         x="0"
-                        y="80"
+                        y="235"
                         fontSize="68"
                         style={{ fill: "#777168" }}
                       >

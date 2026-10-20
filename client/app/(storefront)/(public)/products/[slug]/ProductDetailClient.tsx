@@ -1832,7 +1832,7 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
         {isPricingModalOpen && displayTiers.length > 0 && (
           <div
             onClick={() => setIsPricingModalOpen(false)}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171715]/75 backdrop-blur-xs"
+            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#171715]/75 backdrop-blur-xs"
           >
             <motion.div
               onClick={(e) => e.stopPropagation()}
@@ -1840,12 +1840,12 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
               transition={{ duration: 0.2 }}
-              className="bg-[#FBF7EF] text-[#171715] rounded-3xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.4)] w-full max-w-md overflow-hidden border border-[#DED8CC]"
+              className="bg-[#FBF7EF] text-[#171715] rounded-3xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.4)] w-full max-w-lg sm:max-w-xl max-h-[88vh] flex flex-col overflow-hidden border border-[#DED8CC]"
             >
               {/* Header */}
-              <div className="flex items-center justify-between border-b border-[#DED8CC] p-5 sm:p-6 bg-[#FAF5EA]">
+              <div className="shrink-0 flex items-center justify-between border-b border-[#DED8CC] p-4 sm:p-5 bg-[#FAF5EA]">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-[#C9FF00] text-[#171715] flex items-center justify-center shadow-xs">
+                  <div className="w-10 h-10 rounded-2xl bg-[#C9FF00] text-[#171715] flex items-center justify-center shadow-xs shrink-0">
                     <Tag size={20} />
                   </div>
                   <div>
@@ -1853,14 +1853,14 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                       Volume Discount Rates
                     </h3>
                     <p className="font-dm-sans text-xs text-[#777168] mt-0.5">
-                      Select a tier or increase quantity to save more
+                      Select a tier or increase quantity to unlock wholesale pricing
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsPricingModalOpen(false)}
-                  className="w-8 h-8 rounded-full bg-[#ECE4D6] hover:bg-[#DED8CC] flex items-center justify-center text-[#171715] transition-colors cursor-pointer"
+                  className="w-8 h-8 rounded-full bg-[#ECE4D6] hover:bg-[#DED8CC] flex items-center justify-center text-[#171715] transition-colors cursor-pointer shrink-0"
                   aria-label="Close"
                 >
                   <X size={16} />
@@ -1868,11 +1868,11 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
               </div>
 
               {/* Body / Tiers Table */}
-              <div className="p-5 sm:p-6 space-y-4">
-                <div className="rounded-2xl border border-[#DED8CC] overflow-hidden bg-white/70">
-                  <div className="grid grid-cols-12 bg-[#ECE4D6] px-4 py-2.5 font-dm-sans font-bold text-xs text-[#171715] uppercase tracking-wider">
-                    <div className="col-span-5">Quantity</div>
-                    <div className="col-span-4 text-right">Rate / Unit</div>
+              <div className="overflow-y-auto flex-1 p-4 sm:p-5 space-y-3.5">
+                <div className="max-h-[380px] sm:max-h-[440px] overflow-y-auto rounded-2xl border border-[#DED8CC] bg-white/80 shadow-xs">
+                  <div className="sticky top-0 z-10 grid grid-cols-12 bg-[#ECE4D6] px-4 py-2.5 font-dm-sans font-bold text-xs text-[#171715] uppercase tracking-wider border-b border-[#DED8CC]">
+                    <div className="col-span-6">Quantity</div>
+                    <div className="col-span-3 text-right">Rate / Unit</div>
                     <div className="col-span-3 text-right">Savings</div>
                   </div>
                   <div className="divide-y divide-[#DED8CC]/70 font-dm-sans text-xs">
@@ -1898,29 +1898,29 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                             );
                           }}
                           className={cn(
-                            "grid grid-cols-12 items-center px-4 py-3 cursor-pointer transition-colors",
+                            "grid grid-cols-12 items-center px-4 py-2.5 cursor-pointer transition-colors",
                             isActiveTier
                               ? "bg-[#C9FF00]/25 font-bold text-[#171715]"
                               : "hover:bg-[#FAF5EA] text-[#4A4843]"
                           )}
                         >
-                          <div className="col-span-5 flex items-center gap-2">
-                            <span className="font-mono text-sm font-bold text-[#171715]">
+                          <div className="col-span-6 flex items-center gap-2">
+                            <span className="font-mono text-xs sm:text-sm font-bold text-[#171715] whitespace-nowrap">
                               {tier.max && tier.max < 9999
-                                ? `${tier.min} - ${tier.max}`
-                                : `${tier.min}+`}
+                                ? `${tier.min.toLocaleString()} \u2013 ${tier.max.toLocaleString()}`
+                                : `${tier.min.toLocaleString()}+`}
                             </span>
-                            <span className="text-[11px] text-[#777168]">pcs</span>
+                            <span className="text-[11px] text-[#777168] whitespace-nowrap">pcs</span>
                             {isActiveTier && (
-                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] bg-[#171715] text-[#C9FF00] font-bold">
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] bg-[#171715] text-[#C9FF00] font-bold whitespace-nowrap">
                                 Active
                               </span>
                             )}
                           </div>
-                          <div className="col-span-4 text-right font-mono font-bold text-sm text-[#171715]">
+                          <div className="col-span-3 text-right font-mono font-bold text-xs sm:text-sm text-[#171715] whitespace-nowrap">
                             {formatPrice(tierUnit)}
                           </div>
-                          <div className="col-span-3 text-right">
+                          <div className="col-span-3 text-right whitespace-nowrap">
                             {discountPercent > 0 ? (
                               <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#C9FF00] text-[#171715]">
                                 -{discountPercent}%
@@ -1944,7 +1944,7 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
               </div>
 
               {/* Footer */}
-              <div className="border-t border-[#DED8CC] p-4 bg-[#FAF5EA] flex items-center justify-between">
+              <div className="shrink-0 border-t border-[#DED8CC] p-4 bg-[#FAF5EA] flex items-center justify-between">
                 <div className="font-dm-sans text-xs text-[#777168]">
                   Current: <strong className="text-[#171715]">{quantity} pcs</strong> &middot;{" "}
                   <strong className="text-[#171715]">{formatPrice(unitPrice)}/pc</strong>
