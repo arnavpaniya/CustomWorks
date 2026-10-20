@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const { getCanonicalRole, ROLE_PERMISSIONS } = require('../security/permissions');
 
 module.exports = (req, res, next) => {
   // The API does not rely on Next.js middleware for access control. Ignore
@@ -49,12 +50,13 @@ module.exports = (req, res, next) => {
     return res.status(401).json({ error: 'Access Denied: Invalid or expired token' });
   }
 
-  // Ensure the decoded token has admin role permissions (case-insensitive)
-  const role = String(decoded.role || 'admin').trim().toLowerCase();
-  if (!['owner', 'staff', 'read-only', 'admin', 'superadmin'].includes(role)) {
+  // Ensure the decoded token has valid admin role permissions
+  const rawRole = String(decoded.role || 'admin').trim().toLowerCase();
+  const canonicalRole = getCanonicalRole(rawRole);
+  if (!ROLE_PERMISSIONS[canonicalRole]) {
     return res.status(403).json({ error: 'Access Denied: Insufficient permissions' });
   }
 
-  req.admin = { ...decoded, role };
+  req.admin = { ...decoded, role: canonicalRole };
   next();
 };

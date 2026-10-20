@@ -17,7 +17,15 @@ const ROLE_PERMISSIONS = Object.freeze({
   'read-only': new Set(READ_PERMISSIONS)
 });
 
-const DEPRECATED_ROLES = new Set(['admin', 'superadmin']);
+const DEPRECATED_ROLES = new Set([
+  'admin',
+  'superadmin',
+  'website handler',
+  'website_handler',
+  'website-handler',
+  'manager',
+  'developer'
+]);
 const warnedLegacyRoles = new Set();
 
 function getCanonicalRole(role) {

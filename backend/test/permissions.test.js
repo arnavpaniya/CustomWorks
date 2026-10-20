@@ -19,6 +19,9 @@ test('unknown roles and permissions are denied and legacy role aliases map to ow
   assert.equal(hasPermission('owner', 'not-a-permission'), false);
   assert.equal(getCanonicalRole('admin'), 'owner');
   assert.equal(getCanonicalRole('superadmin'), 'owner');
+  assert.equal(getCanonicalRole('website handler'), 'owner');
+  assert.equal(getCanonicalRole('website_handler'), 'owner');
+  assert.equal(hasPermission('website handler', 'admins:read'), true);
 });
 
 test('every protected route declares a permission or is a documented public/session route', () => {
