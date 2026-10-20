@@ -96,15 +96,9 @@ export default function CategoryGallery() {
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 sm:mb-16 gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-[#E4DDEA] shadow-3xs mb-3.5">
-              <span className="w-2 h-2 rounded-full bg-[#FF6B62]" />
-              <span className="font-mono text-[11px] font-semibold text-[#655E6B] uppercase tracking-wider">
-                Browse By Category
-              </span>
-            </div>
             <h2 className="font-anton uppercase tracking-tight text-3xl sm:text-4xl md:text-5xl text-[#211B2B] leading-[1.08]">
               WHAT WOULD YOU LIKE TO{" "}
-              <span className="relative inline-block bg-[#FFD84D] px-3.5 py-0.5 rounded-[.14em] text-[#211B2B]">
+              <span className="relative inline-block bg-[#FFD84D] px-3.5 py-0.5 text-[#211B2B]">
                 MAKE?
               </span>
             </h2>
@@ -124,15 +118,15 @@ export default function CategoryGallery() {
           </div>
         </div>
 
-        {/* Asymmetric Editorial Category Gallery */}
+        {/* Curated Category Grid */}
         <div className="grid grid-cols-12 gap-4 sm:gap-6">
           {CATEGORIES.map((cat) => (
             <Link
               key={cat.id}
               href={cat.href}
-              className={`${cat.spanClass} group relative rounded-3xl overflow-hidden bg-white border border-[#E4DDEA] hover:border-[#211B2B]/40 shadow-[0_8px_24px_rgba(33,27,43,0.04)] hover:shadow-[0_16px_40px_rgba(33,27,43,0.09)] transition-all duration-300 flex flex-col justify-between`}
+              className={`${cat.spanClass} group relative rounded-3xl overflow-hidden bg-white border border-[#DCD2C3] shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between`}
             >
-              {/* Category Imagery with Soft Scale on Hover */}
+              {/* Category Imagery */}
               <div className={`relative w-full ${cat.aspectClass} overflow-hidden bg-[#FAF6EE]`}>
                 <Image
                   src={cat.image}
@@ -145,9 +139,10 @@ export default function CategoryGallery() {
               </div>
 
               {/* Bottom Content Card Info */}
-              <div className="p-5 sm:p-6 flex items-center justify-between gap-4 bg-white z-10 border-t border-[#E4DDEA]/70">
+              <div className="p-5 sm:p-6 flex items-center justify-between gap-4 bg-white z-10 border-t border-[#DCD2C3]/60">
                 <div>
-                  <div className="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-mono font-bold tracking-wider mb-2"
+                  <div
+                    className="inline-block px-2.5 py-0.5 text-[9px] font-mono font-bold tracking-wider mb-2 rounded-full"
                     style={{ backgroundColor: cat.accentBg, color: cat.tagColor }}
                   >
                     {cat.tagText}
@@ -160,7 +155,7 @@ export default function CategoryGallery() {
                   </p>
                 </div>
 
-                <div className="w-10 h-10 rounded-full bg-[#FFF8EE] border border-[#E4DDEA] group-hover:bg-[#211B2B] group-hover:text-[#FFF8EE] flex items-center justify-center shrink-0 transition-all duration-300 text-[#211B2B]">
+                <div className="w-10 h-10 rounded-full bg-[#FFF8EE] group-hover:bg-[#211B2B] group-hover:text-[#FFF8EE] flex items-center justify-center shrink-0 transition-all duration-200 text-[#211B2B] shadow-xs">
                   <ArrowUpRight size={18} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200" />
                 </div>
               </div>

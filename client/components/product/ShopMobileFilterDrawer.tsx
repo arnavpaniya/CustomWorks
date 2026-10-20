@@ -177,40 +177,6 @@ export default function ShopMobileFilterDrawer({
                 </div>
               </div>
 
-              {/* MOQ TYPE */}
-              <div className="pt-4 border-t border-[#DED8CC]">
-                <h4 className="font-dm-sans text-xs font-bold uppercase tracking-wider text-[#171715] mb-2.5">
-                  Order Type
-                </h4>
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { value: "all", label: "All Runs" },
-                    { value: "single", label: "Single Piece" },
-                    { value: "bulk", label: "Bulk Runs" },
-                  ].map((item) => {
-                    const isSelected = filters.moqType === item.value;
-                    return (
-                      <button
-                        key={item.value}
-                        onClick={() =>
-                          onFilterChange({
-                            ...filters,
-                            moqType: item.value as "all" | "single" | "bulk",
-                          })
-                        }
-                        className={`py-2 rounded-xl text-xs font-dm-sans text-center transition-all cursor-pointer ${
-                          isSelected
-                            ? "bg-[#171715] text-[#FBF7EF] font-bold"
-                            : "bg-[#FAF5EA] border border-[#DED8CC] text-[#4A4843]"
-                        }`}
-                      >
-                        {item.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
               {/* PRODUCTION FORMAT */}
               <div className="pt-4 border-t border-[#DED8CC]">
                 <h4 className="font-dm-sans text-xs font-bold uppercase tracking-wider text-[#171715] mb-2">
@@ -233,37 +199,6 @@ export default function ShopMobileFilterDrawer({
                     </option>
                   ))}
                 </select>
-              </div>
-
-              {/* SPECIAL TAGS */}
-              <div className="pt-4 border-t border-[#DED8CC]">
-                <h4 className="font-dm-sans text-xs font-bold uppercase tracking-wider text-[#171715] mb-2">
-                  Special Tags
-                </h4>
-                <div className="flex flex-wrap gap-2">
-                  {[
-                    { value: "all", label: "All Tags" },
-                    { value: "Opening Sale", label: "Opening Sale" },
-                    { value: "New", label: "New Releases" },
-                  ].map((b) => {
-                    const isSelected = filters.badgeFilter === b.value;
-                    return (
-                      <button
-                        key={b.value}
-                        onClick={() =>
-                          onFilterChange({ ...filters, badgeFilter: b.value })
-                        }
-                        className={`px-3 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer ${
-                          isSelected
-                            ? "bg-[#C9FF00] text-[#171715] font-bold border border-[#171715]/15"
-                            : "bg-[#FAF5EA] border border-[#DED8CC] text-[#777168]"
-                        }`}
-                      >
-                        {b.label}
-                      </button>
-                    );
-                  })}
-                </div>
               </div>
 
             </div>

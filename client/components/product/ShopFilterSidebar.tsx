@@ -131,41 +131,7 @@ export default function ShopFilterSidebar({
           </div>
         </div>
 
-        {/* GROUP 3: MINIMUM ORDER QUANTITY (MOQ) */}
-        <div className="pt-4 border-t border-[#DED8CC]">
-          <h4 className="font-dm-sans text-xs font-bold uppercase tracking-wider text-[#171715] mb-2.5">
-            Order Type
-          </h4>
-          <div className="grid grid-cols-2 gap-1.5">
-            {[
-              { value: "all", label: "All Runs" },
-              { value: "single", label: "Single Piece" },
-              { value: "bulk", label: "Bulk Runs" },
-            ].map((item) => {
-              const isSelected = filters.moqType === item.value;
-              return (
-                <button
-                  key={item.value}
-                  onClick={() =>
-                    onFilterChange({
-                      ...filters,
-                      moqType: item.value as "all" | "single" | "bulk",
-                    })
-                  }
-                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-dm-sans transition-all text-center cursor-pointer ${
-                    isSelected
-                      ? "bg-[#171715] text-[#FBF7EF] font-bold shadow-xs"
-                      : "bg-[#FAF5EA] border border-[#DED8CC] text-[#4A4843] hover:text-[#171715]"
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* GROUP 4: PRODUCTION FORMAT */}
+        {/* GROUP 3: PRODUCTION FORMAT */}
         <div className="pt-4 border-t border-[#DED8CC]">
           <h4 className="font-dm-sans text-xs font-bold uppercase tracking-wider text-[#171715] mb-2">
             Production Format
@@ -187,37 +153,6 @@ export default function ShopFilterSidebar({
               </option>
             ))}
           </select>
-        </div>
-
-        {/* GROUP 5: PROMOTIONAL BADGES */}
-        <div className="pt-4 border-t border-[#DED8CC]">
-          <h4 className="font-dm-sans text-xs font-bold uppercase tracking-wider text-[#171715] mb-2">
-            Special Tags
-          </h4>
-          <div className="flex flex-wrap gap-1.5">
-            {[
-              { value: "all", label: "All Tags" },
-              { value: "Opening Sale", label: "Opening Sale" },
-              { value: "New", label: "New Releases" },
-            ].map((b) => {
-              const isSelected = filters.badgeFilter === b.value;
-              return (
-                <button
-                  key={b.value}
-                  onClick={() =>
-                    onFilterChange({ ...filters, badgeFilter: b.value })
-                  }
-                  className={`px-2.5 py-1 rounded-full text-[10px] font-mono uppercase tracking-wider cursor-pointer transition-colors ${
-                    isSelected
-                      ? "bg-[#C9FF00] text-[#171715] font-bold border border-[#171715]/15"
-                      : "bg-[#FAF5EA] border border-[#DED8CC] text-[#777168] hover:text-[#171715]"
-                  }`}
-                >
-                  {b.label}
-                </button>
-              );
-            })}
-          </div>
         </div>
 
       </div>

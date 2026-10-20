@@ -13,6 +13,14 @@
   7. **Why CustomWorks?** ([`WhyCustomWorks.tsx`](file:///Users/arnavpaniya/CustomWorks/client/components/home/WhyCustomWorks.tsx)): Fresh Mint `#B9F4D0` and Coral `#FF6B62` with 3 truthful value pillars (*Ideas welcome*, *Made personal*, *For people and teams*).
   8. **Final Call To Action** ([`FinalCtaSection.tsx`](file:///Users/arnavpaniya/CustomWorks/client/components/home/FinalCtaSection.tsx)): High-energy Coral `#FF6B62` closing block with *"Got an idea? Let's make it."* and direct links to `/products` and `/corporate#quote`.
   9. **Global Footer** ([`Footer.tsx`](file:///Users/arnavpaniya/CustomWorks/client/components/layout/Footer.tsx)): Preserved existing minimal editorial footer.
+- **Completed Polish & User Alignment**:
+  - **Removed Pill Tags**: Removed all rounded pill tags (e.g. `✨ Bulk & Corporate Orders`, `Browse by Category`, `Studio Selected`, etc.) from all homepage section headers for a cleaner, bolder typographic layout.
+  - **Banner Width on Products Page**: Updated [`ShopHero.tsx`](file:///Users/arnavpaniya/CustomWorks/client/components/product/ShopHero.tsx) to full-bleed edge-to-edge layout (`100vw`, no boxed margins or rounded card wrapper).
+  - **Homepage Background Unification**: All homepage sections unified with the website's signature warm studio background (`bg-[#F5EFE4]` with `radial-gradient(ellipse 65% 55% at 50% 50%, #FAF6EE 0%, #F5EFE4 65%, #EFE7D8 100%)`). Vibrant colors remain as expressive accents, cards, and CTA highlights.
+  - **3D Globe Improvements**:
+    - Removed the circular concentric dashed/solid orbit lines from inside the sphere.
+    - Filled the 3D globe with 32 spherically distributed nodes (repeating the verified client logos) for a rich, dense constellation look.
+    - Updated client-6 (orange "U" emblem `/customer-list/6.webp`) to **"Utsaha Vaibhava (BMSIT&M)"** (author: **"Fest Organising Committee"**).
 - **Verification**: `npm run build` in `client` succeeded with 0 errors across 24/24 static routes.
 - **Redesigned Products Page Architecture**:
   1. **Global Navbar**: Existing navbar with active lime indicator on Shop link.
@@ -217,7 +225,20 @@
       - Direct database sync via `/api/settings/bulk`.
 
 ## Active State
+- **Homepage & Storefront Refinements (2026-10-20)**:
+  - **Cart Drawer Restyled**: Completely updated [CartDrawer.tsx](file:///Users/arnavpaniya/CustomWorks/client/components/layout/CartDrawer.tsx) to match the storefront's warm aesthetic (`bg-[#FBF7EF]`, `font-anton` headings, `font-dm-sans` body, `font-caveat` accents, coral/sunflower badges, `#211B2B` typography, warm `#DED8CC` borders, and responsive empty state with "Browse Catalogue").
+  - **Catalogue Filters Simplified**: Removed the "Special Tags" and "Order Type" filters from both desktop sidebar ([ShopFilterSidebar.tsx](file:///Users/arnavpaniya/CustomWorks/client/components/product/ShopFilterSidebar.tsx)) and mobile sheet ([ShopMobileFilterDrawer.tsx](file:///Users/arnavpaniya/CustomWorks/client/components/product/ShopMobileFilterDrawer.tsx)).
+  - **Corporate Navigation Linked**:
+    - "View Corporate Catalog" in `CorporateBulkSection.tsx` navigates directly to Corporate Gifting (`/products?category=Corporate%20Gifting`).
+    - Hero secondary CTA ("Bulk & Corporate Orders ↗") and Footer "Corporate & Bulk" link directly to `/corporate` without force-jumping to `#quote`.
+  - **HTML Video Reel Fixed**: Set container aspect ratio to `aspect-[9/16]` with `preserveAspectRatio="xMidYMid slice"`, eliminating vertical letterbox/pillarbox empty space.
+  - **Hero Sticker Updated**: Swapped the previous sticker with the custom "HACKATHON" laptop die-cut sticker (`sticker.webp` and `sticker.png`).
+  - Top pill tags across all homepage sections removed.
+  - Homepage background uniform: `bg-[#F5EFE4]` site-wide.
+  - 3D Globe: 32 nodes repeating 18 verified clients, logo 6 verified as Utsaha Vaibhava (BMSIT&M), no internal guide lines, authentic side review card with star rating.
+  - CTAs: "Discuss a Bulk Order" points to `/corporate#quote` (with auto-scroll to form); "Start a Custom Enquiry" points to `/contact`.
+  - Hero banner (`HeroBanner.tsx`) strictly preserved and locked.
 - TypeScript compilation: 0 errors (`npx tsc --noEmit` clean on client).
-- Production build: Success (`npm run build --prefix client` clean, 24/24 static/dynamic routes in 2.7s).
+- Production build: Success (`npm run build --prefix client` clean, 33/33 static/dynamic routes in 2.8s).
 - Fallback Resilience: 100% graceful default fallbacks; storefront never breaks even if backend or database is unreachable.
 - Mobile & Desktop Layout: Strictly preserved and verified.

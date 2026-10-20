@@ -55,13 +55,6 @@ export default function WhyCustomWorks() {
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 sm:mb-16 gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/80 border border-[#211B2B]/10 shadow-3xs mb-3.5">
-              <Sparkles size={12} className="text-[#FF6B62]" />
-              <span className="font-mono text-[11px] font-semibold text-[#211B2B] uppercase tracking-wider">
-                The CustomWorks Difference
-              </span>
-            </div>
-
             <h2 className="font-anton uppercase tracking-tight text-3xl sm:text-4xl md:text-5xl lg:text-[52px] leading-[1.08] text-[#211B2B]">
               PRINT MERCH WITHOUT THE{" "}
               <span className="relative inline-block bg-[#FF6B62] px-3.5 py-0.5 rounded-[.14em] text-[#FFF8EE]">
