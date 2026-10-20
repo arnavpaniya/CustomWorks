@@ -284,7 +284,7 @@ export default function HeroBanner() {
         initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.94, y: -24, x: -16, rotate: -8 }}
         animate={isReady ? { opacity: 1, scale: 1, y: 0, x: 0, rotate: -4 } : { opacity: 0, scale: 0.94, y: -24, x: -16, rotate: -8 }}
         transition={{ duration: 0.8, delay: shouldReduceMotion ? 0 : 0.2, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute top-8 sm:top-9 md:top-10 lg:top-12 xl:top-13 left-2 sm:left-3 md:left-5 lg:left-7 xl:left-8 w-[155px] sm:w-[185px] md:w-[215px] lg:w-[245px] xl:w-[275px] z-12 select-none pointer-events-none hidden sm:block transform-gpu"
+        className="absolute top-3 sm:top-4 md:top-5 lg:top-6 xl:top-7 left-2 sm:left-3 md:left-5 lg:left-7 xl:left-8 w-[155px] sm:w-[185px] md:w-[215px] lg:w-[245px] xl:w-[275px] z-12 select-none pointer-events-none hidden sm:block transform-gpu"
       >
         <Image
           src="/images/hero/cap-v2.webp"
@@ -313,12 +313,12 @@ export default function HeroBanner() {
             className="w-full h-auto object-contain drop-shadow-[0_22px_40px_rgba(0,0,0,0.26)] drop-shadow-[0_6px_14px_rgba(0,0,0,0.14)]"
           />
 
-          {/* Die-Cut Peel Sticker: Slapped at the bottom-left corner of the T-shirt with enlarged size */}
+          {/* Die-Cut Peel Sticker: Slapped at the bottom-left corner of the T-shirt with further enlarged size, shifted lower */}
           <motion.div
             initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.4, y: 15, rotate: -12 }}
             animate={isReady ? { opacity: 1, scale: 1, y: 0, rotate: 10 } : { opacity: 0, scale: 0.4, y: 15, rotate: -12 }}
             transition={{ duration: 0.6, delay: shouldReduceMotion ? 0 : 0.42, type: "spring", stiffness: 240, damping: 16 }}
-            className="absolute bottom-[6%] sm:bottom-[8%] left-[6%] sm:left-[8%] w-[85px] sm:w-[105px] md:w-[125px] lg:w-[150px] xl:w-[170px] z-15 select-none pointer-events-none transform-gpu"
+            className="absolute bottom-[1%] sm:bottom-[2%] md:bottom-[2%] lg:bottom-[3%] xl:bottom-[3%] left-[4%] sm:left-[6%] md:left-[6%] lg:left-[7%] xl:left-[7%] w-[105px] sm:w-[130px] md:w-[155px] lg:w-[185px] xl:w-[210px] z-15 select-none pointer-events-none transform-gpu"
           >
             <Image
               src="/images/hero/sticker.webp"
@@ -332,12 +332,12 @@ export default function HeroBanner() {
         </div>
       </motion.div>
 
-      {/* C. Lower-Left: Custom Insulated Water Bottle (Shifted lower, shifted rightward, and tilted dynamically more to the right) */}
+      {/* C. Lower-Left: Custom Insulated Water Bottle (Enlarged substantially, shifted slightly lower and rightward with softened rightward tilt) */}
       <motion.div
-        initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.95, y: 30, x: -20, rotate: 12 }}
-        animate={isReady ? { opacity: 1, scale: 1, y: 0, x: 0, rotate: 22 } : { opacity: 0, scale: 0.95, y: 30, x: -20, rotate: 12 }}
+        initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.95, y: 30, x: -20, rotate: 8 }}
+        animate={isReady ? { opacity: 1, scale: 1, y: 0, x: 0, rotate: 16 } : { opacity: 0, scale: 0.95, y: 30, x: -20, rotate: 8 }}
         transition={{ duration: 0.8, delay: shouldReduceMotion ? 0 : 0.35, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute bottom-1 sm:bottom-2 md:bottom-3 lg:bottom-4 xl:bottom-5 left-6 sm:left-9 md:left-14 lg:left-18 xl:left-24 w-[165px] sm:w-[215px] md:w-[250px] lg:w-[285px] xl:w-[320px] z-13 select-none pointer-events-none hidden sm:block transform-gpu"
+        className="absolute -bottom-4 sm:-bottom-5 md:-bottom-6 lg:-bottom-7 xl:-bottom-8 left-10 sm:left-14 md:left-20 lg:left-28 xl:left-36 w-[195px] sm:w-[255px] md:w-[300px] lg:w-[340px] xl:w-[385px] z-13 select-none pointer-events-none hidden sm:block transform-gpu"
       >
         <Image
           src="/images/hero/bottle_cutout-v2.webp"
