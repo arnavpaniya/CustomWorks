@@ -147,9 +147,11 @@ export default function Header() {
 
   const navigateMobile = (href: string) => {
     setMobileOpen(false);
-    if (href === "/contact" && pathname === "/contact") {
+    if (pathname === href) {
       window.scrollTo({ top: 0, behavior: "smooth" });
-      window.history.replaceState(null, "", "/contact");
+      if (window.location.hash) {
+        window.history.replaceState(null, "", href);
+      }
     } else {
       router.push(href);
     }
@@ -373,10 +375,13 @@ export default function Header() {
                   <Link
                     key={link.label}
                     href={link.href}
+                    scroll={true}
                     onClick={() => {
-                      if (link.href === "/contact" && pathname === "/contact") {
+                      if (pathname === link.href) {
                         window.scrollTo({ top: 0, behavior: "smooth" });
-                        window.history.replaceState(null, "", "/contact");
+                        if (window.location.hash) {
+                          window.history.replaceState(null, "", link.href);
+                        }
                       }
                     }}
                     className={cn(

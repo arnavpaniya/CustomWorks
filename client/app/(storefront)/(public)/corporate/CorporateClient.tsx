@@ -78,9 +78,9 @@ export default function CorporateClient() {
   const [activeImage, setActiveImage] = useState(0);
   const [faqOpen, setFaqOpen] = useState<number | null>(0);
 
-  // Smoothly scroll directly to the quote enquiry form if hash or query parameter is present
+  // Scroll directly to quote enquiry if requested via hash/query; otherwise ensure page opens at the top
   useEffect(() => {
-    const handleScrollToQuote = () => {
+    const handleScroll = () => {
       if (typeof window === "undefined") return;
       if (window.location.hash === "#quote" || window.location.search.includes("quote")) {
         const el = document.getElementById("quote");
@@ -89,12 +89,14 @@ export default function CorporateClient() {
             el.scrollIntoView({ behavior: "smooth", block: "start" });
           }, 120);
         }
+      } else {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
       }
     };
 
-    handleScrollToQuote();
-    window.addEventListener("hashchange", handleScrollToQuote);
-    return () => window.removeEventListener("hashchange", handleScrollToQuote);
+    handleScroll();
+    window.addEventListener("hashchange", handleScroll);
+    return () => window.removeEventListener("hashchange", handleScroll);
   }, []);
 
   const steps = [
