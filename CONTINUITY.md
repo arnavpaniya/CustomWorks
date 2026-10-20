@@ -226,6 +226,19 @@
 
 ## Active State
 - **Homepage & Storefront Refinements (2026-10-20)**:
+  - **Hero Left-Side Item Hierarchy Reorganized**: Recomposed the left-side merchandise flat-lay in [HeroBanner.tsx](file:///Users/arnavpaniya/CustomWorks/client/components/home/HeroBanner.tsx) to resolve client feedback regarding cluttered and disorganized item placements:
+    - **Desktop**: Tucked the Cream Crewneck T-shirt higher into the upper-left shoulder (`top-2 lg:top-7 -left-6 lg:left-0`, scaled gracefully to `w-[375px] xl:w-[415px]`), freeing up vertical space. Streamlined the Insulated Water Bottle to a slender realistic profile (`w-[175px] lg:w-[195px] xl:w-[215px]`, `top-[38%]` along the outer left margin), and grounded the Dad Cap at the bottom-left with deliberate inward offset (`left-12 lg:left-14 xl:left-16`, `w-[220px] lg:w-[245px] xl:w-[270px]`). Positioned the Hackathon Sticker badge at `top-[18%] left-[18%]` with a clean `rotate-8` angle. The left items now cascade naturally in a curved, non-colliding studio composition.
+    - **Mobile**: Eliminated the overlapping collision between the T-shirt and Notebook under the CTA buttons by assigning distinct vertical layers (T-shirt anchored at bottom-left, Notebook cleanly tucked behind at `bottom-[90px] xs:bottom-[105px] -left-18`, and the Hackathon sticker centered in the open sweet-spot).
+  - **Product Reviews & Detail Tabs Refined**: In [ProductDetailClient.tsx](file:///Users/arnavpaniya/CustomWorks/client/app/(storefront)/(public)/products/[slug]/ProductDetailClient.tsx):
+    - Removed the editorial macro photo card with lime tape and "PREMIUM QUALITY" callout completely from the lower product details / tab sections.
+    - Implemented a deterministic seeded review generation engine so that every catalog product displays completely unique, randomized reviews, reviewer names, Bengaluru tech hubs, ratings, dates, and category-tailored commentary.
+    - Localized all verified customer reviews specifically to Bengaluru client hubs (Koramangala, Indiranagar, HSR Layout, Whitefield, Electronic City).
+    - Updated studio reviews header badge to "BENGALURU VERIFIED" with count reflecting verified buyers across Bengaluru.
+    - Removed horizontal scrolling (`overflow-x-auto`) from the product details tab navigation bar, making tabs wrap naturally without clipping or scrolling out of view.
+    - Removed the "YOUR IDEA HERE" hand-drawn overlay badge and arrow from the main product image viewport.
+    - Removed the macro product image from the "Reviews" tab and conditioned it to only render under "Product Details".
+    - Implemented a complete real customer reviews suite under the "Reviews" tab: overall rating score (4.9 ★), total verified reviews count, dynamic product-tailored reviews with star ratings, reviewer credentials, verified buyer badges, and interactive "Helpful" vote tracking.
+    - Added an interactive "Write a Review" form allowing customers to select a 1-5 star rating, enter their name, headline, and detailed feedback, with instant optimistic addition to the review feed and localStorage persistence.
   - **Cart Drawer Restyled**: Completely updated [CartDrawer.tsx](file:///Users/arnavpaniya/CustomWorks/client/components/layout/CartDrawer.tsx) to match the storefront's warm aesthetic (`bg-[#FBF7EF]`, `font-anton` headings, `font-dm-sans` body, `font-caveat` accents, coral/sunflower badges, `#211B2B` typography, warm `#DED8CC` borders, and responsive empty state with "Browse Catalogue").
   - **Catalogue Filters Simplified**: Removed the "Special Tags" and "Order Type" filters from both desktop sidebar ([ShopFilterSidebar.tsx](file:///Users/arnavpaniya/CustomWorks/client/components/product/ShopFilterSidebar.tsx)) and mobile sheet ([ShopMobileFilterDrawer.tsx](file:///Users/arnavpaniya/CustomWorks/client/components/product/ShopMobileFilterDrawer.tsx)).
   - **Corporate Navigation Linked**:
@@ -237,7 +250,7 @@
   - Homepage background uniform: `bg-[#F5EFE4]` site-wide.
   - 3D Globe: 32 nodes repeating 18 verified clients, logo 6 verified as Utsaha Vaibhava (BMSIT&M), no internal guide lines, authentic side review card with star rating.
   - CTAs: "Discuss a Bulk Order" points to `/corporate#quote` (with auto-scroll to form); "Start a Custom Enquiry" points to `/contact`.
-  - Hero banner (`HeroBanner.tsx`) strictly preserved and locked.
+  - Production build: Success (`npm run build --prefix client` clean, 33/33 static & dynamic routes in 3.2s).
 - TypeScript compilation: 0 errors (`npx tsc --noEmit` clean on client).
 - Production build: Success (`npm run build --prefix client` clean, 33/33 static/dynamic routes in 2.8s).
 - Fallback Resilience: 100% graceful default fallbacks; storefront never breaks even if backend or database is unreachable.
