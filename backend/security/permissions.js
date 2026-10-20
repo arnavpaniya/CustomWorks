@@ -21,14 +21,15 @@ const DEPRECATED_ROLES = new Set(['admin', 'superadmin']);
 const warnedLegacyRoles = new Set();
 
 function getCanonicalRole(role) {
-  if (DEPRECATED_ROLES.has(role)) {
-    if (!warnedLegacyRoles.has(role)) {
-      warnedLegacyRoles.add(role);
-      console.warn(`Deprecated admin role '${role}' is temporarily mapped to owner permissions.`);
+  const normalized = String(role || '').trim().toLowerCase();
+  if (DEPRECATED_ROLES.has(normalized)) {
+    if (!warnedLegacyRoles.has(normalized)) {
+      warnedLegacyRoles.add(normalized);
+      console.warn(`Deprecated admin role '${normalized}' is temporarily mapped to owner permissions.`);
     }
     return 'owner';
   }
-  return role;
+  return normalized;
 }
 
 function hasPermission(role, permission) {

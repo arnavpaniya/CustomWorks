@@ -160,7 +160,10 @@ export default function InvoiceGenerator() {
         if (response.ok) {
           setAdminSession(true);
         } else {
-          toast.error("Access Denied: Admin session missing or expired");
+          const errData = await response.json().catch(() => ({}));
+          const errMsg = errData.error || "Admin session missing or expired";
+          toast.error(`Access Denied: ${errMsg}`);
+          localStorage.removeItem("adminToken");
           router.push("/");
         }
       } catch (err) {

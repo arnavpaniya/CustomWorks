@@ -36,6 +36,8 @@ export default function AdminLoginPage() {
           });
           if (response.ok) {
             router.push("/dashboard");
+          } else {
+            localStorage.removeItem("adminToken");
           }
         } catch (err) {
           console.error("Session verification failed:", err);

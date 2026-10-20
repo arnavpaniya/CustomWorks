@@ -509,7 +509,11 @@ export default function AdminDashboard() {
             setOperatorRole(data.role || "admin");
             setOperatorProfilePic(data.profilePic || "");
           } else {
-            toast.error("Access Denied: Admin session missing or expired");
+            const errData = await response.json().catch(() => ({}));
+            const errMsg = errData.error || "Admin session missing or expired";
+            console.error("Admin verification failed:", response.status, errMsg);
+            toast.error(`Access Denied: ${errMsg}`);
+            localStorage.removeItem("adminToken");
             router.push("/");
           }
         } catch (err) {

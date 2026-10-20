@@ -4,44 +4,57 @@ module.exports = (req, res, next) => {
   // The API does not rely on Next.js middleware for access control. Ignore
   // internal subrequest headers if a deployment proxy forwards them.
   delete req.headers['x-middleware-subrequest'];
-  let token = null;
+  const candidates = [];
 
-  // 1. Try to extract from HTTP-only cookie
+  // 1. Try to extract from Authorization Header first (Bearer token takes precedence)
+  if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
+    const bearer = req.headers.authorization.slice('Bearer '.length).trim();
+    if (bearer) candidates.push(bearer);
+  }
+
+  // 2. Try to extract from HTTP-only cookie
   if (req.headers.cookie) {
     const cookies = {};
     req.headers.cookie.split(';').forEach(c => {
       const parts = c.split('=');
-      if (parts.length === 2) {
-        cookies[parts[0].trim()] = parts[1].trim();
+      if (parts.length >= 2) {
+        cookies[parts[0].trim()] = parts.slice(1).join('=').trim();
       }
     });
-    token = cookies['__Host-adminToken'] || cookies.adminToken;
+    if (cookies['__Host-adminToken']) candidates.push(cookies['__Host-adminToken']);
+    if (cookies.adminToken) candidates.push(cookies.adminToken);
   }
 
-  // 2. Fallback to Authorization Header
-  if (!token && req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
-    token = req.headers.authorization.slice('Bearer '.length);
-  }
-
-  if (!token) {
+  if (candidates.length === 0) {
     return res.status(401).json({ error: 'Access Denied: No token provided' });
   }
 
-  try {
-    const secret = process.env.JWT_SECRET;
-    if (!secret) return res.status(503).json({ error: 'Authentication is temporarily unavailable' });
-    
-    // Explicitly enforce HS256 algorithm to reject 'none' algorithm attacks
-    const decoded = jwt.verify(token, secret, { algorithms: ['HS256'] });
-    
-    // Ensure the decoded token has admin role permissions
-    if (!decoded || !['owner', 'staff', 'read-only', 'admin', 'superadmin'].includes(decoded.role)) {
-      return res.status(403).json({ error: 'Access Denied: Insufficient permissions' });
-    }
+  const secret = process.env.JWT_SECRET;
+  if (!secret) return res.status(503).json({ error: 'Authentication is temporarily unavailable' });
 
-    req.admin = decoded;
-    next();
-  } catch (err) {
+  let decoded = null;
+  for (const token of candidates) {
+    try {
+      const result = jwt.verify(token, secret, { algorithms: ['HS256'] });
+      if (result && typeof result === 'object') {
+        decoded = result;
+        break;
+      }
+    } catch {
+      // Continue to next candidate token
+    }
+  }
+
+  if (!decoded) {
     return res.status(401).json({ error: 'Access Denied: Invalid or expired token' });
   }
+
+  // Ensure the decoded token has admin role permissions (case-insensitive)
+  const role = String(decoded.role || 'admin').trim().toLowerCase();
+  if (!['owner', 'staff', 'read-only', 'admin', 'superadmin'].includes(role)) {
+    return res.status(403).json({ error: 'Access Denied: Insufficient permissions' });
+  }
+
+  req.admin = { ...decoded, role };
+  next();
 };
