@@ -28,7 +28,7 @@ export default function CorporateBulkSection() {
   return (
     <section
       id="corporate-bulk"
-      className="py-20 sm:py-28 bg-[#F5EFE4] text-[#211B2B] relative overflow-hidden"
+      className="py-12 sm:py-28 bg-[#F5EFE4] text-[#211B2B] relative overflow-hidden"
       style={{
         backgroundImage:
           "radial-gradient(ellipse 65% 55% at 50% 50%, #FAF6EE 0%, #F5EFE4 65%, #EFE7D8 100%)",
@@ -80,17 +80,17 @@ export default function CorporateBulkSection() {
             </div>
 
             {/* Action CTA Row */}
-            <div className="flex flex-wrap items-center gap-4 pt-4">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 pt-2 sm:pt-4">
               <Link
                 href="/corporate#quote"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-[#3568FF] hover:bg-[#2A54D6] text-white rounded-xl text-sm font-bold shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#3568FF] hover:bg-[#2A54D6] text-white rounded-xl text-sm font-bold shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer active:scale-[0.98]"
               >
                 <span>Discuss a Bulk Order</span>
                 <ArrowRight size={16} />
               </Link>
               <Link
                 href="/products?category=Corporate%20Gifting"
-                className="inline-flex items-center gap-1.5 px-4 py-3 text-xs sm:text-sm font-semibold text-[#211B2B] hover:text-[#3568FF] transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-3 text-xs sm:text-sm font-semibold text-[#211B2B] hover:text-[#3568FF] transition-colors"
               >
                 <span>View Corporate Catalog</span>
                 <ArrowRight size={14} />
@@ -99,9 +99,9 @@ export default function CorporateBulkSection() {
           </div>
 
           {/* Right Column: Dynamic Asymmetric Photo Spread */}
-          <div className="lg:col-span-6 grid grid-cols-2 gap-3.5 sm:gap-4 relative">
+          <div className="lg:col-span-6 grid grid-cols-2 gap-3 sm:gap-4 relative">
             {/* Top Left Image: Welcome Box */}
-            <div className="relative aspect-4/3 rounded-3xl overflow-hidden bg-white border border-[#DCD2C3] shadow-md group">
+            <div className="relative aspect-4/3 rounded-2xl sm:rounded-3xl overflow-hidden bg-white border border-[#DCD2C3] shadow-md group">
               <Image
                 src="/images/corporate_box.webp"
                 alt="CustomWorks branded corporate gift box"
@@ -109,13 +109,13 @@ export default function CorporateBulkSection() {
                 sizes="(max-width: 768px) 50vw, 25vw"
                 className="object-cover group-hover:scale-105 transition-transform duration-500"
               />
-              <div className="absolute bottom-2 left-2 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-xs text-[10px] font-mono text-[#FFF8EE]">
+              <div className="absolute bottom-2 left-2 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-xs text-[9px] sm:text-[10px] font-mono text-[#FFF8EE]">
                 GIFT SETS
               </div>
             </div>
 
             {/* Top Right Image: Custom Team Apparel */}
-            <div className="relative aspect-4/3 rounded-3xl overflow-hidden bg-white border border-[#DCD2C3] shadow-md group sm:translate-y-4">
+            <div className="relative aspect-4/3 rounded-2xl sm:rounded-3xl overflow-hidden bg-white border border-[#DCD2C3] shadow-md group sm:translate-y-4">
               <Image
                 src="/images/corporate_apparel.webp"
                 alt="Custom crew printed apparel and uniforms"
@@ -123,13 +123,13 @@ export default function CorporateBulkSection() {
                 sizes="(max-width: 768px) 50vw, 25vw"
                 className="object-cover group-hover:scale-105 transition-transform duration-500"
               />
-              <div className="absolute bottom-2 left-2 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-xs text-[10px] font-mono text-[#FFF8EE]">
+              <div className="absolute bottom-2 left-2 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-xs text-[9px] sm:text-[10px] font-mono text-[#FFF8EE]">
                 TEAMWEAR
               </div>
             </div>
 
-            {/* Bottom Left Image: IEEE Satin Lanyards */}
-            <div className="relative aspect-4/3 rounded-3xl overflow-hidden bg-white border border-[#DCD2C3] shadow-md group sm:-translate-y-2">
+            {/* Bottom Left Image: IEEE Satin Lanyards (Hidden on mobile to keep mobile view tight & luxury, visible on sm and up) */}
+            <div className="hidden sm:block relative aspect-4/3 rounded-3xl overflow-hidden bg-white border border-[#DCD2C3] shadow-md group sm:-translate-y-2">
               <Image
                 src="/images/corporate-work/02-spectrum-labs-ieee-lanyards.webp"
                 alt="Custom satin lanyards printed for IEEE symposium"
@@ -142,8 +142,8 @@ export default function CorporateBulkSection() {
               </div>
             </div>
 
-            {/* Bottom Right Image: Personalised Photo Cards */}
-            <div className="relative aspect-4/3 rounded-3xl overflow-hidden bg-white border border-[#DCD2C3] shadow-md group sm:translate-y-2">
+            {/* Bottom Right Image: Personalised Photo Cards (Hidden on mobile to keep mobile view tight & luxury, visible on sm and up) */}
+            <div className="hidden sm:block relative aspect-4/3 rounded-3xl overflow-hidden bg-white border border-[#DCD2C3] shadow-md group sm:translate-y-2">
               <Image
                 src="/images/corporate-work/07-personalised-photo-cards.webp"
                 alt="Custom printed attendee photo cards"

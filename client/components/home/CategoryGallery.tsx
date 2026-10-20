@@ -85,7 +85,7 @@ export default function CategoryGallery() {
   return (
     <section
       id="shop-by-category"
-      className="py-20 sm:py-28 bg-[#F5EFE4] text-[#211B2B] relative overflow-hidden"
+      className="py-12 sm:py-28 bg-[#F5EFE4] text-[#211B2B] relative overflow-hidden"
       style={{
         backgroundImage:
           "radial-gradient(ellipse 65% 55% at 50% 50%, #FAF6EE 0%, #F5EFE4 65%, #EFE7D8 100%)",
@@ -94,8 +94,13 @@ export default function CategoryGallery() {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 sm:mb-16 gap-4">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 sm:mb-16 gap-4">
           <div>
+            <div className="sm:hidden mb-2">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#655E6B] bg-white/70 border border-[#DCD2C3] px-2.5 py-1 rounded-full">
+                Curated Studio Categories
+              </span>
+            </div>
             <h2 className="font-anton uppercase tracking-tight text-3xl sm:text-4xl md:text-5xl text-[#211B2B] leading-[1.08]">
               WHAT WOULD YOU LIKE TO{" "}
               <span className="relative inline-block bg-[#FFD84D] px-3.5 py-0.5 text-[#211B2B]">
@@ -118,8 +123,63 @@ export default function CategoryGallery() {
           </div>
         </div>
 
-        {/* Curated Category Grid */}
-        <div className="grid grid-cols-12 gap-4 sm:gap-6">
+        {/* ── MOBILE VIEW (< sm): LUXURIOUS EDITORIAL HORIZONTAL SWIPE LOOKBOOK ── */}
+        <div className="sm:hidden">
+          <div className="flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-4 pt-1 -mx-4 px-4 scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none]">
+            {CATEGORIES.map((cat, idx) => (
+              <Link
+                key={`m-${cat.id}`}
+                href={cat.href}
+                className="w-[280px] snap-center shrink-0 rounded-2xl overflow-hidden bg-white border border-[#DCD2C3] shadow-[0_8px_24px_rgba(33,27,43,0.08)] flex flex-col justify-between active:scale-[0.98] transition-transform"
+              >
+                {/* Category Imagery with Badge Overlay */}
+                <div className="relative w-full aspect-[4/3] overflow-hidden bg-[#FAF6EE]">
+                  <Image
+                    src={cat.image}
+                    alt={cat.name}
+                    fill
+                    sizes="280px"
+                    className="object-cover object-center"
+                  />
+                  <div className="absolute top-2.5 left-2.5 z-10">
+                    <span
+                      className="inline-block px-2.5 py-0.5 text-[9px] font-mono font-bold tracking-wider rounded-full shadow-xs"
+                      style={{ backgroundColor: cat.accentBg, color: cat.tagColor }}
+                    >
+                      {cat.tagText}
+                    </span>
+                  </div>
+                  <div className="absolute top-2.5 right-2.5 z-10 bg-black/60 backdrop-blur-xs text-white font-mono text-[9px] px-2 py-0.5 rounded-full">
+                    0{idx + 1} / 0{CATEGORIES.length}
+                  </div>
+                </div>
+
+                {/* Bottom Content Card Info */}
+                <div className="p-4 flex items-center justify-between gap-3 bg-white border-t border-[#DCD2C3]/60">
+                  <div className="min-w-0">
+                    <h3 className="font-dm-sans text-base font-bold text-[#211B2B] leading-snug truncate">
+                      {cat.name}
+                    </h3>
+                    <p className="font-dm-sans text-[11px] text-[#655E6B] mt-0.5 truncate">
+                      {cat.subtitle}
+                    </p>
+                  </div>
+
+                  <div className="w-8 h-8 rounded-full bg-[#211B2B] text-[#FFF8EE] flex items-center justify-center shrink-0 shadow-xs">
+                    <ArrowUpRight size={14} />
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+          <div className="flex items-center justify-between pt-2 px-1 text-[11px] font-mono text-[#655E6B]">
+            <span>← Swipe categories →</span>
+            <span className="font-bold text-[#211B2B]">{CATEGORIES.length} collections</span>
+          </div>
+        </div>
+
+        {/* ── LAPTOP & DESKTOP VIEW (≥ sm): EXACT BENTO GRID (PRESERVED UNTOUCHED) ── */}
+        <div className="hidden sm:grid grid-cols-12 gap-4 sm:gap-6">
           {CATEGORIES.map((cat) => (
             <Link
               key={cat.id}

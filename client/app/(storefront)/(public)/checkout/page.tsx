@@ -530,17 +530,17 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <h1 className="text-3xl font-black text-[#0A0A0A] mb-8">Checkout</h1>
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+      <h1 className="text-2xl sm:text-3xl font-black text-[#0A0A0A] mb-4 sm:mb-8">Checkout</h1>
 
       {/* Step indicator */}
-      <div className="flex items-center gap-2 mb-10">
+      <div className="flex items-center gap-2 mb-6 sm:mb-10">
         {STEPS.map((s, i) => (
           <div key={s.id} className="flex items-center gap-2 flex-1">
             <button
               onClick={() => step > s.id && setStep(s.id)}
               className={cn(
-                "h-9 w-9 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 transition-all",
+                "h-8 w-8 sm:h-9 sm:w-9 rounded-full flex items-center justify-center text-xs sm:text-sm font-bold flex-shrink-0 transition-all",
                 step > s.id ? "bg-[#22C55E] text-white cursor-pointer" :
                 step === s.id ? "bg-[#0A0A0A] text-white" :
                 "bg-[#E5E5E5] text-[#9A9A9A] cursor-default",
@@ -548,9 +548,9 @@ export default function CheckoutPage() {
               disabled={step <= s.id}
               aria-current={step === s.id ? "step" : undefined}
             >
-              {step > s.id ? <Check size={16} /> : s.id}
+              {step > s.id ? <Check size={14} className="sm:w-4 sm:h-4" /> : s.id}
             </button>
-            <span className={cn("text-sm font-medium hidden sm:block", step === s.id ? "text-[#0A0A0A]" : "text-[#9A9A9A]")}>
+            <span className={cn("text-xs sm:text-sm font-medium hidden sm:block", step === s.id ? "text-[#0A0A0A]" : "text-[#9A9A9A]")}>
               {s.label}
             </span>
             {i < STEPS.length - 1 && (
@@ -560,13 +560,13 @@ export default function CheckoutPage() {
         ))}
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-8">
+      <div className="grid lg:grid-cols-3 gap-6 lg:gap-8">
         {/* Form */}
         <div className="lg:col-span-2">
           <AnimatePresence mode="wait">
             {step === 1 && (
               <motion.div key="step1" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }}>
-                <div className="bg-white rounded-2xl border border-[#E5E5E5] p-6">
+                <div className="bg-white rounded-2xl border border-[#E5E5E5] p-4 sm:p-6">
                   <h2 className="font-bold text-lg text-[#0A0A0A] mb-5">Shipping Address</h2>
                   <div className="grid sm:grid-cols-2 gap-4">
                     {[

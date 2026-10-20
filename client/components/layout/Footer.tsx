@@ -509,7 +509,7 @@ export default function Footer() {
         </div>
 
         {/* Mobile 2-Line Stacked Wordmark (< 768px: CUSTOM / WORKS) */}
-        <div className="flex flex-col items-center justify-center gap-1 font-anton uppercase text-[clamp(3.7rem,21vw,6.5rem)] leading-none tracking-[-0.045em] py-4 sm:py-6 md:hidden">
+        <div className="flex flex-col items-center justify-center gap-1 font-anton uppercase text-[clamp(2.8rem,18vw,6.5rem)] leading-none tracking-[-0.045em] py-4 sm:py-6 md:hidden overflow-hidden w-full">
           {/* Mobile Line 1: CUSTOM */}
           <div className="w-full flex items-center justify-between">
             {WORDMARK_LETTERS.slice(0, 6).map((letter, i) => {

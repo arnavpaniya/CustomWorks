@@ -44,7 +44,7 @@ export default function CartPage() {
   );
 
   return (
-    <main className="min-h-screen bg-[#F5F0E6] px-4 py-8 text-[#171715] sm:px-6 sm:py-12 lg:px-8">
+    <main className="min-h-screen bg-[#F5F0E6] px-4 py-8 text-[#171715] sm:px-6 sm:py-12 lg:px-8 pb-24 lg:pb-12">
       <div className="mx-auto max-w-6xl">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-[#DED8CC] pb-5 sm:mb-9">
           <div><p className="font-dm-sans text-[10px] font-bold uppercase tracking-[.2em] text-[#6B675F]">CustomWorks / Your order</p><h1 className="mt-2 font-anton text-4xl uppercase leading-none sm:text-5xl">Shopping bag <span className="font-dm-sans text-base font-medium normal-case text-[#6B675F]">({items.length})</span></h1></div>
@@ -96,6 +96,22 @@ export default function CartPage() {
             <Link href="/checkout" className="mt-5 block"><Button variant="accent" size="lg" className="h-12 w-full justify-between rounded-none border border-[#171715] bg-[#C9FF00] px-4 font-dm-sans font-bold text-[#171715] shadow-[3px_3px_0_#171715] hover:bg-[#d5ff32]">Continue to checkout <ArrowRight size={16}/></Button></Link>
             <Link href="/products" className="mt-4 block text-center text-xs font-bold uppercase tracking-wider underline decoration-[#171715]/30 underline-offset-4 hover:decoration-[#171715]">Keep exploring</Link>
           </aside>
+        </div>
+      </div>
+
+      {/* Mobile Sticky Quick Checkout Bar */}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FBF7EF]/95 backdrop-blur-md border-t border-[#DED8CC] p-3.5 shadow-[0_-8px_24px_rgba(23,23,21,0.08)]">
+        <div className="flex items-center justify-between gap-3 max-w-md mx-auto">
+          <div>
+            <p className="font-dm-sans text-[10px] uppercase font-bold text-[#77736B] tracking-wider">Estimated Total</p>
+            <p className="font-dm-sans text-lg font-black text-[#171715] tabular-nums">{formatPrice(total())}</p>
+          </div>
+          <Link href="/checkout" className="flex-1 max-w-[200px]">
+            <Button variant="accent" size="lg" className="h-11 w-full justify-center gap-2 rounded-xl border border-[#171715] bg-[#C9FF00] font-dm-sans font-bold text-xs text-[#171715] shadow-xs hover:bg-[#d5ff32] active:scale-98">
+              <span>Checkout</span>
+              <ArrowRight size={14} />
+            </Button>
+          </Link>
         </div>
       </div>
     </main>

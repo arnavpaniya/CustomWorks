@@ -383,7 +383,9 @@ export default function ClientGlobeShowcase() {
 
     const updateDimensions = () => {
       const w = window.innerWidth;
-      if (w < 480) {
+      if (w < 380) {
+        setDimensions({ radius: 138, cardW: 84, cardH: 54 });
+      } else if (w < 480) {
         setDimensions({ radius: 155, cardW: 94, cardH: 60 });
       } else if (w < 640) {
         setDimensions({ radius: 185, cardW: 108, cardH: 70 });
@@ -483,7 +485,7 @@ export default function ClientGlobeShowcase() {
     <section
       id="testimonials"
       ref={sectionRef}
-      className="relative py-20 sm:py-28 overflow-hidden bg-[#F5EFE4] text-[#211B2B] select-none"
+      className="relative py-12 sm:py-28 overflow-hidden bg-[#F5EFE4] text-[#211B2B] select-none"
       style={{
         backgroundImage:
           "radial-gradient(ellipse 65% 55% at 50% 50%, #FAF6EE 0%, #F5EFE4 65%, #EFE7D8 100%)",
@@ -524,7 +526,7 @@ export default function ClientGlobeShowcase() {
           {/* Central 3D Globe (No lines inside) */}
           <div
             ref={containerRef}
-            className="relative w-[340px] sm:w-[460px] md:w-[540px] lg:w-[600px] h-[340px] sm:h-[460px] md:h-[540px] lg:h-[600px] flex items-center justify-center shrink-0 cursor-grab active:cursor-grabbing touch-none select-none"
+            className="relative w-[290px] xs:w-[340px] sm:w-[460px] md:w-[540px] lg:w-[600px] h-[290px] xs:h-[340px] sm:h-[460px] md:h-[540px] lg:h-[600px] flex items-center justify-center shrink-0 cursor-grab active:cursor-grabbing touch-none select-none"
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => {
               setIsHovered(false);

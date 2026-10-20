@@ -44,7 +44,7 @@ export default function WhyCustomWorks() {
   return (
     <section
       id="why-customworks"
-      className="py-20 sm:py-28 bg-[#F5EFE4] text-[#211B2B] relative overflow-hidden"
+      className="py-12 sm:py-28 bg-[#F5EFE4] text-[#211B2B] relative overflow-hidden"
       style={{
         backgroundImage:
           "radial-gradient(ellipse 65% 55% at 50% 50%, #FAF6EE 0%, #F5EFE4 65%, #EFE7D8 100%)",
@@ -53,7 +53,7 @@ export default function WhyCustomWorks() {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 sm:mb-16 gap-4">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 sm:mb-16 gap-4">
           <div>
             <h2 className="font-anton uppercase tracking-tight text-3xl sm:text-4xl md:text-5xl lg:text-[52px] leading-[1.08] text-[#211B2B]">
               PRINT MERCH WITHOUT THE{" "}
@@ -82,7 +82,7 @@ export default function WhyCustomWorks() {
             return (
               <div
                 key={v.num}
-                className="bg-[#FFF8EE] rounded-3xl p-6 sm:p-8 border-2 border-[#211B2B] shadow-[0_12px_32px_rgba(33,27,43,0.08)] flex flex-col justify-between group hover:-translate-y-1 transition-all duration-300"
+                className="bg-[#FFF8EE] rounded-2xl sm:rounded-3xl p-5 sm:p-8 border-2 border-[#211B2B] shadow-[0_12px_32px_rgba(33,27,43,0.08)] flex flex-col justify-between group hover:-translate-y-1 transition-all duration-300"
               >
                 <div>
                   {/* Top Bar with Number and Tag */}

@@ -177,10 +177,10 @@ export default function ProductCard({ product, className }: ProductCardProps) {
           {/* Purchase / Customize Action */}
           <Link
             href={`/products/${product.slug}`}
-            className="inline-flex items-center gap-1 bg-[#171715] hover:bg-[#252522] group-hover:bg-[#171715] text-[#FBF7EF] text-[11px] sm:text-xs font-dm-sans font-semibold px-2.5 sm:px-3 py-1.5 rounded-lg transition-all duration-200 shrink-0 cursor-pointer active:scale-95 shadow-xs"
+            className="inline-flex items-center gap-1 bg-[#171715] hover:bg-[#252522] group-hover:bg-[#171715] text-[#FBF7EF] text-[10px] sm:text-xs font-dm-sans font-semibold px-2 sm:px-3 py-1.5 rounded-lg transition-all duration-200 shrink-0 cursor-pointer active:scale-95 shadow-xs"
           >
             <span>Customize</span>
-            <ArrowRight size={12} className="stroke-[2.5]" />
+            <ArrowRight size={11} className="stroke-[2.5]" />
           </Link>
         </div>
       </div>
