@@ -77,6 +77,26 @@ export default function CorporateClient() {
   const reduced = useReducedMotion();
   const [activeImage, setActiveImage] = useState(0);
   const [faqOpen, setFaqOpen] = useState<number | null>(0);
+
+  // Smoothly scroll directly to the quote enquiry form if hash or query parameter is present
+  useEffect(() => {
+    const handleScrollToQuote = () => {
+      if (typeof window === "undefined") return;
+      if (window.location.hash === "#quote" || window.location.search.includes("quote")) {
+        const el = document.getElementById("quote");
+        if (el) {
+          setTimeout(() => {
+            el.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 120);
+        }
+      }
+    };
+
+    handleScrollToQuote();
+    window.addEventListener("hashchange", handleScrollToQuote);
+    return () => window.removeEventListener("hashchange", handleScrollToQuote);
+  }, []);
+
   const steps = [
     ["Tell us what you need", "Share product ideas, an estimated quantity, branding requirements, and your preferred deadline."],
     ["Discuss the details", "Talk through product options, personalisation, artwork, and design assistance for your request."],

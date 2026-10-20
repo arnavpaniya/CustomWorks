@@ -6,6 +6,7 @@ import { Reveal, aboutMotionStyles } from "./AboutMotion";
 import { AboutHeroVisual } from "./AboutHeroVisual";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/about" },
   title: "About CustomWorks | Make Your Ideas Real",
   description: "CustomWorks helps people, creators and businesses turn ideas into custom-printed products, from apparel and drinkware to stationery and bulk orders.",
 };

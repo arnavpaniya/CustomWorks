@@ -115,8 +115,6 @@ export default function ProductsClientPage({
     if (filters.category !== "All") count++;
     if (filters.maxPrice < maxAvailablePrice) count++;
     if (filters.customizerType !== "all") count++;
-    if (filters.moqType !== "all") count++;
-    if (filters.badgeFilter !== "all") count++;
     return count;
   }, [filters, maxAvailablePrice]);
 

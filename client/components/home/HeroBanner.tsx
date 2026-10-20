@@ -305,9 +305,9 @@ export default function HeroBanner() {
       >
         <Image
           src="/images/hero/sticker.webp"
-          alt="Die-Cut Peel Custom Sticker"
+          alt="Hackathon Die-Cut Custom Sticker"
           width={400}
-          height={400}
+          height={320}
           loading="eager"
           className="w-full h-auto object-contain drop-shadow-[0_12px_24px_rgba(0,0,0,0.25)] drop-shadow-[0_4px_8px_rgba(0,0,0,0.12)] hover:rotate-6 transition-transform"
         />
@@ -410,9 +410,9 @@ export default function HeroBanner() {
       >
         <Image
           src="/images/hero/sticker.webp"
-          alt="Die-Cut Custom Sticker"
+          alt="Hackathon Die-Cut Custom Sticker"
           width={400}
-          height={400}
+          height={320}
           loading="eager"
           sizes="(max-width: 640px) 140px, 0px"
           className="w-full h-auto object-contain drop-shadow-[0_8px_14px_rgba(0,0,0,0.38)]"

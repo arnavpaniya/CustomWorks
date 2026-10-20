@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, Sparkles, MessageCircle } from "lucide-react";
+import { ArrowRight, MessageCircle } from "lucide-react";
 
 export default function FinalCtaSection() {
   return (
@@ -32,24 +32,16 @@ export default function FinalCtaSection() {
           />
 
           <div className="relative z-10 max-w-3xl mx-auto">
-            {/* Top Tag Pill */}
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#7353FF] border border-white/25 text-[#FFF8EE] shadow-sm mb-6 sm:mb-8">
-              <Sparkles size={13} className="text-[#FFD84D]" />
-              <span className="font-mono text-xs font-semibold uppercase tracking-wider">
-                Ready When You Are
-              </span>
-            </div>
-
             {/* Big Bold Anton Headline */}
             <h2 className="font-anton uppercase tracking-tight text-4xl sm:text-5xl md:text-6xl text-[#FFF8EE] leading-[1.05]">
               GOT AN IDEA?{" "}
-              <span className="relative inline-block bg-[#211B2B] px-4 py-0.5 rounded-[.14em] text-[#FFD84D] shadow-md my-1">
+              <span className="relative inline-block bg-[#211B2B] px-4 py-0.5 text-[#FFD84D] shadow-md my-1">
                 LET’S MAKE IT.
               </span>
             </h2>
 
             {/* Supporting Copy */}
-            <p className="font-dm-sans text-sm sm:text-base text-[#FFF8EE]/90 max-w-xl mx-auto mt-5 leading-relaxed font-normal">
+            <p className="font-dm-sans text-sm sm:text-base md:text-lg text-[#FFF8EE]/90 max-w-xl mx-auto mt-5 leading-relaxed font-normal">
               Explore our products or tell us what you have in mind. We help you pick the right materials, verify print files, and deliver directly to your doorstep.
             </p>
 
@@ -57,15 +49,15 @@ export default function FinalCtaSection() {
             <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
                 href="/products"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 bg-[#FFF8EE] hover:bg-white text-[#211B2B] rounded-2xl text-sm sm:text-base font-bold shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 bg-[#FFF8EE] hover:bg-white text-[#211B2B] rounded-xl text-sm sm:text-base font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
               >
                 <span>Shop Products</span>
                 <ArrowRight size={17} />
               </Link>
 
               <Link
-                href="/corporate#quote"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 bg-[#211B2B] hover:bg-black text-[#FFF8EE] rounded-2xl text-sm sm:text-base font-bold shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 cursor-pointer border border-white/20"
+                href="/contact"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 bg-[#211B2B] hover:bg-black text-[#FFF8EE] rounded-xl text-sm sm:text-base font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
               >
                 <MessageCircle size={17} className="text-[#FFD84D]" />
                 <span>Start a Custom Enquiry</span>

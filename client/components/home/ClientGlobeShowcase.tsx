@@ -506,13 +506,6 @@ export default function ClientGlobeShowcase() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex flex-col items-center">
         {/* ── 1. SECTION HEADER ── */}
         <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-12">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FAF6EE] border border-[#DCD2C3] shadow-3xs mb-3.5">
-            <span className="w-2 h-2 rounded-full bg-[#C9FF00] ring-2 ring-[#211B2B]/15" />
-            <span className="font-mono text-[11px] font-semibold text-[#777168] uppercase tracking-wider">
-              Client Feedback &middot; 18+ Organisations
-            </span>
-          </div>
-
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-[52px] font-anton uppercase tracking-tight text-[#211B2B] leading-[1.08]">
             THE TEAMS BEHIND{" "}
             <span className="relative inline-block bg-[#C9FF00] px-3.5 py-0.5 rounded-[.12em] text-[#211B2B] shadow-xs">

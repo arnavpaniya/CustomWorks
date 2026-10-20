@@ -4,6 +4,7 @@ import ProductsClientPage from "./ProductsClientPage";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/products" },
   title: "All Products",
   description: "Browse our full catalogue of customizable products. T-shirts, mugs, caps, hoodies and more.",
 };

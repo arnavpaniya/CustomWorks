@@ -48,13 +48,6 @@ export default function CorporateBulkSection() {
           
           {/* Left Column: Bold Typography & Service Points */}
           <div className="lg:col-span-6 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-[#DCD2C3] shadow-3xs text-[#3568FF]">
-              <Sparkles size={13} />
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#211B2B]">
-                Bulk & Corporate Orders
-              </span>
-            </div>
-
             <h2 className="font-anton uppercase tracking-tight text-3xl sm:text-4xl md:text-5xl lg:text-[52px] leading-[1.08] text-[#211B2B]">
               EQUIP YOUR TEAM.{" "}
               <span className="relative inline-block bg-[#3568FF] px-3.5 py-0.5 rounded-[.14em] text-[#FFF8EE]">
@@ -96,7 +89,7 @@ export default function CorporateBulkSection() {
                 <ArrowRight size={16} />
               </Link>
               <Link
-                href="/corporate"
+                href="/products?category=Corporate%20Gifting"
                 className="inline-flex items-center gap-1.5 px-4 py-3 text-xs sm:text-sm font-semibold text-[#211B2B] hover:text-[#3568FF] transition-colors"
               >
                 <span>View Corporate Catalog</span>

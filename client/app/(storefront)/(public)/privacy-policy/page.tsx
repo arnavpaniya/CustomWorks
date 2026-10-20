@@ -17,6 +17,7 @@ import PolicyLayout from "@/components/legal/PolicyLayout";
 import { CONTACT_EMAIL } from "@/config/contact";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/privacy-policy" },
   title: "Privacy Policy | CustomWorks",
   description:
     "Learn how CustomWorks collects, uses, and safeguards your personal data, artwork, and payment security.",

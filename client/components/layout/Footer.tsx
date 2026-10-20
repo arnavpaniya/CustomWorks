@@ -299,7 +299,7 @@ export default function Footer() {
               href="/corporate"
               className="hover:text-[#4A4843] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#171715] rounded-sm"
             >
-              Corporate
+              Corporate & Bulk
             </Link>
             <Link
               href="/#testimonials"

@@ -43,13 +43,6 @@ export default function SelectedProducts() {
         {/* Editorial Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 sm:mb-16 gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/90 border border-[#E4DDEA] shadow-3xs mb-3.5">
-              <Sparkles size={12} className="text-[#FF6B62]" />
-              <span className="font-mono text-[11px] font-semibold text-[#655E6B] uppercase tracking-wider">
-                Studio Selected
-              </span>
-            </div>
-
             <h2 className="font-anton uppercase tracking-tight text-3xl sm:text-4xl md:text-5xl text-[#211B2B] leading-[1.08]">
               POPULAR IN THE{" "}
               <span className="relative inline-block bg-[#FF6B62] px-3.5 py-0.5 rounded-[.14em] text-[#FFF8EE]">

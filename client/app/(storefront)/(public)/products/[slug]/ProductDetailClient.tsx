@@ -195,7 +195,7 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
         };
       })
       .filter((s) => s.value);
-  }, [product?.description]);
+  }, [product]);
 
   // Clean description body
   const cleanDescription = useMemo(() => {
@@ -206,7 +206,7 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
       .filter((line) => !line.startsWith("•") && !line.startsWith("-"))
       .join("\n\n")
       .trim();
-  }, [product?.description]);
+  }, [product]);
 
   // Related products from same or fallback category
   const relatedProducts = useMemo(() => {
@@ -341,7 +341,8 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                       <Image
                         src={img}
                         alt={`${product.name} view ${i + 1}`}
-                        fill
+                        width={160}
+                        height={160}
                         sizes="80px"
                         className="object-cover w-full h-full"
                       />
@@ -356,7 +357,8 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
               <Image
                 src={product.images[activeImage] ?? "/images/placeholder-product.jpg"}
                 alt={product.name}
-                fill
+                width={1200}
+                height={1200}
                 priority
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 550px"
                 className="object-contain p-4 sm:p-6 transition-all duration-300"
@@ -907,7 +909,8 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                   <Image
                     src={product.images[1] || product.images[0]}
                     alt={`${product.name} detail`}
-                    fill
+                    width={640}
+                    height={400}
                     sizes="450px"
                     className="object-cover"
                   />
@@ -969,7 +972,8 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                           <Image
                             src={rel.images[0] ?? "/images/placeholder-product.jpg"}
                             alt={rel.name}
-                            fill
+                            width={640}
+                            height={640}
                             sizes="140px"
                             className="object-cover group-hover:scale-104 transition-transform duration-300"
                           />
@@ -1137,7 +1141,8 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
             <Image
               src={product.images[activeImage] ?? "/images/placeholder-product.jpg"}
               alt={product.name}
-              fill
+              width={1600}
+              height={1600}
               className="object-contain p-8"
             />
           </div>

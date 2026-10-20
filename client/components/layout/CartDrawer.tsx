@@ -5,9 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { X, Trash2, Plus, Minus, ShoppingBag, ArrowRight } from "lucide-react";
-import { cn, formatPrice } from "@/lib/utils";
+import { formatPrice } from "@/lib/utils";
 import { useCartStore } from "@/store/cart.store";
-import { Button } from "@/components/ui/button";
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -49,9 +48,9 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.3 }}
+          transition={{ duration: 0.25 }}
           onClick={onClose}
-          className="fixed inset-0 bg-black/50 z-[100] backdrop-blur-3xs cursor-pointer"
+          className="fixed inset-0 bg-[#211B2B]/60 z-[100] backdrop-blur-xs cursor-pointer"
         />
       )}
 
@@ -62,20 +61,26 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
           initial={{ x: "100%" }}
           animate={{ x: 0 }}
           exit={{ x: "100%" }}
-          transition={{ type: "spring", stiffness: 350, damping: 32 }}
-          className="fixed top-0 right-0 bottom-0 w-full sm:w-[450px] bg-white/95 backdrop-blur-md border-l border-zinc-200 shadow-[0_-10px_40px_rgba(0,0,0,0.15)] z-[110] flex flex-col justify-between overflow-hidden"
+          transition={{ type: "spring", stiffness: 340, damping: 32 }}
+          className="fixed top-0 right-0 bottom-0 w-full sm:w-[460px] bg-[#FBF7EF] text-[#211B2B] border-l border-[#DED8CC] shadow-[0_20px_60px_rgba(33,27,43,0.18)] z-[110] flex flex-col justify-between overflow-hidden select-none"
         >
           {/* Header */}
-          <div className="p-6 border-b border-zinc-100 flex items-center justify-between bg-zinc-50/50">
-            <div className="flex items-center gap-2">
-              <ShoppingBag size={18} className="text-brand-orange" />
-              <h2 className="font-serif text-lg font-light text-brand-black">
-                Shopping Bag <span className="font-sans font-bold text-xs bg-zinc-200 text-brand-black px-2 py-0.5 rounded-full ml-1">{itemsCount}</span>
+          <div className="p-5 sm:p-6 border-b border-[#DED8CC] flex items-center justify-between bg-[#FAF5EA]/80">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-[#FF6B62]/10 border border-[#FF6B62]/20 flex items-center justify-center text-[#FF6B62]">
+                <ShoppingBag size={18} />
+              </div>
+              <h2 className="font-anton uppercase tracking-tight text-xl text-[#211B2B]">
+                Shopping Bag
               </h2>
+              <span className="font-mono font-bold text-xs bg-[#FFD84D] text-[#211B2B] px-2.5 py-0.5 rounded-full border border-[#211B2B]/10 shadow-3xs">
+                {itemsCount}
+              </span>
             </div>
+
             <button
               onClick={onClose}
-              className="p-2 text-zinc-400 hover:text-brand-black hover:bg-zinc-100 rounded-full transition-all cursor-pointer"
+              className="p-2 text-[#777168] hover:text-[#211B2B] hover:bg-[#EAE4D9] rounded-full transition-colors cursor-pointer"
               aria-label="Close cart drawer"
             >
               <X size={18} />
@@ -83,77 +88,89 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
           </div>
 
           {/* Cart Contents */}
-          <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+          <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-5 space-y-4">
             {items.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-center p-6 space-y-4 opacity-75">
-                <div className="w-16 h-16 rounded-full bg-zinc-50 border border-zinc-200 flex items-center justify-center text-brand-muted">
-                  <ShoppingBag size={24} />
+              <div className="h-full flex flex-col items-center justify-center text-center p-6 space-y-3">
+                <div className="w-20 h-20 rounded-full bg-[#FAF5EA] border-2 border-[#DED8CC] flex items-center justify-center text-[#211B2B] shadow-inner mb-1">
+                  <ShoppingBag size={28} className="text-[#FF6B62]" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-brand-black text-sm">Your bag is empty</h3>
-                  <p className="text-xs text-brand-muted mt-1 max-w-[240px]">
-                    Looks like you haven't added any custom prints to your bag yet.
+                  <h3 className="font-anton uppercase tracking-tight text-xl text-[#211B2B]">
+                    Your bag is empty
+                  </h3>
+                  <p className="font-dm-sans text-xs sm:text-sm text-[#655E6B] mt-1.5 max-w-[260px] leading-relaxed">
+                    Looks like you haven&apos;t added any custom prints to your bag yet.
                   </p>
                 </div>
-                <Link href="/products" onClick={onClose} className="w-full max-w-[200px]">
-                  <Button variant="outline" className="w-full rounded-xl text-xs font-bold border-zinc-200 hover:border-brand-black">
-                    Browse Catalogue
-                  </Button>
+                <span className="font-caveat text-lg text-[#777168] rotate-[-2deg] block pt-1">
+                  ready for your custom designs ✦
+                </span>
+                <Link
+                  href="/products"
+                  onClick={onClose}
+                  className="w-full max-w-[220px] pt-3"
+                >
+                  <button className="w-full py-3 px-5 bg-[#211B2B] hover:bg-black text-[#FFF8EE] rounded-xl text-xs sm:text-sm font-dm-sans font-bold shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer flex items-center justify-center gap-2">
+                    <span>Browse Catalogue</span>
+                    <ArrowRight size={14} />
+                  </button>
                 </Link>
               </div>
             ) : (
               items.map((item) => (
                 <div
                   key={item.id}
-                  className="flex gap-4 p-4 bg-zinc-50/40 border border-brand-border/60 rounded-2xl relative group hover:bg-zinc-50/80 transition-colors duration-200"
+                  className="flex gap-4 p-4 bg-white border border-[#DED8CC] rounded-2xl relative group hover:border-[#211B2B]/30 shadow-xs transition-colors duration-200"
                 >
                   {/* Item Image */}
-                  <div className="w-20 h-20 bg-white border border-zinc-200/80 rounded-xl relative overflow-hidden shrink-0 flex items-center justify-center p-1">
+                  <div className="w-20 h-20 bg-[#FAF5EA] border border-[#DED8CC] rounded-xl relative overflow-hidden shrink-0 flex items-center justify-center p-1.5">
                     <Image
                       src={item.image || "/images/placeholder-product.jpg"}
                       alt={item.name}
                       width={80}
                       height={80}
-                      className="object-contain max-h-full max-w-full"
+                      className="object-contain max-h-full max-w-full drop-shadow-2xs"
                     />
                   </div>
 
                   {/* Item Metadata */}
                   <div className="flex-1 flex flex-col justify-between">
                     <div>
-                      <h4 className="font-bold text-xs sm:text-sm text-brand-black line-clamp-1">
+                      <h4 className="font-dm-sans font-bold text-xs sm:text-sm text-[#211B2B] line-clamp-1 pr-6">
                         {item.name}
                       </h4>
                       {item.variant && (
-                        <p className="text-[10px] text-brand-muted mt-0.5 uppercase tracking-wider font-semibold">
+                        <p className="font-mono text-[10px] text-[#777168] mt-0.5 uppercase tracking-wider font-semibold">
                           Option: {item.variant}
                         </p>
                       )}
                       {item.customSummary && (
-                        <p className="text-[9px] text-zinc-400 line-clamp-1 mt-0.5">
+                        <p className="font-dm-sans text-[10px] text-[#655E6B] line-clamp-1 mt-0.5">
                           {item.customSummary}
                         </p>
                       )}
                     </div>
 
-                    <div className="flex items-center justify-between mt-2">
+                    <div className="flex items-center justify-between mt-2.5 pt-2 border-t border-[#DED8CC]/50">
                       {/* Quantity Selector */}
-                      <div className="flex items-center border border-zinc-200 rounded-lg bg-white p-0.5">
+                      <div className="flex items-center border border-[#DED8CC] rounded-lg bg-[#FAF5EA] p-0.5">
                         <button
                           type="button"
                           onClick={() => updateQuantity(item.id, item.quantity - 100)}
                           disabled={item.quantity <= (item.moq || 100)}
-                          className="p-1 rounded text-zinc-400 hover:text-brand-black disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                          className="p-1 rounded text-[#777168] hover:text-[#211B2B] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                          aria-label="Decrease quantity"
                         >
                           <Minus size={11} />
                         </button>
-                        <span className="text-[10px] font-black text-brand-black px-2 min-w-8 text-center select-none">
+                        <span className="font-mono text-[10px] font-bold text-[#211B2B] px-2 min-w-8 text-center select-none">
                           {item.quantity}
                         </span>
                         <button
                           type="button"
                           onClick={() => updateQuantity(item.id, item.quantity + 100)}
-                          className="p-1 rounded text-zinc-400 hover:text-brand-black cursor-pointer"
+                          className="p-1 rounded text-[#777168] hover:text-[#211B2B] cursor-pointer"
+                          aria-label="Increase quantity"
                         >
                           <Plus size={11} />
                         </button>
@@ -161,7 +178,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
 
                       {/* Item Total Price */}
                       <div className="text-right">
-                        <span className="text-xs font-black text-brand-black">
+                        <span className="font-dm-sans text-xs sm:text-sm font-bold text-[#211B2B]">
                           {formatPrice(item.price * item.quantity)}
                         </span>
                       </div>
@@ -171,8 +188,8 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                   {/* Remove Button */}
                   <button
                     onClick={() => removeItem(item.id)}
-                    className="absolute top-3 right-3 p-1.5 text-zinc-400 hover:text-red-500 hover:bg-white rounded-lg opacity-0 group-hover:opacity-100 transition-opacity border border-transparent hover:border-zinc-200 shadow-2xs cursor-pointer"
-                    aria-label="Remove item"
+                    className="absolute top-3 right-3 p-1.5 text-[#777168] hover:text-red-500 hover:bg-[#FAF5EA] rounded-lg opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity border border-transparent hover:border-[#DED8CC] shadow-2xs cursor-pointer"
+                    aria-label={`Remove ${item.name}`}
                   >
                     <Trash2 size={13} />
                   </button>
@@ -183,34 +200,36 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
 
           {/* Footer Summaries */}
           {items.length > 0 && (
-            <div className="p-6 border-t border-zinc-100 bg-zinc-50/50 space-y-4">
-              <div className="space-y-1.5 text-xs text-brand-black font-semibold">
+            <div className="p-5 sm:p-6 border-t border-[#DED8CC] bg-[#FAF5EA]/80 space-y-3.5">
+              <div className="space-y-1.5 text-xs text-[#211B2B] font-semibold">
                 <div className="flex justify-between">
-                  <span className="text-brand-muted font-medium">Subtotal</span>
-                  <span>{formatPrice(subtotal())}</span>
+                  <span className="text-[#777168] font-normal">Subtotal</span>
+                  <span className="font-mono">{formatPrice(subtotal())}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-brand-muted font-medium">Standard Shipping</span>
-                  <span>{formatPrice(getShippingCharge())}</span>
+                  <span className="text-[#777168] font-normal">Standard Doorstep Shipping</span>
+                  <span className="font-mono">{formatPrice(getShippingCharge())}</span>
                 </div>
-                <div className="border-t border-zinc-200 mt-2 pt-2 flex justify-between text-sm font-black">
+                <div className="border-t border-[#DED8CC] mt-2 pt-2.5 flex items-baseline justify-between font-anton uppercase text-base sm:text-lg text-[#211B2B]">
                   <span>Total (Inc. GST)</span>
-                  <span className="text-brand-orange">{formatPrice(total())}</span>
+                  <span className="text-[#FF6B62] font-mono text-lg font-bold">
+                    {formatPrice(total())}
+                  </span>
                 </div>
               </div>
 
               {/* Action Buttons */}
               <div className="flex flex-col gap-2 pt-2">
                 <Link href="/checkout" onClick={onClose} className="w-full">
-                  <Button className="w-full h-11 bg-brand-orange hover:bg-brand-orange/95 text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-transform hover:scale-[1.01] active:scale-[0.99]">
-                    Secure Checkout
-                    <ArrowRight size={14} className="stroke-[2.5]" />
-                  </Button>
+                  <button className="w-full h-11 bg-[#FF6B62] hover:bg-[#fa5b52] text-[#FFF8EE] font-dm-sans font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer">
+                    <span>Secure Checkout</span>
+                    <ArrowRight size={15} className="stroke-[2.5]" />
+                  </button>
                 </Link>
                 <Link href="/cart" onClick={onClose} className="w-full">
-                  <Button variant="outline" className="w-full h-11 border-zinc-200 text-brand-black hover:bg-white hover:border-brand-black rounded-xl font-bold">
+                  <button className="w-full h-10 bg-white hover:bg-[#FAF5EA] border border-[#DED8CC] hover:border-[#211B2B] text-[#211B2B] font-dm-sans font-bold text-xs sm:text-sm rounded-xl transition-all duration-200 cursor-pointer">
                     View Shopping Bag
-                  </Button>
+                  </button>
                 </Link>
               </div>
             </div>

@@ -152,13 +152,6 @@ export default function HowItWorks() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* ── SECTION HEADER ── */}
         <div className="text-center mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FFF8EE] border border-[#211B2B]/10 shadow-3xs mb-3.5">
-            <span className="w-2 h-2 rounded-full bg-[#FF6B62]" />
-            <span className="font-mono text-[11px] font-semibold text-[#211B2B] uppercase tracking-wider">
-              Production Process
-            </span>
-          </div>
-
           <h2 className="font-anton uppercase text-3xl sm:text-4xl md:text-5xl lg:text-[54px] text-[#211B2B] tracking-tight leading-[1.08]">
             HOW AN IDEA BECOMES{" "}
             <span className="relative inline-block bg-[#211B2B] px-3.5 py-0.5 rounded-[.14em] text-[#FFF8EE] shadow-xs">
@@ -176,11 +169,12 @@ export default function HowItWorks() {
           
           {/* COLUMN 1: PURE BORDER-TO-BORDER MOTION REEL */}
           <div className="flex flex-col items-center">
-            <div className="relative w-full max-w-[340px] sm:max-w-[370px] lg:max-w-[390px] aspect-[9/15] rounded-3xl bg-[#FFF8EE] border-2 border-[#211B2B] shadow-[0_20px_48px_rgba(33,27,43,0.12),0_2px_8px_rgba(33,27,43,0.06)] overflow-hidden">
+            <div className="relative w-full max-w-[340px] sm:max-w-[370px] lg:max-w-[390px] aspect-[9/16] rounded-3xl bg-[#F5F0E6] border-2 border-[#211B2B] shadow-[0_20px_48px_rgba(33,27,43,0.12),0_2px_8px_rgba(33,27,43,0.06)] overflow-hidden">
               <div className={`w-full h-full cw-reel ${styles.reel}`}>
                 <svg
                   viewBox="0 0 1080 1920"
-                  className="w-full h-full"
+                  preserveAspectRatio="xMidYMid slice"
+                  className="w-full h-full block"
                   role="img"
                   aria-label="CustomWorks from idea to delivery reel"
                 >

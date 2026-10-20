@@ -9,6 +9,7 @@ import WhyCustomWorks from "@/components/home/WhyCustomWorks";
 import FinalCtaSection from "@/components/home/FinalCtaSection";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/" },
   title: "CustomWorks – Design Your Own Products",
   description:
     "Premium customization-first e-commerce. Design custom t-shirts, mugs, caps, and more. Made-to-order, delivered to your door.",

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Toaster } from "sonner";
 import AnalyticsTracker from "@/components/common/AnalyticsTracker";
 import Script from "next/script";
+import { safeJsonLd, siteJsonLd } from "@/lib/seo";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="min-h-full flex flex-col bg-brand-surface text-brand-black">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(siteJsonLd()) }} />
         <AnalyticsTracker />
         {children}
         <Toaster position="bottom-center" />

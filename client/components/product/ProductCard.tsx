@@ -75,7 +75,8 @@ export default function ProductCard({ product, className }: ProductCardProps) {
             <Image
               src={secondaryImage && isHovered ? secondaryImage : imgSrc}
               alt={product.name}
-              fill
+              width={640}
+              height={640}
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
               className={cn(
                 "object-cover transition-all duration-500",
