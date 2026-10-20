@@ -26,8 +26,13 @@ export default function AdminLoginPage() {
         try {
           const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
           const token = localStorage.getItem("adminToken");
-          const headers: Record<string, string> = { "Content-Type": "application/json" };
-          if (token) headers["Authorization"] = `Bearer ${token}`;
+          // If no active token is in local storage, remain on the login page
+          if (!token) return;
+
+          const headers: Record<string, string> = { 
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          };
 
           const response = await fetch(`${apiUrl}/auth/admin-me`, {
             method: "GET",

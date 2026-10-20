@@ -928,15 +928,21 @@ export default function AdminDashboard() {
     if (typeof window !== "undefined") {
       try {
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+        const token = localStorage.getItem("adminToken");
+        const headers: Record<string, string> = { "Content-Type": "application/json" };
+        if (token) headers["Authorization"] = `Bearer ${token}`;
+
         await fetch(`${apiUrl}/auth/admin-logout`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" }
+          headers,
+          credentials: "include"
         });
       } catch (err) {
         console.error("Logout request failed:", err);
       }
       localStorage.removeItem("adminUser");
       localStorage.removeItem("adminToken");
+      setAdminSession(false);
       toast.success("Administrator session securely terminated");
       router.push("/");
     }

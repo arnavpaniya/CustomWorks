@@ -54,16 +54,28 @@ function setCsrfCookie(res, req, value) {
 // Helper to clear cookies
 function clearAuthCookies(res, req) {
   const { secure, accessName, refreshName } = cookieConfig(req);
+  const sameSite = process.env.COOKIE_SAME_SITE || (secure ? 'none' : 'lax');
   res.clearCookie(accessName, {
     httpOnly: true,
     secure,
-    sameSite: 'lax',
+    sameSite,
     path: '/'
   });
   res.clearCookie(refreshName, {
     httpOnly: true,
     secure,
-    sameSite: 'lax',
+    sameSite,
+    path: '/'
+  });
+}
+
+function clearCsrfCookie(res, req) {
+  const { secure } = cookieConfig(req);
+  const sameSite = process.env.COOKIE_SAME_SITE || (secure ? 'none' : 'lax');
+  res.clearCookie(secure ? '__Host-adminCsrf' : 'adminCsrf', {
+    httpOnly: false,
+    secure,
+    sameSite,
     path: '/'
   });
 }
@@ -169,8 +181,7 @@ router.post('/admin-refresh-token', async (req, res) => {
     // Token Reuse Detection: If not matched, clear refresh token for security
     if (!matchedAdmin) {
       clearAuthCookies(res, req);
-      const { secure } = cookieConfig(req);
-      res.clearCookie(secure ? '__Host-adminCsrf' : 'adminCsrf', { httpOnly: false, secure, sameSite: 'lax', path: '/' });
+      clearCsrfCookie(res, req);
       return res.status(401).json({ error: 'Session invalid. Please log in again.' });
     }
 
@@ -206,16 +217,40 @@ router.post('/admin-refresh-token', async (req, res) => {
 });
 
 // POST /api/auth/admin-logout
-router.post('/admin-logout', authMiddleware, async (req, res) => {
+router.post('/admin-logout', async (req, res) => {
   try {
-    const username = req.admin.username;
-    // Clear refresh token in DB
-    await store.pool.query('UPDATE admins SET refresh_token = NULL WHERE username = $1', [username]);
-    
-    // Clear cookies
+    let username = null;
+    let token = null;
+    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
+      token = req.headers.authorization.slice('Bearer '.length).trim();
+    }
+    if (!token && req.headers.cookie) {
+      const cookies = {};
+      req.headers.cookie.split(';').forEach(c => {
+        const parts = c.split('=');
+        if (parts.length >= 2) cookies[parts[0].trim()] = parts.slice(1).join('=').trim();
+      });
+      token = cookies['__Host-adminToken'] || cookies.adminToken;
+    }
+    if (token) {
+      try {
+        const secret = process.env.JWT_SECRET;
+        if (secret) {
+          const decoded = jwt.verify(token, secret, { algorithms: ['HS256'] });
+          if (decoded && decoded.username) username = decoded.username;
+        }
+      } catch {
+        // Token might already be expired, proceed with logout cleanup
+      }
+    }
+
+    if (username) {
+      await store.pool.query('UPDATE admins SET refresh_token = NULL WHERE username = $1', [username]);
+    }
+
+    // Always clear cookies
     clearAuthCookies(res, req);
-    const { secure } = cookieConfig(req);
-    res.clearCookie(secure ? '__Host-adminCsrf' : 'adminCsrf', { httpOnly: false, secure, sameSite: 'lax', path: '/' });
+    clearCsrfCookie(res, req);
     res.json({ success: true, message: 'Logged out successfully' });
   } catch (err) {
     console.error('Logout error:', err);

@@ -123,10 +123,12 @@ app.use(express.json({
 
 app.use((req, res, next) => {
   if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) return next();
-  // Login endpoints are credential submissions, not authenticated session mutations
+  // Login and logout endpoints are credential/session termination operations, exempt from CSRF validation
   if (
     req.path === '/api/auth/admin-login' ||
     req.path === '/auth/admin-login' ||
+    req.path === '/api/auth/admin-logout' ||
+    req.path === '/auth/admin-logout' ||
     req.path === '/api/auth/customer-login' ||
     req.path === '/auth/customer-login'
   ) {
