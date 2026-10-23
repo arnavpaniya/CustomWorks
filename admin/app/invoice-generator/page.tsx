@@ -405,12 +405,12 @@ export default function InvoiceGenerator() {
   }, [upiId, businessName, grandTotal, invoiceNumber]);
 
   return (
-    <div className="flex h-screen w-screen bg-[#030712] text-gray-100 font-sans overflow-hidden select-none">
+    <div className="clay-dashboard flex h-screen w-screen bg-[#F4F1EA] text-[#1C1E23] font-sans overflow-hidden select-none">
 
       {/* Main Container */}
       <div className="flex flex-1 h-full overflow-hidden no-print">
         {/* Left Panel: Form Controls */}
-        <div className="w-[38%] h-full bg-[#0a0f1d] border-r border-white/5 flex flex-col justify-between overflow-y-auto custom-scrollbar no-print">
+        <div className="w-[38%] h-full bg-[#FAF8F5] border-r border-[#E8E4DC] shadow-[6px_0_24px_rgba(70,60,50,0.04)] flex flex-col justify-between overflow-y-auto custom-scrollbar no-print">
           <div className="p-6 space-y-6 pb-20">
             {/* Header controls */}
             <div className="flex items-center justify-between">

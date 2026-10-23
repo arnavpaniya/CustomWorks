@@ -2,139 +2,457 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* Brand Colors */
+  /* Brand Clay Palette - Subtle & Tactile */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
-  --color-brand-black: #030712;
-  --color-brand-white: #f9fafb;
-  --color-brand-accent: var(--brand-accent);
-  --color-brand-accent-hover: var(--brand-accent-hover);
-  --color-brand-muted: #9ca3af;
-  --color-brand-border: #1f2937;
-  --color-brand-surface: #111827;
+  --color-clay-bg: #F4F1EA;
+  --color-clay-surface: #FAF8F5;
+  --color-clay-card: #FAF8F5;
+  --color-clay-lavender: #F2EEFB;
+  --color-clay-mint: #EDF7F1;
+  --color-clay-sky: #EDF4FB;
+  --color-clay-peach: #FCF1EC;
+  --color-clay-butter: #FDF8EB;
+  --color-clay-ink: #1C1E23;
+  --color-clay-ink-muted: #595F6E;
+  --color-clay-ink-faint: #8E94A2;
+
+  --color-brand-accent: #6355EE;
+  --color-brand-accent-hover: #7568F4;
 
   /* Fonts */
   --font-sans: "Outfit", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Premium Greyish Black Shadows */
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.1);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.15);
-  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.2);
-  --shadow-xl: 0 24px 48px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.25);
-  --shadow-2xl: 0 36px 72px rgba(0, 0, 0, 0.6), 0 12px 36px rgba(0, 0, 0, 0.3);
+  /* Clay Shadows */
+  --shadow-clay-sm: 4px 6px 14px rgba(70, 60, 50, 0.06), inset 2px 2px 4px rgba(255, 255, 255, 0.9), inset -2px -2px 4px rgba(70, 60, 50, 0.05);
+  --shadow-clay-md: 8px 14px 26px -4px rgba(70, 60, 50, 0.09), inset 3px 3px 6px rgba(255, 255, 255, 0.95), inset -3px -3px 6px rgba(70, 60, 50, 0.06);
+  --shadow-clay-lg: 12px 22px 38px -6px rgba(70, 60, 50, 0.12), inset 4px 4px 8px rgba(255, 255, 255, 0.95), inset -4px -4px 8px rgba(70, 60, 50, 0.07);
 }
 
 :root {
-  --background: #030712;
-  --foreground: #f3f4f6;
-  --radius: 1rem;
-  --brand-accent: #6366f1;
-  --brand-accent-hover: #818cf8;
+  --background: #F4F1EA;
+  --foreground: #1C1E23;
+  --radius: 1.5rem;
+  --brand-accent: #6355EE;
+  --brand-accent-hover: #7568F4;
 }
 
-/* Glassmorphism Cards */
-@utility glass-panel {
-  background: rgba(17, 24, 39, 0.7);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+/* ========================================================================= */
+/* CLAYMORPHISM CARD & PANEL UTILITIES                                       */
+/* ========================================================================= */
+
+@utility clay-card {
+  background: #FAF8F5;
+  border-radius: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.95);
   box-shadow: 
-    inset 0 1px 1px rgba(255, 255, 255, 0.03),
-    0 10px 30px -10px rgba(0, 0, 0, 0.7);
+    8px 14px 26px -4px rgba(70, 60, 50, 0.08),
+    2px 4px 10px rgba(0, 0, 0, 0.02),
+    inset 3px 3px 6px rgba(255, 255, 255, 0.95),
+    inset -3px -3px 6px rgba(70, 60, 50, 0.05);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@utility clay-card-hover {
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 
+      10px 18px 32px -4px rgba(70, 60, 50, 0.12),
+      2px 6px 12px rgba(0, 0, 0, 0.03),
+      inset 3px 3px 6px rgba(255, 255, 255, 1),
+      inset -3px -3px 6px rgba(70, 60, 50, 0.07);
+  }
+}
+
+@utility clay-panel {
+  background: #FAF8F5;
+  border-radius: 1.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 
+    12px 20px 36px -6px rgba(70, 60, 50, 0.09),
+    inset 4px 4px 8px rgba(255, 255, 255, 0.95),
+    inset -4px -4px 8px rgba(70, 60, 50, 0.05);
+}
+
+/* Subtle Colored Clay Variants */
+@utility clay-card-lavender {
+  background: #F3EFFC;
+  border-radius: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 
+    8px 14px 26px -4px rgba(110, 80, 180, 0.08),
+    inset 3px 3px 6px rgba(255, 255, 255, 0.95),
+    inset -3px -3px 6px rgba(110, 80, 180, 0.06);
+}
+
+@utility clay-card-mint {
+  background: #EDF7F1;
+  border-radius: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 
+    8px 14px 26px -4px rgba(40, 130, 80, 0.08),
+    inset 3px 3px 6px rgba(255, 255, 255, 0.95),
+    inset -3px -3px 6px rgba(40, 130, 80, 0.06);
+}
+
+@utility clay-card-sky {
+  background: #EDF4FB;
+  border-radius: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 
+    8px 14px 26px -4px rgba(40, 100, 180, 0.08),
+    inset 3px 3px 6px rgba(255, 255, 255, 0.95),
+    inset -3px -3px 6px rgba(40, 100, 180, 0.06);
+}
+
+@utility clay-card-peach {
+  background: #FCF1EC;
+  border-radius: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 
+    8px 14px 26px -4px rgba(200, 90, 60, 0.08),
+    inset 3px 3px 6px rgba(255, 255, 255, 0.95),
+    inset -3px -3px 6px rgba(200, 90, 60, 0.06);
+}
+
+@utility clay-card-butter {
+  background: #FDF8EB;
+  border-radius: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 
+    8px 14px 26px -4px rgba(180, 140, 40, 0.08),
+    inset 3px 3px 6px rgba(255, 255, 255, 0.95),
+    inset -3px -3px 6px rgba(180, 140, 40, 0.06);
+}
+
+/* ========================================================================= */
+/* CLAYMORPHIC BUTTONS                                                       */
+/* ========================================================================= */
+
+@utility clay-btn-primary {
+  background: linear-gradient(135deg, #7058FA 0%, #533BE6 100%);
+  color: #FFFFFF;
+  border-radius: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 
+    0 8px 18px -2px rgba(83, 59, 230, 0.32),
+    inset 2px 2px 4px rgba(255, 255, 255, 0.45),
+    inset -2px -2px 4px rgba(0, 0, 0, 0.22);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+  &:hover {
+    transform: translateY(-1.5px);
+    box-shadow: 
+      0 12px 24px -2px rgba(83, 59, 230, 0.4),
+      inset 2px 2px 4px rgba(255, 255, 255, 0.55),
+      inset -2px -2px 4px rgba(0, 0, 0, 0.25);
+  }
+  &:active {
+    transform: translateY(1px);
+    box-shadow: 
+      0 3px 8px rgba(83, 59, 230, 0.25),
+      inset 2px 2px 4px rgba(0, 0, 0, 0.25);
+  }
+}
+
+@utility clay-btn-secondary {
+  background: #FAF8F5;
+  color: #2D3139;
+  border-radius: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 
+    0 4px 12px rgba(70, 60, 50, 0.08),
+    inset 2px 2px 4px rgba(255, 255, 255, 0.95),
+    inset -2px -2px 4px rgba(70, 60, 50, 0.06);
+  transition: all 0.2s ease;
+  cursor: pointer;
+  &:hover {
+    background: #FFFFFF;
+    transform: translateY(-1px);
+    box-shadow: 
+      0 6px 16px rgba(70, 60, 50, 0.12),
+      inset 2px 2px 4px rgba(255, 255, 255, 1),
+      inset -2px -2px 4px rgba(70, 60, 50, 0.08);
+  }
+  &:active {
+    transform: translateY(1px);
+    box-shadow: 
+      inset 2px 2px 4px rgba(70, 60, 50, 0.12),
+      inset -1px -1px 2px rgba(255, 255, 255, 0.9);
+  }
+}
+
+@utility clay-btn-inset-active {
+  background: #EDE8FC;
+  color: #533BE6;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 
+    inset 2.5px 2.5px 5px rgba(83, 59, 230, 0.16),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.95),
+    0 2px 8px rgba(83, 59, 230, 0.08);
+  font-weight: 700;
+}
+
+/* ========================================================================= */
+/* CLAY DEBOSSED INPUTS                                                      */
+/* ========================================================================= */
+
+@utility clay-input {
+  background: #EFECE6;
+  color: #1C1E23;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 
+    inset 2.5px 2.5px 5px rgba(70, 60, 50, 0.1),
+    inset -2.5px -2.5px 5px rgba(255, 255, 255, 0.9);
+  transition: all 0.2s ease;
+  &:focus {
+    background: #FFFFFF;
+    outline: none;
+    box-shadow: 
+      inset 2px 2px 4px rgba(85, 70, 232, 0.1),
+      0 0 0 3px rgba(109, 93, 246, 0.22);
+    border-color: #8C78FA;
+  }
+}
+
+/* ========================================================================= */
+/* CLAY TACTILE BADGES (Subtle Pastels)                                      */
+/* ========================================================================= */
+
+@utility clay-badge-lavender {
+  background: #EDE8FC;
+  color: #5B3FE6;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 9999px;
+  box-shadow: 
+    0 2px 6px rgba(91, 63, 230, 0.1),
+    inset 1.5px 1.5px 2.5px rgba(255, 255, 255, 0.95),
+    inset -1.5px -1.5px 2.5px rgba(91, 63, 230, 0.12);
+}
+
+@utility clay-badge-emerald {
+  background: #E5F7ED;
+  color: #147A40;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 9999px;
+  box-shadow: 
+    0 2px 6px rgba(20, 122, 64, 0.1),
+    inset 1.5px 1.5px 2.5px rgba(255, 255, 255, 0.95),
+    inset -1.5px -1.5px 2.5px rgba(20, 122, 64, 0.12);
+}
+
+@utility clay-badge-amber {
+  background: #FEF6DB;
+  color: #9A6208;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 9999px;
+  box-shadow: 
+    0 2px 6px rgba(154, 98, 8, 0.1),
+    inset 1.5px 1.5px 2.5px rgba(255, 255, 255, 0.95),
+    inset -1.5px -1.5px 2.5px rgba(154, 98, 8, 0.12);
+}
+
+@utility clay-badge-rose {
+  background: #FEEAEA;
+  color: #C5221F;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 9999px;
+  box-shadow: 
+    0 2px 6px rgba(197, 34, 31, 0.1),
+    inset 1.5px 1.5px 2.5px rgba(255, 255, 255, 0.95),
+    inset -1.5px -1.5px 2.5px rgba(197, 34, 31, 0.12);
+}
+
+@utility clay-badge-sky {
+  background: #E5F2FE;
+  color: #156AD8;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 9999px;
+  box-shadow: 
+    0 2px 6px rgba(21, 106, 216, 0.1),
+    inset 1.5px 1.5px 2.5px rgba(255, 255, 255, 0.95),
+    inset -1.5px -1.5px 2.5px rgba(21, 106, 216, 0.12);
+}
+
+@utility clay-badge-slate {
+  background: #EFF1F5;
+  color: #4B5565;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 9999px;
+  box-shadow: 
+    0 2px 6px rgba(75, 85, 101, 0.08),
+    inset 1.5px 1.5px 2.5px rgba(255, 255, 255, 0.95),
+    inset -1.5px -1.5px 2.5px rgba(75, 85, 101, 0.1);
+}
+
+/* ========================================================================= */
+/* COMPATIBILITY ALIASES (Translates old dark glass names to Claymorphism)    */
+/* ========================================================================= */
+
+@utility glass-panel {
+  background: #FAF8F5;
+  border-radius: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 
+    8px 14px 26px -4px rgba(70, 60, 50, 0.08),
+    inset 3px 3px 6px rgba(255, 255, 255, 0.95),
+    inset -3px -3px 6px rgba(70, 60, 50, 0.05);
 }
 
 @utility glass-card {
-  background: rgba(31, 41, 55, 0.45);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: #FAF8F5;
+  border-radius: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow: 
-    inset 0 1px 0px rgba(255, 255, 255, 0.02),
-    0 8px 20px -6px rgba(0, 0, 0, 0.6);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    6px 10px 20px -3px rgba(70, 60, 50, 0.07),
+    inset 2.5px 2.5px 5px rgba(255, 255, 255, 0.95),
+    inset -2.5px -2.5px 5px rgba(70, 60, 50, 0.05);
+  transition: all 0.25s ease;
 }
 
 @utility glass-card-hover {
   &:hover {
-    background: rgba(31, 41, 55, 0.6);
-    border-color: rgba(99, 102, 241, 0.25);
-    box-shadow: 
-      inset 0 1px 0px rgba(255, 255, 255, 0.05),
-      0 12px 28px -8px rgba(0, 0, 0, 0.8),
-      0 0 15px -3px rgba(99, 102, 241, 0.15);
     transform: translateY(-2px);
+    box-shadow: 
+      8px 16px 26px -3px rgba(70, 60, 50, 0.11),
+      inset 2.5px 2.5px 5px rgba(255, 255, 255, 1),
+      inset -2.5px -2.5px 5px rgba(70, 60, 50, 0.06);
   }
 }
 
 @utility glass-input {
-  background: rgba(17, 24, 39, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+  background: #EFECE6;
+  color: #1C1E23;
+  border-radius: 0.875rem;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 
+    inset 2px 2px 4px rgba(70, 60, 50, 0.09),
+    inset -2px -2px 4px rgba(255, 255, 255, 0.9);
   transition: all 0.2s ease;
   &:focus {
-    background: rgba(17, 24, 39, 0.95);
-    border-color: rgba(99, 102, 241, 0.5);
-    box-shadow: 
-      inset 0 2px 4px rgba(0, 0, 0, 0.2),
-      0 0 10px -2px rgba(99, 102, 241, 0.25);
+    background: #FFFFFF;
     outline: none;
+    box-shadow: 
+      inset 2px 2px 4px rgba(85, 70, 232, 0.1),
+      0 0 0 3px rgba(109, 93, 246, 0.2);
+    border-color: #8C78FA;
   }
 }
 
 @utility glow-button {
-  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(135deg, #7058FA 0%, #533BE6 100%);
+  color: #FFFFFF;
+  border-radius: 1.125rem;
+  border: 1px solid rgba(255, 255, 255, 0.35);
   box-shadow: 
-    0 4px 12px rgba(79, 70, 229, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
-  overflow: hidden;
+    0 8px 18px -2px rgba(83, 59, 230, 0.3),
+    inset 2px 2px 4px rgba(255, 255, 255, 0.45),
+    inset -2px -2px 4px rgba(0, 0, 0, 0.2);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
   &:hover {
-    background: linear-gradient(135deg, #5a52e6 0%, #7679f2 100%);
+    transform: translateY(-1.5px);
     box-shadow: 
-      0 6px 20px rgba(79, 70, 229, 0.4),
-      inset 0 1px 0 rgba(255, 255, 255, 0.3),
-      0 0 15px rgba(99, 102, 241, 0.2);
-    transform: translateY(-1px);
+      0 12px 24px -2px rgba(83, 59, 230, 0.38),
+      inset 2px 2px 4px rgba(255, 255, 255, 0.55),
+      inset -2px -2px 4px rgba(0, 0, 0, 0.25);
   }
   &:active {
-    transform: translateY(0);
+    transform: translateY(1px);
     box-shadow: 
-      0 2px 8px rgba(79, 70, 229, 0.2),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      0 3px 8px rgba(83, 59, 230, 0.25),
+      inset 2px 2px 4px rgba(0, 0, 0, 0.25);
   }
 }
 
 @utility glow-button-secondary {
-  background: rgba(31, 41, 55, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+  background: #FAF8F5;
+  color: #2D3139;
+  border-radius: 1.125rem;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 
+    0 4px 12px rgba(70, 60, 50, 0.08),
+    inset 2px 2px 4px rgba(255, 255, 255, 0.95),
+    inset -2px -2px 4px rgba(70, 60, 50, 0.06);
   transition: all 0.2s ease;
   &:hover {
-    background: rgba(31, 41, 55, 0.95);
-    border-color: rgba(255, 255, 255, 0.15);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    background: #FFFFFF;
+    box-shadow: 
+      0 6px 16px rgba(70, 60, 50, 0.12),
+      inset 2px 2px 4px rgba(255, 255, 255, 1);
   }
 }
 
-/* Custom Scrollbar */
+@utility glow-badge-indigo {
+  background: #EDE8FC;
+  color: #5B3FE6;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 9999px;
+  box-shadow: 0 2px 5px rgba(91, 63, 230, 0.1), inset 1.5px 1.5px 2px rgba(255, 255, 255, 0.9), inset -1.5px -1.5px 2px rgba(91, 63, 230, 0.1);
+}
+@utility glow-badge-emerald {
+  background: #E5F7ED;
+  color: #147A40;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 9999px;
+  box-shadow: 0 2px 5px rgba(20, 122, 64, 0.1), inset 1.5px 1.5px 2px rgba(255, 255, 255, 0.9), inset -1.5px -1.5px 2px rgba(20, 122, 64, 0.1);
+}
+@utility glow-badge-amber {
+  background: #FEF6DB;
+  color: #9A6208;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 9999px;
+  box-shadow: 0 2px 5px rgba(154, 98, 8, 0.1), inset 1.5px 1.5px 2px rgba(255, 255, 255, 0.9), inset -1.5px -1.5px 2px rgba(154, 98, 8, 0.1);
+}
+@utility glow-badge-rose {
+  background: #FEEAEA;
+  color: #C5221F;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 9999px;
+  box-shadow: 0 2px 5px rgba(197, 34, 31, 0.1), inset 1.5px 1.5px 2px rgba(255, 255, 255, 0.9), inset -1.5px -1.5px 2px rgba(197, 34, 31, 0.1);
+}
+@utility glow-badge-blue {
+  background: #E5F2FE;
+  color: #156AD8;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 9999px;
+  box-shadow: 0 2px 5px rgba(21, 106, 216, 0.1), inset 1.5px 1.5px 2px rgba(255, 255, 255, 0.9), inset -1.5px -1.5px 2px rgba(21, 106, 216, 0.1);
+}
+@utility glow-badge-purple {
+  background: #F2EAFF;
+  color: #7932E6;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 9999px;
+  box-shadow: 0 2px 5px rgba(121, 50, 230, 0.1), inset 1.5px 1.5px 2px rgba(255, 255, 255, 0.9), inset -1.5px -1.5px 2px rgba(121, 50, 230, 0.1);
+}
+@utility glow-badge-zinc {
+  background: #EFF1F5;
+  color: #4B5565;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 9999px;
+}
+
+/* ========================================================================= */
+/* BASE STYLES & SCROLLBAR                                                   */
+/* ========================================================================= */
+
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(3, 7, 18, 0.3);
+  background: rgba(220, 215, 205, 0.3);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(160, 150, 140, 0.35);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(140, 130, 120, 0.55);
 }
 
 * {
@@ -143,76 +461,134 @@
 
 html {
   scroll-behavior: smooth;
-  background-color: var(--background);
+  background-color: #F4F1EA;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: #F4F1EA;
+  color: #1C1E23;
   font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Animations */
 @keyframes fade-in {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: translateY(0); }
 }
+
+.animate-fade-in {
+  animation: fade-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #EFECE6 25%, #FAF8F5 50%, #EFECE6 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s infinite;
+}
+
 @keyframes shimmer {
   0%   { background-position: -200% 0; }
   100% { background-position: 200% 0; }
 }
 
-.animate-fade-in {
-  animation: fade-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+/* ========================================================================= */
+/* CLAYMORPHISM DASHBOARD SCOPE                                              */
+/* ========================================================================= */
+
+.clay-dashboard {
+  background-color: #F4F1EA;
+  color: #1C1E23;
 }
 
-.skeleton {
-  background: linear-gradient(90deg, #111827 25%, #1f2937 50%, #111827 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.6s infinite;
+/* Typography High Contrast Overrides */
+.clay-dashboard .text-white {
+  color: #1C1E23 !important;
 }
 
-/* State Glow Badges */
-@utility glow-badge-indigo {
-  background: rgba(99, 102, 241, 0.08);
-  color: #a5b4fc;
-  border: 1px solid rgba(99, 102, 241, 0.2);
-  box-shadow: 0 0 12px rgba(99, 102, 241, 0.05);
+.clay-dashboard .text-gray-100,
+.clay-dashboard .text-gray-200 {
+  color: #2B303B !important;
 }
-@utility glow-badge-emerald {
-  background: rgba(16, 185, 129, 0.08);
-  color: #6ee7b7;
-  border: 1px solid rgba(16, 185, 129, 0.2);
-  box-shadow: 0 0 12px rgba(16, 185, 129, 0.05);
+
+.clay-dashboard .text-gray-300 {
+  color: #474E5D !important;
 }
-@utility glow-badge-amber {
-  background: rgba(245, 158, 11, 0.08);
-  color: #fde047;
-  border: 1px solid rgba(245, 158, 11, 0.2);
-  box-shadow: 0 0 12px rgba(245, 158, 11, 0.05);
+
+.clay-dashboard .text-gray-400 {
+  color: #636A7A !important;
 }
-@utility glow-badge-rose {
-  background: rgba(244, 63, 94, 0.08);
-  color: #fda4af;
-  border: 1px solid rgba(244, 63, 94, 0.2);
-  box-shadow: 0 0 12px rgba(244, 63, 94, 0.05);
+
+.clay-dashboard .text-gray-500 {
+  color: #858D9E !important;
 }
-@utility glow-badge-blue {
-  background: rgba(59, 130, 246, 0.08);
-  color: #93c5fd;
-  border: 1px solid rgba(59, 130, 246, 0.2);
-  box-shadow: 0 0 12px rgba(59, 130, 246, 0.05);
+
+.clay-dashboard .text-gray-600 {
+  color: #9EA6B5 !important;
 }
-@utility glow-badge-purple {
-  background: rgba(139, 92, 246, 0.08);
-  color: #c084fc;
-  border: 1px solid rgba(139, 92, 246, 0.2);
-  box-shadow: 0 0 12px rgba(139, 92, 246, 0.05);
+
+/* Muted Borders & Dividers */
+.clay-dashboard .border-white\/5,
+.clay-dashboard .border-white\/10,
+.clay-dashboard .border-white\/15,
+.clay-dashboard .border-white\/20 {
+  border-color: #E8E4DC !important;
 }
-@utility glow-badge-zinc {
-  background: rgba(156, 163, 175, 0.08);
-  color: #d1d5db;
-  border: 1px solid rgba(156, 163, 175, 0.2);
+
+.clay-dashboard .divide-white\/5 > * + *,
+.clay-dashboard .divide-white\/10 > * + * {
+  border-color: #E8E4DC !important;
+}
+
+/* Subtle surfaces */
+.clay-dashboard .bg-white\/\[0\.01\],
+.clay-dashboard .bg-white\/\[0\.02\],
+.clay-dashboard .bg-white\/\[0\.03\],
+.clay-dashboard .bg-white\/\[0\.04\],
+.clay-dashboard .bg-white\/5 {
+  background-color: rgba(255, 255, 255, 0.7) !important;
+}
+
+.clay-dashboard .hover\:bg-white\/\[0\.01\]:hover,
+.clay-dashboard .hover\:bg-white\/\[0\.02\]:hover,
+.clay-dashboard .hover\:bg-white\/\[0\.04\]:hover,
+.clay-dashboard .hover\:bg-white\/5:hover {
+  background-color: #FFFFFF !important;
+}
+
+/* Hardcoded dark backgrounds converted to subtle clay */
+.clay-dashboard .bg-\[\#030712\],
+.clay-dashboard .bg-\[\#070b13\],
+.clay-dashboard .bg-\[\#02040A\] {
+  background-color: #F4F1EA !important;
+}
+
+.clay-dashboard .bg-\[\#111827\]\/40,
+.clay-dashboard .bg-\[\#111827\]\/25,
+.clay-dashboard .bg-\[\#111827\] {
+  background-color: #FAF8F5 !important;
+  border-color: #E8E4DC !important;
+  box-shadow: 4px 6px 14px rgba(70, 60, 50, 0.05), inset 2px 2px 4px rgba(255, 255, 255, 0.9), inset -2px -2px 4px rgba(70, 60, 50, 0.04) !important;
+}
+
+/* Drawer / Flyouts */
+.clay-dashboard .fixed.bg-\[\#070b13\]\/90 {
+  background-color: #FAF8F5 !important;
+  border-left-color: #E8E4DC !important;
+  box-shadow: -10px 0 35px rgba(70, 60, 50, 0.12) !important;
+}
+
+/* Table styling in Clay */
+.clay-dashboard table th {
+  color: #636A7A !important;
+  border-color: #E8E4DC !important;
+  background-color: rgba(250, 248, 245, 0.9) !important;
+}
+
+.clay-dashboard table tr:hover td {
+  background-color: rgba(255, 255, 255, 0.6) !important;
+}
+
+.clay-dashboard table td {
+  border-color: #E8E4DC !important;
 }
 

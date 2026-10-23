@@ -1759,12 +1759,12 @@ export default function AdminDashboard() {
   };
 
   return (
-    <div className="flex h-screen w-screen bg-[#030712] text-gray-100 font-sans relative overflow-hidden select-none">
-      <Toaster position="top-right" theme="dark" />
+    <div className="clay-dashboard flex h-screen w-screen bg-[#F4F1EA] text-[#1C1E23] font-sans relative overflow-hidden select-none">
+      <Toaster position="top-right" theme="light" />
       
-      {/* Background ambient radial glows */}
-      <div className="absolute top-[-250px] left-[-250px] w-[600px] h-[600px] bg-[radial-gradient(circle_at_center,rgba(99,102,241,0.08)_0%,rgba(0,0,0,0)_75%)] rounded-full blur-[120px] pointer-events-none z-0"></div>
-      <div className="absolute bottom-[-250px] right-[-250px] w-[600px] h-[600px] bg-[radial-gradient(circle_at_center,rgba(99,102,241,0.06)_0%,rgba(0,0,0,0)_75%)] rounded-full blur-[120px] pointer-events-none z-0"></div>
+      {/* Background subtle pastel ambient bubbles */}
+      <div className="absolute top-[-250px] left-[-250px] w-[600px] h-[600px] bg-[radial-gradient(circle_at_center,rgba(215,200,250,0.35)_0%,rgba(244,241,234,0)_75%)] rounded-full blur-[100px] pointer-events-none z-0"></div>
+      <div className="absolute bottom-[-250px] right-[-250px] w-[600px] h-[600px] bg-[radial-gradient(circle_at_center,rgba(210,240,225,0.4)_0%,rgba(244,241,234,0)_75%)] rounded-full blur-[100px] pointer-events-none z-0"></div>
 
       {/* Screen Initializing Loader */}
       <AnimatePresence>
@@ -1773,15 +1773,15 @@ export default function AdminDashboard() {
             initial={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
-            className="fixed inset-0 bg-[#030712] z-[100] flex flex-col items-center justify-center gap-5"
+            className="fixed inset-0 bg-[#F4F1EA] z-[100] flex flex-col items-center justify-center gap-5"
           >
-            <h1 className="text-3xl font-black tracking-tighter uppercase inline-flex items-center gap-2">
-              Custom<span className="text-[#6366f1]">Works</span>
+            <h1 className="text-3xl font-black tracking-tighter uppercase inline-flex items-center gap-2 text-[#1C1E23]">
+              Custom<span className="text-[#6355EE]">Works</span>
             </h1>
-            <div className="h-1.5 w-40 bg-gray-800 rounded-full overflow-hidden relative">
-              <div className="absolute h-full w-2/3 bg-[#6366f1] rounded-full animate-[pulse_1.5s_infinite] left-1/3"></div>
+            <div className="h-2 w-44 bg-[#E5E0D5] shadow-[inset_1px_1px_3px_rgba(0,0,0,0.1),inset_-1px_-1px_3px_rgba(255,255,255,0.9)] rounded-full overflow-hidden relative">
+              <div className="absolute h-full w-2/3 bg-linear-to-r from-[#7058FA] to-[#533BE6] rounded-full animate-[pulse_1.5s_infinite] left-1/3 shadow-[0_2px_6px_rgba(83,59,230,0.3)]"></div>
             </div>
-            <p className="text-[10px] text-gray-400 uppercase tracking-[0.2em] font-bold font-mono">
+            <p className="text-[10px] text-[#6B7280] uppercase tracking-[0.2em] font-bold font-mono">
               Synchronizing Command Ledger...
             </p>
           </motion.div>
@@ -1789,9 +1789,7 @@ export default function AdminDashboard() {
       </AnimatePresence>
 
       {/* Sidebar Navigation Panel */}
-      <aside className="w-72 bg-[#070b13]/60 backdrop-blur-xl border-r border-white/5 flex flex-col justify-between shrink-0 select-none relative z-20 overflow-hidden">
-        <div className="absolute top-0 left-0 w-full h-40 bg-[#6366f1]/5 blur-[45px] pointer-events-none"></div>
-
+      <aside className="w-72 bg-[#FAF8F5] border-r border-[#E8E4DC] shadow-[6px_0_24px_rgba(70,60,50,0.04),inset_-2px_0_4px_rgba(255,255,255,0.9)] flex flex-col justify-between shrink-0 select-none relative z-20 overflow-hidden">
         <div className="flex flex-col pt-6 flex-1 overflow-hidden">
           {/* Brand Logo */}
           <div className="px-6 mb-6 flex items-center justify-between gap-3">
@@ -1804,16 +1802,16 @@ export default function AdminDashboard() {
                 className="object-contain object-left"
               />
             </div>
-            <span className="bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded font-mono">
+            <span className="clay-badge-lavender text-[10px] font-black uppercase tracking-wider px-2.5 py-1 font-mono">
               COMMAND
             </span>
           </div>
 
           {/* Active Operator Details */}
           <div className="px-4 mb-6">
-            <div className="bg-[#111827]/40 border border-white/5 rounded-2xl p-3 flex items-center gap-3">
+            <div className="clay-card p-3 flex items-center gap-3 bg-[#FAF8F5] rounded-2xl">
               <div className="relative">
-                <div className="h-9 w-9 rounded-full bg-indigo-500/15 text-indigo-400 border border-indigo-500/25 font-bold flex items-center justify-center text-sm overflow-hidden shrink-0">
+                <div className="h-10 w-10 rounded-2xl clay-card-lavender text-[#533BE6] font-extrabold flex items-center justify-center text-sm overflow-hidden shrink-0 shadow-sm">
                   {operatorProfilePic ? (
                     <img
                       src={operatorProfilePic}
@@ -1824,11 +1822,11 @@ export default function AdminDashboard() {
                     operatorName.charAt(0).toUpperCase()
                   )}
                 </div>
-                <div className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 border-2 border-[#030712]"></div>
+                <div className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-500 border-2 border-[#FAF8F5]"></div>
               </div>
-              <div>
-                <p className="text-xs font-bold text-gray-200 leading-tight">{operatorName}</p>
-                <p className="text-[9px] text-gray-400 font-bold uppercase tracking-wider mt-0.5 font-mono">
+              <div className="overflow-hidden">
+                <p className="text-xs font-bold text-[#1C1E23] leading-tight truncate">{operatorName}</p>
+                <p className="text-[10px] text-[#6355EE] font-bold uppercase tracking-wider mt-0.5 font-mono truncate">
                   {operatorRole ? operatorRole.split("_").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ") : "Operator"}
                 </p>
               </div>
@@ -1836,7 +1834,7 @@ export default function AdminDashboard() {
           </div>
 
           {/* Scrollable Navigation Items */}
-          <nav className="flex-1 px-3 space-y-1 overflow-y-auto custom-scrollbar">
+          <nav className="flex-1 px-3 space-y-1.5 overflow-y-auto custom-scrollbar">
             {[
               { id: "overview", label: "Overview Console", icon: Activity, badge: 0 },
               { id: "website_cms", label: "Website Studio & CMS", icon: Globe, badge: 0 },
@@ -1858,36 +1856,30 @@ export default function AdminDashboard() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`w-full flex items-center justify-between px-4 py-2.5 rounded-xl text-left transition-all duration-200 group relative border border-transparent ${
+                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-left transition-all duration-200 group relative cursor-pointer ${
                     isActive
-                      ? "text-white bg-white/[0.04] border-white/5 shadow-md font-bold"
-                      : "text-gray-400 hover:text-white hover:bg-white/[0.01]"
+                      ? "clay-btn-inset-active text-[#533BE6]"
+                      : "text-[#5A606E] hover:text-[#1C1E23] hover:bg-white/80 hover:shadow-[0_2px_8px_rgba(70,60,50,0.04),inset_1px_1px_2px_rgba(255,255,255,0.95)]"
                   }`}
                 >
                   <div className="flex items-center gap-3 z-10">
                     <Icon
                       className={`w-4 h-4 transition-colors ${
-                        isActive ? "text-[#6366f1]" : "text-gray-500 group-hover:text-gray-300"
+                        isActive ? "text-[#533BE6]" : "text-[#767C8C] group-hover:text-[#1C1E23]"
                       }`}
                     />
-                    <span className="text-xs font-semibold tracking-wide">{tab.label}</span>
+                    <span className="text-xs font-bold tracking-wide">{tab.label}</span>
                   </div>
                   {tab.badge > 0 && (
                     <span
-                      className={`text-[9px] font-bold px-2 py-0.5 rounded-full z-10 font-mono ${
+                      className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full z-10 font-mono ${
                         tab.highlight
-                          ? "bg-indigo-500 text-white animate-pulse"
-                          : "bg-white/10 text-gray-300"
+                          ? "clay-badge-rose animate-pulse"
+                          : "clay-badge-slate"
                       }`}
                     >
                       {tab.badge}
                     </span>
-                  )}
-                  {isActive && (
-                    <motion.div
-                      layoutId="sidebar-active-indicator"
-                      className="absolute left-0 top-2 bottom-2 w-0.5 bg-[#6366f1] rounded-full"
-                    />
                   )}
                 </button>
               );
@@ -1896,35 +1888,35 @@ export default function AdminDashboard() {
         </div>
 
         {/* Sidebar Terminate Session Panel */}
-        <div className="p-4 border-t border-white/5 space-y-2">
+        <div className="p-4 border-t border-[#E8E4DC] space-y-2 bg-[#FAF8F5]">
           <button
             onClick={() => setShowChangePassword(true)}
-            className="w-full bg-[#111827]/40 hover:bg-indigo-500/10 hover:text-indigo-400 border border-white/5 hover:border-indigo-500/20 text-[10px] font-bold uppercase tracking-widest py-3 px-4 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer font-mono"
+            className="w-full clay-btn-secondary text-[10px] font-bold uppercase tracking-wider py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 cursor-pointer font-mono"
           >
-            <Lock className="w-3.5 h-3.5 text-gray-500 group-hover:text-gray-300" />
+            <Lock className="w-3.5 h-3.5 text-[#767C8C]" />
             <span>Change Password</span>
           </button>
           <button
             onClick={handleSignOut}
-            className="w-full bg-[#111827]/40 hover:bg-rose-500/10 hover:text-rose-400 border border-white/5 hover:border-rose-500/20 text-[10px] font-bold uppercase tracking-widest py-3 px-4 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer font-mono"
+            className="w-full clay-btn-secondary text-[10px] font-bold uppercase tracking-wider py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 cursor-pointer font-mono hover:text-rose-600"
           >
-            <LogOut className="w-3.5 h-3.5" />
+            <LogOut className="w-3.5 h-3.5 text-rose-500" />
             <span>Sign Out</span>
           </button>
         </div>
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col overflow-hidden relative z-10 bg-[#030712]">
+      <main className="flex-1 flex flex-col overflow-hidden relative z-10 bg-[#F4F1EA]">
         {/* Header Console Topbar */}
-        <header className="h-20 border-b border-white/5 px-8 flex items-center justify-between bg-[#030712]/80 backdrop-blur-md shrink-0 z-30">
+        <header className="h-20 border-b border-[#E8E4DC] px-8 flex items-center justify-between bg-[#FAF8F5]/90 backdrop-blur-md shrink-0 z-30 shadow-[0_4px_16px_rgba(70,60,50,0.03),inset_0_1px_2px_rgba(255,255,255,0.95)]">
           <div className="flex items-center gap-4">
-            <h2 className="text-lg font-bold tracking-tight text-white capitalize">
+            <h2 className="text-xl font-extrabold tracking-tight text-[#1C1E23] capitalize">
               {activeTab === "overview" ? "System Overview" : activeTab.replace(/_/g, " ")}
             </h2>
-            <div className="h-4 w-px bg-white/10"></div>
-            <div className="flex items-center gap-2 text-xs text-gray-400 font-medium">
-              <Calendar className="w-3.5 h-3.5 text-gray-500" />
+            <div className="h-4 w-px bg-[#DCD7CD]"></div>
+            <div className="flex items-center gap-2 text-xs text-[#686E7D] font-semibold">
+              <Calendar className="w-3.5 h-3.5 text-[#8A8F9E]" />
               <span>
                 {new Date().toLocaleDateString("en-US", {
                   weekday: "long",
@@ -1940,18 +1932,18 @@ export default function AdminDashboard() {
             <button
               onClick={() => fetchData()}
               disabled={loading}
-              className="h-9 w-9 bg-white/[0.02] hover:bg-white/[0.06] border border-white/5 rounded-xl flex items-center justify-center transition-all group disabled:opacity-50 cursor-pointer shadow-sm"
+              className="h-10 w-10 clay-btn-secondary rounded-xl flex items-center justify-center transition-all group disabled:opacity-50 cursor-pointer"
               title="Sync Ledger"
             >
               <RefreshCw
-                className={`w-3.5 h-3.5 text-[#6366f1] transition-transform duration-500 ${
+                className={`w-4 h-4 text-[#533BE6] transition-transform duration-500 ${
                   loading ? "animate-spin" : "group-hover:rotate-180"
                 }`}
               />
             </button>
-            <div className="h-6 w-px bg-white/10"></div>
-            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span className="text-[9px] font-bold uppercase tracking-wider text-gray-400 font-mono">
+            <div className="h-6 w-px bg-[#DCD7CD]"></div>
+            <span className="clay-badge-emerald px-3 py-1 text-[10px] font-bold uppercase tracking-wider font-mono flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
               ONLINE
             </span>
           </div>
