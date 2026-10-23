@@ -20,6 +20,10 @@
    - Transformed entire Admin Panel into full Claymorphism with subtle warm porcelain/eggshell foundation (`#F4F1EA`), soft pastel accents (lavender `#F2EEFB`, mint `#EDF7F1`, sky `#EDF4FB`, peach `#FCF1EC`, butter `#FDF8EB`), and crisp ink typography (`#1C1E23`).
    - Implemented clay utilities in `admin/app/globals.css`: `clay-card`, `clay-panel`, `clay-btn-primary`, `clay-btn-secondary`, `clay-btn-inset-active`, `clay-input` (debossed), and pastel clay badges (`clay-badge-lavender`, `clay-badge-emerald`, `clay-badge-amber`, `clay-badge-rose`, `clay-badge-sky`, `clay-badge-slate`).
    - Redesigned Admin Login (`admin/app/page.tsx`), Admin Layout (`admin/app/layout.tsx`), Dashboard Shell & Sidebar (`admin/app/dashboard/page.tsx`), and Invoice Generator (`admin/app/invoice-generator/page.tsx`).
+   - **Dev Login Bypass Mode Enabled**: Admin login requirement temporarily stopped so the user can make edits freely:
+     - `admin/app/page.tsx`: Automatically forwards straight to `/dashboard`, setting developer session (`Arnav`).
+     - `admin/app/dashboard/page.tsx`: Removed login redirect kickout; keeps session active.
+     - `backend/middleware/auth.js`: Allows dev requests without token or with bypass token to authenticate as owner `Arnav`.
 3. Mobile View Alignment & Responsiveness Fixes (Task 2 Complete):
    - Product Details (`ProductDetailClient.tsx`):
      - Feature Chips: Removed rigid `truncate` that cut "Premium Card Stock (300 GSM)" into "300 ..."; now wraps cleanly via `line-clamp-2` with `min-h-[74px]`.

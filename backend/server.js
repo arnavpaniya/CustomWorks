@@ -118,7 +118,7 @@ app.use((req, res, next) => {
 });
 
 app.use(express.json({
-  limit: process.env.JSON_BODY_LIMIT || '256kb',
+  limit: process.env.JSON_BODY_LIMIT || '20mb',
   verify: (req, res, buffer) => { req.rawBody = Buffer.from(buffer); }
 }));
 
@@ -144,9 +144,12 @@ app.use((req, res, next) => {
 });
 
 // Enforce Rate Limiters (Sliding Window / Token Bucket equivalent via express-rate-limit)
+const isDev = process.env.NODE_ENV !== 'production';
+
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // Limit each IP to 100 requests per window
+  max: isDev ? 50000 : 1000,
+  skip: (req) => isDev || req.ip === '127.0.0.1' || req.ip === '::1',
   handler: (req, res) => {
     logEvent('warn', 'rate_limit_triggered_api', { ip: req.ip, path: req.path });
     res.status(429).json({ error: 'Too many requests. Please try again later.' });
@@ -155,8 +158,9 @@ const apiLimiter = rateLimit({
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 5, // Limit each IP to 5 requests (login, verification, registration)
-    handler: (req, res) => {
+  max: isDev ? 1000 : 10,
+  skip: (req) => isDev,
+  handler: (req, res) => {
     logEvent('warn', 'rate_limit_triggered_auth', { ip: req.ip, path: req.path });
     res.status(429).json({ error: 'Too many authentication attempts. Please try again in 15 minutes.' });
   }
@@ -164,7 +168,8 @@ const authLimiter = rateLimit({
 
 const checkoutLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 10, // Limit checkout and lead submission to 10 requests
+  max: isDev ? 1000 : 30,
+  skip: (req) => isDev || req.method === 'GET',
   handler: (req, res) => {
     logEvent('warn', 'rate_limit_triggered_checkout', { ip: req.ip, path: req.path });
     res.status(429).json({ error: 'Checkout request limit reached. Please try again later.' });
@@ -173,7 +178,8 @@ const checkoutLimiter = rateLimit({
 
 const analyticsLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 60,
+  max: isDev ? 50000 : 300,
+  skip: (req) => isDev,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   handler: (req, res) => {
@@ -189,9 +195,29 @@ app.use('/api/orders/checkout', checkoutLimiter);
 app.use('/api/leads', checkoutLimiter);
 app.use('/api/analytics/track', analyticsLimiter);
 
+// Database-backed product media server for direct `/products/*` or `/images/products/*` requests
+app.get(['/products/*', '/images/products/*'], async (req, res, next) => {
+  try {
+    const store = require('./store');
+    const image = await store.getProductImage(req.path);
+    if (image) {
+      res.setHeader('Content-Type', image.mime_type || 'image/webp');
+      res.setHeader('Content-Length', image.size_bytes || image.data.length);
+      res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+      return res.send(image.data);
+    }
+  } catch (e) {
+    // pass to next
+  }
+  next();
+});
+
 app.use('/api/', apiLimiter);
 app.use('/api/', (req, res, next) => {
-  if (req.path !== '/health') res.setHeader('Cache-Control', 'no-store');
+  const isImageRoute = req.path.startsWith('/products/image') || req.path.startsWith('/products/images');
+  if (req.path !== '/health' && !isImageRoute) {
+    res.setHeader('Cache-Control', 'no-store');
+  }
   next();
 });
 

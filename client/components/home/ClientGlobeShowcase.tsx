@@ -4,204 +4,215 @@ import React, { useState, useEffect, useRef, useMemo, useCallback } from "react"
 import Image from "next/image";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Star, ChevronLeft, ChevronRight, Quote } from "lucide-react";
+import { useSiteContent, TestimonialItem } from "@/lib/site-content";
 
 /* ─────────────────────────────────────────────────────────────
-   CLIENT TESTIMONIAL DIRECTORY (18 VERIFIED CLIENTS)
+   DEFAULT 18 CLIENT REVIEWS (FALLBACK IF DB IS OFFLINE)
 ────────────────────────────────────────────────────────────── */
-export interface ClientReviewItem {
-  id: string;
-  index: number;
-  logoUrl: string;
-  name: string;
-  rating: number;
-  review: string;
-  author: string;
-  bgTheme?: "light" | "dark";
-}
-
-export const CLIENT_REVIEWS: ClientReviewItem[] = [
+export const DEFAULT_GLOBE_REVIEWS: TestimonialItem[] = [
   {
     id: "client-1",
-    index: 0,
-    logoUrl: "/customer-list/1.webp",
     name: "IEEE Signal Processing Society",
-    rating: 5,
+    role: "Organising Committee",
     review:
       "The print quality was immaculate and delivery was right on schedule. The CustomWorks team made the entire ordering process seamless for our symposium.",
-    author: "Organising Committee",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/1.webp",
+    active: true,
   },
   {
     id: "client-2",
-    index: 1,
-    logoUrl: "/customer-list/2.webp",
     name: "BOUNCE",
-    rating: 5,
+    role: "Brand & Creative Lead",
     review:
       "Flawless color reproduction and premium finish. Our brand merchandise came out looking sharp and received great feedback from everyone.",
-    author: "Brand & Creative Lead",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/2.webp",
+    active: true,
   },
   {
     id: "client-3",
-    index: 2,
-    logoUrl: "/customer-list/3.webp",
     name: "Bright Life Educational Trust",
-    rating: 5,
+    role: "Trust Coordinator",
     review:
       "Exceptional attention to detail and reliable service. Everything was neatly packed and delivered within our timeline.",
-    author: "Trust Coordinator",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/3.webp",
+    active: true,
   },
   {
     id: "client-4",
-    index: 3,
-    logoUrl: "/customer-list/4.webp",
     name: "MISTA",
-    rating: 5,
+    role: "Team Coordinator",
     review:
       "Top-notch fabric quality and solid screen printing. The prints have held up really well even after multiple washes.",
-    author: "Team Coordinator",
-    bgTheme: "dark",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/4.webp",
+    active: true,
   },
   {
     id: "client-5",
-    index: 4,
-    logoUrl: "/customer-list/5.webp",
     name: "IRIS Forum NMIT",
-    rating: 5,
+    role: "Core Team Member",
     review:
       "CustomWorks handled our bulk order with great care. The print clarity exceeded our expectations and made our event stand out.",
-    author: "Core Team Member",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/5.webp",
+    active: true,
   },
   {
     id: "client-6",
-    index: 5,
-    logoUrl: "/customer-list/6.webp",
     name: "Utsaha Vaibhava (BMSIT&M)",
-    rating: 5,
+    role: "Fest Organising Committee",
     review:
       "CustomWorks handled our college fest merchandise with great care. The print clarity, vibrant colors, and fast delivery made our event coordination completely stress-free.",
-    author: "Fest Organising Committee",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/6.webp",
+    active: true,
   },
   {
     id: "client-7",
-    index: 6,
-    logoUrl: "/customer-list/7.webp",
     name: "Semiconductors for Optoelectronic Devices",
-    rating: 5,
+    role: "Symposium Secretariat",
     review:
       "Professional print standards and elegant cardstock finish. Truly elevated the look of our conference materials.",
-    author: "Symposium Secretariat",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/7.webp",
+    active: true,
   },
   {
     id: "client-8",
-    index: 7,
-    logoUrl: "/customer-list/8.webp",
     name: "CRCLE",
-    rating: 5,
+    role: "Design Lead",
     review:
       "Great communication, sharp execution, and premium feel. Exactly what we envisioned for our studio merchandise.",
-    author: "Design Lead",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/8.webp",
+    active: true,
   },
   {
     id: "client-9",
-    index: 8,
-    logoUrl: "/customer-list/9.webp",
     name: "Team Arion",
-    rating: 5,
+    role: "Motorsports Team Lead",
     review:
       "Outstanding print durability and comfortable materials. The entire crew loved the finish and detailing.",
-    author: "Motorsports Team Lead",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/9.webp",
+    active: true,
   },
   {
     id: "client-10",
-    index: 9,
-    logoUrl: "/customer-list/10.webp",
     name: "Cuticle Culture",
-    rating: 5,
+    role: "Studio Founder",
     review:
       "Loved the quality and clean finish! The colors turned out vibrant and the customer service was quick and supportive.",
-    author: "Studio Founder",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/10.webp",
+    active: true,
   },
   {
     id: "client-11",
-    index: 10,
-    logoUrl: "/customer-list/11.webp",
     name: "SE Studio",
-    rating: 5,
+    role: "Creative Director",
     review:
       "Reliable quality and great value. The team accommodated our specific customisation requests without any hassle.",
-    author: "Creative Director",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/11.webp",
+    active: true,
   },
   {
     id: "client-12",
-    index: 11,
-    logoUrl: "/customer-list/12.webp",
     name: "JP Fitness",
-    rating: 5,
+    role: "Operations Manager",
     review:
       "Comfortable apparel, breathable fabric, and durable printing. Perfect for our fitness community.",
-    author: "Operations Manager",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/12.webp",
+    active: true,
   },
   {
     id: "client-13",
-    index: 12,
-    logoUrl: "/customer-list/13.webp",
     name: "MS Fabrications",
-    rating: 5,
+    role: "Operations Head",
     review:
       "Durable, high-grade materials and neat finish. Highly recommend CustomWorks for reliable bulk orders.",
-    author: "Operations Head",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/13.webp",
+    active: true,
   },
   {
     id: "client-14",
-    index: 14,
-    logoUrl: "/customer-list/14.webp",
     name: "Prathyaksha Fashion",
-    rating: 5,
+    role: "Production Manager",
     review:
       "Fine print precision, premium stock, and quick turnaround. A pleasure to collaborate with for custom merchandise.",
-    author: "Production Manager",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/14.webp",
+    active: true,
   },
   {
     id: "client-15",
-    index: 14,
-    logoUrl: "/customer-list/15.webp",
     name: "Clayflora.co",
-    rating: 5,
+    role: "Artisan Studio Lead",
     review:
       "Beautiful craftsmanship and attention to subtle texture details. Everything arrived safely and beautifully packaged.",
-    author: "Artisan Studio Lead",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/15.webp",
+    active: true,
   },
   {
     id: "client-16",
-    index: 15,
-    logoUrl: "/customer-list/16.webp",
     name: "Brahmagiri Tea & Coffee",
-    rating: 5,
+    role: "Retail & Brand Manager",
     review:
       "Rich colors, accurate branding, and sturdy packaging. CustomWorks delivers consistent quality every single time.",
-    author: "Retail & Brand Manager",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/16.webp",
+    active: true,
   },
   {
     id: "client-17",
-    index: 16,
-    logoUrl: "/customer-list/17.webp",
     name: "TEDx BMSITM",
-    rating: 5,
+    role: "Convenor & Organising Team",
     review:
       "The delegate deliverables were a huge hit! Crisp printing, vibrant colors, and dependable delivery right before our conference.",
-    author: "Convenor & Organising Team",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/17.webp",
+    active: true,
   },
   {
     id: "client-18",
-    index: 17,
-    logoUrl: "/customer-list/18.webp",
     name: "Vriddhi Vasthram",
-    rating: 5,
+    role: "Brand Director",
     review:
       "Superb print quality and excellent fabric touch. They really understand customisation and bulk production standards.",
-    author: "Brand Director",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/18.webp",
+    active: true,
   },
 ];
+
+// Backwards-compatible export
+export const CLIENT_REVIEWS = DEFAULT_GLOBE_REVIEWS;
+export type ClientReviewItem = TestimonialItem;
 
 // Total cards on the 3D globe (repeated to create a dense, filled sphere)
 const TOTAL_GLOBE_NODES = 32;
@@ -236,28 +247,34 @@ function computeCardPositions(total: number): CardPosition[] {
    SIDE TESTIMONIAL REVIEW CARD (CLIENT LOGO + 1-5 STARS + QUOTE)
 ────────────────────────────────────────────────────────────── */
 function TestimonialReviewCard({
-  client,
+  review,
+  currentIndex,
+  totalCount,
   onPrev,
   onNext,
 }: {
-  client: ClientReviewItem;
+  review: TestimonialItem;
+  currentIndex: number;
+  totalCount: number;
   onPrev: () => void;
   onNext: () => void;
 }) {
+  const logoSrc = review.avatarUrl || `/customer-list/${(currentIndex % 18) + 1}.webp`;
+
   return (
     <motion.div
-      key={client.id}
+      key={review.id || `review-${currentIndex}`}
       initial={{ opacity: 0, y: 12, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -12, scale: 0.98 }}
       transition={{ duration: 0.25, ease: "easeOut" }}
-      className="w-full max-w-[320px] sm:max-w-[340px] lg:max-w-[350px] bg-[#FAF6EE] border border-[#DCD2C3] rounded-3xl p-5 sm:p-6 shadow-[0_16px_36px_rgba(33,31,27,0.06),0_2px_6px_rgba(33,31,27,0.03)] flex flex-col justify-between relative group text-[#211B2B]"
+      className="w-full max-w-[320px] sm:max-w-[340px] lg:max-w-[360px] bg-[#FAF6EE] border border-[#DCD2C3] rounded-3xl p-5 sm:p-6 shadow-[0_16px_36px_rgba(33,31,27,0.06),0_2px_6px_rgba(33,31,27,0.03)] flex flex-col justify-between relative group text-[#211B2B]"
     >
       <div>
         {/* Top Header: Star Rating & Prev/Next Controls */}
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-1">
-            {Array.from({ length: client.rating }).map((_, s) => (
+            {Array.from({ length: review.rating || 5 }).map((_, s) => (
               <Star
                 key={s}
                 size={14}
@@ -269,18 +286,18 @@ function TestimonialReviewCard({
           <div className="flex items-center gap-1 text-[#777168]">
             <button
               onClick={onPrev}
-              className="p-1 rounded-full hover:bg-[#EAE2D3] hover:text-[#211B2B] transition-colors cursor-pointer"
+              className="p-1 rounded-full hover:bg-black/5 hover:text-[#211B2B] transition-colors cursor-pointer"
               title="Previous client review"
               aria-label="Previous review"
             >
               <ChevronLeft size={16} />
             </button>
-            <span className="font-mono text-[10px] text-[#777168] px-1 select-none">
-              {client.index + 1}/{CLIENT_REVIEWS.length}
+            <span className="font-mono text-[11px] px-1 font-semibold text-[#777168]">
+              {currentIndex + 1}/{totalCount}
             </span>
             <button
               onClick={onNext}
-              className="p-1 rounded-full hover:bg-[#EAE2D3] hover:text-[#211B2B] transition-colors cursor-pointer"
+              className="p-1 rounded-full hover:bg-black/5 hover:text-[#211B2B] transition-colors cursor-pointer"
               title="Next client review"
               aria-label="Next review"
             >
@@ -289,14 +306,14 @@ function TestimonialReviewCard({
           </div>
         </div>
 
-        {/* Client Quote */}
-        <div className="relative mb-5">
+        {/* Big Stylized Quote Mark + Quote Text */}
+        <div className="relative mb-5 min-h-[90px] flex items-center">
           <Quote
-            size={22}
-            className="text-[#DCD2C3] absolute -top-2 -left-1 pointer-events-none opacity-60"
+            size={28}
+            className="text-[#C9FF00] absolute -top-1 -left-1 opacity-70 -z-0 pointer-events-none"
           />
-          <p className="font-dm-sans text-xs sm:text-[13px] text-[#211B2B] leading-relaxed relative z-10 pl-5 font-normal italic">
-            &ldquo;{client.review}&rdquo;
+          <p className="font-dm-sans text-xs sm:text-[13px] md:text-sm text-[#3E3933] italic leading-relaxed relative z-10 pl-5">
+            &ldquo;{review.review}&rdquo;
           </p>
         </div>
       </div>
@@ -305,19 +322,22 @@ function TestimonialReviewCard({
       <div className="flex items-center gap-3 pt-3.5 border-t border-[#DCD2C3]/70">
         <div className="relative h-11 w-20 shrink-0 bg-white border border-[#DCD2C3] rounded-xl p-1.5 flex items-center justify-center overflow-hidden shadow-2xs">
           <Image
-            src={client.logoUrl}
-            alt={client.name}
+            src={logoSrc}
+            alt={review.name}
             fill
             sizes="80px"
             className="object-contain p-1 drop-shadow-2xs"
+            onError={(e) => {
+              (e.target as HTMLElement).style.display = "none";
+            }}
           />
         </div>
         <div className="overflow-hidden">
           <h4 className="font-dm-sans text-xs font-bold text-[#211B2B] leading-snug truncate">
-            {client.name}
+            {review.name}
           </h4>
           <p className="font-mono text-[10px] text-[#777168] mt-0.5 truncate">
-            {client.author}
+            {review.role}
           </p>
         </div>
       </div>
@@ -326,10 +346,12 @@ function TestimonialReviewCard({
 }
 
 /* ─────────────────────────────────────────────────────────────
-   MAIN 3D CLIENT GLOBE & TESTIMONIAL SHOWCASE
+   MAIN 3D CLIENT GLOBE & TESTIMONIAL SHOWCASE (DYNAMIC)
 ────────────────────────────────────────────────────────────── */
 export default function ClientGlobeShowcase() {
   const shouldReduceMotion = useReducedMotion();
+  const { content } = useSiteContent();
+
   const [mounted, setMounted] = useState<boolean>(false);
   const [isVisible, setIsVisible] = useState<boolean>(true);
   const [activeClientIndex, setActiveClientIndex] = useState<number>(0);
@@ -358,18 +380,32 @@ export default function ClientGlobeShowcase() {
   const tiltOnDragStart = useRef<number>(0);
   const animFrameRef = useRef<number | null>(null);
 
-  // Repeat logos across 32 spherical nodes to make the globe dense & filled
+  // Active dynamic reviews from CMS / DB, fallback to DEFAULT_GLOBE_REVIEWS
+  const dynamicReviews = useMemo(() => {
+    const list = (content?.testimonials || []).filter((t) => t.active !== false);
+    return list.length > 0 ? list : DEFAULT_GLOBE_REVIEWS;
+  }, [content?.testimonials]);
+
+  // Repeat reviews across 32 spherical nodes to make the globe dense & filled
   const globeNodes = useMemo(() => {
     return Array.from({ length: TOTAL_GLOBE_NODES }, (_, i) => {
-      const client = CLIENT_REVIEWS[i % CLIENT_REVIEWS.length];
+      const client = dynamicReviews[i % dynamicReviews.length];
+      const logoUrl = client.avatarUrl || `/customer-list/${(i % 18) + 1}.webp`;
+      const isDark = logoUrl.includes("4.webp") || client.name.toLowerCase().includes("mista");
+
       return {
         nodeKey: `globe-node-${i}`,
         nodeIndex: i,
-        clientIndex: client.index,
-        ...client,
+        clientIndex: i % dynamicReviews.length,
+        logoUrl,
+        name: client.name,
+        role: client.role,
+        review: client.review,
+        rating: client.rating || 5,
+        bgTheme: isDark ? ("dark" as const) : ("light" as const),
       };
     });
-  }, []);
+  }, [dynamicReviews]);
 
   // Compute 32 spherical positions
   const cardPositions = useMemo(
@@ -469,23 +505,23 @@ export default function ClientGlobeShowcase() {
 
   const handlePrevReview = useCallback(() => {
     setActiveClientIndex((prev) =>
-      prev === 0 ? CLIENT_REVIEWS.length - 1 : prev - 1
+      prev === 0 ? dynamicReviews.length - 1 : prev - 1
     );
-  }, []);
+  }, [dynamicReviews.length]);
 
   const handleNextReview = useCallback(() => {
     setActiveClientIndex((prev) =>
-      (prev + 1) % CLIENT_REVIEWS.length
+      (prev + 1) % dynamicReviews.length
     );
-  }, []);
+  }, [dynamicReviews.length]);
 
-  const activeClient = CLIENT_REVIEWS[activeClientIndex];
+  const activeReview = dynamicReviews[activeClientIndex % dynamicReviews.length] || dynamicReviews[0];
 
   return (
     <section
-      id="testimonials"
       ref={sectionRef}
-      className="relative py-12 sm:py-28 overflow-hidden bg-[#F5EFE4] text-[#211B2B] select-none"
+      id="clients"
+      className="relative w-full py-16 sm:py-20 md:py-24 overflow-hidden bg-[#FAF6EE] select-none"
       style={{
         backgroundImage:
           "radial-gradient(ellipse 65% 55% at 50% 50%, #FAF6EE 0%, #F5EFE4 65%, #EFE7D8 100%)",
@@ -495,6 +531,7 @@ export default function ClientGlobeShowcase() {
       {/* Anchor targets to preserve existing page navigation */}
       <div id="customer-love" className="absolute -top-24" aria-hidden="true" />
       <div id="partners" className="absolute -top-24" aria-hidden="true" />
+      <div id="testimonials" className="absolute -top-24" aria-hidden="true" />
 
       {/* Atmospheric Soft Light Studio Vignette */}
       <div
@@ -520,10 +557,10 @@ export default function ClientGlobeShowcase() {
           </p>
         </div>
 
-        {/* ── 2. 3D ROTATING GLOBE WITH SIDE TESTIMONIAL REVIEW CARD ── */}
-        <div className="w-full flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-12 min-h-[460px] sm:min-h-[520px] lg:min-h-[580px]">
+        {/* ── 2. 3D ROTATING GLOBE WITH SIDE DYNAMIC TESTIMONIAL REVIEW CARD ── */}
+        <div className="w-full flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-14 min-h-[460px] sm:min-h-[520px] lg:min-h-[580px]">
           
-          {/* Central 3D Globe (No lines inside) */}
+          {/* Central 3D Globe */}
           <div
             ref={containerRef}
             className="relative w-[290px] xs:w-[340px] sm:w-[460px] md:w-[540px] lg:w-[600px] h-[290px] xs:h-[340px] sm:h-[460px] md:h-[540px] lg:h-[600px] flex items-center justify-center shrink-0 cursor-grab active:cursor-grabbing touch-none select-none"
@@ -665,15 +702,19 @@ export default function ClientGlobeShowcase() {
             </div>
           </div>
 
-          {/* Side Testimonial Info Card (Showing Logo + 1-5 Stars + What They Said About Us) */}
+          {/* Dynamic Side Testimonial Info Card (Connected to CMS / Neon DB) */}
           <div className="shrink-0 flex justify-center w-full lg:w-auto">
             <AnimatePresence mode="wait">
-              <TestimonialReviewCard
-                key={activeClient.id}
-                client={activeClient}
-                onPrev={handlePrevReview}
-                onNext={handleNextReview}
-              />
+              {activeReview && (
+                <TestimonialReviewCard
+                  key={activeReview.id || `active-${activeClientIndex}`}
+                  review={activeReview}
+                  currentIndex={activeClientIndex % dynamicReviews.length}
+                  totalCount={dynamicReviews.length}
+                  onPrev={handlePrevReview}
+                  onNext={handleNextReview}
+                />
+              )}
             </AnimatePresence>
           </div>
         </div>

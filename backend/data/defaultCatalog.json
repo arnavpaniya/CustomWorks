@@ -1,0 +1,2497 @@
+[
+  {
+    "id": "visiting-card-300gsm",
+    "gstRate": 12,
+    "slug": "visiting-card-300gsm",
+    "name": "Premium Visiting Cards",
+    "category": "Business Cards",
+    "basePrice": 1.2,
+    "originalPrice": 1.75,
+    "badge": "Opening Sale",
+    "description": "Premium-quality business cards printed on durable card stock, designed to leave a lasting professional impression. Customise your visiting cards with your logo, brand colours, contact details, and unique design elements to reflect your identity. Choose standard 300 GSM, thicker 350 GSM, or heavy-duty 400 GSM cardstock.\n\n• Material: Premium Card Stock (300 / 350 / 400 GSM)\n• Finish: Smooth Matte Finish\n• Printing Technology: High-Quality Digital Printing\n• Card Size: Standard Visiting Card Size",
+    "moq": 200,
+    "images": [
+      "/products/visiting-cards/visiting-card-1.webp",
+      "/products/visiting-cards/visiting-card-2.webp",
+      "/products/visiting-cards/visiting-card-3.webp",
+      "/products/visiting-cards/visiting-card-4.webp",
+      "/products/visiting-cards/visiting-card-guide.webp"
+    ],
+    "customizerType": "business-cards",
+    "priceTiers": [
+      {
+        "min": 200,
+        "max": 299,
+        "price": 1.75
+      },
+      {
+        "min": 300,
+        "max": 399,
+        "price": 1.72
+      },
+      {
+        "min": 400,
+        "max": 499,
+        "price": 1.69
+      },
+      {
+        "min": 500,
+        "max": 599,
+        "price": 1.66
+      },
+      {
+        "min": 600,
+        "max": 699,
+        "price": 1.63
+      },
+      {
+        "min": 700,
+        "max": 799,
+        "price": 1.6
+      },
+      {
+        "min": 800,
+        "max": 899,
+        "price": 1.57
+      },
+      {
+        "min": 900,
+        "max": 999,
+        "price": 1.54
+      },
+      {
+        "min": 1000,
+        "max": 1499,
+        "price": 1.5
+      },
+      {
+        "min": 1500,
+        "max": 1999,
+        "price": 1.45
+      },
+      {
+        "min": 2000,
+        "max": 2999,
+        "price": 1.4
+      },
+      {
+        "min": 3000,
+        "max": 4999,
+        "price": 1.3
+      },
+      {
+        "min": 5000,
+        "max": 7499,
+        "price": 1.25
+      },
+      {
+        "min": 7500,
+        "max": 9999,
+        "price": 1.15
+      },
+      {
+        "min": 10000,
+        "max": 19999,
+        "price": 1
+      },
+      {
+        "min": 20000,
+        "max": 999999,
+        "price": 0.95
+      }
+    ],
+    "options": [
+      {
+        "name": "Paper GSM",
+        "key": "gsm",
+        "type": "select",
+        "choices": [
+          {
+            "label": "300 GSM (Standard)",
+            "value": "300gsm"
+          },
+          {
+            "label": "350 GSM (+₹0.75/card)",
+            "value": "350gsm",
+            "priceAdj": 0.75
+          },
+          {
+            "label": "400 GSM (+₹1.75/card)",
+            "value": "400gsm",
+            "priceAdj": 1.75
+          }
+        ],
+        "defaultValue": "300gsm"
+      },
+      {
+        "name": "Print Sides",
+        "key": "printSides",
+        "type": "select",
+        "choices": [
+          {
+            "label": "Double Sided",
+            "value": "double-sided"
+          },
+          {
+            "label": "Single Sided (50% off base rate)",
+            "value": "single-sided"
+          }
+        ],
+        "defaultValue": "double-sided"
+      },
+      {
+        "name": "Corners Finish",
+        "key": "corners",
+        "type": "select",
+        "choices": [
+          {
+            "label": "Sharp Standard Edges",
+            "value": "sharp"
+          },
+          {
+            "label": "Rounded Edges (+₹0.95/card)",
+            "value": "rounded",
+            "priceAdj": 0.95
+          }
+        ],
+        "defaultValue": "sharp"
+      }
+    ]
+  },
+  {
+    "id": "textured-visiting-cards",
+    "gstRate": 12,
+    "slug": "textured-visiting-cards",
+    "name": "Textured Visiting Cards",
+    "category": "Business Cards",
+    "basePrice": 3.5,
+    "description": "Premium textured visiting cards crafted to deliver a distinctive and sophisticated impression.\n\n• Material: Premium Textured Card Stock\n• Finish: Elegant Surface Texture",
+    "moq": 500,
+    "images": [
+      "/products/textured-visiting-cards/textured_visiting_cards_1.webp",
+      "/products/textured-visiting-cards/textured_visiting_cards_2.webp",
+      "/products/textured-visiting-cards/visiting-card-guide.webp"
+    ],
+    "customizerType": "business-cards",
+    "priceTiers": [
+      {
+        "min": 500,
+        "max": 599,
+        "price": 3.5
+      },
+      {
+        "min": 600,
+        "max": 699,
+        "price": 3.45
+      },
+      {
+        "min": 700,
+        "max": 799,
+        "price": 3.4
+      },
+      {
+        "min": 800,
+        "max": 899,
+        "price": 3.35
+      },
+      {
+        "min": 900,
+        "max": 999,
+        "price": 3.3
+      },
+      {
+        "min": 1000,
+        "max": 1499,
+        "price": 3.25
+      },
+      {
+        "min": 1500,
+        "max": 1999,
+        "price": 3.15
+      },
+      {
+        "min": 2000,
+        "max": 2999,
+        "price": 3.05
+      },
+      {
+        "min": 3000,
+        "max": 4999,
+        "price": 2.95
+      },
+      {
+        "min": 5000,
+        "max": 7499,
+        "price": 2.85
+      },
+      {
+        "min": 7500,
+        "max": 9999,
+        "price": 2.75
+      },
+      {
+        "min": 10000,
+        "max": 19999,
+        "price": 2.65
+      },
+      {
+        "min": 20000,
+        "max": 29999,
+        "price": 2.4
+      },
+      {
+        "min": 30000,
+        "max": 999999,
+        "price": 2.25
+      }
+    ],
+    "options": [
+      {
+        "name": "Texture Variant",
+        "key": "texture",
+        "type": "select",
+        "choices": [
+          {
+            "label": "White Texture",
+            "value": "white"
+          },
+          {
+            "label": "Cream Texture",
+            "value": "cream"
+          },
+          {
+            "label": "Ivory Paper",
+            "value": "ivory"
+          },
+          {
+            "label": "Criss Cross Texture",
+            "value": "criss-cross"
+          },
+          {
+            "label": "Needle Point Texture",
+            "value": "needle-point"
+          }
+        ],
+        "defaultValue": "white"
+      },
+      {
+        "name": "Corners Finish",
+        "key": "corners",
+        "type": "select",
+        "choices": [
+          {
+            "label": "Sharp Standard Edges",
+            "value": "sharp"
+          },
+          {
+            "label": "Rounded Edges (+₹0.95/card)",
+            "value": "rounded",
+            "priceAdj": 0.95
+          }
+        ],
+        "defaultValue": "sharp"
+      }
+    ]
+  },
+  {
+    "id": "square-cut-visiting-card",
+    "gstRate": 12,
+    "slug": "square-cut-visiting-card",
+    "name": "Square Cut Visiting Card",
+    "category": "Business Cards",
+    "basePrice": 2,
+    "description": "Modern square cut visiting cards designed to offer a unique and contemporary alternative to traditional rectangular cards.\n\n• Material: Premium 300 GSM Card Stock\n• Card Shape: Square Cut Format",
+    "moq": 400,
+    "images": [
+      "/products/square-cut-visiting-card/square_cut_visiting_card_2.webp",
+      "/products/square-cut-visiting-card/square_cut_visiting_card_1.webp"
+    ],
+    "customizerType": "business-cards",
+    "priceTiers": [
+      {
+        "min": 400,
+        "max": 499,
+        "price": 2
+      },
+      {
+        "min": 500,
+        "max": 599,
+        "price": 1.95
+      },
+      {
+        "min": 600,
+        "max": 699,
+        "price": 1.9
+      },
+      {
+        "min": 700,
+        "max": 799,
+        "price": 1.85
+      },
+      {
+        "min": 800,
+        "max": 899,
+        "price": 1.8
+      },
+      {
+        "min": 900,
+        "max": 999,
+        "price": 1.75
+      },
+      {
+        "min": 1000,
+        "max": 1499,
+        "price": 1.7
+      },
+      {
+        "min": 1500,
+        "max": 1999,
+        "price": 1.6
+      },
+      {
+        "min": 2000,
+        "max": 2999,
+        "price": 1.5
+      },
+      {
+        "min": 3000,
+        "max": 4999,
+        "price": 1.4
+      },
+      {
+        "min": 5000,
+        "max": 7499,
+        "price": 1.3
+      },
+      {
+        "min": 7500,
+        "max": 9999,
+        "price": 1.15
+      },
+      {
+        "min": 10000,
+        "max": 19999,
+        "price": 1
+      },
+      {
+        "min": 20000,
+        "max": 29999,
+        "price": 0.9
+      },
+      {
+        "min": 30000,
+        "max": 999999,
+        "price": 0.85
+      }
+    ],
+    "options": [
+      {
+        "name": "Print Sides",
+        "key": "printSides",
+        "type": "select",
+        "choices": [
+          {
+            "label": "Double Sided",
+            "value": "double-sided"
+          },
+          {
+            "label": "Single Sided (50% off base rate)",
+            "value": "single-sided"
+          }
+        ],
+        "defaultValue": "double-sided"
+      },
+      {
+        "name": "Corners Finish",
+        "key": "corners",
+        "type": "select",
+        "choices": [
+          {
+            "label": "Sharp Standard Edges",
+            "value": "sharp"
+          },
+          {
+            "label": "Rounded Edges (+₹0.95/card)",
+            "value": "rounded",
+            "priceAdj": 0.95
+          }
+        ],
+        "defaultValue": "sharp"
+      }
+    ]
+  },
+  {
+    "id": "mini-business-card",
+    "gstRate": 12,
+    "slug": "mini-business-card",
+    "name": "Mini Business Card",
+    "category": "Business Cards",
+    "basePrice": 1.85,
+    "description": "Compact and stylish mini business cards designed for a modern and minimal presentation.\n\n• Material: Premium 300 GSM Card Stock\n• Card Size: Mini Business Card Format",
+    "moq": 300,
+    "images": [
+      "/products/mini-business-card/mini_business_card_2.webp",
+      "/products/mini-business-card/mini_business_card_1.webp",
+      "/products/mini-business-card/mini_business_card_3.webp"
+    ],
+    "customizerType": "business-cards",
+    "priceTiers": [
+      {
+        "min": 300,
+        "max": 399,
+        "price": 1.85
+      },
+      {
+        "min": 400,
+        "max": 499,
+        "price": 1.8
+      },
+      {
+        "min": 500,
+        "max": 599,
+        "price": 1.75
+      },
+      {
+        "min": 600,
+        "max": 699,
+        "price": 1.7
+      },
+      {
+        "min": 700,
+        "max": 799,
+        "price": 1.65
+      },
+      {
+        "min": 800,
+        "max": 899,
+        "price": 1.6
+      },
+      {
+        "min": 900,
+        "max": 999,
+        "price": 1.55
+      },
+      {
+        "min": 1000,
+        "max": 1499,
+        "price": 1.5
+      },
+      {
+        "min": 1500,
+        "max": 1999,
+        "price": 1.45
+      },
+      {
+        "min": 2000,
+        "max": 2999,
+        "price": 1.4
+      },
+      {
+        "min": 3000,
+        "max": 4999,
+        "price": 1.3
+      },
+      {
+        "min": 5000,
+        "max": 7499,
+        "price": 1.25
+      },
+      {
+        "min": 7500,
+        "max": 9999,
+        "price": 1.15
+      },
+      {
+        "min": 10000,
+        "max": 19999,
+        "price": 1.05
+      },
+      {
+        "min": 20000,
+        "max": 29999,
+        "price": 1
+      },
+      {
+        "min": 30000,
+        "max": 999999,
+        "price": 0.95
+      }
+    ],
+    "options": [
+      {
+        "name": "Print Sides",
+        "key": "printSides",
+        "type": "select",
+        "choices": [
+          {
+            "label": "Double Sided",
+            "value": "double-sided"
+          },
+          {
+            "label": "Single Sided (50% off base rate)",
+            "value": "single-sided"
+          }
+        ],
+        "defaultValue": "double-sided"
+      },
+      {
+        "name": "Corners Finish",
+        "key": "corners",
+        "type": "select",
+        "choices": [
+          {
+            "label": "Sharp Standard Edges",
+            "value": "sharp"
+          },
+          {
+            "label": "Rounded Edges (+₹0.95/card)",
+            "value": "rounded",
+            "priceAdj": 0.95
+          }
+        ],
+        "defaultValue": "sharp"
+      }
+    ]
+  },
+  {
+    "id": "envelopes-dl",
+    "gstRate": 12,
+    "slug": "envelopes-dl",
+    "name": "DL Printed Envelopes",
+    "category": "Corporate Identity",
+    "basePrice": 20,
+    "description": "Professionally printed DL size envelopes designed to enhance brand presentation and maintain a polished corporate identity.\n\n• Material: High-Quality Envelope Paper\n• Size: DL Size Envelope\n• Print: Single-Sided Printing",
+    "moq": 10,
+    "images": [
+      "/products/envelopes-dl/dl.webp",
+      "/products/envelopes-dl/dl-1.webp",
+      "/products/envelopes-dl/dl-2.webp"
+    ],
+    "customizerType": "envelopes",
+    "priceTiers": [
+      {
+        "min": 10,
+        "max": 24,
+        "price": 20
+      },
+      {
+        "min": 25,
+        "max": 49,
+        "price": 19
+      },
+      {
+        "min": 50,
+        "max": 99,
+        "price": 18
+      },
+      {
+        "min": 100,
+        "max": 199,
+        "price": 17
+      },
+      {
+        "min": 200,
+        "max": 299,
+        "price": 16
+      },
+      {
+        "min": 300,
+        "max": 399,
+        "price": 15.5
+      },
+      {
+        "min": 400,
+        "max": 499,
+        "price": 15
+      },
+      {
+        "min": 500,
+        "max": 999,
+        "price": 14.5
+      },
+      {
+        "min": 1000,
+        "max": 1499,
+        "price": 13.5
+      },
+      {
+        "min": 1500,
+        "max": 1999,
+        "price": 12.5
+      },
+      {
+        "min": 2000,
+        "max": 2499,
+        "price": 11.5
+      },
+      {
+        "min": 2500,
+        "max": 4999,
+        "price": 10.75
+      },
+      {
+        "min": 5000,
+        "max": 7499,
+        "price": 9
+      },
+      {
+        "min": 7500,
+        "max": 9999,
+        "price": 7.5
+      },
+      {
+        "min": 10000,
+        "max": 999999,
+        "price": 6
+      }
+    ]
+  },
+  {
+    "id": "envelopes-c5",
+    "gstRate": 12,
+    "slug": "envelopes-c5",
+    "name": "C5 Printed Envelopes",
+    "category": "Office & Stationery",
+    "basePrice": 6.5,
+    "description": "Professional C5 envelopes (fits A5 sheets) with premium printing for corporate mailings, greetings, and documents.",
+    "moq": 100,
+    "images": [
+      "/products/envelopes-c5/envelopes_c5_2.webp",
+      "/products/envelopes-c5/envelopes_c5_1.webp",
+      "/products/envelopes-c5/envelopes_c5_3.webp"
+    ],
+    "customizerType": "envelopes",
+    "priceTiers": [
+      {
+        "min": 10,
+        "max": 24,
+        "price": 23
+      },
+      {
+        "min": 25,
+        "max": 49,
+        "price": 22
+      },
+      {
+        "min": 50,
+        "max": 99,
+        "price": 21
+      },
+      {
+        "min": 100,
+        "max": 199,
+        "price": 20
+      },
+      {
+        "min": 200,
+        "max": 299,
+        "price": 19
+      },
+      {
+        "min": 300,
+        "max": 399,
+        "price": 18.5
+      },
+      {
+        "min": 400,
+        "max": 499,
+        "price": 18
+      },
+      {
+        "min": 500,
+        "max": 999,
+        "price": 17.5
+      },
+      {
+        "min": 1000,
+        "max": 1499,
+        "price": 16.5
+      },
+      {
+        "min": 1500,
+        "max": 1999,
+        "price": 15.5
+      },
+      {
+        "min": 2000,
+        "max": 2499,
+        "price": 14.5
+      },
+      {
+        "min": 2500,
+        "max": 4999,
+        "price": 14
+      },
+      {
+        "min": 5000,
+        "max": 7499,
+        "price": 12.5
+      },
+      {
+        "min": 7500,
+        "max": 9999,
+        "price": 11.25
+      },
+      {
+        "min": 10000,
+        "max": 999999,
+        "price": 10
+      }
+    ]
+  },
+  {
+    "id": "envelopes-c4",
+    "gstRate": 12,
+    "slug": "envelopes-c4",
+    "name": "C4 Printed Envelopes",
+    "category": "Office & Stationery",
+    "basePrice": 9.5,
+    "description": "Large C4 envelopes (fits A4 sheets) with premium custom printing for agreements, catalogs, and flat documents.",
+    "moq": 100,
+    "images": [
+      "/products/envelopes-c4/envelopes_c4_1.webp",
+      "/products/envelopes-c4/envelopes_c4_2.webp",
+      "/products/envelopes-c4/cl-1.webp"
+    ],
+    "customizerType": "envelopes",
+    "priceTiers": [
+      {
+        "min": 10,
+        "max": 24,
+        "price": 30
+      },
+      {
+        "min": 25,
+        "max": 49,
+        "price": 28.5
+      },
+      {
+        "min": 50,
+        "max": 99,
+        "price": 27
+      },
+      {
+        "min": 100,
+        "max": 199,
+        "price": 25.5
+      },
+      {
+        "min": 200,
+        "max": 299,
+        "price": 24
+      },
+      {
+        "min": 300,
+        "max": 399,
+        "price": 23
+      },
+      {
+        "min": 400,
+        "max": 499,
+        "price": 22
+      },
+      {
+        "min": 500,
+        "max": 999,
+        "price": 21
+      },
+      {
+        "min": 1000,
+        "max": 1499,
+        "price": 19.5
+      },
+      {
+        "min": 1500,
+        "max": 1999,
+        "price": 18.5
+      },
+      {
+        "min": 2000,
+        "max": 2499,
+        "price": 17.5
+      },
+      {
+        "min": 2500,
+        "max": 4999,
+        "price": 17
+      },
+      {
+        "min": 5000,
+        "max": 7499,
+        "price": 15.5
+      },
+      {
+        "min": 7500,
+        "max": 9999,
+        "price": 14.75
+      },
+      {
+        "min": 10000,
+        "max": 999999,
+        "price": 14
+      }
+    ]
+  },
+  {
+    "id": "bulk-flyers",
+    "gstRate": 5,
+    "slug": "bulk-flyers",
+    "name": "Bulk Double-Sided Flyers",
+    "category": "Marketing & Promotions",
+    "basePrice": 0,
+    "isQuoteOnly": true,
+    "description": "Professionally printed marketing materials designed to enhance brand visibility. Double-Sided (4+4 CMYK) printing on premium paper. Ideal for mass promotions, retail offers, corporate brochures, and product launches.",
+    "moq": 2000,
+    "images": [
+      "/products/flyers-a5-90gsm/flyer_a5_front.webp",
+      "/products/flyers-a5-90gsm/flyer_a5_back.webp",
+      "/products/flyers-a5-90gsm/flyer_a5_stack.webp",
+      "/products/flyers-a5-90gsm/flyer_a5_size.webp"
+    ],
+    "customizerType": "email-quote-only",
+    "options": [
+      {
+        "name": "Paper Size",
+        "key": "paperSize",
+        "type": "select",
+        "choices": [
+          {
+            "label": "A5 Size",
+            "value": "a5"
+          },
+          {
+            "label": "A4 Size",
+            "value": "a4"
+          }
+        ],
+        "defaultValue": "a5"
+      },
+      {
+        "name": "Paper Thickness (GSM)",
+        "key": "gsm",
+        "type": "select",
+        "choices": [
+          {
+            "label": "90 GSM (Standard Maplitho / Art Paper)",
+            "value": "90gsm"
+          },
+          {
+            "label": "130 GSM (Premium Art Paper)",
+            "value": "130gsm"
+          }
+        ],
+        "defaultValue": "90gsm"
+      }
+    ]
+  },
+  {
+    "id": "brochures-premium-multipage",
+    "gstRate": 5,
+    "slug": "brochures-premium-multipage",
+    "name": "Premium Multi-Page Brochures / Catalogs",
+    "category": "Marketing & Promotions",
+    "basePrice": 0,
+    "isQuoteOnly": true,
+    "description": "High-end multi-page saddle-stitched or perfect bound brochures. Ideal for extensive product catalogs, company profiles, and premium marketing collateral. Various paper thicknesses and premium finishes available.",
+    "moq": 100,
+    "images": [
+      "/products/brochures-premium-multipage/brochures_premium_multipage_1.webp",
+      "/products/brochures-premium-multipage/brochures_premium_multipage_2.webp",
+      "/products/brochures-premium-multipage/brochures_premium_multipage_3.webp"
+    ],
+    "customizerType": "email-quote-only"
+  },
+  {
+    "id": "custom-letterheads",
+    "gstRate": 12,
+    "slug": "custom-letterheads",
+    "name": "Custom Letterheads",
+    "category": "Corporate Identity",
+    "basePrice": 20,
+    "description": "Professionally printed letterheads designed to maintain brand identity and ensure formal communication consistency.\n• Material: 80–100 GSM Bond Paper / Executive Bond\n• Print: Single-Sided (1+0 or 4+0 CMYK)\n• Sizes: A5 or A4",
+    "moq": 50,
+    "images": [
+      "/products/custom-letterheads/custom_letterheads_1.webp",
+      "/products/custom-letterheads/custom_letterheads_2.webp"
+    ],
+    "customizerType": "standard-tiers",
+    "priceTiers": [
+      {
+        "min": 50,
+        "max": 99,
+        "price": 20
+      },
+      {
+        "min": 100,
+        "max": 249,
+        "price": 19
+      },
+      {
+        "min": 250,
+        "max": 499,
+        "price": 18
+      },
+      {
+        "min": 500,
+        "max": 749,
+        "price": 17
+      },
+      {
+        "min": 750,
+        "max": 999,
+        "price": 16
+      },
+      {
+        "min": 1000,
+        "max": 999999,
+        "price": 15
+      }
+    ],
+    "options": [
+      {
+        "name": "Size",
+        "key": "size",
+        "type": "select",
+        "choices": [
+          {
+            "label": "A4 Size",
+            "value": "a4"
+          },
+          {
+            "label": "A5 Size",
+            "value": "a5"
+          }
+        ],
+        "defaultValue": "a4"
+      }
+    ]
+  },
+  {
+    "id": "flex-banners",
+    "gstRate": 18,
+    "slug": "flex-banners",
+    "name": "Custom Banners & Signage",
+    "category": "Marketing & Promotions",
+    "basePrice": 35,
+    "description": "High-quality custom banners designed for indoor and outdoor promotional visibility. Choose from normal frontlit flex, premium high-gloss starflex, or mount them on sturdy wooden or steel frames for a complete branding display.\n\n• Material Options: 280-300 GSM Frontlit Flex or 300-340 GSM Premium Glossy Starflex\n• Display Types: Standalone (with Eyelets/Hemming), Wooden Frame Support, or Heavy-Duty Welded Steel Frame",
+    "moq": 1,
+    "images": [
+      "/products/starflex-banners/starflex_banners_1.webp",
+      "/products/starflex-banners/starflex_banners_2.webp"
+    ],
+    "customizerType": "area-tiers",
+    "priceTiers": [
+      {
+        "min": 1,
+        "max": 49,
+        "price": 35
+      },
+      {
+        "min": 50,
+        "max": 249,
+        "price": 31
+      },
+      {
+        "min": 250,
+        "max": 499,
+        "price": 27
+      },
+      {
+        "min": 500,
+        "max": 750,
+        "price": 22
+      },
+      {
+        "min": 751,
+        "max": 999999,
+        "price": 22
+      }
+    ],
+    "options": [
+      {
+        "name": "Banner & Frame Type",
+        "key": "bannerType",
+        "type": "select",
+        "choices": [
+          {
+            "label": "Normal Flex Banner (Frontlit)",
+            "value": "normal"
+          },
+          {
+            "label": "Premium Starflex Banner",
+            "value": "starflex"
+          },
+          {
+            "label": "Starflex Banner (Wooden Frame)",
+            "value": "starflex-wood"
+          },
+          {
+            "label": "Starflex Banner (Steel Frame)",
+            "value": "starflex-steel"
+          }
+        ],
+        "defaultValue": "normal"
+      },
+      {
+        "name": "Banner Dimensions",
+        "key": "bannerDimensions",
+        "type": "dimensions"
+      }
+    ]
+  },
+  {
+    "id": "lanyards-20mm",
+    "gstRate": 18,
+    "slug": "lanyards-20mm",
+    "name": "20mm Polyester Lanyards",
+    "category": "Corporate Identity",
+    "basePrice": 55,
+    "description": "Professionally printed ID lanyards with high-quality polyester material and vibrant sublimation printing. Choose from various hook attachments.",
+    "moq": 39,
+    "images": [
+      "/products/lanyards-20mm/lanyards_20mm_1.webp",
+      "/products/lanyards-20mm/lanyards_20mm_2.webp"
+    ],
+    "customizerType": "lanyards",
+    "priceTiers": [
+      {
+        "min": 39,
+        "max": 99,
+        "price": 55
+      },
+      {
+        "min": 100,
+        "max": 149,
+        "price": 48
+      },
+      {
+        "min": 150,
+        "max": 199,
+        "price": 44
+      },
+      {
+        "min": 200,
+        "max": 249,
+        "price": 40
+      },
+      {
+        "min": 250,
+        "max": 299,
+        "price": 36
+      },
+      {
+        "min": 300,
+        "max": 399,
+        "price": 32
+      },
+      {
+        "min": 400,
+        "max": 499,
+        "price": 28
+      },
+      {
+        "min": 500,
+        "max": 999999,
+        "price": 25
+      }
+    ],
+    "options": [
+      {
+        "name": "Lanyard Hook Type",
+        "key": "lanyardHook",
+        "type": "select",
+        "choices": [
+          {
+            "label": "Standard Metal China Hook",
+            "value": "china"
+          },
+          {
+            "label": "Overlock Hook (Stronger reinforced) (+₹3/unit)",
+            "value": "overlock",
+            "priceAdj": 3
+          },
+          {
+            "label": "Double China Hook (For multi-card) (+₹3/unit)",
+            "value": "double-china",
+            "priceAdj": 3
+          },
+          {
+            "label": "Safety Breakaway Clip (+₹5/unit)",
+            "value": "safety-breakaway",
+            "priceAdj": 5
+          }
+        ],
+        "defaultValue": "china"
+      }
+    ]
+  },
+  {
+    "id": "keychain-lanyards",
+    "gstRate": 18,
+    "slug": "keychain-lanyards",
+    "name": "Printed Keychain Lanyards",
+    "category": "Corporate Identity",
+    "basePrice": 40,
+    "description": "Double-sided sublimation keychain lanyards (short loop) with premium metal clasp. Perfect for keys, badges, and company identification.",
+    "moq": 50,
+    "images": [
+      "/products/keychain-lanyards/keychain_lanyards_1.webp"
+    ],
+    "customizerType": "lanyards",
+    "priceTiers": [
+      {
+        "min": 39,
+        "max": 99,
+        "price": 45
+      },
+      {
+        "min": 100,
+        "max": 149,
+        "price": 37
+      },
+      {
+        "min": 150,
+        "max": 199,
+        "price": 33
+      },
+      {
+        "min": 200,
+        "max": 249,
+        "price": 30
+      },
+      {
+        "min": 250,
+        "max": 299,
+        "price": 27
+      },
+      {
+        "min": 300,
+        "max": 399,
+        "price": 25
+      },
+      {
+        "min": 400,
+        "max": 499,
+        "price": 22
+      },
+      {
+        "min": 500,
+        "max": 999999,
+        "price": 19
+      }
+    ]
+  },
+  {
+    "id": "id-card-xxl",
+    "gstRate": 18,
+    "slug": "id-card-xxl",
+    "name": "XXL PVC ID Cards",
+    "category": "Corporate Identity",
+    "basePrice": 100,
+    "description": "Premium-quality large-format PVC ID cards designed for enhanced visibility and durability.",
+    "moq": 10,
+    "images": [
+      "/products/id-card-xxl/id_card_xxl_1.webp",
+      "/products/id-card-xxl/id_card_xxl_2.webp",
+      "/products/id-card-xxl/id_card_xxl_3.webp"
+    ],
+    "customizerType": "standard-tiers",
+    "priceTiers": [
+      {
+        "min": 10,
+        "max": 19,
+        "price": 100
+      },
+      {
+        "min": 20,
+        "max": 39,
+        "price": 85
+      },
+      {
+        "min": 40,
+        "max": 59,
+        "price": 80
+      },
+      {
+        "min": 60,
+        "max": 99,
+        "price": 75
+      },
+      {
+        "min": 100,
+        "max": 149,
+        "price": 65
+      },
+      {
+        "min": 150,
+        "max": 999999,
+        "price": 60
+      }
+    ]
+  },
+  {
+    "id": "id-card-standard-pvc",
+    "gstRate": 18,
+    "slug": "id-card-standard-pvc",
+    "name": "Standard PVC ID Card (With Cover)",
+    "category": "Corporate Identity",
+    "basePrice": 40,
+    "description": "Durable PVC ID cards printed using high-resolution digital card printing technology and supplied with a protective transparent plastic card cover.",
+    "moq": 10,
+    "images": [
+      "/products/id-card-standard-pvc/id_card_standard_pvc_1.webp",
+      "/products/id-card-standard-pvc/id_card_standard_pvc_2.webp"
+    ],
+    "customizerType": "standard-tiers",
+    "priceTiers": [
+      {
+        "min": 10,
+        "max": 19,
+        "price": 40
+      },
+      {
+        "min": 20,
+        "max": 39,
+        "price": 35
+      },
+      {
+        "min": 40,
+        "max": 59,
+        "price": 30
+      },
+      {
+        "min": 60,
+        "max": 99,
+        "price": 27
+      },
+      {
+        "min": 100,
+        "max": 149,
+        "price": 25
+      },
+      {
+        "min": 150,
+        "max": 999999,
+        "price": 25
+      }
+    ]
+  },
+  {
+    "id": "id-card-paper",
+    "gstRate": 12,
+    "slug": "id-card-paper",
+    "name": "Paper ID Card (With Cover)",
+    "category": "Corporate Identity",
+    "basePrice": 25,
+    "description": "Cost-effective identification cards printed on high-quality art paper and inserted into protective transparent covers. Ideal for short-term events.",
+    "moq": 10,
+    "images": [
+      "/products/id-card-paper/id_card_paper_1.webp",
+      "/products/id-card-paper/id_card_paper_2.webp"
+    ],
+    "customizerType": "standard-tiers",
+    "priceTiers": [
+      {
+        "min": 10,
+        "max": 19,
+        "price": 25
+      },
+      {
+        "min": 20,
+        "max": 39,
+        "price": 22
+      },
+      {
+        "min": 40,
+        "max": 59,
+        "price": 22
+      },
+      {
+        "min": 60,
+        "max": 99,
+        "price": 20
+      },
+      {
+        "min": 100,
+        "max": 149,
+        "price": 18
+      },
+      {
+        "min": 150,
+        "max": 999999,
+        "price": 15
+      }
+    ]
+  },
+  {
+    "id": "table-calendar-rectangle",
+    "gstRate": 12,
+    "slug": "table-calendar-rectangle",
+    "name": "Table Calendar (Rectangle)",
+    "category": "Corporate Gifting",
+    "basePrice": 240,
+    "description": "Premium-quality customised table calendars (Rectangular Layout) designed to provide year-round brand visibility and professional desk presentation.",
+    "moq": 10,
+    "images": [
+      "/products/table-calendar-rectangle/table_calendar_rectangle_1.webp"
+    ],
+    "customizerType": "standard-tiers",
+    "priceTiers": [
+      {
+        "min": 10,
+        "max": 19,
+        "price": 240
+      },
+      {
+        "min": 20,
+        "max": 29,
+        "price": 235
+      },
+      {
+        "min": 30,
+        "max": 39,
+        "price": 225
+      },
+      {
+        "min": 40,
+        "max": 49,
+        "price": 215
+      },
+      {
+        "min": 50,
+        "max": 99,
+        "price": 200
+      },
+      {
+        "min": 100,
+        "max": 199,
+        "price": 150
+      },
+      {
+        "min": 200,
+        "max": 499,
+        "price": 145
+      },
+      {
+        "min": 500,
+        "max": 999999,
+        "price": 135
+      }
+    ]
+  },
+  {
+    "id": "table-calendar-square",
+    "gstRate": 12,
+    "slug": "table-calendar-square",
+    "name": "Table Calendar (Square)",
+    "category": "Corporate Gifting",
+    "basePrice": 280,
+    "description": "Premium-quality customised table calendars (Square Layout) designed to provide year-round brand visibility and professional desk presentation.",
+    "moq": 10,
+    "images": [
+      "/products/table-calendar-square/table_calendar_square_1.webp"
+    ],
+    "customizerType": "standard-tiers",
+    "priceTiers": [
+      {
+        "min": 10,
+        "max": 19,
+        "price": 280
+      },
+      {
+        "min": 20,
+        "max": 29,
+        "price": 265
+      },
+      {
+        "min": 30,
+        "max": 39,
+        "price": 245
+      },
+      {
+        "min": 40,
+        "max": 49,
+        "price": 225
+      },
+      {
+        "min": 50,
+        "max": 99,
+        "price": 210
+      },
+      {
+        "min": 100,
+        "max": 199,
+        "price": 180
+      },
+      {
+        "min": 200,
+        "max": 499,
+        "price": 165
+      },
+      {
+        "min": 500,
+        "max": 999999,
+        "price": 140
+      }
+    ]
+  },
+  {
+    "id": "custom-tshirts",
+    "slug": "custom-tshirts",
+    "name": "Custom Printed T-Shirts (Round Neck / Polo)",
+    "category": "Apparel & Uniforms",
+    "basePrice": 0,
+    "isQuoteOnly": true,
+    "description": "High-quality custom printed T-Shirts available in round neck and polo styles. Ideal for corporate events, promotional giveaways, and team building. Multiple fabric and printing options available.",
+    "moq": 10,
+    "images": [
+      "/products/custom-tshirts/tshirt.webp"
+    ],
+    "customizerType": "email-quote-only"
+  },
+  {
+    "id": "corporate-uniforms",
+    "slug": "corporate-uniforms",
+    "name": "Corporate Uniforms",
+    "category": "Apparel & Uniforms",
+    "basePrice": 0,
+    "isQuoteOnly": true,
+    "description": "Premium corporate uniforms, formal shirts, workwear, and promotional apparel customized with your brand logo. Available with high-quality embroidery or premium printing for a professional look.",
+    "moq": 10,
+    "images": [
+      "/products/corporate-uniforms/corporate-uni.webp"
+    ],
+    "customizerType": "email-quote-only"
+  },
+  {
+    "id": "custom-hoodies",
+    "slug": "custom-hoodies",
+    "name": "Custom Hoodies & Jackets",
+    "category": "Apparel & Uniforms",
+    "basePrice": 0,
+    "isQuoteOnly": true,
+    "description": "Premium custom hoodies, jackets, and sweatshirts designed to keep your team warm and stylish. Fully customizable with your logo in high-quality print or embroidery.",
+    "moq": 10,
+    "images": [
+      "/products/corporate-uniforms/jackets.webp"
+    ],
+    "customizerType": "email-quote-only"
+  },
+  {
+    "id": "custom-embroidery",
+    "slug": "custom-embroidery",
+    "name": "Custom Embroidery & Personalisation",
+    "category": "Apparel & Uniforms",
+    "basePrice": 0,
+    "isQuoteOnly": true,
+    "description": "Professional embroidery and personalisation services designed to add premium detailing and durability to apparel, uniforms, and accessories.",
+    "moq": 10,
+    "images": [
+      "/products/custom-embroidery/custom-apperal.webp"
+    ],
+    "customizerType": "email-quote-only"
+  },
+  {
+    "id": "brochures-bifold",
+    "gstRate": 5,
+    "slug": "brochures-bifold",
+    "name": "Bifold Brochures",
+    "category": "Marketing & Promotions",
+    "basePrice": 20,
+    "description": "Professionally printed brochures (Single Fold - 2 Panels). Printed on high-quality art paper with precision folding.",
+    "moq": 10,
+    "images": [
+      "/products/brochures-bifold/brochures_bifold_2.webp",
+      "/products/brochures-bifold/brochures_bifold_1.webp",
+      "/products/brochures-bifold/brochures_bifold_3.webp",
+      "/products/brochures-bifold/brochures_bifold_4.webp"
+    ],
+    "customizerType": "standard-tiers",
+    "priceTiers": [
+      {
+        "min": 10,
+        "max": 49,
+        "price": 20
+      },
+      {
+        "min": 50,
+        "max": 99,
+        "price": 18
+      },
+      {
+        "min": 100,
+        "max": 499,
+        "price": 18
+      },
+      {
+        "min": 500,
+        "max": 999,
+        "price": 17.5
+      },
+      {
+        "min": 1000,
+        "max": 2999,
+        "price": 16
+      },
+      {
+        "min": 3000,
+        "max": 4999,
+        "price": 15
+      },
+      {
+        "min": 5000,
+        "max": 999999,
+        "price": 15
+      }
+    ],
+    "options": [
+      {
+        "name": "Finish",
+        "key": "finish",
+        "type": "select",
+        "choices": [
+          {
+            "label": "Matte",
+            "value": "matte"
+          },
+          {
+            "label": "Glossy",
+            "value": "glossy"
+          }
+        ],
+        "defaultValue": "matte"
+      }
+    ]
+  },
+  {
+    "id": "brochures-trifold",
+    "gstRate": 5,
+    "slug": "brochures-trifold",
+    "name": "Trifold Brochures",
+    "category": "Marketing & Promotions",
+    "basePrice": 25,
+    "description": "Professionally printed brochures (3 Panels - Letter Fold). Ideal for restaurant menus, event details, and corporate services.",
+    "moq": 10,
+    "images": [
+      "/products/brochures-trifold/brochures_trifold_1.webp",
+      "/products/brochures-trifold/brochures_trifold_2.webp",
+      "/products/brochures-trifold/brochures_trifold_3.webp"
+    ],
+    "customizerType": "standard-tiers",
+    "priceTiers": [
+      {
+        "min": 10,
+        "max": 49,
+        "price": 25
+      },
+      {
+        "min": 50,
+        "max": 99,
+        "price": 23
+      },
+      {
+        "min": 100,
+        "max": 499,
+        "price": 23
+      },
+      {
+        "min": 500,
+        "max": 999,
+        "price": 22.5
+      },
+      {
+        "min": 1000,
+        "max": 2999,
+        "price": 21
+      },
+      {
+        "min": 3000,
+        "max": 4999,
+        "price": 20
+      },
+      {
+        "min": 5000,
+        "max": 999999,
+        "price": 20
+      }
+    ]
+  },
+  {
+    "id": "brochures-zfold",
+    "gstRate": 5,
+    "slug": "brochures-zfold",
+    "name": "Z-Fold Brochures",
+    "category": "Marketing & Promotions",
+    "basePrice": 25,
+    "description": "Professionally printed brochures (Z-Fold Accordion Style). Ideal for product catalogues and technical information.",
+    "moq": 10,
+    "images": [
+      "/products/brochures-zfold/brochures_zfold_2.webp",
+      "/products/brochures-zfold/brochures_zfold_1.webp",
+      "/products/brochures-zfold/brochures_zfold_3.webp",
+      "/products/brochures-zfold/brochures_zfold_4.webp"
+    ],
+    "customizerType": "standard-tiers",
+    "priceTiers": [
+      {
+        "min": 10,
+        "max": 49,
+        "price": 25
+      },
+      {
+        "min": 50,
+        "max": 99,
+        "price": 23
+      },
+      {
+        "min": 100,
+        "max": 499,
+        "price": 23
+      },
+      {
+        "min": 500,
+        "max": 999,
+        "price": 22.5
+      },
+      {
+        "min": 1000,
+        "max": 2999,
+        "price": 21
+      },
+      {
+        "min": 3000,
+        "max": 4999,
+        "price": 20
+      },
+      {
+        "min": 5000,
+        "max": 999999,
+        "price": 20
+      }
+    ]
+  },
+  {
+    "id": "corporate-diaries",
+    "gstRate": 12,
+    "slug": "corporate-diaries",
+    "name": "Custom Corporate Diaries",
+    "category": "Corporate Gifting",
+    "basePrice": 310,
+    "description": "Premium-quality customised corporate diaries designed for professional use and brand visibility. PU Leather, Hardbound, or Soft Cover options available. Choose A5 or A4 size.",
+    "moq": 10,
+    "images": [
+      "/products/diaries-a5/diaries_a5_3.webp",
+      "/products/diaries-a5/diaries_a5_2.webp",
+      "/products/diaries-a5/diaries_a5_1.webp"
+    ],
+    "customizerType": "standard-tiers",
+    "priceTiers": [
+      {
+        "min": 10,
+        "max": 49,
+        "price": 310
+      },
+      {
+        "min": 50,
+        "max": 99,
+        "price": 305
+      },
+      {
+        "min": 100,
+        "max": 299,
+        "price": 300
+      },
+      {
+        "min": 300,
+        "max": 499,
+        "price": 295
+      },
+      {
+        "min": 500,
+        "max": 999,
+        "price": 290
+      },
+      {
+        "min": 1000,
+        "max": 999999,
+        "price": 275
+      }
+    ],
+    "options": [
+      {
+        "name": "Size",
+        "key": "size",
+        "type": "select",
+        "choices": [
+          {
+            "label": "A5 Size",
+            "value": "a5"
+          },
+          {
+            "label": "A4 Size",
+            "value": "a4"
+          }
+        ],
+        "defaultValue": "a5"
+      },
+      {
+        "name": "Cover Type",
+        "key": "cover",
+        "type": "select",
+        "choices": [
+          {
+            "label": "Hardbound",
+            "value": "hardbound"
+          },
+          {
+            "label": "PU Leather",
+            "value": "pu-leather"
+          },
+          {
+            "label": "Soft Cover (A5 only)",
+            "value": "softcover"
+          }
+        ],
+        "defaultValue": "hardbound"
+      }
+    ]
+  },
+  {
+    "id": "bookmarks",
+    "gstRate": 12,
+    "slug": "bookmarks",
+    "name": "Custom Printed Bookmarks",
+    "category": "Marketing & Promotions",
+    "basePrice": 20,
+    "description": "Custom printed bookmarks designed for branding, promotions, educational use, and event giveaways. Premium Card Stock.",
+    "moq": 10,
+    "images": [
+      "/products/bookmarks/bookmarks_1.webp",
+      "/products/bookmarks/bookmarks_2.webp",
+      "/products/bookmarks/bookmarks_3.webp"
+    ],
+    "customizerType": "standard-tiers",
+    "priceTiers": [
+      {
+        "min": 10,
+        "max": 49,
+        "price": 20
+      },
+      {
+        "min": 50,
+        "max": 99,
+        "price": 18
+      },
+      {
+        "min": 100,
+        "max": 299,
+        "price": 16
+      },
+      {
+        "min": 300,
+        "max": 499,
+        "price": 12
+      },
+      {
+        "min": 500,
+        "max": 999,
+        "price": 10
+      },
+      {
+        "min": 1000,
+        "max": 2999,
+        "price": 8
+      },
+      {
+        "min": 3000,
+        "max": 4999,
+        "price": 6
+      },
+      {
+        "min": 5000,
+        "max": 999999,
+        "price": 5
+      }
+    ]
+  },
+  {
+    "id": "table-tent-cards",
+    "gstRate": 12,
+    "slug": "table-tent-cards",
+    "name": "Table Top Tent Cards",
+    "category": "Marketing & Promotions",
+    "basePrice": 20,
+    "description": "Professionally printed table top tent cards designed for promotional displays, menu presentations, and event branding.",
+    "moq": 10,
+    "images": [
+      "/products/table-tent-cards/table_tent_cards_1.webp",
+      "/products/table-tent-cards/table_tent_cards_2.webp",
+      "/products/table-tent-cards/table_tent_cards_3.webp"
+    ],
+    "customizerType": "standard-tiers",
+    "priceTiers": [
+      {
+        "min": 10,
+        "max": 49,
+        "price": 20
+      },
+      {
+        "min": 50,
+        "max": 99,
+        "price": 18
+      },
+      {
+        "min": 100,
+        "max": 299,
+        "price": 15
+      },
+      {
+        "min": 300,
+        "max": 499,
+        "price": 12
+      },
+      {
+        "min": 500,
+        "max": 999,
+        "price": 11
+      },
+      {
+        "min": 1000,
+        "max": 2999,
+        "price": 10
+      },
+      {
+        "min": 3000,
+        "max": 4999,
+        "price": 8
+      },
+      {
+        "min": 5000,
+        "max": 999999,
+        "price": 6
+      }
+    ]
+  },
+  {
+    "id": "custom-stickers",
+    "gstRate": 12,
+    "slug": "custom-stickers",
+    "name": "Custom Stickers",
+    "category": "Stickers & Tags",
+    "basePrice": 25,
+    "description": "High-quality custom stickers designed for branding, promotional campaigns, packaging, and personalisation.\n\nNote: Stickers are uncut. If required in custom cut then contact us on WhatsApp.",
+    "moq": 10,
+    "images": [
+      "/products/custom-stickers/custom_stickers_1.webp",
+      "/products/custom-stickers/custom_stickers_2.webp",
+      "/products/custom-stickers/custom_stickers_3.webp",
+      "/products/custom-stickers/custom_stickers_4.webp",
+      "/products/custom-stickers/custom_stickers_5.webp",
+      "/products/custom-stickers/custom_stickers_6.webp"
+    ],
+    "customizerType": "standard-tiers",
+    "priceTiers": [
+      {
+        "min": 10,
+        "max": 49,
+        "price": 25
+      },
+      {
+        "min": 50,
+        "max": 99,
+        "price": 22
+      },
+      {
+        "min": 100,
+        "max": 299,
+        "price": 20
+      },
+      {
+        "min": 300,
+        "max": 499,
+        "price": 20
+      },
+      {
+        "min": 500,
+        "max": 999,
+        "price": 18
+      },
+      {
+        "min": 1000,
+        "max": 2999,
+        "price": 15
+      },
+      {
+        "min": 3000,
+        "max": 4999,
+        "price": 8
+      },
+      {
+        "min": 5000,
+        "max": 999999,
+        "price": 17
+      }
+    ],
+    "options": [
+      {
+        "name": "Finish",
+        "key": "finish",
+        "type": "select",
+        "choices": [
+          {
+            "label": "Matte",
+            "value": "matte"
+          },
+          {
+            "label": "Glossy",
+            "value": "glossy"
+          },
+          {
+            "label": "Laminated",
+            "value": "laminated"
+          }
+        ],
+        "defaultValue": "matte"
+      }
+    ]
+  },
+  {
+    "id": "hang-tags",
+    "gstRate": 12,
+    "slug": "hang-tags",
+    "name": "Hang Tags / Clothing Tags",
+    "category": "Stickers & Tags",
+    "basePrice": 12,
+    "description": "Premium hang tags designed to enhance clothing and product presentation while strengthening brand identity.",
+    "moq": 10,
+    "images": [
+      "/products/hang-tags/hangtag.webp",
+      "/products/hang-tags/hangtag-1.webp",
+      "/products/hang-tags/hangtag-2.webp",
+      "/products/hang-tags/hangtag-3.webp"
+    ],
+    "customizerType": "standard-tiers",
+    "priceTiers": [
+      {
+        "min": 10,
+        "max": 49,
+        "price": 12
+      },
+      {
+        "min": 50,
+        "max": 99,
+        "price": 11
+      },
+      {
+        "min": 100,
+        "max": 299,
+        "price": 10
+      },
+      {
+        "min": 300,
+        "max": 499,
+        "price": 8
+      },
+      {
+        "min": 500,
+        "max": 999,
+        "price": 7
+      },
+      {
+        "min": 1000,
+        "max": 2999,
+        "price": 6.5
+      },
+      {
+        "min": 3000,
+        "max": 4999,
+        "price": 5
+      },
+      {
+        "min": 5000,
+        "max": 999999,
+        "price": 4.5
+      }
+    ]
+  },
+  {
+    "id": "custom-mugs",
+    "gstRate": 18,
+    "slug": "custom-mugs",
+    "name": "Custom Ceramic Mugs",
+    "category": "Corporate Gifting",
+    "basePrice": 200,
+    "description": "Custom printed ceramic mugs designed for gifting, corporate branding, promotional merchandise, and personal use.",
+    "moq": 10,
+    "images": [
+      "/products/custom-mugs/custom_mugs_1.webp",
+      "/products/custom-mugs/custom_mugs_2.webp",
+      "/products/custom-mugs/custom_mugs_3.webp"
+    ],
+    "customizerType": "standard-tiers",
+    "priceTiers": [
+      {
+        "min": 10,
+        "max": 49,
+        "price": 200
+      },
+      {
+        "min": 50,
+        "max": 99,
+        "price": 180
+      },
+      {
+        "min": 100,
+        "max": 299,
+        "price": 165
+      },
+      {
+        "min": 300,
+        "max": 499,
+        "price": 150
+      },
+      {
+        "min": 500,
+        "max": 999,
+        "price": 140
+      },
+      {
+        "min": 1000,
+        "max": 2999,
+        "price": 130
+      },
+      {
+        "min": 3000,
+        "max": 4999,
+        "price": 120
+      },
+      {
+        "min": 5000,
+        "max": 999999,
+        "price": 110
+      }
+    ]
+  },
+  {
+    "id": "standees",
+    "gstRate": 18,
+    "slug": "standees",
+    "name": "Promotional Standees",
+    "category": "Marketing & Promotions",
+    "basePrice": 1800,
+    "description": "High-impact promotional standees designed for exhibitions, retail promotions, corporate displays, and marketing campaigns.",
+    "moq": 1,
+    "images": [
+      "/products/standees/standee1.webp",
+      "/products/standees/standee2.webp",
+      "/products/standees/standee3.webp",
+      "/products/standees/standee4.webp"
+    ],
+    "customizerType": "standard-tiers",
+    "priceTiers": [
+      {
+        "min": 1,
+        "max": 1,
+        "price": 1800
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "price": 1750
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "price": 1700
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "price": 1650
+      },
+      {
+        "min": 5,
+        "max": 5,
+        "price": 1600
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "price": 1550
+      },
+      {
+        "min": 7,
+        "max": 999999,
+        "price": 1500
+      }
+    ]
+  },
+  {
+    "id": "custom-badges",
+    "gstRate": 18,
+    "slug": "custom-badges",
+    "name": "Custom Printed Badges",
+    "category": "Marketing & Promotions",
+    "basePrice": 33,
+    "description": "Custom printed badges designed for identification, event participation, promotional branding, and employee recognition.",
+    "moq": 25,
+    "images": [
+      "/products/custom-badges/custom_badges_1.webp",
+      "/products/custom-badges/custom_badges_2.webp",
+      "/products/custom-badges/custom_badges_3.webp"
+    ],
+    "customizerType": "standard-tiers",
+    "priceTiers": [
+      {
+        "min": 25,
+        "max": 49,
+        "price": 33
+      },
+      {
+        "min": 50,
+        "max": 74,
+        "price": 31
+      },
+      {
+        "min": 75,
+        "max": 99,
+        "price": 29
+      },
+      {
+        "min": 100,
+        "max": 149,
+        "price": 27
+      },
+      {
+        "min": 150,
+        "max": 299,
+        "price": 25
+      },
+      {
+        "min": 300,
+        "max": 499,
+        "price": 22
+      },
+      {
+        "min": 500,
+        "max": 999999,
+        "price": 20
+      }
+    ]
+  },
+  {
+    "id": "ceiling-danglers",
+    "gstRate": 12,
+    "slug": "ceiling-danglers",
+    "name": "Ceiling Danglers",
+    "category": "Marketing & Promotions",
+    "basePrice": 20,
+    "description": "Attractive ceiling danglers designed for retail advertising, store branding, and promotional campaigns. Premium Display Card.",
+    "moq": 10,
+    "images": [
+      "/products/ceiling-danglers/ceiling_danglers_1.webp",
+      "/products/ceiling-danglers/ceiling_danglers_2.webp",
+      "/products/ceiling-danglers/ceiling_danglers_3.webp"
+    ],
+    "customizerType": "standard-tiers",
+    "priceTiers": [
+      {
+        "min": 10,
+        "max": 24,
+        "price": 20
+      },
+      {
+        "min": 25,
+        "max": 49,
+        "price": 19.5
+      },
+      {
+        "min": 50,
+        "max": 74,
+        "price": 19
+      },
+      {
+        "min": 75,
+        "max": 99,
+        "price": 18.5
+      },
+      {
+        "min": 100,
+        "max": 149,
+        "price": 18
+      },
+      {
+        "min": 150,
+        "max": 299,
+        "price": 17
+      },
+      {
+        "min": 300,
+        "max": 499,
+        "price": 16
+      },
+      {
+        "min": 500,
+        "max": 999999,
+        "price": 15
+      }
+    ]
+  },
+  {
+    "id": "invoice-books",
+    "gstRate": 12,
+    "slug": "invoice-books",
+    "name": "Invoice Books (A5, 50 Sets)",
+    "category": "Office & Speciality Printing",
+    "basePrice": 185,
+    "description": "Professionally designed A5 invoice books created for structured billing and organised transaction recording. Each book contains 50 duplicate sets.",
+    "moq": 10,
+    "images": [
+      "/products/invoice-books/invoice_books_1.webp",
+      "/products/invoice-books/invoice_books_2.webp"
+    ],
+    "customizerType": "standard-tiers",
+    "priceTiers": [
+      {
+        "min": 10,
+        "max": 49,
+        "price": 185
+      },
+      {
+        "min": 50,
+        "max": 99,
+        "price": 165
+      },
+      {
+        "min": 100,
+        "max": 299,
+        "price": 150
+      },
+      {
+        "min": 300,
+        "max": 499,
+        "price": 130
+      },
+      {
+        "min": 500,
+        "max": 999,
+        "price": 120
+      },
+      {
+        "min": 1000,
+        "max": 2999,
+        "price": 110
+      },
+      {
+        "min": 3000,
+        "max": 4999,
+        "price": 100
+      },
+      {
+        "min": 5000,
+        "max": 999999,
+        "price": 90
+      }
+    ]
+  },
+  {
+    "id": "receipt-books",
+    "gstRate": 12,
+    "slug": "receipt-books",
+    "name": "Receipt Books (Duplicate)",
+    "category": "Office & Speciality Printing",
+    "basePrice": 155,
+    "description": "High-quality duplicate receipt books designed for accurate payment acknowledgement and financial tracking.",
+    "moq": 10,
+    "images": [
+      "/products/receipt-books/receipt_books_1.webp",
+      "/products/receipt-books/receipt_books_2.webp"
+    ],
+    "customizerType": "standard-tiers",
+    "priceTiers": [
+      {
+        "min": 10,
+        "max": 49,
+        "price": 155
+      },
+      {
+        "min": 50,
+        "max": 99,
+        "price": 135
+      },
+      {
+        "min": 100,
+        "max": 299,
+        "price": 120
+      },
+      {
+        "min": 300,
+        "max": 499,
+        "price": 105
+      },
+      {
+        "min": 500,
+        "max": 999,
+        "price": 95
+      },
+      {
+        "min": 1000,
+        "max": 2999,
+        "price": 85
+      },
+      {
+        "min": 3000,
+        "max": 4999,
+        "price": 75
+      },
+      {
+        "min": 5000,
+        "max": 999999,
+        "price": 65
+      }
+    ]
+  },
+  {
+    "id": "register-books",
+    "gstRate": 12,
+    "slug": "register-books",
+    "name": "Register Books (Hardbound / Premium)",
+    "category": "Office & Speciality Printing",
+    "basePrice": 285,
+    "description": "High-quality hardbound register books designed for records, logs, attendance, and general ledger tracking. Standard Ruled pages.",
+    "moq": 10,
+    "images": [
+      "/products/register-books/register_books_1.webp",
+      "/products/register-books/register_books_2.webp",
+      "/products/register-books/register_books_3.webp"
+    ],
+    "customizerType": "standard-tiers",
+    "priceTiers": [
+      {
+        "min": 10,
+        "max": 49,
+        "price": 285
+      },
+      {
+        "min": 50,
+        "max": 99,
+        "price": 255
+      },
+      {
+        "min": 100,
+        "max": 299,
+        "price": 235
+      },
+      {
+        "min": 300,
+        "max": 499,
+        "price": 215
+      },
+      {
+        "min": 500,
+        "max": 999,
+        "price": 200
+      },
+      {
+        "min": 1000,
+        "max": 2999,
+        "price": 185
+      },
+      {
+        "min": 3000,
+        "max": 4999,
+        "price": 170
+      },
+      {
+        "min": 5000,
+        "max": 999999,
+        "price": 155
+      }
+    ],
+    "options": [
+      {
+        "name": "Page Layout",
+        "key": "layout",
+        "type": "select",
+        "choices": [
+          {
+            "label": "Ruled",
+            "value": "ruled"
+          },
+          {
+            "label": "Plain",
+            "value": "plain"
+          },
+          {
+            "label": "Grid",
+            "value": "grid"
+          }
+        ],
+        "defaultValue": "ruled"
+      }
+    ]
+  },
+  {
+    "id": "certificates",
+    "gstRate": 12,
+    "slug": "certificates",
+    "name": "Certificates (A4, 300 GSM)",
+    "category": "Office & Speciality Printing",
+    "basePrice": 25,
+    "description": "Premium A4 certificates printed on thick 300 GSM card stock to provide a prestigious and professional presentation.",
+    "moq": 10,
+    "images": [
+      "/products/certificates/certificate-1.webp",
+      "/products/certificates/certificate-2.webp",
+      "/products/certificates/certificate_size.webp"
+    ],
+    "customizerType": "standard-tiers",
+    "priceTiers": [
+      {
+        "min": 10,
+        "max": 49,
+        "price": 25
+      },
+      {
+        "min": 50,
+        "max": 74,
+        "price": 23
+      },
+      {
+        "min": 75,
+        "max": 99,
+        "price": 21
+      },
+      {
+        "min": 100,
+        "max": 149,
+        "price": 19
+      },
+      {
+        "min": 150,
+        "max": 199,
+        "price": 17
+      },
+      {
+        "min": 200,
+        "max": 249,
+        "price": 16
+      },
+      {
+        "min": 250,
+        "max": 299,
+        "price": 15
+      },
+      {
+        "min": 300,
+        "max": 499,
+        "price": 14
+      },
+      {
+        "min": 500,
+        "max": 999999,
+        "price": 12
+      }
+    ]
+  }
+]

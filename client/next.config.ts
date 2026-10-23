@@ -28,6 +28,16 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 60 * 60 * 24,
     formats: ["image/avif", "image/webp"],
   },
+  async rewrites() {
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+    const apiHost = apiUrl.replace(/\/api\/?$/, "");
+    return [
+      {
+        source: "/api/:path*",
+        destination: `${apiHost}/api/:path*`,
+      },
+    ];
+  },
   experimental: {
     optimizePackageImports: ["lucide-react", "framer-motion", "@base-ui/react"],
   },

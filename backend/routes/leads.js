@@ -121,4 +121,18 @@ router.patch('/:id', authMiddleware, requirePermission('leads:write'), async (re
   }
 });
 
+// DELETE /api/leads/:id (Admin only)
+router.delete('/:id', authMiddleware, requirePermission('leads:write'), async (req, res) => {
+  try {
+    const success = await store.deleteLead(req.params.id);
+    if (!success) {
+      return res.status(404).json({ error: 'Lead not found.' });
+    }
+    res.json({ message: 'Lead deleted successfully.', id: req.params.id });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
 module.exports = router;

@@ -2,7 +2,13 @@ const router = require('express').Router();
 const authMiddleware = require('../middleware/auth');
 const store = require('../store');
 const jwt = require('jsonwebtoken');
+const multer = require('multer');
 const { requirePermission, requirePermissionIfAdmin } = require('../security/permissions');
+
+const memoryUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 15 * 1024 * 1024 }, // 15MB limit
+});
 
 function optionalAdminAuth(req, res, next) {
   const hasAdminCookie = (req.headers.cookie || '').split(';').some(part => part.trim().startsWith('adminToken=') || part.trim().startsWith('__Host-adminToken='));
@@ -44,11 +50,23 @@ router.get('/public', async (req, res) => {
 // POST /api/products
 router.post('/', authMiddleware, requirePermission('products:write'), async (req, res) => {
   try {
-    const { name, price, stock, status, variants, images, moq, description, specifications, pricing_rules, upload_requirements, track_stock } = req.body;
+    const {
+      name, price, stock, status, variants, images, moq, description,
+      specifications, pricing_rules, upload_requirements, track_stock,
+      category, slug, badge, original_price, originalPrice, customizer_type,
+      customizerType, price_tiers, priceTiers, options
+    } = req.body;
     if (!name || price === undefined || stock === undefined) {
       return res.status(400).json({ error: 'Name, price, and stock are required' });
     }
-    const newProduct = await store.addProduct({ name, price, stock, status, variants, images, moq, description, specifications, pricing_rules, upload_requirements, track_stock });
+    const newProduct = await store.addProduct({
+      name, price, stock, status, variants, images, moq, description,
+      specifications, pricing_rules, upload_requirements, track_stock,
+      category, slug, badge, original_price: original_price ?? originalPrice,
+      customizer_type: customizer_type ?? customizerType,
+      price_tiers: price_tiers ?? priceTiers,
+      options
+    });
     res.status(201).json(newProduct);
   } catch (err) {
     console.error(err);
@@ -59,8 +77,20 @@ router.post('/', authMiddleware, requirePermission('products:write'), async (req
 // PUT /api/products/:id
 router.put('/:id', authMiddleware, requirePermission('products:write'), async (req, res) => {
   try {
-    const { name, price, stock, status, variants, images, moq, description, specifications, pricing_rules, upload_requirements, track_stock } = req.body;
-    const updated = await store.updateProduct(req.params.id, { name, price, stock, status, variants, images, moq, description, specifications, pricing_rules, upload_requirements, track_stock });
+    const {
+      name, price, stock, status, variants, images, moq, description,
+      specifications, pricing_rules, upload_requirements, track_stock,
+      category, slug, badge, original_price, originalPrice, customizer_type,
+      customizerType, price_tiers, priceTiers, options
+    } = req.body;
+    const updated = await store.updateProduct(req.params.id, {
+      name, price, stock, status, variants, images, moq, description,
+      specifications, pricing_rules, upload_requirements, track_stock,
+      category, slug, badge, original_price: original_price ?? originalPrice,
+      customizer_type: customizer_type ?? customizerType,
+      price_tiers: price_tiers ?? priceTiers,
+      options
+    });
     if (!updated) return res.status(404).json({ error: 'Product not found' });
     res.json(updated);
   } catch (err) {
@@ -78,6 +108,94 @@ router.delete('/:id', authMiddleware, requirePermission('products:write'), async
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+// GET /api/products/images/:id (Public database-backed image streaming)
+router.get(['/images/:id(*)', '/image/:id(*)'], async (req, res) => {
+  try {
+    const key = req.params.id || req.params[0];
+    const image = await store.getProductImage(key);
+    if (!image) {
+      return res.status(404).json({ error: 'Image not found in database' });
+    }
+    res.setHeader('Content-Type', image.mime_type || 'image/webp');
+    res.setHeader('Content-Length', image.size_bytes || image.data.length);
+    res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+    return res.send(image.data);
+  } catch (err) {
+    console.error('Error serving database image:', err);
+    res.status(500).json({ error: 'Failed to retrieve image from database' });
+  }
+});
+
+// POST /api/products/upload-image (Upload raw image binary directly into Postgres BYTEA)
+router.post('/upload-image', authMiddleware, requirePermission('products:write'), (req, res, next) => {
+  if (req.is('multipart/form-data')) {
+    memoryUpload.single('image')(req, res, next);
+  } else {
+    next();
+  }
+}, async (req, res) => {
+  try {
+    let buffer;
+    let filename;
+    let mimeType;
+    const productId = req.body.productId || req.body.product_id || null;
+
+    if (req.file) {
+      buffer = req.file.buffer;
+      filename = req.file.originalname;
+      mimeType = req.file.mimetype;
+    } else if (req.body.data && typeof req.body.data === 'string') {
+      const match = req.body.data.match(/^data:([^;]+);base64,(.+)$/);
+      if (match) {
+        mimeType = match[1];
+        buffer = Buffer.from(match[2], 'base64');
+      } else {
+        buffer = Buffer.from(req.body.data, 'base64');
+        mimeType = req.body.mimeType || 'image/webp';
+      }
+      filename = req.body.filename || `product_${Date.now()}.webp`;
+    } else {
+      return res.status(400).json({ error: 'No image file or base64 data provided' });
+    }
+
+    const cleanFilename = (filename || 'image.webp').replace(/[^a-zA-Z0-9._-]/g, '_');
+    const id = `img_${Date.now()}_${cleanFilename}`;
+
+    const saved = await store.saveProductImage({
+      id,
+      productId,
+      filename: cleanFilename,
+      mimeType,
+      buffer,
+      sizeBytes: buffer.length
+    });
+
+    res.status(201).json({
+      success: true,
+      id: saved.id,
+      url: `/api/products/images/${saved.id}`,
+      filename: saved.filename,
+      size: saved.size_bytes
+    });
+  } catch (err) {
+    console.error('Failed to save image into database:', err);
+    res.status(500).json({ error: 'Database image upload failed: ' + err.message });
+  }
+});
+
+// DELETE /api/products/images/:id
+router.delete('/images/:id(*)', authMiddleware, requirePermission('products:write'), async (req, res) => {
+  try {
+    const key = req.params.id || req.params[0];
+    const success = await store.deleteProductImage(key);
+    if (!success) return res.status(404).json({ error: 'Image not found in database' });
+    res.json({ success: true, message: 'Image deleted from database' });
+  } catch (err) {
+    console.error('Failed to delete image from database:', err);
+    res.status(500).json({ error: 'Database image deletion failed' });
   }
 });
 

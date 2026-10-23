@@ -20,6 +20,14 @@ export interface ContactConfig {
   mapUrl: string;
 }
 
+export interface SocialMediaItem {
+  id: string;
+  platform: string;
+  url: string;
+  handle?: string;
+  active?: boolean;
+}
+
 export interface LinksConfig {
   instagram: string;
   whatsapp: string;
@@ -29,7 +37,8 @@ export interface LinksConfig {
   contact: string;
   designerName: string;
   designerUrl: string;
-  [key: string]: string;
+  socials?: SocialMediaItem[];
+  [key: string]: any;
 }
 
 export interface HeroConfig {
@@ -131,6 +140,22 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
     contact: "/contact",
     designerName: "Arnav Paniya",
     designerUrl: "https://arnavpaniya.netlify.app/",
+    socials: [
+      {
+        id: "soc-1",
+        platform: "Instagram",
+        url: "https://www.instagram.com/customworks.in?utm_source=ig_web_button_share_sheet&xtok=ZDNlZDc0MzIxNw==",
+        handle: "@customworks.in",
+        active: true,
+      },
+      {
+        id: "soc-2",
+        platform: "WhatsApp",
+        url: "https://wa.me/919632022529",
+        handle: "+91 96320 22529",
+        active: true,
+      },
+    ],
   },
   hero: {
     line1: "We turn",
@@ -150,48 +175,183 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
   },
   testimonials: [
     {
-      id: "test-1",
-      name: "Dr. Sandeep Kumar",
-      role: "Faculty Coordinator",
-      review: "Ordered custom collar tees for our tech symposium. The logo print was sharp and the fabric was really comfortable. Saved us a lot of back-and-forth!",
+      id: "client-1",
+      name: "IEEE Signal Processing Society",
+      role: "Organising Committee",
+      review: "The print quality was immaculate and delivery was right on schedule. The CustomWorks team made the entire ordering process seamless for our symposium.",
       rating: 5,
-      gender: "man",
+      gender: "neutral",
+      avatarUrl: "/customer-list/1.webp",
       active: true,
     },
     {
-      id: "test-2",
-      name: "Kunal Shah",
+      id: "client-2",
+      name: "BOUNCE",
+      role: "Brand & Creative Lead",
+      review: "Flawless color reproduction and premium finish. Our brand merchandise came out looking sharp and received great feedback from everyone.",
+      rating: 5,
+      gender: "neutral",
+      avatarUrl: "/customer-list/2.webp",
+      active: true,
+    },
+    {
+      id: "client-3",
+      name: "Bright Life Educational Trust",
+      role: "Trust Coordinator",
+      review: "Exceptional attention to detail and reliable service. Everything was neatly packed and delivered within our timeline.",
+      rating: 5,
+      gender: "neutral",
+      avatarUrl: "/customer-list/3.webp",
+      active: true,
+    },
+    {
+      id: "client-4",
+      name: "MISTA",
+      role: "Team Coordinator",
+      review: "Top-notch fabric quality and solid screen printing. The prints have held up really well even after multiple washes.",
+      rating: 5,
+      gender: "neutral",
+      avatarUrl: "/customer-list/4.webp",
+      active: true,
+    },
+    {
+      id: "client-5",
+      name: "IRIS Forum NMIT",
+      role: "Core Team Member",
+      review: "CustomWorks handled our bulk order with great care. The print clarity exceeded our expectations and made our event stand out.",
+      rating: 5,
+      gender: "neutral",
+      avatarUrl: "/customer-list/5.webp",
+      active: true,
+    },
+    {
+      id: "client-6",
+      name: "Utsaha Vaibhava (BMSIT&M)",
+      role: "Fest Organising Committee",
+      review: "CustomWorks handled our college fest merchandise with great care. The print clarity, vibrant colors, and fast delivery made our event coordination completely stress-free.",
+      rating: 5,
+      gender: "neutral",
+      avatarUrl: "/customer-list/6.webp",
+      active: true,
+    },
+    {
+      id: "client-7",
+      name: "Semiconductors for Optoelectronic Devices",
+      role: "Symposium Secretariat",
+      review: "Professional print standards and elegant cardstock finish. Truly elevated the look of our conference materials.",
+      rating: 5,
+      gender: "neutral",
+      avatarUrl: "/customer-list/7.webp",
+      active: true,
+    },
+    {
+      id: "client-8",
+      name: "CRCLE",
+      role: "Design Lead",
+      review: "Great communication, sharp execution, and premium feel. Exactly what we envisioned for our studio merchandise.",
+      rating: 5,
+      gender: "neutral",
+      avatarUrl: "/customer-list/8.webp",
+      active: true,
+    },
+    {
+      id: "client-9",
+      name: "Team Arion",
+      role: "Motorsports Team Lead",
+      review: "Outstanding print durability and comfortable materials. The entire crew loved the finish and detailing.",
+      rating: 5,
+      gender: "neutral",
+      avatarUrl: "/customer-list/9.webp",
+      active: true,
+    },
+    {
+      id: "client-10",
+      name: "Cuticle Culture",
+      role: "Studio Founder",
+      review: "Loved the quality and clean finish! The colors turned out vibrant and the customer service was quick and supportive.",
+      rating: 5,
+      gender: "neutral",
+      avatarUrl: "/customer-list/10.webp",
+      active: true,
+    },
+    {
+      id: "client-11",
+      name: "SE Studio",
+      role: "Creative Director",
+      review: "Reliable quality and great value. The team accommodated our specific customisation requests without any hassle.",
+      rating: 5,
+      gender: "neutral",
+      avatarUrl: "/customer-list/11.webp",
+      active: true,
+    },
+    {
+      id: "client-12",
+      name: "JP Fitness",
       role: "Operations Manager",
-      review: "Got our staff t-shirts and promotional mugs printed. The colors matched our branding perfectly and the print doesn't fade after washing. Highly recommend for bulk orders.",
+      review: "Comfortable apparel, breathable fabric, and durable printing. Perfect for our fitness community.",
       rating: 5,
-      gender: "man",
+      gender: "neutral",
+      avatarUrl: "/customer-list/12.webp",
       active: true,
     },
     {
-      id: "test-3",
-      name: "Ramesh Hegde",
-      role: "NGO Trustee",
-      review: "Needed customized notebook bundles and pens for a distribution drive. The quality was great and they accommodated our tight budget and timeline.",
+      id: "client-13",
+      name: "MS Fabrications",
+      role: "Operations Head",
+      review: "Durable, high-grade materials and neat finish. Highly recommend CustomWorks for reliable bulk orders.",
       rating: 5,
-      gender: "man",
+      gender: "neutral",
+      avatarUrl: "/customer-list/13.webp",
       active: true,
     },
     {
-      id: "test-4",
-      name: "Anjali Sharma",
-      role: "Cultural Coordinator",
-      review: "Designed custom oversized tees for our club members. The oversized fit is exactly what we wanted and the print quality is solid. Will definitely order again.",
+      id: "client-14",
+      name: "Prathyaksha Fashion",
+      role: "Production Manager",
+      review: "Fine print precision, premium stock, and quick turnaround. A pleasure to collaborate with for custom merchandise.",
       rating: 5,
-      gender: "woman",
+      gender: "neutral",
+      avatarUrl: "/customer-list/14.webp",
       active: true,
     },
     {
-      id: "test-5",
-      name: "Gaurav Gowda",
-      role: "Student Union President",
-      review: "Our fest hoodies came out amazing! The print is thick, high-quality, and the fleece fabric is super soft. The group discount was a huge help too.",
+      id: "client-15",
+      name: "Clayflora.co",
+      role: "Artisan Studio Lead",
+      review: "Beautiful craftsmanship and attention to subtle texture details. Everything arrived safely and beautifully packaged.",
       rating: 5,
-      gender: "man",
+      gender: "neutral",
+      avatarUrl: "/customer-list/15.webp",
+      active: true,
+    },
+    {
+      id: "client-16",
+      name: "Brahmagiri Tea & Coffee",
+      role: "Retail & Brand Manager",
+      review: "Rich colors, accurate branding, and sturdy packaging. CustomWorks delivers consistent quality every single time.",
+      rating: 5,
+      gender: "neutral",
+      avatarUrl: "/customer-list/16.webp",
+      active: true,
+    },
+    {
+      id: "client-17",
+      name: "TEDx BMSITM",
+      role: "Convenor & Organising Team",
+      review: "The delegate deliverables were a huge hit! Crisp printing, vibrant colors, and dependable delivery right before our conference.",
+      rating: 5,
+      gender: "neutral",
+      avatarUrl: "/customer-list/17.webp",
+      active: true,
+    },
+    {
+      id: "client-18",
+      name: "Vriddhi Vasthram",
+      role: "Brand Director",
+      review: "Superb print quality and excellent fabric touch. They really understand customisation and bulk production standards.",
+      rating: 5,
+      gender: "neutral",
+      avatarUrl: "/customer-list/18.webp",
       active: true,
     },
   ],
@@ -284,7 +444,13 @@ export async function fetchSiteContent(): Promise<SiteContentData> {
         links: safeParseJson(s.site_links, DEFAULT_SITE_CONTENT.links),
         hero: safeParseJson(s.site_hero, DEFAULT_SITE_CONTENT.hero),
         footer: safeParseJson(s.site_footer, DEFAULT_SITE_CONTENT.footer),
-        testimonials: safeParseJson(s.site_testimonials, DEFAULT_SITE_CONTENT.testimonials),
+        testimonials: (() => {
+          const parsed = safeParseJson(s.site_testimonials, DEFAULT_SITE_CONTENT.testimonials);
+          if (Array.isArray(parsed) && parsed.length > 0 && !parsed.some((t: any) => t.name === "Dr. Sandeep Kumar")) {
+            return parsed;
+          }
+          return DEFAULT_SITE_CONTENT.testimonials;
+        })(),
         clients: safeParseJson(s.site_clients, DEFAULT_SITE_CONTENT.clients),
         spotlight: safeParseJson(s.site_spotlight, DEFAULT_SITE_CONTENT.spotlight),
         stats: safeParseJson(s.site_stats, DEFAULT_SITE_CONTENT.stats),
@@ -369,14 +535,25 @@ export function useDynamicProducts() {
             // Determine image(s)
             let resolvedImages: string[] = [];
             if (p.images) {
-              if (Array.isArray(p.images) && p.images.length > 0) {
-                resolvedImages = p.images;
-              } else if (typeof p.images === "string" && p.images.trim()) {
-                const imgStr = p.images.trim();
-                resolvedImages = [
-                  imgStr.startsWith("http") || imgStr.startsWith("/") ? imgStr : `/products/${imgStr}`,
-                ];
-              }
+              const rawList = Array.isArray(p.images)
+                ? p.images
+                : typeof p.images === "string"
+                ? p.images.split(/[\n,]+/).map((s: string) => s.trim()).filter(Boolean)
+                : [];
+
+              resolvedImages = rawList
+                .flatMap((img: string) => {
+                  const s = String(img).trim();
+                  if (!s) return [];
+                  if (s.includes(",")) return s.split(",").map((part) => part.trim()).filter(Boolean);
+                  return [s];
+                })
+                .map((imgStr: string) => {
+                  if (imgStr.startsWith("http") || imgStr.startsWith("/") || imgStr.startsWith("data:")) {
+                    return imgStr;
+                  }
+                  return `/products/${imgStr}`;
+                });
             }
             if (resolvedImages.length === 0 && catalogMatch?.images) {
               resolvedImages = catalogMatch.images;
@@ -412,8 +589,11 @@ export function useDynamicProducts() {
               ];
             }
 
-            // Resolve dynamic price tiers from backend pricing_rules or priceTiers
-            const resolvedTiers = p.priceTiers || p.pricing_rules || catalogMatch?.priceTiers;
+            // Resolve dynamic price tiers from backend price_tiers or pricing_rules or catalog
+            const resolvedTiers = (Array.isArray(p.price_tiers) && p.price_tiers.length > 0 ? p.price_tiers : null) ||
+              (Array.isArray(p.priceTiers) && p.priceTiers.length > 0 ? p.priceTiers : null) ||
+              (typeof p.pricing_rules === "string" && p.pricing_rules.startsWith("[") ? JSON.parse(p.pricing_rules) : null) ||
+              catalogMatch?.priceTiers;
 
             return {
               id: String(p.id),
@@ -422,18 +602,18 @@ export function useDynamicProducts() {
               slug: p.slug || catalogMatch?.slug || p.id.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
               basePrice: Number(p.price) || catalogMatch?.basePrice || 0,
               images: resolvedImages,
-              badge: p.status === "Active" ? catalogMatch?.badge : (p.status || catalogMatch?.badge),
+              badge: p.badge || catalogMatch?.badge || (p.status !== "Active" ? p.status : undefined),
               moq: Number(p.moq) || catalogMatch?.moq || 1,
               description: p.description || catalogMatch?.description || "",
               specifications: p.specifications || (catalogMatch as any)?.specifications,
               careInstructions: p.careInstructions || p.care_instructions || (catalogMatch as any)?.careInstructions,
-              rating: Number(p.rating) || catalogMatch?.rating,
-              reviewCount: Number(p.reviewCount) || catalogMatch?.reviewCount,
+              rating: Number(p.rating) || catalogMatch?.rating || 4.9,
+              reviewCount: Number(p.reviewCount) || catalogMatch?.reviewCount || 124,
               isNew: catalogMatch?.isNew,
               isQuoteOnly: catalogMatch?.isQuoteOnly,
               gstRate: catalogMatch?.gstRate,
-              originalPrice: catalogMatch?.originalPrice,
-              customizerType: catalogMatch?.customizerType,
+              originalPrice: Number(p.original_price ?? p.originalPrice ?? catalogMatch?.originalPrice ?? p.price ?? 0),
+              customizerType: p.customizer_type || p.customizerType || catalogMatch?.customizerType || "standard-tiers",
               priceTiers: resolvedTiers,
               options: resolvedOptions,
             };

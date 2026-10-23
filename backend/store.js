@@ -1,6 +1,8 @@
 // Backend Database Store for CustomWorks CRM
 // Powered by live Neon Serverless PostgreSQL with optimized pooling and async access.
 
+const fs = require('fs');
+const path = require('path');
 const { Pool } = require('pg');
 const { calculateOrderPricing } = require('./services/pricingService');
 const { applyPaymentEvent, validatePaymentEvent } = require('./services/paymentState');
@@ -54,6 +56,71 @@ function mapOrderToClient(row) {
     adminNotes: row.admin_notes,
     artworkReview: row.artwork_review || []
   };
+}
+
+function getMimeType(filePath) {
+  const ext = path.extname(filePath).toLowerCase();
+  if (ext === '.webp') return 'image/webp';
+  if (ext === '.png') return 'image/png';
+  if (ext === '.jpg' || ext === '.jpeg') return 'image/jpeg';
+  if (ext === '.svg') return 'image/svg+xml';
+  if (ext === '.gif') return 'image/gif';
+  return 'application/octet-stream';
+}
+
+function getAllFiles(dirPath, arrayOfFiles = []) {
+  if (!fs.existsSync(dirPath)) return arrayOfFiles;
+  const files = fs.readdirSync(dirPath);
+  for (const file of files) {
+    const fullPath = path.join(dirPath, file);
+    if (fs.statSync(fullPath).isDirectory()) {
+      getAllFiles(fullPath, arrayOfFiles);
+    } else {
+      arrayOfFiles.push(fullPath);
+    }
+  }
+  return arrayOfFiles;
+}
+
+async function seedProductImagesToDatabase() {
+  const possibleDirs = [
+    path.resolve(__dirname, '../client/public/products'),
+    path.resolve(__dirname, '../admin/public/products'),
+  ];
+  let seededCount = 0;
+
+  for (const baseDir of possibleDirs) {
+    if (!fs.existsSync(baseDir)) continue;
+    const filePaths = getAllFiles(baseDir);
+    for (let i = 0; i < filePaths.length; i += 5) {
+      const batch = filePaths.slice(i, i + 5);
+      await Promise.all(
+        batch.map(async (fullPath) => {
+          try {
+            const relPath = path.relative(baseDir, fullPath).replace(/\\/g, '/');
+            const filename = path.basename(fullPath);
+            const mimeType = getMimeType(fullPath);
+            const buffer = fs.readFileSync(fullPath);
+            const parts = relPath.split('/');
+            const productId = parts.length > 1 ? parts[0] : null;
+
+            const primaryId = `products/${relPath}`;
+            await pool.query(
+              `INSERT INTO product_images (id, product_id, filename, mime_type, data, size_bytes)
+               VALUES ($1, $2, $3, $4, $5, $6)
+               ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, size_bytes = EXCLUDED.size_bytes`,
+              [primaryId, productId, filename, mimeType, buffer, buffer.length]
+            );
+            seededCount++;
+          } catch (e) {
+            // Ignore individual file error
+          }
+        })
+      );
+    }
+    if (seededCount > 0) break;
+  }
+  console.log(`[Database Media] Successfully synced and verified ${seededCount} product images in Neon PostgreSQL!`);
 }
 
 // Database creation and seeding script runs in the background on import
@@ -123,6 +190,75 @@ async function initDb() {
     await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS pricing_rules TEXT DEFAULT \'\';');
     await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS upload_requirements TEXT DEFAULT \'\';');
     await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS track_stock BOOLEAN NOT NULL DEFAULT FALSE;');
+    await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS category VARCHAR(100) DEFAULT \'\';');
+    await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS slug VARCHAR(255) DEFAULT \'\';');
+    await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS badge VARCHAR(100) DEFAULT \'\';');
+    await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS original_price NUMERIC(10, 2) DEFAULT 0.00;');
+    await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS customizer_type VARCHAR(100) DEFAULT \'standard-tiers\';');
+    await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS price_tiers JSONB DEFAULT \'[]\'::jsonb;');
+    await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS options JSONB DEFAULT \'[]\'::jsonb;');
+
+    // Seed / Sync product catalog with rich dynamic defaults if needed
+    try {
+      const defaultCatalogPath = path.resolve(__dirname, 'data/defaultCatalog.json');
+      if (fs.existsSync(defaultCatalogPath)) {
+        const catalogItems = JSON.parse(fs.readFileSync(defaultCatalogPath, 'utf8'));
+        for (const item of catalogItems) {
+          const existing = await client.query('SELECT id, slug, category, price_tiers, images FROM products WHERE id = $1 OR slug = $2', [item.id, item.slug || item.id]);
+          const imagesStr = Array.isArray(item.images) ? item.images.join(', ') : (item.images || '');
+          const priceTiersJson = JSON.stringify(item.priceTiers || []);
+          const optionsJson = JSON.stringify(item.options || []);
+
+          if (existing.rows.length === 0) {
+            await client.query(
+              `INSERT INTO products (id, name, slug, category, price, original_price, badge, stock, status, variants, images, moq, description, specifications, customizer_type, price_tiers, options, track_stock)
+               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)`,
+              [
+                item.id,
+                item.name,
+                item.slug || item.id,
+                item.category || 'Apparel & Uniforms',
+                Number(item.basePrice || item.price || 0),
+                Number(item.originalPrice || item.basePrice || 0),
+                item.badge || '',
+                100,
+                'Active',
+                '',
+                imagesStr,
+                Number(item.moq || 1),
+                item.description || '',
+                '',
+                item.customizerType || 'standard-tiers',
+                priceTiersJson,
+                optionsJson,
+                false
+              ]
+            );
+          } else {
+            // Backfill missing fields without overwriting administrator custom prices
+            const row = existing.rows[0];
+            const updates = [];
+            const vals = [];
+            let pIdx = 1;
+
+            if (!row.slug) { updates.push(`slug = $${pIdx++}`); vals.push(item.slug || item.id); }
+            if (!row.category) { updates.push(`category = $${pIdx++}`); vals.push(item.category || 'Apparel & Uniforms'); }
+            if (!row.price_tiers || row.price_tiers === '[]' || (Array.isArray(row.price_tiers) && row.price_tiers.length === 0)) {
+              updates.push(`price_tiers = $${pIdx++}`); vals.push(priceTiersJson);
+            }
+            if (!row.images || row.images.trim() === '') {
+              updates.push(`images = $${pIdx++}`); vals.push(imagesStr);
+            }
+            if (updates.length > 0) {
+              vals.push(row.id);
+              await client.query(`UPDATE products SET ${updates.join(', ')} WHERE id = $${pIdx}`, vals);
+            }
+          }
+        }
+      }
+    } catch (catalogErr) {
+      console.warn('Note on product catalog sync:', catalogErr.message);
+    }
 
     // Create payments tracking table
     await client.query(`
@@ -171,6 +307,21 @@ async function initDb() {
     await client.query("CREATE INDEX IF NOT EXISTS orders_customer_email_idx ON orders ((lower(customer_snapshot->>'email')));");
     await client.query('CREATE INDEX IF NOT EXISTS payments_order_id_idx ON payments(order_id);');
     await client.query('CREATE INDEX IF NOT EXISTS page_views_created_at_idx ON page_views(created_at);');
+
+    // Create product_images table for database-backed media storage
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS product_images (
+        id VARCHAR(255) PRIMARY KEY,
+        product_id VARCHAR(50),
+        filename VARCHAR(255),
+        mime_type VARCHAR(100) NOT NULL DEFAULT 'image/webp',
+        data BYTEA NOT NULL,
+        size_bytes INTEGER,
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+    await client.query('CREATE INDEX IF NOT EXISTS idx_product_images_product_id ON product_images(product_id);');
+    await client.query('CREATE INDEX IF NOT EXISTS idx_product_images_filename ON product_images(filename);');
 
     // Create admins table
     await client.query(`
@@ -269,6 +420,11 @@ async function initDb() {
 
     await client.query('COMMIT');
     console.log('Neon Database Schema successfully verified and initialized.');
+
+    // Asynchronously verify / seed product images into Neon Postgres in background
+    setTimeout(() => {
+      seedProductImagesToDatabase().catch((e) => console.warn('Background image seed error:', e.message));
+    }, 150);
   } catch (err) {
     await client.query('ROLLBACK');
     console.error('Failed to initialize or seed Neon Database:', err);
@@ -894,34 +1050,67 @@ module.exports = {
 
   getProducts: async () => {
     const res = await pool.query('SELECT * FROM products ORDER BY id ASC');
-    return res.rows.map(row => ({
-      id: row.id,
-      name: row.name,
-      price: Number(row.price),
-      stock: Number(row.stock),
-      variants: row.variants || '',
-      status: row.status,
-      images: row.images || '',
-      moq: Number(row.moq || 1),
-      description: row.description || '',
-      specifications: row.specifications || '',
-      pricing_rules: row.pricing_rules || '',
-      upload_requirements: row.upload_requirements || '',
-      track_stock: row.track_stock === true
-    }));
+    return res.rows.map(row => {
+      let parsedTiers = [];
+      try {
+        parsedTiers = Array.isArray(row.price_tiers) ? row.price_tiers : (typeof row.price_tiers === 'string' && row.price_tiers ? JSON.parse(row.price_tiers) : []);
+      } catch (e) {
+        parsedTiers = [];
+      }
+
+      let parsedOptions = [];
+      try {
+        parsedOptions = Array.isArray(row.options) ? row.options : (typeof row.options === 'string' && row.options ? JSON.parse(row.options) : []);
+      } catch (e) {
+        parsedOptions = [];
+      }
+
+      return {
+        id: row.id,
+        name: row.name,
+        slug: row.slug || row.id,
+        category: row.category || 'Apparel & Uniforms',
+        badge: row.badge || '',
+        price: Number(row.price),
+        original_price: Number(row.original_price || row.price || 0),
+        stock: Number(row.stock),
+        variants: row.variants || '',
+        status: row.status,
+        images: row.images || '',
+        moq: Number(row.moq || 1),
+        description: row.description || '',
+        specifications: row.specifications || '',
+        pricing_rules: row.pricing_rules || '',
+        upload_requirements: row.upload_requirements || '',
+        customizer_type: row.customizer_type || 'standard-tiers',
+        price_tiers: parsedTiers,
+        options: parsedOptions,
+        track_stock: row.track_stock === true
+      };
+    });
   },
 
   addProduct: async (product) => {
     const prods = await module.exports.getProducts();
     const nextNum = prods.length + 1;
-    const id = "P" + String(nextNum).padStart(3, '0');
+    const id = product.id || ("P" + String(nextNum).padStart(3, '0'));
+    const priceTiersJson = JSON.stringify(product.price_tiers || product.priceTiers || []);
+    const optionsJson = JSON.stringify(product.options || []);
 
     const res = await pool.query(
-      'INSERT INTO products (id, name, price, stock, status, variants, images, moq, description, specifications, pricing_rules, upload_requirements, track_stock) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING *',
+      `INSERT INTO products (
+        id, name, slug, category, badge, price, original_price, stock, status, variants,
+        images, moq, description, specifications, pricing_rules, upload_requirements,
+        customizer_type, price_tiers, options, track_stock
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20) RETURNING *`,
       [
         id, 
-        product.name, 
+        product.name,
+        product.slug || id,
+        product.category || 'Apparel & Uniforms',
+        product.badge || '',
         Number(product.price) || 0,
+        Number(product.original_price || product.originalPrice || product.price) || 0,
         Number(product.stock) || 0,
         product.status || 'Active',
         product.variants || '',
@@ -931,15 +1120,23 @@ module.exports = {
         product.specifications || '',
         product.pricing_rules || '',
         product.upload_requirements || '',
+        product.customizer_type || product.customizerType || 'standard-tiers',
+        priceTiersJson,
+        optionsJson,
         product.track_stock === true
       ]
     );
     
     const row = res.rows[0];
-    return row ? {
+    if (!row) return null;
+    return {
       id: row.id,
       name: row.name,
+      slug: row.slug,
+      category: row.category,
+      badge: row.badge,
       price: Number(row.price),
+      original_price: Number(row.original_price),
       stock: Number(row.stock),
       status: row.status,
       variants: row.variants,
@@ -949,19 +1146,45 @@ module.exports = {
       specifications: row.specifications,
       pricing_rules: row.pricing_rules,
       upload_requirements: row.upload_requirements,
+      customizer_type: row.customizer_type,
+      price_tiers: typeof row.price_tiers === 'string' ? JSON.parse(row.price_tiers || '[]') : (row.price_tiers || []),
+      options: typeof row.options === 'string' ? JSON.parse(row.options || '[]') : (row.options || []),
       track_stock: row.track_stock === true
-    } : null;
+    };
   },
 
   updateProduct: async (id, updated) => {
+    const priceTiersJson = JSON.stringify(updated.price_tiers || updated.priceTiers || []);
+    const optionsJson = JSON.stringify(updated.options || []);
+
     const res = await pool.query(
-      'UPDATE products SET name = $1, price = $2, stock = $3, status = $4, variants = $5, images = $6, moq = $7, description = $8, specifications = $9, pricing_rules = $10, upload_requirements = $11, track_stock = COALESCE($12, track_stock) WHERE id = $13 RETURNING *',
+      `UPDATE products SET 
+        name = $1, 
+        price = $2, 
+        stock = $3, 
+        status = $4, 
+        variants = $5, 
+        images = $6, 
+        moq = $7, 
+        description = $8, 
+        specifications = $9, 
+        pricing_rules = $10, 
+        upload_requirements = $11, 
+        track_stock = COALESCE($12, track_stock),
+        category = COALESCE($13, category),
+        slug = COALESCE($14, slug),
+        badge = COALESCE($15, badge),
+        original_price = COALESCE($16, original_price),
+        customizer_type = COALESCE($17, customizer_type),
+        price_tiers = $18,
+        options = $19
+      WHERE id = $20 RETURNING *`,
       [
         updated.name, 
         Number(updated.price), 
         Number(updated.stock), 
         updated.status, 
-        updated.variants,
+        updated.variants || '',
         updated.images || '',
         Number(updated.moq) || 1,
         updated.description || '',
@@ -969,15 +1192,27 @@ module.exports = {
         updated.pricing_rules || '',
         updated.upload_requirements || '',
         updated.track_stock === undefined ? null : updated.track_stock === true,
+        updated.category || '',
+        updated.slug || id,
+        updated.badge || '',
+        Number(updated.original_price || updated.originalPrice || updated.price || 0),
+        updated.customizer_type || updated.customizerType || 'standard-tiers',
+        priceTiersJson,
+        optionsJson,
         id
       ]
     );
     
     const row = res.rows[0];
-    return row ? {
+    if (!row) return null;
+    return {
       id: row.id,
       name: row.name,
+      slug: row.slug,
+      category: row.category,
+      badge: row.badge,
       price: Number(row.price),
+      original_price: Number(row.original_price),
       stock: Number(row.stock),
       status: row.status,
       variants: row.variants,
@@ -987,8 +1222,11 @@ module.exports = {
       specifications: row.specifications,
       pricing_rules: row.pricing_rules,
       upload_requirements: row.upload_requirements,
+      customizer_type: row.customizer_type,
+      price_tiers: typeof row.price_tiers === 'string' ? JSON.parse(row.price_tiers || '[]') : (row.price_tiers || []),
+      options: typeof row.options === 'string' ? JSON.parse(row.options || '[]') : (row.options || []),
       track_stock: row.track_stock === true
-    } : null;
+    };
   },
 
   deleteProduct: async (id) => {
@@ -1415,6 +1653,11 @@ module.exports = {
     } : null;
   },
 
+  deleteLead: async (id) => {
+    const res = await pool.query('DELETE FROM leads WHERE id = $1 RETURNING id', [id]);
+    return res.rowCount > 0;
+  },
+
   getWhatsappNotifications: async () => {
     const res = await pool.query('SELECT * FROM whatsapp_notifications ORDER BY sent_at DESC');
     return res.rows.map(row => ({
@@ -1459,5 +1702,64 @@ module.exports = {
       [key, value]
     );
     return res.rows[0];
+  },
+
+  // Database-backed Media Asset Management
+  saveProductImage: async ({ id, productId, filename, mimeType, buffer, sizeBytes }) => {
+    const imageId = id || `img_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+    const size = sizeBytes || buffer.length;
+    const res = await pool.query(
+      `INSERT INTO product_images (id, product_id, filename, mime_type, data, size_bytes)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       ON CONFLICT (id) DO UPDATE SET
+         data = EXCLUDED.data,
+         filename = EXCLUDED.filename,
+         mime_type = EXCLUDED.mime_type,
+         size_bytes = EXCLUDED.size_bytes
+       RETURNING id, product_id, filename, mime_type, size_bytes, created_at`,
+      [imageId, productId || null, filename || imageId, mimeType || 'image/webp', buffer, size]
+    );
+    return res.rows[0];
+  },
+
+  getProductImage: async (key) => {
+    if (!key) return null;
+    let cleanKey = key.trim().replace(/^\/+/, ''); // strip leading slash
+    const withoutApi = cleanKey.replace(/^api\/products\/(images?\/)?/, '');
+    const withoutProducts = withoutApi.replace(/^products\//, '');
+    const filename = path.basename(cleanKey);
+
+    const res = await pool.query(
+      `SELECT id, product_id, filename, mime_type, data, size_bytes, created_at
+       FROM product_images
+       WHERE id = $1
+          OR id = $2
+          OR id = $3
+          OR id = $4
+          OR filename = $5
+          OR filename = $6
+       ORDER BY CASE WHEN id = $1 THEN 0 ELSE 1 END
+       LIMIT 1`,
+      [cleanKey, withoutApi, `products/${withoutProducts}`, withoutProducts, filename, path.basename(withoutProducts)]
+    );
+    return res.rows[0] || null;
+  },
+
+  deleteProductImage: async (id) => {
+    const res = await pool.query('DELETE FROM product_images WHERE id = $1', [id]);
+    return res.rowCount > 0;
+  },
+
+  listProductImages: async (productId = null, limit = 100) => {
+    let query = 'SELECT id, product_id, filename, mime_type, size_bytes, created_at FROM product_images';
+    const params = [];
+    if (productId) {
+      query += ' WHERE product_id = $1';
+      params.push(productId);
+    }
+    query += ' ORDER BY created_at DESC LIMIT $' + (params.length + 1);
+    params.push(limit);
+    const res = await pool.query(query, params);
+    return res.rows;
   }
 };

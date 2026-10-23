@@ -50,6 +50,11 @@ import {
   Sparkles,
   Tag,
   Zap,
+  ShieldCheck,
+  Quote,
+  Phone,
+  Share2,
+  MapPin,
 } from "lucide-react";
 import { Chart, registerables } from "chart.js";
 import jsPDF from 'jspdf';
@@ -137,10 +142,20 @@ interface Order {
   swipeInvoiceUrl?: string;
 }
 
+interface PriceTier {
+  min: number;
+  max: number;
+  price: number;
+}
+
 interface Product {
   id: string;
   name: string;
+  slug?: string;
+  category?: string;
+  badge?: string;
   price: number;
+  original_price?: number;
   stock: number;
   variants: string;
   status: "Active" | "Draft" | "Archived";
@@ -150,7 +165,262 @@ interface Product {
   specifications?: string;
   pricing_rules?: string;
   upload_requirements?: string;
+  customizer_type?: string;
+  price_tiers?: PriceTier[];
+  options?: any[];
+  track_stock?: boolean;
 }
+
+interface TestimonialItem {
+  id: string;
+  name: string;
+  role: string;
+  review: string;
+  rating: number;
+  gender: "man" | "woman" | "neutral";
+  avatarUrl?: string;
+  active?: boolean;
+}
+
+const DEFAULT_TESTIMONIALS: TestimonialItem[] = [
+  {
+    id: "client-1",
+    name: "IEEE Signal Processing Society",
+    role: "Organising Committee",
+    review: "The print quality was immaculate and delivery was right on schedule. The CustomWorks team made the entire ordering process seamless for our symposium.",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/1.webp",
+    active: true,
+  },
+  {
+    id: "client-2",
+    name: "BOUNCE",
+    role: "Brand & Creative Lead",
+    review: "Flawless color reproduction and premium finish. Our brand merchandise came out looking sharp and received great feedback from everyone.",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/2.webp",
+    active: true,
+  },
+  {
+    id: "client-3",
+    name: "Bright Life Educational Trust",
+    role: "Trust Coordinator",
+    review: "Exceptional attention to detail and reliable service. Everything was neatly packed and delivered within our timeline.",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/3.webp",
+    active: true,
+  },
+  {
+    id: "client-4",
+    name: "MISTA",
+    role: "Team Coordinator",
+    review: "Top-notch fabric quality and solid screen printing. The prints have held up really well even after multiple washes.",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/4.webp",
+    active: true,
+  },
+  {
+    id: "client-5",
+    name: "IRIS Forum NMIT",
+    role: "Core Team Member",
+    review: "CustomWorks handled our bulk order with great care. The print clarity exceeded our expectations and made our event stand out.",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/5.webp",
+    active: true,
+  },
+  {
+    id: "client-6",
+    name: "Utsaha Vaibhava (BMSIT&M)",
+    role: "Fest Organising Committee",
+    review: "CustomWorks handled our college fest merchandise with great care. The print clarity, vibrant colors, and fast delivery made our event coordination completely stress-free.",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/6.webp",
+    active: true,
+  },
+  {
+    id: "client-7",
+    name: "Semiconductors for Optoelectronic Devices",
+    role: "Symposium Secretariat",
+    review: "Professional print standards and elegant cardstock finish. Truly elevated the look of our conference materials.",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/7.webp",
+    active: true,
+  },
+  {
+    id: "client-8",
+    name: "CRCLE",
+    role: "Design Lead",
+    review: "Great communication, sharp execution, and premium feel. Exactly what we envisioned for our studio merchandise.",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/8.webp",
+    active: true,
+  },
+  {
+    id: "client-9",
+    name: "Team Arion",
+    role: "Motorsports Team Lead",
+    review: "Outstanding print durability and comfortable materials. The entire crew loved the finish and detailing.",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/9.webp",
+    active: true,
+  },
+  {
+    id: "client-10",
+    name: "Cuticle Culture",
+    role: "Studio Founder",
+    review: "Loved the quality and clean finish! The colors turned out vibrant and the customer service was quick and supportive.",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/10.webp",
+    active: true,
+  },
+  {
+    id: "client-11",
+    name: "SE Studio",
+    role: "Creative Director",
+    review: "Reliable quality and great value. The team accommodated our specific customisation requests without any hassle.",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/11.webp",
+    active: true,
+  },
+  {
+    id: "client-12",
+    name: "JP Fitness",
+    role: "Operations Manager",
+    review: "Comfortable apparel, breathable fabric, and durable printing. Perfect for our fitness community.",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/12.webp",
+    active: true,
+  },
+  {
+    id: "client-13",
+    name: "MS Fabrications",
+    role: "Operations Head",
+    review: "Durable, high-grade materials and neat finish. Highly recommend CustomWorks for reliable bulk orders.",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/13.webp",
+    active: true,
+  },
+  {
+    id: "client-14",
+    name: "Prathyaksha Fashion",
+    role: "Production Manager",
+    review: "Fine print precision, premium stock, and quick turnaround. A pleasure to collaborate with for custom merchandise.",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/14.webp",
+    active: true,
+  },
+  {
+    id: "client-15",
+    name: "Clayflora.co",
+    role: "Artisan Studio Lead",
+    review: "Beautiful craftsmanship and attention to subtle texture details. Everything arrived safely and beautifully packaged.",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/15.webp",
+    active: true,
+  },
+  {
+    id: "client-16",
+    name: "Brahmagiri Tea & Coffee",
+    role: "Retail & Brand Manager",
+    review: "Rich colors, accurate branding, and sturdy packaging. CustomWorks delivers consistent quality every single time.",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/16.webp",
+    active: true,
+  },
+  {
+    id: "client-17",
+    name: "TEDx BMSITM",
+    role: "Convenor & Organising Team",
+    review: "The delegate deliverables were a huge hit! Crisp printing, vibrant colors, and dependable delivery right before our conference.",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/17.webp",
+    active: true,
+  },
+  {
+    id: "client-18",
+    name: "Vriddhi Vasthram",
+    role: "Brand Director",
+    review: "Superb print quality and excellent fabric touch. They really understand customisation and bulk production standards.",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer-list/18.webp",
+    active: true,
+  },
+];
+
+interface ContactConfig {
+  phone: string;
+  whatsapp: string;
+  email: string;
+  address: string;
+  supportNote: string;
+  mapUrl: string;
+}
+
+interface SocialMediaItem {
+  id: string;
+  platform: string;
+  url: string;
+  handle: string;
+  active: boolean;
+}
+
+interface LinksConfig {
+  instagram: string;
+  whatsapp: string;
+  designerName: string;
+  designerUrl: string;
+  socials: SocialMediaItem[];
+}
+
+const DEFAULT_CONTACT_DETAILS: ContactConfig = {
+  phone: "+91 96320 22529",
+  whatsapp: "919632022529",
+  email: "orders@customworks.in",
+  address: "Bangalore, Karnataka, India",
+  supportNote: "(we reply fast 💬)",
+  mapUrl: "https://maps.google.com",
+};
+
+const DEFAULT_LINKS_DETAILS: LinksConfig = {
+  instagram: "https://www.instagram.com/customworks.in?utm_source=ig_web_button_share_sheet&xtok=ZDNlZDc0MzIxNw==",
+  whatsapp: "https://wa.me/919632022529",
+  designerName: "Arnav Paniya",
+  designerUrl: "https://arnavpaniya.netlify.app/",
+  socials: [
+    {
+      id: "soc-1",
+      platform: "Instagram",
+      url: "https://www.instagram.com/customworks.in?utm_source=ig_web_button_share_sheet&xtok=ZDNlZDc0MzIxNw==",
+      handle: "@customworks.in",
+      active: true,
+    },
+    {
+      id: "soc-2",
+      platform: "WhatsApp",
+      url: "https://wa.me/919632022529",
+      handle: "+91 96320 22529",
+      active: true,
+    },
+  ],
+};
 
 interface PendingDesign {
   orderId: string;
@@ -274,13 +544,24 @@ export default function AdminDashboard() {
   const [revisionNotes, setRevisionNotes] = useState<Record<string, string>>({});
   const [waScreenshotFiles, setWaScreenshotFiles] = useState<Record<string, File>>({});
   
-  // Product CRUD Modal State
+  // Product CRUD Modal & Dynamic Catalog State
   const [productModalOpen, setProductModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
-  const [prodFormTab, setProdFormTab] = useState<"general" | "assets" | "specs">("general");
+  const [prodFormTab, setProdFormTab] = useState<"general" | "pricing" | "assets" | "specs">("general");
+  const [previewModalMode, setPreviewModalMode] = useState<"split" | "editor" | "preview">("split");
+  const [previewQty, setPreviewQty] = useState(50);
+  const [previewActiveImage, setPreviewActiveImage] = useState(0);
+  const [productSearchQuery, setProductSearchQuery] = useState("");
+  const [selectedCategoryFilter, setSelectedCategoryFilter] = useState("All");
+  const [newImageUrlInput, setNewImageUrlInput] = useState("");
+  const [imageUploading, setImageUploading] = useState(false);
   const [prodForm, setProdForm] = useState({
     name: "",
+    slug: "",
+    category: "Apparel & Uniforms",
+    badge: "",
     price: "",
+    originalPrice: "",
     stock: "",
     variants: "",
     status: "Active" as "Active" | "Draft" | "Archived",
@@ -290,6 +571,9 @@ export default function AdminDashboard() {
     specifications: "",
     pricingRules: "",
     uploadRequirements: "",
+    customizerType: "standard-tiers",
+    priceTiers: [] as PriceTier[],
+    options: [] as any[],
   });
 
   // Chart References
@@ -318,150 +602,36 @@ export default function AdminDashboard() {
   const [emailSettings, setEmailSettings] = useState<Record<string, string>>({});
   const [settingsLoading, setSettingsLoading] = useState(false);
 
-  // Website Studio & Dynamic CMS State
-  const defaultWebsiteState = {
-    announcement: {
-      enabled: true,
-      badge: "OPENING SALE",
-      text: "Get custom printed merchandise for your brand. Direct studio support & fast turnaround!",
-      link: "/products"
-    },
-    contact: {
-      phone: "+91 96320 22529",
-      whatsapp: "919632022529",
-      email: "orders@customworks.in",
-      address: "Bangalore, Karnataka, India",
-      supportNote: "(we reply fast 💬)",
-      mapUrl: "https://maps.google.com"
-    },
-    links: {
-      instagram: "https://www.instagram.com/customworks.in",
-      whatsapp: "https://wa.me/919632022529",
-      shop: "/products",
-      corporate: "/corporate",
-      about: "/about",
-      contact: "/contact",
-      designerName: "Arnav Paniya",
-      designerUrl: "https://arnavpaniya.netlify.app/"
-    },
-    hero: {
-      line1: "We turn",
-      line2: "“CAN YOU MAKE THIS?”",
-      line3: "“WHERE DID YOU GET THAT?”",
-      subtitle: "Custom printed products for your ideas, your people and your moments.",
-      primaryCtaText: "Shop Products",
-      primaryCtaLink: "/products",
-      secondaryCtaText: "Bulk & Corporate Orders",
-      secondaryCtaLink: "/corporate",
-      taglinePaperNote: "YOUR IDEA. OUR PRINT. :)",
-      categoryNote: "APPAREL, DRINKWARE, STATIONERY & CORPORATE MERCH"
-    },
-    footer: {
-      tagline: "We turn “CAN YOU MAKE THIS?” into “WHERE DID YOU GET THAT?”",
-      copyrightText: "CustomWorks. All rights reserved."
-    },
-    testimonials: [
-      {
-        id: "test-1",
-        name: "Dr. Sandeep Kumar",
-        role: "Faculty Coordinator",
-        review: "Ordered custom collar tees for our tech symposium. The logo print was sharp and the fabric was really comfortable. Saved us a lot of back-and-forth!",
-        rating: 5,
-        gender: "man" as const,
-        avatarUrl: "",
-        active: true
-      },
-      {
-        id: "test-2",
-        name: "Kunal Shah",
-        role: "Operations Manager",
-        review: "Got our staff t-shirts and promotional mugs printed. The colors matched our branding perfectly and the print doesn't fade after washing. Highly recommend for bulk orders.",
-        rating: 5,
-        gender: "man" as const,
-        avatarUrl: "",
-        active: true
-      },
-      {
-        id: "test-3",
-        name: "Ramesh Hegde",
-        role: "NGO Trustee",
-        review: "Needed customized notebook bundles and pens for a distribution drive. The quality was great and they accommodated our tight budget and timeline.",
-        rating: 5,
-        gender: "man" as const,
-        avatarUrl: "",
-        active: true
-      },
-      {
-        id: "test-4",
-        name: "Anjali Sharma",
-        role: "Cultural Coordinator",
-        review: "Designed custom oversized tees for our club members. The oversized fit is exactly what we wanted and the print quality is solid. Will definitely order again.",
-        rating: 5,
-        gender: "woman" as const,
-        avatarUrl: "",
-        active: true
-      },
-      {
-        id: "test-5",
-        name: "Gaurav Gowda",
-        role: "Student Union President",
-        review: "Our fest hoodies came out amazing! The print is thick, high-quality, and the fleece fabric is super soft. The group discount was a huge help too.",
-        rating: 5,
-        gender: "man" as const,
-        avatarUrl: "",
-        active: true
-      }
-    ],
-    clients: Array.from({ length: 18 }, (_, i) => ({
-      id: `client-${i + 1}`,
-      name: `Partner Brand ${i + 1}`,
-      logoUrl: `/customer list/${i + 1}.webp`,
-      websiteUrl: "",
-      active: true
-    })),
-    variables: {
-      min_order_free_shipping: "999",
-      support_hours: "Mon - Sat: 9:30 AM - 7:30 PM",
-      turnaround_days: "3 to 5 business days",
-      gst_percent: "18%"
-    } as Record<string, string>,
-    spotlight: {
-      tag: "Limited Batch · Direct Custom Printing",
-      badge: "Save 30% Today",
-      title: "Round Neck T-Shirt",
-      subtitle: "100% Super-Combed Cotton, 180 GSM Bio-Washed Fabric. Single piece or bulk runs.",
-      originalPrice: "₹499",
-      salePrice: "₹349",
-      unit: "per t-shirt",
-      imageUrl: "/products/custom-tshirts/tshirt.webp",
-      ctaText: "Customize This T-Shirt",
-      ctaLink: "/products/round-neck-t-shirt",
-      specs: ["180 GSM Cotton", "Bio-Washed Pre-Shrunk", "Direct-to-Film Print", "Fade Resistant 50+ Washes"]
-    },
-    stats: {
-      productsSold: "18,000+",
-      ordersLive: "4,000+",
-      trustedBrands: "250+",
-      deliverySpeed: "Express",
-      premiumProducts: "40+",
-      qualityCheck: "100%",
-      experience: "4+ Years",
-    }
-  };
-
-  const [websiteContent, setWebsiteContent] = useState(defaultWebsiteState);
-  const [cmsSubTab, setCmsSubTab] = useState<"pricing_rules" | "contact_links" | "testimonials" | "clients" | "spotlight" | "stats" | "hero_announcement" | "variables">("pricing_rules");
-  const [cmsSaving, setCmsSaving] = useState(false);
-
-  // Modals for CMS
+  // Storefront CMS State
+  const [cmsSubTab, setCmsSubTab] = useState<"testimonials" | "contact">("testimonials");
+  const [testimonialsList, setTestimonialsList] = useState<TestimonialItem[]>(DEFAULT_TESTIMONIALS);
   const [testimonialModalOpen, setTestimonialModalOpen] = useState(false);
-  const [editingTestimonial, setEditingTestimonial] = useState<any>(null);
+  const [editingTestimonial, setEditingTestimonial] = useState<TestimonialItem | null>(null);
+  const [testimonialSearch, setTestimonialSearch] = useState("");
+  const [cmsSaving, setCmsSaving] = useState(false);
+  const [testimonialForm, setTestimonialForm] = useState<TestimonialItem>({
+    id: "",
+    name: "",
+    role: "",
+    review: "",
+    rating: 5,
+    gender: "neutral",
+    avatarUrl: "/customer list/1.webp",
+    active: true,
+  });
 
-  const [clientModalOpen, setClientModalOpen] = useState(false);
-  const [editingClient, setEditingClient] = useState<any>(null);
-
-  const [newVarKey, setNewVarKey] = useState("");
-  const [newVarValue, setNewVarValue] = useState("");
+  // Contact Details & Social Media Links State
+  const [contactForm, setContactForm] = useState<ContactConfig>(DEFAULT_CONTACT_DETAILS);
+  const [linksForm, setLinksForm] = useState<LinksConfig>(DEFAULT_LINKS_DETAILS);
+  const [socialModalOpen, setSocialModalOpen] = useState(false);
+  const [editingSocial, setEditingSocial] = useState<SocialMediaItem | null>(null);
+  const [socialForm, setSocialForm] = useState<SocialMediaItem>({
+    id: "",
+    platform: "Instagram",
+    url: "",
+    handle: "",
+    active: true,
+  });
 
   // Globally wrap window.fetch to include credentials and authorization token
   useEffect(() => {
@@ -490,18 +660,30 @@ export default function AdminDashboard() {
   useEffect(() => {
     if (typeof window !== "undefined") {
       const user = localStorage.getItem("adminUser");
+      const token = localStorage.getItem("adminToken");
+
+      // Reject unauthenticated or legacy bypass sessions
+      if (!token || token === "dev-bypass-token") {
+        localStorage.removeItem("adminToken");
+        localStorage.removeItem("adminUser");
+        router.push("/");
+        return;
+      }
+
       const checkSession = async () => {
         try {
           const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
-          const token = localStorage.getItem("adminToken");
-          const headers: Record<string, string> = { "Content-Type": "application/json" };
-          if (token) headers["Authorization"] = `Bearer ${token}`;
+          const headers: Record<string, string> = {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          };
 
           const response = await fetch(`${apiUrl}/auth/admin-me`, {
             method: "GET",
             headers,
-            credentials: "include"
+            credentials: "include",
           });
+
           if (response.ok) {
             const data = await response.json();
             setAdminSession(true);
@@ -509,17 +691,12 @@ export default function AdminDashboard() {
             setOperatorRole(data.role || "admin");
             setOperatorProfilePic(data.profilePic || "");
           } else {
-            const errData = await response.json().catch(() => ({}));
-            const errMsg = errData.error || "Admin session missing or expired";
-            console.error("Admin verification failed:", response.status, errMsg);
-            toast.error(`Access Denied: ${errMsg}`);
             localStorage.removeItem("adminToken");
+            localStorage.removeItem("adminUser");
             router.push("/");
           }
         } catch (err) {
-          console.error("Session verification failed:", err);
-          toast.error("Failed to verify session with security service.");
-          router.push("/");
+          console.error("Session verification error:", err);
         }
       };
       checkSession();
@@ -607,7 +784,7 @@ export default function AdminDashboard() {
       setLeads(leadsPayload.leads || []);
       setWhatsappLogs(waLogsPayload.logs || []);
 
-      // Fetch email notification and website settings
+      // Fetch email notification and system settings
       try {
         const settingsRes = await fetch(`${API_URL}/settings`, {
           headers: {},
@@ -616,25 +793,42 @@ export default function AdminDashboard() {
           const settingsData = await settingsRes.json();
           const s = settingsData.settings || {};
           setEmailSettings(s);
-
-          const safeParse = (val: any, fallback: any) => {
-            if (!val) return fallback;
-            if (typeof val === 'object') return val;
-            try { return JSON.parse(val); } catch { return fallback; }
-          };
-
-          setWebsiteContent({
-            announcement: safeParse(s.site_announcement, defaultWebsiteState.announcement),
-            contact: safeParse(s.site_contact, defaultWebsiteState.contact),
-            links: safeParse(s.site_links, defaultWebsiteState.links),
-            hero: safeParse(s.site_hero, defaultWebsiteState.hero),
-            footer: safeParse(s.site_footer, defaultWebsiteState.footer),
-            testimonials: safeParse(s.site_testimonials, defaultWebsiteState.testimonials),
-            clients: safeParse(s.site_clients, defaultWebsiteState.clients),
-            variables: safeParse(s.site_variables, defaultWebsiteState.variables),
-            spotlight: safeParse(s.site_spotlight, defaultWebsiteState.spotlight),
-            stats: safeParse(s.site_stats, defaultWebsiteState.stats),
-          });
+          if (s.site_testimonials) {
+            try {
+              const parsed = typeof s.site_testimonials === "string" ? JSON.parse(s.site_testimonials) : s.site_testimonials;
+              if (Array.isArray(parsed) && parsed.length > 0 && !parsed.some((t: any) => t.name === "Dr. Sandeep Kumar")) {
+                setTestimonialsList(parsed);
+              } else {
+                setTestimonialsList(DEFAULT_TESTIMONIALS);
+              }
+            } catch (parseErr) {
+              console.warn("Failed to parse site_testimonials from settings:", parseErr);
+            }
+          }
+          if (s.site_contact) {
+            try {
+              const parsed = typeof s.site_contact === "string" ? JSON.parse(s.site_contact) : s.site_contact;
+              if (parsed && typeof parsed === "object") {
+                setContactForm((prev) => ({ ...prev, ...parsed }));
+              }
+            } catch (parseErr) {
+              console.warn("Failed to parse site_contact from settings:", parseErr);
+            }
+          }
+          if (s.site_links) {
+            try {
+              const parsed = typeof s.site_links === "string" ? JSON.parse(s.site_links) : s.site_links;
+              if (parsed && typeof parsed === "object") {
+                setLinksForm((prev) => ({
+                  ...prev,
+                  ...parsed,
+                  socials: Array.isArray(parsed.socials) ? parsed.socials : prev.socials,
+                }));
+              }
+            } catch (parseErr) {
+              console.warn("Failed to parse site_links from settings:", parseErr);
+            }
+          }
         }
       } catch (e) { console.error('Settings fetch error:', e); }
       
@@ -1325,39 +1519,97 @@ export default function AdminDashboard() {
     }
   };
 
-  // Products Registry CRUD handlers
+  const handleDeleteLead = async (leadId: string) => {
+    if (!adminSession) return;
+    if (!confirm("Are you sure you want to delete this lead?")) return;
+    try {
+      const response = await fetch(`${API_URL}/leads/${leadId}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) throw new Error("Lead deletion failed");
+      toast.success("Lead removed successfully!");
+      setLeads((prev) => prev.filter((l) => String(l.id) !== String(leadId)));
+      fetchData();
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to delete lead.");
+    }
+  };
+
+  // Products Registry CRUD handlers with Dynamic Wholesale Tiers & Live Storefront Preview
   const handleOpenProductModal = (product?: Product) => {
     setProdFormTab("general");
+    setPreviewActiveImage(0);
     if (product) {
       setEditingProduct(product);
+      let tiers: PriceTier[] = [];
+      if (Array.isArray(product.price_tiers) && product.price_tiers.length > 0) {
+        tiers = product.price_tiers;
+      } else if (typeof product.pricing_rules === "string" && product.pricing_rules.startsWith("[")) {
+        try { tiers = JSON.parse(product.pricing_rules); } catch (e) { tiers = []; }
+      }
+      if (tiers.length === 0) {
+        const base = Number(product.price) || 100;
+        const moq = Number(product.moq) || 50;
+        tiers = [
+          { min: moq, max: Math.max(moq * 2 - 1, moq), price: Math.round(base * 100) / 100 },
+          { min: moq * 2, max: Math.max(moq * 5 - 1, moq * 2), price: Math.round(base * 0.92 * 100) / 100 },
+          { min: moq * 5, max: Math.max(moq * 10 - 1, moq * 5), price: Math.round(base * 0.85 * 100) / 100 },
+          { min: moq * 10, max: 999999, price: Math.round(base * 0.78 * 100) / 100 },
+        ];
+      }
+
       setProdForm({
         name: product.name,
+        slug: product.slug || product.id.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+        category: product.category || "Apparel & Uniforms",
+        badge: product.badge || "",
         price: product.price.toString(),
+        originalPrice: (product.original_price || product.price * 1.35).toFixed(2),
         stock: product.stock.toString(),
-        variants: product.variants,
-        status: product.status,
+        variants: product.variants || "",
+        status: product.status || "Active",
         images: product.images || "",
         moq: (product.moq || 1).toString(),
         description: product.description || "",
         specifications: product.specifications || "",
         pricingRules: product.pricing_rules || "",
         uploadRequirements: product.upload_requirements || "",
+        customizerType: product.customizer_type || "standard-tiers",
+        priceTiers: tiers,
+        options: product.options || [],
       });
+      setPreviewQty(Number(product.moq) || 50);
     } else {
       setEditingProduct(null);
+      const defaultTiers: PriceTier[] = [
+        { min: 50, max: 99, price: 149 },
+        { min: 100, max: 249, price: 129 },
+        { min: 250, max: 499, price: 109 },
+        { min: 500, max: 999999, price: 89 },
+      ];
       setProdForm({
         name: "",
-        price: "",
-        stock: "",
-        variants: "",
+        slug: "",
+        category: "Apparel & Uniforms",
+        badge: "New Arrival",
+        price: "149",
+        originalPrice: "199",
+        stock: "100",
+        variants: "Standard / Premium",
         status: "Active",
-        images: "",
-        moq: "1",
+        images: "/products/custom-tshirts/tshirt.webp",
+        moq: "50",
         description: "",
         specifications: "",
         pricingRules: "",
         uploadRequirements: "",
+        customizerType: "standard-tiers",
+        priceTiers: defaultTiers,
+        options: [],
       });
+      setPreviewQty(50);
     }
     setProductModalOpen(true);
   };
@@ -1368,16 +1620,23 @@ export default function AdminDashboard() {
 
     const payload = {
       name: prodForm.name.trim(),
-      price: Number(prodForm.price),
-      stock: Number(prodForm.stock),
+      slug: prodForm.slug.trim() || prodForm.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+      category: prodForm.category.trim() || "Apparel & Uniforms",
+      badge: prodForm.badge.trim(),
+      price: Number(prodForm.price) || 0,
+      original_price: Number(prodForm.originalPrice) || Number(prodForm.price) || 0,
+      stock: Number(prodForm.stock) || 0,
       variants: prodForm.variants.trim(),
       status: prodForm.status,
       images: prodForm.images.trim(),
       moq: Number(prodForm.moq) || 1,
       description: prodForm.description.trim(),
       specifications: prodForm.specifications.trim(),
-      pricing_rules: prodForm.pricingRules.trim(),
+      pricing_rules: JSON.stringify(prodForm.priceTiers),
       upload_requirements: prodForm.uploadRequirements.trim(),
+      customizer_type: prodForm.customizerType || "standard-tiers",
+      price_tiers: prodForm.priceTiers,
+      options: prodForm.options,
     };
 
     const method = editingProduct ? "PUT" : "POST";
@@ -1393,7 +1652,7 @@ export default function AdminDashboard() {
       });
 
       if (!response.ok) throw new Error("Product registry operation failed");
-      toast.success(editingProduct ? "Product profile updated!" : "New product cataloged!");
+      toast.success(editingProduct ? "Dynamic product profile synchronized!" : "New product registered in catalog!");
       setProductModalOpen(false);
       fetchData();
     } catch (err) {
@@ -1418,6 +1677,45 @@ export default function AdminDashboard() {
     } catch (err) {
       console.error(err);
       toast.error("Product deletion transaction failed.");
+    }
+  };
+
+  // Upload an image binary directly to Neon PostgreSQL database
+  const handleUploadProductImageToDatabase = async (file: File) => {
+    if (!file) return;
+    if (file.size > 15 * 1024 * 1024) {
+      toast.error("Image file exceeds 15MB limit.");
+      return;
+    }
+    try {
+      setImageUploading(true);
+      const formData = new FormData();
+      formData.append("image", file);
+      if (editingProduct?.id) {
+        formData.append("productId", editingProduct.id);
+      }
+
+      const res = await fetch(`${API_URL}/products/upload-image`, {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        throw new Error(errJson.error || `HTTP ${res.status}`);
+      }
+
+      const data = await res.json();
+      const dbUrl = data.url; // e.g. /api/products/images/img_...
+      const currentList = (prodForm.images || "").split(/[\n,]+/).map((s) => s.trim()).filter(Boolean);
+      currentList.push(dbUrl);
+      setProdForm({ ...prodForm, images: currentList.join(", ") });
+      toast.success(`Image stored directly in database (${(file.size / 1024).toFixed(1)} KB)!`);
+    } catch (err: any) {
+      console.error("Database image upload error:", err);
+      toast.error(`Database upload failed: ${err.message || "Network error"}`);
+    } finally {
+      setImageUploading(false);
     }
   };
 
@@ -1714,45 +2012,71 @@ export default function AdminDashboard() {
     }
   };
 
-  // --- Website Studio & CMS Sync Helper ---
-  const saveWebsiteChanges = async (partialContent?: Partial<typeof defaultWebsiteState>, successMsg?: string) => {
-    if (!adminSession) {
-      toast.error("Operator session expired. Please re-authenticate.");
-      return;
-    }
-    setCmsSaving(true);
-    const target = partialContent ? { ...websiteContent, ...partialContent } : websiteContent;
-
-    const payload = {
-      settings: {
-        site_announcement: JSON.stringify(target.announcement),
-        site_contact: JSON.stringify(target.contact),
-        site_links: JSON.stringify(target.links),
-        site_hero: JSON.stringify(target.hero),
-        site_footer: JSON.stringify(target.footer),
-        site_testimonials: JSON.stringify(target.testimonials),
-        site_clients: JSON.stringify(target.clients),
-        site_variables: JSON.stringify(target.variables),
-        site_spotlight: JSON.stringify(target.spotlight),
-        site_stats: JSON.stringify(target.stats),
-      }
-    };
-
+  // Synchronize Testimonials CMS to live storefront via Neon DB settings
+  const handleSaveTestimonialsToStorefront = async (listToSave = testimonialsList) => {
+    if (!adminSession) return;
     try {
-      const res = await fetch(`${API_URL}/settings/bulk`, {
+      setCmsSaving(true);
+      const res = await fetch(`${API_URL}/settings`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          key: "site_testimonials",
+          value: JSON.stringify(listToSave),
+        }),
       });
-
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      if (partialContent) setWebsiteContent(target);
-      toast.success(successMsg || "Storefront website changes saved and live!");
+      setTestimonialsList(listToSave);
+      toast.success("Storefront testimonials published and live!");
     } catch (err: any) {
-      console.error("Failed to save website changes:", err);
-      toast.error(`Save failed: ${err.message || "Network error"}`);
+      console.error("Failed to save testimonials:", err);
+      toast.error(`Publish failed: ${err.message || "Network error"}`);
+    } finally {
+      setCmsSaving(false);
+    }
+  };
+
+  // Synchronize Contact and Social Media Links to live storefront via Neon DB settings
+  const handleSaveContactAndSocials = async () => {
+    if (!adminSession) return;
+    try {
+      setCmsSaving(true);
+      const igSocial = linksForm.socials.find((s) => s.platform.toLowerCase().includes("insta") && s.active !== false);
+      const waSocial = linksForm.socials.find((s) => (s.platform.toLowerCase().includes("whats") || s.platform.toLowerCase().includes("wa")) && s.active !== false);
+
+      const linksToSave: LinksConfig = {
+        ...linksForm,
+        instagram: igSocial?.url || linksForm.instagram || "",
+        whatsapp: waSocial?.url || linksForm.whatsapp || `https://wa.me/${contactForm.whatsapp.replace(/[^0-9]/g, "")}`,
+      };
+
+      // 1. Save site_contact
+      const resContact = await fetch(`${API_URL}/settings`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          key: "site_contact",
+          value: JSON.stringify(contactForm),
+        }),
+      });
+      if (!resContact.ok) throw new Error("Failed to save site_contact");
+
+      // 2. Save site_links
+      const resLinks = await fetch(`${API_URL}/settings`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          key: "site_links",
+          value: JSON.stringify(linksToSave),
+        }),
+      });
+      if (!resLinks.ok) throw new Error("Failed to save site_links");
+
+      setLinksForm(linksToSave);
+      toast.success("Contact details and social channels published live to storefront!");
+    } catch (err: any) {
+      console.error("Failed to save contact/social details:", err);
+      toast.error(`Publish failed: ${err.message || "Network error"}`);
     } finally {
       setCmsSaving(false);
     }
@@ -1795,7 +2119,7 @@ export default function AdminDashboard() {
           <div className="px-6 mb-6 flex items-center justify-between gap-3">
             <div className="relative w-36 h-10 select-none">
               <Image
-                src="/images/logo-v2.png"
+                src="/images/logo-light-v2.png"
                 alt="CustomWorks Logo"
                 fill
                 priority
@@ -1837,7 +2161,7 @@ export default function AdminDashboard() {
           <nav className="flex-1 px-3 space-y-1.5 overflow-y-auto custom-scrollbar">
             {[
               { id: "overview", label: "Overview Console", icon: Activity, badge: 0 },
-              { id: "website_cms", label: "Website Studio & CMS", icon: Globe, badge: 0 },
+              { id: "cms", label: "Storefront CMS", icon: Sparkles, badge: 0 },
               { id: "invoices", label: "Invoicing Queue", icon: FileText, badge: orders.filter((o) => o.status === "order_received").length, highlight: true },
               { id: "designs", label: "Design Review", icon: Clock, badge: designs.length, highlight: true },
               { id: "printing", label: "Printing Queue", icon: Sliders, badge: orders.filter((o) => ["approved_for_printing", "printing_in_progress"].includes(o.status)).length, highlight: true },
@@ -2193,1348 +2517,657 @@ export default function AdminDashboard() {
                 </div>
               )}
 
-              {/* Tab: Website Dynamic Studio & CMS */}
-              {activeTab === "website_cms" && (
+              {/* Tab: Storefront CMS Hub */}
+              {activeTab === "cms" && (
                 <div className="space-y-6">
-                  {/* Top Bar with title, actions, and quick save */}
-                  <div className="glass-panel rounded-2xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                  {/* CMS Header Toolbar */}
+                  <div className="clay-card p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                     <div>
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="glow-badge-emerald text-[9px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full font-bold">
-                          Live Storefront CMS
-                        </span>
-                        <span className="text-[10px] text-gray-400 font-mono">
-                          Synchronized with PostgreSQL
+                        <h4 className="text-base font-extrabold text-[#1C1E23] tracking-tight">Storefront CMS Hub</h4>
+                        <span className="clay-badge-lavender text-[10px] font-bold uppercase font-mono px-2 py-0.5">
+                          Live Content
                         </span>
                       </div>
-                      <h3 className="text-base font-bold text-white tracking-tight flex items-center gap-2">
-                        <Globe className="w-4 h-4 text-indigo-400" />
-                        <span>Website Variables &amp; Dynamic Content Studio</span>
-                      </h3>
-                      <p className="text-xs text-gray-400 mt-0.5">
-                        Update storefront testimonials, partners, links, announcement banner, contact info, and custom variables in real-time.
+                      <p className="text-xs text-[#595F6E] font-medium">
+                        {cmsSubTab === "testimonials"
+                          ? "Manage dynamic customer reviews, brand logos, testimonial copy, and ratings displayed on the live website"
+                          : "Manage direct phone, WhatsApp, email, attached designer credits, and dynamic social media channels"}
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-3">
-                      <a
-                        href={process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="bg-transparent hover:bg-white/[0.04] text-gray-300 border border-white/10 hover:border-white/20 text-xs font-bold py-2.5 px-4 rounded-xl inline-flex items-center gap-1.5 transition-all duration-200 font-mono"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5" />
-                        <span>View Storefront</span>
-                      </a>
-                      <button
-                        onClick={() => saveWebsiteChanges(undefined, "All website settings saved and live!")}
-                        disabled={cmsSaving}
-                        className="glow-button font-bold text-xs uppercase tracking-wider py-2.5 px-5 rounded-xl flex items-center gap-2 cursor-pointer font-mono disabled:opacity-60"
-                      >
-                        <Save className="w-4 h-4" />
-                        <span>{cmsSaving ? "Saving..." : "Save All Changes"}</span>
-                      </button>
+                    <div className="flex items-center gap-2.5 w-full md:w-auto">
+                      {cmsSubTab === "testimonials" ? (
+                        <>
+                          <button
+                            onClick={() => {
+                              setEditingTestimonial(null);
+                              setTestimonialForm({
+                                id: `test-${Date.now()}`,
+                                name: "",
+                                role: "",
+                                review: "",
+                                rating: 5,
+                                gender: "neutral",
+                                avatarUrl: "/customer list/1.webp",
+                                active: true,
+                              });
+                              setTestimonialModalOpen(true);
+                            }}
+                            className="clay-btn-primary font-bold text-xs uppercase tracking-wider py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 cursor-pointer font-mono w-full sm:w-auto"
+                          >
+                            <Plus className="w-4 h-4" />
+                            <span>Add Testimonial</span>
+                          </button>
+
+                          <button
+                            onClick={() => handleSaveTestimonialsToStorefront()}
+                            disabled={cmsSaving}
+                            className="clay-btn-secondary font-bold text-xs uppercase tracking-wider py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 cursor-pointer font-mono disabled:opacity-60 text-[#473BBA]"
+                            title="Publish all testimonial changes directly to live storefront"
+                          >
+                            <Save className="w-4 h-4" />
+                            <span>{cmsSaving ? "Publishing..." : "Publish Live"}</span>
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            onClick={() => {
+                              setEditingSocial(null);
+                              setSocialForm({
+                                id: `soc-${Date.now()}`,
+                                platform: "Instagram",
+                                url: "",
+                                handle: "",
+                                active: true,
+                              });
+                              setSocialModalOpen(true);
+                            }}
+                            className="clay-btn-primary font-bold text-xs uppercase tracking-wider py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 cursor-pointer font-mono w-full sm:w-auto"
+                          >
+                            <Plus className="w-4 h-4" />
+                            <span>Add Social Channel</span>
+                          </button>
+
+                          <button
+                            onClick={() => handleSaveContactAndSocials()}
+                            disabled={cmsSaving}
+                            className="clay-btn-secondary font-bold text-xs uppercase tracking-wider py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 cursor-pointer font-mono disabled:opacity-60 text-[#473BBA]"
+                            title="Publish contact details and all social channels directly to live storefront"
+                          >
+                            <Save className="w-4 h-4" />
+                            <span>{cmsSaving ? "Publishing..." : "Save & Publish Live"}</span>
+                          </button>
+                        </>
+                      )}
                     </div>
                   </div>
 
-                  {/* Sub-navigation tabs */}
-                  <div className="flex items-center gap-2 overflow-x-auto pb-1 border-b border-white/5 scrollbar-none">
-                    {[
-                      { id: "pricing_rules", label: "Pricing & Shipping Rules", count: null },
-                      { id: "contact_links", label: "Contact Info & Links", count: null },
-                      { id: "variables", label: "Custom Variables", count: Object.keys(websiteContent.variables || {}).length },
-                      { id: "testimonials", label: "Testimonials Desk", count: websiteContent.testimonials?.length || 0 },
-                      { id: "clients", label: "Partner Brands", count: websiteContent.clients?.length || 0 },
-                      { id: "spotlight", label: "Spotlight Product & Sale", count: null },
-                      { id: "stats", label: "Trust Statistics", count: null },
-                      { id: "hero_announcement", label: "Hero & Announcement", count: null },
-                    ].map((tab) => {
-                      const isCurrent = cmsSubTab === tab.id;
-                      return (
-                        <button
-                          key={tab.id}
-                          onClick={() => setCmsSubTab(tab.id as any)}
-                          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 shrink-0 font-mono flex items-center gap-2 cursor-pointer ${
-                            isCurrent
-                              ? "bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 shadow-sm"
-                              : "text-gray-400 hover:text-white hover:bg-white/[0.02] border border-transparent"
-                          }`}
-                        >
-                          <span>{tab.label}</span>
-                          {tab.count !== null && (
-                            <span className={`text-[9px] px-1.5 py-0.2 rounded-full font-bold ${
-                              isCurrent ? "bg-indigo-500/30 text-indigo-200" : "bg-white/10 text-gray-400"
-                            }`}>
-                              {tab.count}
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
+                  {/* CMS Sub-Tabs Navigation */}
+                  <div className="clay-card p-2 flex items-center gap-2 overflow-x-auto">
+                    <button
+                      type="button"
+                      onClick={() => setCmsSubTab("testimonials")}
+                      className={`px-4 py-2 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap ${
+                        cmsSubTab === "testimonials"
+                          ? "clay-btn-inset-active text-[#473BBA] font-extrabold shadow-inner"
+                          : "text-[#595F6E] hover:text-[#1C1E23]"
+                      }`}
+                    >
+                      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                      <span>Customer Testimonials ({testimonialsList.length})</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setCmsSubTab("contact")}
+                      className={`px-4 py-2 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap ${
+                        cmsSubTab === "contact"
+                          ? "clay-btn-inset-active text-[#473BBA] font-extrabold shadow-inner"
+                          : "text-[#595F6E] hover:text-[#1C1E23]"
+                      }`}
+                    >
+                      <Phone className="w-3.5 h-3.5 text-[#473BBA]" />
+                      <span>Personal &amp; Contact Details ({linksForm.socials.length} Socials)</span>
+                    </button>
                   </div>
 
-                  {/* SUBTAB 1: TESTIMONIALS */}
+                  {/* Sub-Tab: Testimonials Workspace */}
                   {cmsSubTab === "testimonials" && (
                     <div className="space-y-6">
-                      <div className="glass-panel rounded-2xl p-5 flex items-center justify-between">
-                        <div>
-                          <h4 className="text-sm font-bold text-white">Storefront Testimonials</h4>
-                          <p className="text-[11px] text-gray-400 font-medium">
-                            Quotes displayed in the customer review marquee on the home page.
-                          </p>
+                      {/* Search & Filter Strip */}
+                      <div className="clay-card p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div className="relative flex-1 w-full">
+                          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7A7E89]" />
+                          <input
+                            type="text"
+                            value={testimonialSearch}
+                            onChange={(e) => setTestimonialSearch(e.target.value)}
+                            placeholder="Filter testimonials by customer name, role, company, or quote text..."
+                            className="w-full clay-input pl-10 pr-4 py-2.5 text-xs text-[#1C1E23] placeholder-[#7A7E89] font-sans"
+                          />
+                          {testimonialSearch && (
+                            <button
+                              onClick={() => setTestimonialSearch("")}
+                              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                         </div>
-                        <button
-                          onClick={() => {
-                            setEditingTestimonial(null);
-                            setTestimonialModalOpen(true);
-                          }}
-                          className="glow-button font-bold text-xs uppercase tracking-wider py-2 px-4 rounded-xl flex items-center gap-1.5 cursor-pointer font-mono"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                          <span>Add Testimonial</span>
-                        </button>
-                      </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {(websiteContent.testimonials || []).map((t) => (
-                          <div
-                            key={t.id}
-                            className={`glass-panel rounded-2xl p-5 flex flex-col justify-between border transition-all duration-200 ${
-                              t.active ? "border-white/10 hover:border-white/20" : "opacity-60 border-dashed border-white/5"
-                            }`}
-                          >
-                            <div>
-                              <div className="flex items-center justify-between mb-3">
-                                <div className="flex gap-1">
-                                  {Array.from({ length: t.rating || 5 }).map((_, s) => (
-                                    <Star key={s} className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
-                                  ))}
-                                </div>
-                                <button
-                                  onClick={() => {
-                                    const updated = websiteContent.testimonials.map((item) =>
-                                      item.id === t.id ? { ...item, active: !item.active } : item
-                                    );
-                                    saveWebsiteChanges({ testimonials: updated }, `Testimonial set to ${!t.active ? "Active" : "Hidden"}`);
-                                  }}
-                                  className={`text-[9px] font-mono font-bold uppercase px-2 py-0.5 rounded-full cursor-pointer transition-colors ${
-                                    t.active ? "glow-badge-emerald" : "glow-badge-zinc"
-                                  }`}
-                                >
-                                  {t.active ? "Active" : "Hidden"}
-                                </button>
-                              </div>
-
-                              <p className="text-xs text-gray-300 italic mb-4 leading-relaxed line-clamp-3">
-                                &ldquo;{t.review}&rdquo;
-                              </p>
-                            </div>
-
-                            <div className="pt-3 border-t border-white/5 flex items-center justify-between">
-                              <div className="flex items-center gap-2.5 overflow-hidden">
-                                {t.avatarUrl ? (
-                                  <img src={t.avatarUrl} alt={t.name} className="w-7 h-7 rounded-full object-cover shrink-0 border border-white/10" />
-                                ) : (
-                                  <div className="w-7 h-7 rounded-full bg-indigo-500/20 text-indigo-300 font-bold flex items-center justify-center text-xs shrink-0 font-mono">
-                                    {t.name ? t.name.charAt(0) : "U"}
-                                  </div>
-                                )}
-                                <div className="overflow-hidden">
-                                  <p className="text-xs font-bold text-white truncate">{t.name}</p>
-                                  <p className="text-[10px] text-gray-400 truncate">{t.role}</p>
-                                </div>
-                              </div>
-
-                              <div className="flex items-center gap-1.5 shrink-0">
-                                <button
-                                  onClick={() => {
-                                    setEditingTestimonial(t);
-                                    setTestimonialModalOpen(true);
-                                  }}
-                                  className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white transition-colors cursor-pointer"
-                                  title="Edit Testimonial"
-                                >
-                                  <Edit2 className="w-3.5 h-3.5" />
-                                </button>
-                                <button
-                                  onClick={() => {
-                                    if (confirm(`Remove testimonial from ${t.name}?`)) {
-                                      const updated = websiteContent.testimonials.filter((item) => item.id !== t.id);
-                                      saveWebsiteChanges({ testimonials: updated }, "Testimonial removed");
-                                    }
-                                  }}
-                                  className="p-1.5 rounded-lg bg-transparent hover:bg-rose-500/10 text-gray-500 hover:text-rose-400 transition-colors cursor-pointer"
-                                  title="Delete Testimonial"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* SUBTAB 2: PARTNER CLIENTS */}
-                  {cmsSubTab === "clients" && (
-                    <div className="space-y-6">
-                      <div className="glass-panel rounded-2xl p-5 flex items-center justify-between">
-                        <div>
-                          <h4 className="text-sm font-bold text-white">Partner Brands &amp; Client Logos</h4>
-                          <p className="text-[11px] text-gray-400 font-medium">
-                            Client logos rolling in the &ldquo;Trusted by Modern Teams&rdquo; showcase marquee.
-                          </p>
+                        <div className="flex items-center gap-2 text-[11px] font-mono text-[#595F6E] whitespace-nowrap self-end sm:self-auto">
+                          <span>Active on Storefront:</span>
+                          <span className="clay-badge-mint text-[10px] font-bold font-mono px-2 py-0.5">
+                            {testimonialsList.filter((t) => t.active !== false).length} Live
+                          </span>
                         </div>
-                        <button
-                          onClick={() => {
-                            setEditingClient(null);
-                            setClientModalOpen(true);
-                          }}
-                          className="glow-button font-bold text-xs uppercase tracking-wider py-2 px-4 rounded-xl flex items-center gap-1.5 cursor-pointer font-mono"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                          <span>Add Brand Logo</span>
-                        </button>
                       </div>
 
-                      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                        {(websiteContent.clients || []).map((c, idx) => (
-                          <div
-                            key={c.id || idx}
-                            className={`glass-panel rounded-2xl p-4 flex flex-col items-center justify-between gap-3 text-center border transition-all ${
-                              c.active ? "border-white/10 hover:border-white/20" : "opacity-50 border-dashed border-white/5"
-                            }`}
-                          >
-                            <div className="w-20 h-20 bg-white/5 rounded-xl border border-white/10 flex items-center justify-center p-2 overflow-hidden relative group">
-                              <img
-                                src={c.logoUrl}
-                                alt={c.name}
-                                className="max-h-full max-w-full object-contain filter brightness-95"
-                                onError={(e) => {
-                                  (e.target as HTMLElement).style.display = 'none';
-                                }}
-                              />
-                            </div>
-
-                            <div className="w-full">
-                              <p className="text-xs font-bold text-white truncate" title={c.name}>
-                                {c.name || `Brand #${idx + 1}`}
-                              </p>
-                              <p className="text-[9px] text-gray-500 font-mono truncate" title={c.logoUrl}>
-                                {c.logoUrl}
-                              </p>
-                            </div>
-
-                            <div className="w-full flex items-center justify-between pt-2 border-t border-white/5">
-                              <button
-                                onClick={() => {
-                                  const updated = websiteContent.clients.map((item) =>
-                                    item.id === c.id ? { ...item, active: !item.active } : item
-                                  );
-                                  saveWebsiteChanges({ clients: updated }, `Brand set to ${!c.active ? "Active" : "Hidden"}`);
-                                }}
-                                className={`text-[8px] font-mono font-bold uppercase px-1.5 py-0.5 rounded cursor-pointer ${
-                                  c.active ? "glow-badge-emerald" : "glow-badge-zinc"
+                      {/* Testimonial Cards Grid */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        {testimonialsList
+                          .filter((t) => {
+                            if (!testimonialSearch) return true;
+                            const query = testimonialSearch.toLowerCase();
+                            return (
+                              t.name.toLowerCase().includes(query) ||
+                              t.role.toLowerCase().includes(query) ||
+                              t.review.toLowerCase().includes(query)
+                            );
+                          })
+                          .map((t, idx) => {
+                            const isActive = t.active !== false;
+                            return (
+                              <div
+                                key={t.id || idx}
+                                className={`clay-card p-5 flex flex-col justify-between transition-all duration-300 relative group ${
+                                  !isActive ? "opacity-60 bg-[#F2EFE8]" : ""
                                 }`}
                               >
-                                {c.active ? "On" : "Off"}
-                              </button>
+                                <div>
+                                  {/* Card Top: Stars & Active Pill */}
+                                  <div className="flex items-center justify-between gap-2 mb-3">
+                                    <div className="flex items-center gap-0.5">
+                                      {Array.from({ length: Math.min(5, Math.max(1, t.rating || 5)) }).map((_, s) => (
+                                        <Star
+                                          key={s}
+                                          size={13}
+                                          className="fill-amber-400 text-amber-400"
+                                        />
+                                      ))}
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        const updated = testimonialsList.map((item) =>
+                                          item.id === t.id ? { ...item, active: !isActive } : item
+                                        );
+                                        handleSaveTestimonialsToStorefront(updated);
+                                      }}
+                                      className={`text-[9px] font-bold uppercase font-mono px-2 py-0.5 rounded-full cursor-pointer transition-colors ${
+                                        isActive ? "clay-badge-mint" : "clay-badge-amber"
+                                      }`}
+                                      title="Click to toggle live storefront visibility"
+                                    >
+                                      {isActive ? "Active Live" : "Hidden"}
+                                    </button>
+                                  </div>
 
-                              <div className="flex items-center gap-1">
-                                <button
-                                  onClick={() => {
-                                    setEditingClient(c);
-                                    setClientModalOpen(true);
-                                  }}
-                                  className="p-1 rounded bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white cursor-pointer"
-                                  title="Edit Partner"
-                                >
-                                  <Edit2 className="w-3 h-3" />
-                                </button>
-                                <button
-                                  onClick={() => {
-                                    if (confirm(`Remove logo for ${c.name}?`)) {
-                                      const updated = websiteContent.clients.filter((item) => item.id !== c.id);
-                                      saveWebsiteChanges({ clients: updated }, "Partner brand removed");
-                                    }
-                                  }}
-                                  className="p-1 rounded hover:bg-rose-500/10 text-gray-500 hover:text-rose-400 cursor-pointer"
-                                  title="Delete Partner"
-                                >
-                                  <Trash2 className="w-3 h-3" />
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                                  {/* Quotation Text */}
+                                  <div className="relative mb-4">
+                                    <Quote className="w-5 h-5 text-[#473BBA]/20 absolute -top-1 -left-1 pointer-events-none" />
+                                    <p className="text-xs text-[#1C1E23] leading-relaxed font-sans pl-4 italic">
+                                      &ldquo;{t.review}&rdquo;
+                                    </p>
+                                  </div>
+                                </div>
 
-                  {/* SUBTAB: SPOTLIGHT PRODUCT & SALE */}
-                  {cmsSubTab === "spotlight" && (
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                      <div className="glass-panel rounded-2xl p-6 space-y-4">
-                        <div className="border-b border-white/5 pb-3">
-                          <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                            <Sparkles className="w-4 h-4 text-amber-400" />
-                            <span>Opening Sale &amp; Spotlight Offer</span>
-                          </h4>
-                          <p className="text-[11px] text-gray-400 mt-0.5">
-                            Dynamic product highlight displayed in the Opening Sale section on the home page.
-                          </p>
-                        </div>
+                                {/* Customer Identity Strip & Logo */}
+                                <div>
+                                  <div className="flex items-center gap-3 pt-3 border-t border-[#E8E4DC] mb-3">
+                                    <div className="w-10 h-10 rounded-2xl bg-white border border-[#E8E4DC] shadow-sm flex items-center justify-center shrink-0 overflow-hidden relative">
+                                      {t.avatarUrl ? (
+                                        <img
+                                          src={t.avatarUrl}
+                                          alt={t.name}
+                                          className="w-full h-full object-contain p-1"
+                                          onError={(e) => {
+                                            (e.target as HTMLImageElement).src = "/customer list/1.webp";
+                                          }}
+                                        />
+                                      ) : t.gender === "woman" ? (
+                                        <span className="text-sm">👩</span>
+                                      ) : (
+                                        <span className="text-sm">👨</span>
+                                      )}
+                                    </div>
+                                    <div className="overflow-hidden flex-1">
+                                      <p className="text-xs font-bold text-[#1C1E23] truncate leading-tight">
+                                        {t.name}
+                                      </p>
+                                      <p className="text-[10px] text-[#595F6E] font-medium truncate mt-0.5">
+                                        {t.role}
+                                      </p>
+                                    </div>
+                                  </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                          <div className="space-y-1.5 sm:col-span-2">
-                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Top Pill Tag</label>
-                            <input
-                              type="text"
-                              value={websiteContent.spotlight?.tag || ""}
-                              onChange={(e) =>
-                                setWebsiteContent((prev) => ({
-                                  ...prev,
-                                  spotlight: { ...prev.spotlight, tag: e.target.value },
-                                }))
-                              }
-                              placeholder="e.g. Limited Batch · Direct Custom Printing"
-                              className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
-                            />
-                          </div>
+                                  {/* Action Buttons */}
+                                  <div className="flex items-center justify-between pt-2 border-t border-[#E8E4DC]">
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setEditingTestimonial(t);
+                                        setTestimonialForm({
+                                          id: t.id,
+                                          name: t.name,
+                                          role: t.role,
+                                          review: t.review,
+                                          rating: t.rating || 5,
+                                          gender: t.gender || "neutral",
+                                          avatarUrl: t.avatarUrl || "/customer list/1.webp",
+                                          active: t.active !== false,
+                                        });
+                                        setTestimonialModalOpen(true);
+                                      }}
+                                      className="clay-btn-secondary px-3 py-1.5 rounded-lg text-[10px] font-bold font-mono text-[#473BBA] flex items-center gap-1.5"
+                                    >
+                                      <Edit2 className="w-3 h-3" />
+                                      <span>Edit Logo &amp; Text</span>
+                                    </button>
 
-                          <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Discount Badge</label>
-                            <input
-                              type="text"
-                              value={websiteContent.spotlight?.badge || ""}
-                              onChange={(e) =>
-                                setWebsiteContent((prev) => ({
-                                  ...prev,
-                                  spotlight: { ...prev.spotlight, badge: e.target.value },
-                                }))
-                              }
-                              placeholder="e.g. Save 30% Today"
-                              className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
-                            />
-                          </div>
-
-                          <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Product Title</label>
-                            <input
-                              type="text"
-                              value={websiteContent.spotlight?.title || ""}
-                              onChange={(e) =>
-                                setWebsiteContent((prev) => ({
-                                  ...prev,
-                                  spotlight: { ...prev.spotlight, title: e.target.value },
-                                }))
-                              }
-                              placeholder="e.g. Round Neck T-Shirt"
-                              className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-bold"
-                            />
-                          </div>
-
-                          <div className="space-y-1.5 sm:col-span-2">
-                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Subtitle / Material Copy</label>
-                            <textarea
-                              rows={2}
-                              value={websiteContent.spotlight?.subtitle || ""}
-                              onChange={(e) =>
-                                setWebsiteContent((prev) => ({
-                                  ...prev,
-                                  spotlight: { ...prev.spotlight, subtitle: e.target.value },
-                                }))
-                              }
-                              placeholder="Short description of fabric, print tech, or offer..."
-                              className="w-full p-3 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 resize-none"
-                            />
-                          </div>
-
-                          <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Original Price</label>
-                            <input
-                              type="text"
-                              value={websiteContent.spotlight?.originalPrice || ""}
-                              onChange={(e) =>
-                                setWebsiteContent((prev) => ({
-                                  ...prev,
-                                  spotlight: { ...prev.spotlight, originalPrice: e.target.value },
-                                }))
-                              }
-                              placeholder="e.g. ₹499"
-                              className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono"
-                            />
-                          </div>
-
-                          <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Sale / Offer Price</label>
-                            <input
-                              type="text"
-                              value={websiteContent.spotlight?.salePrice || ""}
-                              onChange={(e) =>
-                                setWebsiteContent((prev) => ({
-                                  ...prev,
-                                  spotlight: { ...prev.spotlight, salePrice: e.target.value },
-                                }))
-                              }
-                              placeholder="e.g. ₹349"
-                              className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-emerald-400 font-bold placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono"
-                            />
-                          </div>
-
-                          <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Unit Label</label>
-                            <input
-                              type="text"
-                              value={websiteContent.spotlight?.unit || ""}
-                              onChange={(e) =>
-                                setWebsiteContent((prev) => ({
-                                  ...prev,
-                                  spotlight: { ...prev.spotlight, unit: e.target.value },
-                                }))
-                              }
-                              placeholder="e.g. per t-shirt"
-                              className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
-                            />
-                          </div>
-
-                          <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Product Image URL / Path</label>
-                            <input
-                              type="text"
-                              value={websiteContent.spotlight?.imageUrl || ""}
-                              onChange={(e) =>
-                                setWebsiteContent((prev) => ({
-                                  ...prev,
-                                  spotlight: { ...prev.spotlight, imageUrl: e.target.value },
-                                }))
-                              }
-                              placeholder="e.g. /products/custom-tshirts/tshirt.webp or https://..."
-                              className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono"
-                            />
-                          </div>
-
-                          <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Button Text</label>
-                            <input
-                              type="text"
-                              value={websiteContent.spotlight?.ctaText || ""}
-                              onChange={(e) =>
-                                setWebsiteContent((prev) => ({
-                                  ...prev,
-                                  spotlight: { ...prev.spotlight, ctaText: e.target.value },
-                                }))
-                              }
-                              placeholder="e.g. Customize This T-Shirt"
-                              className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
-                            />
-                          </div>
-
-                          <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Button Target Link</label>
-                            <input
-                              type="text"
-                              value={websiteContent.spotlight?.ctaLink || ""}
-                              onChange={(e) =>
-                                setWebsiteContent((prev) => ({
-                                  ...prev,
-                                  spotlight: { ...prev.spotlight, ctaLink: e.target.value },
-                                }))
-                              }
-                              placeholder="e.g. /products/round-neck-t-shirt"
-                              className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono"
-                            />
-                          </div>
-
-                          <div className="space-y-1.5 sm:col-span-2">
-                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">
-                              Key Specifications (One per line or comma-separated)
-                            </label>
-                            <textarea
-                              rows={3}
-                              value={(websiteContent.spotlight?.specs || []).join("\n")}
-                              onChange={(e) => {
-                                const lines = e.target.value.split("\n").map(s => s.trim()).filter(Boolean);
-                                setWebsiteContent((prev) => ({
-                                  ...prev,
-                                  spotlight: { ...prev.spotlight, specs: lines },
-                                }));
-                              }}
-                              placeholder={"180 GSM Cotton\nBio-Washed Pre-Shrunk\nDirect-to-Film Print\nFade Resistant 50+ Washes"}
-                              className="w-full p-3 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 resize-none font-mono"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="pt-2 flex justify-end">
-                          <button
-                            onClick={() =>
-                              saveWebsiteChanges(
-                                { spotlight: websiteContent.spotlight },
-                                "Spotlight Product settings saved!"
-                              )
-                            }
-                            disabled={cmsSaving}
-                            className="glow-button font-bold text-xs uppercase tracking-wider py-2 px-5 rounded-xl flex items-center gap-2 cursor-pointer font-mono disabled:opacity-50"
-                          >
-                            <Save className="w-3.5 h-3.5" />
-                            <span>Save Spotlight Offer</span>
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Live Preview Card */}
-                      <div className="glass-panel rounded-2xl p-6 flex flex-col justify-between">
-                        <div className="space-y-4">
-                          <div className="flex items-center justify-between border-b border-white/5 pb-3">
-                            <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                              <Eye className="w-4 h-4 text-indigo-400" />
-                              <span>Live Preview Mockup</span>
-                            </h4>
-                            <span className="text-[10px] text-gray-500 font-mono uppercase">Storefront Section</span>
-                          </div>
-
-                          <div className="bg-linear-to-br from-zinc-900 to-black border border-white/10 rounded-2xl p-5 space-y-4">
-                            <div className="flex items-center justify-between">
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400 bg-amber-400/10 border border-amber-400/20 px-2.5 py-1 rounded-full">
-                                {websiteContent.spotlight?.tag || "Spotlight"}
-                              </span>
-                              <span className="text-[10px] font-extrabold uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-full">
-                                {websiteContent.spotlight?.badge || "Special"}
-                              </span>
-                            </div>
-
-                            <div className="flex items-center gap-4">
-                              <div className="relative w-24 h-24 bg-white/5 border border-white/10 rounded-xl overflow-hidden shrink-0 flex items-center justify-center">
-                                {websiteContent.spotlight?.imageUrl ? (
-                                  <img
-                                    src={websiteContent.spotlight.imageUrl}
-                                    alt="Preview"
-                                    className="w-full h-full object-contain"
-                                    onError={(e) => {
-                                      (e.target as HTMLImageElement).src = "/products/custom-tshirts/tshirt.webp";
-                                    }}
-                                  />
-                                ) : (
-                                  <ImageIcon className="w-8 h-8 text-gray-600" />
-                                )}
-                              </div>
-                              <div className="min-w-0">
-                                <h3 className="text-base font-bold text-white leading-tight">
-                                  {websiteContent.spotlight?.title || "Product Title"}
-                                </h3>
-                                <p className="text-xs text-gray-400 mt-1 line-clamp-2">
-                                  {websiteContent.spotlight?.subtitle || "Product subtitle description."}
-                                </p>
-                                <div className="flex items-baseline gap-2 mt-2">
-                                  <span className="text-lg font-black text-white font-mono">
-                                    {websiteContent.spotlight?.salePrice || "₹349"}
-                                  </span>
-                                  {websiteContent.spotlight?.originalPrice && (
-                                    <span className="text-xs text-gray-500 line-through font-mono">
-                                      {websiteContent.spotlight.originalPrice}
-                                    </span>
-                                  )}
-                                  <span className="text-[10px] text-gray-400">
-                                    {websiteContent.spotlight?.unit || "per item"}
-                                  </span>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        if (confirm(`Remove testimonial from ${t.name}?`)) {
+                                          const updated = testimonialsList.filter((item) => item.id !== t.id);
+                                          handleSaveTestimonialsToStorefront(updated);
+                                        }
+                                      }}
+                                      className="text-[#7A7E89] hover:text-rose-500 p-1.5 rounded-lg transition-colors cursor-pointer"
+                                      title="Delete testimonial"
+                                    >
+                                      <Trash2 className="w-3.5 h-3.5" />
+                                    </button>
+                                  </div>
                                 </div>
                               </div>
-                            </div>
-
-                            {websiteContent.spotlight?.specs && websiteContent.spotlight.specs.length > 0 && (
-                              <div className="flex flex-wrap gap-1.5 pt-2 border-t border-white/5">
-                                {websiteContent.spotlight.specs.map((spec, i) => (
-                                  <span key={i} className="text-[10px] bg-white/5 text-gray-300 px-2 py-0.5 rounded-md border border-white/5">
-                                    ✓ {spec}
-                                  </span>
-                                ))}
-                              </div>
-                            )}
-
-                            <div className="pt-2">
-                              <div className="w-full py-2.5 rounded-xl bg-orange-500/20 text-orange-300 border border-orange-500/30 text-xs font-bold text-center">
-                                {websiteContent.spotlight?.ctaText || "Customize Now"} →
-                              </div>
-                            </div>
-                          </div>
-                        </div>
+                            );
+                          })}
                       </div>
                     </div>
                   )}
 
-                  {/* SUBTAB: TRUST STATISTICS */}
-                  {cmsSubTab === "stats" && (
-                    <div className="glass-panel rounded-2xl p-6 space-y-6">
-                      <div className="flex items-center justify-between border-b border-white/5 pb-4">
-                        <div>
-                          <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                            <TrendingUp className="w-4 h-4 text-indigo-400" />
-                            <span>Trust Statistics &amp; Metrics Banner</span>
-                          </h4>
-                          <p className="text-[11px] text-gray-400 mt-0.5">
-                            Real-time metrics displayed in the &quot;Trusted by Businesses Across India&quot; grid on the home page.
-                          </p>
+                  {/* Sub-Tab: Personal & Contact Details Workspace */}
+                  {cmsSubTab === "contact" && (
+                    <div className="space-y-6">
+                      {/* Top Action & Status Strip */}
+                      <div className="clay-card p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-2xl bg-[#E8E4DC]/40 border border-[#E8E4DC] flex items-center justify-center text-[#473BBA]">
+                            <Phone className="w-5 h-5" />
+                          </div>
+                          <div>
+                            <h5 className="text-xs font-extrabold text-[#1C1E23] uppercase tracking-wider font-mono">
+                              Storefront Contact &amp; Social Engine
+                            </h5>
+                            <p className="text-[11px] text-[#595F6E] font-medium font-sans">
+                              Controls phone, WhatsApp, email, map, footer credits, and dynamic social channels across the live store.
+                            </p>
+                          </div>
                         </div>
+
                         <button
-                          onClick={() =>
-                            saveWebsiteChanges(
-                              { stats: websiteContent.stats },
-                              "Trust Statistics saved and updated on storefront!"
-                            )
-                          }
+                          type="button"
+                          onClick={() => handleSaveContactAndSocials()}
                           disabled={cmsSaving}
-                          className="glow-button font-bold text-xs uppercase tracking-wider py-2 px-5 rounded-xl flex items-center gap-2 cursor-pointer font-mono disabled:opacity-50"
+                          className="clay-btn-primary px-5 py-2.5 rounded-xl font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-2 cursor-pointer disabled:opacity-60 w-full sm:w-auto justify-center"
                         >
-                          <Save className="w-3.5 h-3.5" />
-                          <span>Save Statistics</span>
+                          <Save className="w-4 h-4" />
+                          <span>{cmsSaving ? "Saving..." : "Save & Publish Live"}</span>
                         </button>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
-                        {[
-                          { key: "productsSold", label: "Products Sold", placeholder: "18,000+" },
-                          { key: "ordersLive", label: "Orders Live", placeholder: "4,000+" },
-                          { key: "trustedBrands", label: "Trusted Brands", placeholder: "250+" },
-                          { key: "deliverySpeed", label: "Delivery Speed", placeholder: "Express" },
-                          { key: "premiumProducts", label: "Products Variety", placeholder: "40+" },
-                          { key: "qualityCheck", label: "Quality Checks", placeholder: "100%" },
-                          { key: "experience", label: "Experience", placeholder: "4+ Years" },
-                        ].map((statItem) => (
-                          <div key={statItem.key} className="bg-white/5 border border-white/5 rounded-xl p-4 space-y-2">
-                            <label className="text-[10px] font-bold uppercase text-gray-400 block truncate">
-                              {statItem.label}
+                      {/* Card 1: Direct Contact Information */}
+                      <div className="clay-card p-6 space-y-5">
+                        <div className="flex items-center justify-between border-b border-[#E8E4DC] pb-3">
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-7 h-7 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600">
+                              <Phone className="w-3.5 h-3.5" />
+                            </div>
+                            <div>
+                              <h5 className="text-xs font-extrabold text-[#1C1E23] uppercase tracking-wider font-mono">
+                                Personal &amp; Business Contact Details
+                              </h5>
+                              <p className="text-[11px] text-[#595F6E] font-sans">
+                                Displayed across Contact Us page, Header quick actions, and Storefront Footer.
+                              </p>
+                            </div>
+                          </div>
+                          <span className="clay-badge-mint text-[9px] font-bold font-mono px-2 py-0.5">Live Sync</span>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          {/* Phone Number */}
+                          <div className="space-y-1.5">
+                            <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                              Direct Phone Number *
                             </label>
                             <input
                               type="text"
-                              value={(websiteContent.stats as any)?.[statItem.key] || ""}
-                              onChange={(e) =>
-                                setWebsiteContent((prev) => ({
-                                  ...prev,
-                                  stats: { ...prev.stats, [statItem.key]: e.target.value },
-                                }))
-                              }
-                              placeholder={statItem.placeholder}
-                              className="w-full h-9 px-3 bg-black/40 border border-white/10 rounded-lg text-xs font-bold text-white focus:outline-none focus:border-indigo-500/50"
+                              value={contactForm.phone}
+                              onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })}
+                              placeholder="+91 96320 22529"
+                              className="w-full clay-input px-3.5 py-2.5 text-xs text-[#1C1E23] placeholder-[#7A7E89] font-sans"
+                            />
+                            <p className="text-[10px] text-[#7A7E89] font-sans">Visible customer support dial number.</p>
+                          </div>
+
+                          {/* WhatsApp Number */}
+                          <div className="space-y-1.5">
+                            <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                              WhatsApp Direct Number *
+                            </label>
+                            <input
+                              type="text"
+                              value={contactForm.whatsapp}
+                              onChange={(e) => setContactForm({ ...contactForm, whatsapp: e.target.value })}
+                              placeholder="919632022529"
+                              className="w-full clay-input px-3.5 py-2.5 text-xs text-[#1C1E23] placeholder-[#7A7E89] font-sans"
+                            />
+                            <p className="text-[10px] text-[#7A7E89] font-sans">Digits with country code, e.g. <code>919632022529</code> for click-to-chat links.</p>
+                          </div>
+
+                          {/* Official Email */}
+                          <div className="space-y-1.5">
+                            <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                              Official Email Address *
+                            </label>
+                            <input
+                              type="email"
+                              value={contactForm.email}
+                              onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
+                              placeholder="orders@customworks.in"
+                              className="w-full clay-input px-3.5 py-2.5 text-xs text-[#1C1E23] placeholder-[#7A7E89] font-sans"
+                            />
+                            <p className="text-[10px] text-[#7A7E89] font-sans">Receives inquiry forwards and displays on storefront.</p>
+                          </div>
+
+                          {/* Support Note */}
+                          <div className="space-y-1.5">
+                            <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                              Support Handwritten Note
+                            </label>
+                            <input
+                              type="text"
+                              value={contactForm.supportNote}
+                              onChange={(e) => setContactForm({ ...contactForm, supportNote: e.target.value })}
+                              placeholder="(we reply fast 💬)"
+                              className="w-full clay-input px-3.5 py-2.5 text-xs text-[#1C1E23] placeholder-[#7A7E89] font-sans"
+                            />
+                            <p className="text-[10px] text-[#7A7E89] font-sans">Playful note displayed next to WhatsApp in the footer.</p>
+                          </div>
+
+                          {/* Office Address */}
+                          <div className="space-y-1.5">
+                            <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                              Studio / Office Address
+                            </label>
+                            <input
+                              type="text"
+                              value={contactForm.address}
+                              onChange={(e) => setContactForm({ ...contactForm, address: e.target.value })}
+                              placeholder="Bangalore, Karnataka, India"
+                              className="w-full clay-input px-3.5 py-2.5 text-xs text-[#1C1E23] placeholder-[#7A7E89] font-sans"
                             />
                           </div>
-                        ))}
-                      </div>
 
-                      {/* Live Visual Preview of the strip */}
-                      <div className="mt-4 pt-4 border-t border-white/5">
-                        <span className="text-[10px] font-mono uppercase text-gray-500 block mb-3">Live Strip Preview</span>
-                        <div className="bg-black/50 border border-white/10 rounded-2xl p-4">
-                          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 text-center">
-                            {[
-                              { val: websiteContent.stats?.productsSold || "18,000+", label: "Products Sold" },
-                              { val: websiteContent.stats?.ordersLive || "4,000+", label: "Orders Live" },
-                              { val: websiteContent.stats?.trustedBrands || "250+", label: "Trusted Brands" },
-                              { val: websiteContent.stats?.deliverySpeed || "Express", label: "Delivery" },
-                              { val: websiteContent.stats?.premiumProducts || "40+", label: "Premium Products" },
-                              { val: websiteContent.stats?.qualityCheck || "100%", label: "Quality Checks" },
-                              { val: websiteContent.stats?.experience || "4+ Years", label: "Experience" },
-                            ].map((s, idx) => (
-                              <div key={idx} className="bg-white/5 rounded-xl p-3 border border-white/5">
-                                <div className="text-sm font-black text-white font-mono">{s.val}</div>
-                                <div className="text-[9px] text-gray-400 uppercase tracking-wider mt-1">{s.label}</div>
-                              </div>
-                            ))}
+                          {/* Google Maps Directions URL */}
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between">
+                              <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                                Google Maps Directions URL
+                              </label>
+                              {contactForm.mapUrl && (
+                                <a
+                                  href={contactForm.mapUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-[10px] text-[#473BBA] hover:underline flex items-center gap-1 font-mono"
+                                >
+                                  <span>Test Map</span>
+                                  <ExternalLink className="w-2.5 h-2.5" />
+                                </a>
+                              )}
+                            </div>
+                            <input
+                              type="text"
+                              value={contactForm.mapUrl}
+                              onChange={(e) => setContactForm({ ...contactForm, mapUrl: e.target.value })}
+                              placeholder="https://maps.google.com/..."
+                              className="w-full clay-input px-3.5 py-2.5 text-xs text-[#1C1E23] placeholder-[#7A7E89] font-sans"
+                            />
                           </div>
                         </div>
                       </div>
-                    </div>
-                  )}
 
-                  {/* SUBTAB 3: HERO & ANNOUNCEMENT */}
-                  {cmsSubTab === "hero_announcement" && (
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                      {/* Announcement Bar Settings */}
-                      <div className="glass-panel rounded-2xl p-6 space-y-5">
-                        <div className="flex items-center justify-between border-b border-white/5 pb-4">
-                          <div>
-                            <h4 className="text-sm font-bold text-white">Top Announcement Strip</h4>
-                            <p className="text-[11px] text-gray-400">Notice bar placed directly at the top of the header.</p>
+                      {/* Card 2: Designer & Creator Attribution ("Designed by Arnav Paniya") */}
+                      <div className="clay-card p-6 space-y-5">
+                        <div className="flex items-center justify-between border-b border-[#E8E4DC] pb-3">
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-7 h-7 rounded-xl bg-purple-50 border border-purple-200 flex items-center justify-center text-purple-600">
+                              <Sparkles className="w-3.5 h-3.5" />
+                            </div>
+                            <div>
+                              <h5 className="text-xs font-extrabold text-[#1C1E23] uppercase tracking-wider font-mono">
+                                Designer &amp; Creator Credits (Attached Link)
+                              </h5>
+                              <p className="text-[11px] text-[#595F6E] font-sans">
+                                Powers the &ldquo;Designed by [Name]&rdquo; credit link displayed in the bottom footer copyright row.
+                              </p>
+                            </div>
                           </div>
+                          <span className="clay-badge-lavender text-[9px] font-bold font-mono px-2 py-0.5">Footer Credit</span>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="space-y-1.5">
+                            <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                              Designer / Creator Name *
+                            </label>
+                            <input
+                              type="text"
+                              value={linksForm.designerName}
+                              onChange={(e) => setLinksForm({ ...linksForm, designerName: e.target.value })}
+                              placeholder="Arnav Paniya"
+                              className="w-full clay-input px-3.5 py-2.5 text-xs text-[#1C1E23] placeholder-[#7A7E89] font-sans"
+                            />
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between">
+                              <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                                Attached Portfolio / Website Link *
+                              </label>
+                              {linksForm.designerUrl && (
+                                <a
+                                  href={linksForm.designerUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-[10px] text-[#473BBA] hover:underline flex items-center gap-1 font-mono"
+                                >
+                                  <span>Visit Portfolio</span>
+                                  <ExternalLink className="w-2.5 h-2.5" />
+                                </a>
+                              )}
+                            </div>
+                            <input
+                              type="text"
+                              value={linksForm.designerUrl}
+                              onChange={(e) => setLinksForm({ ...linksForm, designerUrl: e.target.value })}
+                              placeholder="https://arnavpaniya.netlify.app/"
+                              className="w-full clay-input px-3.5 py-2.5 text-xs text-[#1C1E23] placeholder-[#7A7E89] font-sans"
+                            />
+                          </div>
+                        </div>
+
+                        {/* Live Footer Credit Simulation Preview */}
+                        <div className="bg-[#F2EFE8] rounded-xl p-3 border border-[#E8E4DC] flex items-center justify-between text-xs font-sans text-[#595F6E]">
+                          <span className="font-mono text-[10px] uppercase font-bold text-[#7A7E89]">Live Footer Preview:</span>
+                          <div className="text-right">
+                            <span>Designed by </span>
+                            <a
+                              href={linksForm.designerUrl || "#"}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[#1C1E23] font-bold underline underline-offset-2 hover:text-[#473BBA]"
+                            >
+                              {linksForm.designerName || "Arnav Paniya"}
+                            </a>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Card 3: Dynamic Social Media Channels */}
+                      <div className="clay-card p-6 space-y-5">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E8E4DC] pb-3">
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-7 h-7 rounded-xl bg-pink-50 border border-pink-200 flex items-center justify-center text-pink-600">
+                              <Share2 className="w-3.5 h-3.5" />
+                            </div>
+                            <div>
+                              <h5 className="text-xs font-extrabold text-[#1C1E23] uppercase tracking-wider font-mono">
+                                Social Media Channels ({linksForm.socials.length})
+                              </h5>
+                              <p className="text-[11px] text-[#595F6E] font-sans">
+                                Add any new social media channels dynamically. They render automatically across the storefront footer.
+                              </p>
+                            </div>
+                          </div>
+
                           <button
+                            type="button"
                             onClick={() => {
-                              const next = !websiteContent.announcement?.enabled;
-                              setWebsiteContent((prev) => ({
-                                ...prev,
-                                announcement: { ...prev.announcement, enabled: next },
-                              }));
+                              setEditingSocial(null);
+                              setSocialForm({
+                                id: `soc-${Date.now()}`,
+                                platform: "Instagram",
+                                url: "",
+                                handle: "",
+                                active: true,
+                              });
+                              setSocialModalOpen(true);
                             }}
-                            className={`px-3 py-1 rounded-full text-[10px] font-bold font-mono uppercase tracking-wider cursor-pointer ${
-                              websiteContent.announcement?.enabled ? "glow-badge-emerald" : "glow-badge-zinc"
-                            }`}
+                            className="clay-btn-primary px-3.5 py-2 rounded-xl font-mono text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
                           >
-                            {websiteContent.announcement?.enabled ? "Enabled" : "Disabled"}
+                            <Plus className="w-3.5 h-3.5" />
+                            <span>Add New Social Media</span>
                           </button>
                         </div>
 
-                        {/* Live Preview Strip */}
-                        {websiteContent.announcement?.enabled && (
-                          <div className="rounded-xl bg-[#171715] border border-white/10 p-3 text-center text-xs text-white flex items-center justify-center gap-2">
-                            {websiteContent.announcement.badge && (
-                              <span className="bg-[#C9FF00] text-black font-extrabold text-[9px] px-2 py-0.5 rounded-full uppercase font-mono">
-                                {websiteContent.announcement.badge}
-                              </span>
-                            )}
-                            <span className="truncate">{websiteContent.announcement.text || "Announcement message..."}</span>
-                          </div>
-                        )}
+                        {/* Social Media Items Grid */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                          {linksForm.socials.map((soc, idx) => {
+                            const isActive = soc.active !== false;
+                            return (
+                              <div
+                                key={soc.id || idx}
+                                className={`clay-card p-4 space-y-3 flex flex-col justify-between transition-all ${
+                                  !isActive ? "opacity-60 bg-[#F2EFE8]" : ""
+                                }`}
+                              >
+                                <div className="space-y-2">
+                                  {/* Top Platform & Active Pill */}
+                                  <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-2">
+                                      <div className="w-7 h-7 rounded-lg bg-white border border-[#E8E4DC] flex items-center justify-center text-[#473BBA] shadow-xs">
+                                        <Share2 className="w-3.5 h-3.5" />
+                                      </div>
+                                      <span className="text-xs font-bold text-[#1C1E23] font-sans">{soc.platform}</span>
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        const updatedSocials = linksForm.socials.map((s) =>
+                                          s.id === soc.id ? { ...s, active: !isActive } : s
+                                        );
+                                        setLinksForm({ ...linksForm, socials: updatedSocials });
+                                      }}
+                                      className={`text-[9px] font-bold uppercase font-mono px-2 py-0.5 rounded-full cursor-pointer transition-colors ${
+                                        isActive ? "clay-badge-mint" : "clay-badge-amber"
+                                      }`}
+                                      title="Toggle live visibility"
+                                    >
+                                      {isActive ? "Active" : "Hidden"}
+                                    </button>
+                                  </div>
 
-                        <div className="space-y-4">
-                          <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Badge Text</label>
-                            <input
-                              type="text"
-                              value={websiteContent.announcement?.badge || ""}
-                              onChange={(e) =>
-                                setWebsiteContent((prev) => ({
-                                  ...prev,
-                                  announcement: { ...prev.announcement, badge: e.target.value },
-                                }))
-                              }
-                              placeholder="e.g. OPENING SALE, SPECIAL OFFER"
-                              className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
-                            />
-                          </div>
+                                  {/* Handle / Username */}
+                                  {soc.handle && (
+                                    <p className="text-[11px] font-mono text-[#595F6E] truncate">
+                                      {soc.handle}
+                                    </p>
+                                  )}
 
-                          <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Announcement Message</label>
-                            <textarea
-                              rows={2}
-                              value={websiteContent.announcement?.text || ""}
-                              onChange={(e) =>
-                                setWebsiteContent((prev) => ({
-                                  ...prev,
-                                  announcement: { ...prev.announcement, text: e.target.value },
-                                }))
-                              }
-                              placeholder="Promotional banner message..."
-                              className="w-full p-3 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 resize-none"
-                            />
-                          </div>
+                                  {/* URL */}
+                                  <p className="text-[10px] text-[#7A7E89] truncate font-mono">
+                                    {soc.url || "No link specified"}
+                                  </p>
+                                </div>
 
-                          <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Action Link URL</label>
-                            <input
-                              type="text"
-                              value={websiteContent.announcement?.link || ""}
-                              onChange={(e) =>
-                                setWebsiteContent((prev) => ({
-                                  ...prev,
-                                  announcement: { ...prev.announcement, link: e.target.value },
-                                }))
-                              }
-                              placeholder="e.g. /products or /corporate"
-                              className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono"
-                            />
-                          </div>
-                        </div>
+                                {/* Actions */}
+                                <div className="flex items-center justify-between pt-2 border-t border-[#E8E4DC]">
+                                  <div className="flex items-center gap-2">
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setEditingSocial(soc);
+                                        setSocialForm({ ...soc });
+                                        setSocialModalOpen(true);
+                                      }}
+                                      className="clay-btn-secondary px-2.5 py-1 rounded-lg text-[10px] font-bold font-mono text-[#473BBA] flex items-center gap-1 cursor-pointer"
+                                    >
+                                      <Edit2 className="w-3 h-3" />
+                                      <span>Edit</span>
+                                    </button>
 
-                        <div className="pt-2 flex justify-end">
-                          <button
-                            onClick={() => saveWebsiteChanges(undefined, "Announcement settings saved!")}
-                            className="glow-button px-4 py-2 text-xs font-bold font-mono rounded-xl cursor-pointer"
-                          >
-                            Save Announcement
-                          </button>
-                        </div>
-                      </div>
+                                    {soc.url && (
+                                      <a
+                                        href={soc.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-[#595F6E] hover:text-[#1C1E23] p-1 rounded-md"
+                                        title="Open destination link"
+                                      >
+                                        <ExternalLink className="w-3.5 h-3.5" />
+                                      </a>
+                                    )}
+                                  </div>
 
-                      {/* Hero Section Copy & Buttons */}
-                      <div className="glass-panel rounded-2xl p-6 space-y-5">
-                        <div className="border-b border-white/5 pb-4">
-                          <h4 className="text-sm font-bold text-white">Hero Supporting Copy &amp; CTAs</h4>
-                          <p className="text-[11px] text-gray-400">Buttons and supporting subtext on the homepage hero fold.</p>
-                        </div>
-
-                        <div className="space-y-4">
-                          <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Hero Subtitle / Supporting Copy</label>
-                            <textarea
-                              rows={2}
-                              value={websiteContent.hero?.subtitle || ""}
-                              onChange={(e) =>
-                                setWebsiteContent((prev) => ({
-                                  ...prev,
-                                  hero: { ...prev.hero, subtitle: e.target.value },
-                                }))
-                              }
-                              placeholder="Custom printed products for your ideas..."
-                              className="w-full p-3 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 resize-none"
-                            />
-                          </div>
-
-                          <div className="grid grid-cols-2 gap-3">
-                            <div className="space-y-1.5">
-                              <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Primary Button Text</label>
-                              <input
-                                type="text"
-                                value={websiteContent.hero?.primaryCtaText || ""}
-                                onChange={(e) =>
-                                  setWebsiteContent((prev) => ({
-                                    ...prev,
-                                    hero: { ...prev.hero, primaryCtaText: e.target.value },
-                                  }))
-                                }
-                                placeholder="Shop Products"
-                                className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
-                              />
-                            </div>
-                            <div className="space-y-1.5">
-                              <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Primary Button Link</label>
-                              <input
-                                type="text"
-                                value={websiteContent.hero?.primaryCtaLink || ""}
-                                onChange={(e) =>
-                                  setWebsiteContent((prev) => ({
-                                    ...prev,
-                                    hero: { ...prev.hero, primaryCtaLink: e.target.value },
-                                  }))
-                                }
-                                placeholder="/products"
-                                className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono"
-                              />
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-2 gap-3">
-                            <div className="space-y-1.5">
-                              <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Secondary Button Text</label>
-                              <input
-                                type="text"
-                                value={websiteContent.hero?.secondaryCtaText || ""}
-                                onChange={(e) =>
-                                  setWebsiteContent((prev) => ({
-                                    ...prev,
-                                    hero: { ...prev.hero, secondaryCtaText: e.target.value },
-                                  }))
-                                }
-                                placeholder="Bulk & Corporate Orders"
-                                className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
-                              />
-                            </div>
-                            <div className="space-y-1.5">
-                              <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Secondary Button Link</label>
-                              <input
-                                type="text"
-                                value={websiteContent.hero?.secondaryCtaLink || ""}
-                                onChange={(e) =>
-                                  setWebsiteContent((prev) => ({
-                                    ...prev,
-                                    hero: { ...prev.hero, secondaryCtaLink: e.target.value },
-                                  }))
-                                }
-                                placeholder="/corporate"
-                                className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono"
-                              />
-                            </div>
-                          </div>
-
-                          <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Handwritten Note</label>
-                            <input
-                              type="text"
-                              value={websiteContent.hero?.taglinePaperNote || ""}
-                              onChange={(e) =>
-                                setWebsiteContent((prev) => ({
-                                  ...prev,
-                                  hero: { ...prev.hero, taglinePaperNote: e.target.value },
-                                }))
-                              }
-                              placeholder="YOUR IDEA. OUR PRINT. :)"
-                              className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="pt-2 flex justify-end">
-                          <button
-                            onClick={() => saveWebsiteChanges(undefined, "Hero section settings saved!")}
-                            className="glow-button px-4 py-2 text-xs font-bold font-mono rounded-xl cursor-pointer"
-                          >
-                            Save Hero Details
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* SUBTAB 4: CONTACT & LINKS */}
-                  {cmsSubTab === "contact_links" && (
-                    <div className="glass-panel rounded-2xl p-6 space-y-6">
-                      <div className="border-b border-white/5 pb-4 flex items-center justify-between">
-                        <div>
-                          <h4 className="text-sm font-bold text-white">Direct Communication &amp; Social Links</h4>
-                          <p className="text-[11px] text-gray-400">Storefront phone numbers, WhatsApp, addresses, and external profiles.</p>
-                        </div>
-                        <button
-                          onClick={() => saveWebsiteChanges(undefined, "Contact & links saved!")}
-                          className="glow-button px-4 py-2 text-xs font-bold font-mono rounded-xl cursor-pointer"
-                        >
-                          Save Contact Details
-                        </button>
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                        <div className="space-y-1.5">
-                          <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Store Phone Number</label>
-                          <input
-                            type="text"
-                            value={websiteContent.contact?.phone || ""}
-                            onChange={(e) =>
-                              setWebsiteContent((prev) => ({
-                                ...prev,
-                                contact: { ...prev.contact, phone: e.target.value },
-                              }))
-                            }
-                            placeholder="+91 96320 22529"
-                            className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
-                          />
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">WhatsApp Number (Numeric)</label>
-                          <input
-                            type="text"
-                            value={websiteContent.contact?.whatsapp || ""}
-                            onChange={(e) =>
-                              setWebsiteContent((prev) => ({
-                                ...prev,
-                                contact: { ...prev.contact, whatsapp: e.target.value },
-                              }))
-                            }
-                            placeholder="919632022529"
-                            className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono"
-                          />
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Quick Support Note</label>
-                          <input
-                            type="text"
-                            value={websiteContent.contact?.supportNote || ""}
-                            onChange={(e) =>
-                              setWebsiteContent((prev) => ({
-                                ...prev,
-                                contact: { ...prev.contact, supportNote: e.target.value },
-                              }))
-                            }
-                            placeholder="(we reply fast 💬)"
-                            className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
-                          />
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Orders / Support Email</label>
-                          <input
-                            type="email"
-                            value={websiteContent.contact?.email || ""}
-                            onChange={(e) =>
-                              setWebsiteContent((prev) => ({
-                                ...prev,
-                                contact: { ...prev.contact, email: e.target.value },
-                              }))
-                            }
-                            placeholder="orders@customworks.in"
-                            className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
-                          />
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Physical Studio Address</label>
-                          <input
-                            type="text"
-                            value={websiteContent.contact?.address || ""}
-                            onChange={(e) =>
-                              setWebsiteContent((prev) => ({
-                                ...prev,
-                                contact: { ...prev.contact, address: e.target.value },
-                              }))
-                            }
-                            placeholder="Bangalore, Karnataka, India"
-                            className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
-                          />
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Instagram URL</label>
-                          <input
-                            type="text"
-                            value={websiteContent.links?.instagram || ""}
-                            onChange={(e) =>
-                              setWebsiteContent((prev) => ({
-                                ...prev,
-                                links: { ...prev.links, instagram: e.target.value },
-                              }))
-                            }
-                            placeholder="https://www.instagram.com/customworks.in"
-                            className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono text-[11px]"
-                          />
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Designer Name</label>
-                          <input
-                            type="text"
-                            value={websiteContent.links?.designerName || ""}
-                            onChange={(e) =>
-                              setWebsiteContent((prev) => ({
-                                ...prev,
-                                links: { ...prev.links, designerName: e.target.value },
-                              }))
-                            }
-                            placeholder="Arnav Paniya"
-                            className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
-                          />
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Designer Portfolio Link</label>
-                          <input
-                            type="text"
-                            value={websiteContent.links?.designerUrl || ""}
-                            onChange={(e) =>
-                              setWebsiteContent((prev) => ({
-                                ...prev,
-                                links: { ...prev.links, designerUrl: e.target.value },
-                              }))
-                            }
-                            placeholder="https://arnavpaniya.netlify.app/"
-                            className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono text-[11px]"
-                          />
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Footer Copyright Notice</label>
-                          <input
-                            type="text"
-                            value={websiteContent.footer?.copyrightText || ""}
-                            onChange={(e) =>
-                              setWebsiteContent((prev) => ({
-                                ...prev,
-                                footer: { ...prev.footer, copyrightText: e.target.value },
-                              }))
-                            }
-                            placeholder="CustomWorks. All rights reserved."
-                            className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* SUBTAB 5: CUSTOM DYNAMIC VARIABLES */}
-                  {cmsSubTab === "variables" && (
-                    <div className="space-y-6">
-                      <div className="glass-panel rounded-2xl p-6 space-y-4">
-                        <div className="border-b border-white/5 pb-4">
-                          <h4 className="text-sm font-bold text-white">Custom Website Variables Registry</h4>
-                          <p className="text-[11px] text-gray-400">
-                            Arbitrary key-value parameters accessible by storefront client hooks for discounts, business hours, and policies.
-                          </p>
-                        </div>
-
-                        {/* Add New Variable Bar */}
-                        <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
-                          <input
-                            type="text"
-                            value={newVarKey}
-                            onChange={(e) => setNewVarKey(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
-                            placeholder="Variable key (e.g. min_order_free_shipping)"
-                            className="w-full sm:w-1/3 h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono"
-                          />
-                          <input
-                            type="text"
-                            value={newVarValue}
-                            onChange={(e) => setNewVarValue(e.target.value)}
-                            placeholder="Variable value (e.g. 999 or 3 to 5 business days)"
-                            className="w-full sm:flex-1 h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
-                          />
-                          <button
-                            onClick={() => {
-                              if (!newVarKey.trim()) {
-                                toast.error("Variable key is required.");
-                                return;
-                              }
-                              const updatedVars = {
-                                ...(websiteContent.variables || {}),
-                                [newVarKey.trim()]: newVarValue.trim(),
-                              };
-                              setNewVarKey("");
-                              setNewVarValue("");
-                              saveWebsiteChanges({ variables: updatedVars }, `Variable '${newVarKey}' added!`);
-                            }}
-                            className="glow-button px-5 py-2.5 text-xs font-bold font-mono rounded-xl shrink-0 cursor-pointer"
-                          >
-                            <Plus className="w-3.5 h-3.5 inline mr-1" />
-                            <span>Add Variable</span>
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Variables Ledger Table */}
-                      <div className="glass-panel rounded-2xl overflow-hidden">
-                        <table className="w-full text-left border-collapse">
-                          <thead>
-                            <tr className="border-b border-white/5 text-[9px] text-gray-400 font-bold uppercase tracking-wider bg-white/[0.01] font-mono">
-                              <th className="py-4 px-6 w-1/3">Variable Key</th>
-                              <th className="py-4 px-6">Current Value</th>
-                              <th className="py-4 px-6 text-right">Actions</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-white/5 text-xs">
-                            {Object.entries(websiteContent.variables || {}).map(([key, val]) => (
-                              <tr key={key} className="hover:bg-white/[0.01] transition-colors">
-                                <td className="py-3 px-6 font-mono font-bold text-indigo-400 text-xs">
-                                  {key}
-                                </td>
-                                <td className="py-3 px-6">
-                                  <input
-                                    type="text"
-                                    defaultValue={val}
-                                    onBlur={(e) => {
-                                      if (e.target.value !== val) {
-                                        const updatedVars = {
-                                          ...(websiteContent.variables || {}),
-                                          [key]: e.target.value,
-                                        };
-                                        saveWebsiteChanges({ variables: updatedVars }, `Updated '${key}'`);
-                                      }
-                                    }}
-                                    className="w-full h-8 px-3 bg-white/5 border border-white/5 focus:border-indigo-500/50 rounded-lg text-xs text-white"
-                                  />
-                                </td>
-                                <td className="py-3 px-6 text-right">
                                   <button
+                                    type="button"
                                     onClick={() => {
-                                      if (confirm(`Delete variable '${key}'?`)) {
-                                        const copy = { ...(websiteContent.variables || {}) };
-                                        delete copy[key];
-                                        saveWebsiteChanges({ variables: copy }, `Variable '${key}' removed`);
+                                      if (confirm(`Remove ${soc.platform} from social channels?`)) {
+                                        const updatedSocials = linksForm.socials.filter((s) => s.id !== soc.id);
+                                        setLinksForm({ ...linksForm, socials: updatedSocials });
                                       }
                                     }}
-                                    className="p-1.5 rounded-lg hover:bg-rose-500/10 text-gray-500 hover:text-rose-400 cursor-pointer"
-                                    title="Delete variable"
+                                    className="text-[#7A7E89] hover:text-rose-500 p-1 rounded-md cursor-pointer transition-colors"
+                                    title="Delete channel"
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
                                   </button>
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* SUBTAB: PRICING & SHIPPING RULES */}
-                  {cmsSubTab === "pricing_rules" && (
-                    <div className="glass-panel rounded-2xl p-6 space-y-6">
-                      <div className="border-b border-white/5 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div>
-                          <div className="flex items-center gap-2 mb-1">
-                            <span className="glow-badge-emerald text-[9px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full font-bold">
-                              Storewide Rates &amp; Thresholds
-                            </span>
-                          </div>
-                          <h4 className="text-sm font-bold text-white">Pricing Rules, Bulk Tiers &amp; Delivery Thresholds</h4>
-                          <p className="text-[11px] text-gray-400">
-                            Configure dynamic free shipping limits, tax rates, standard delivery charges, and volume discount percentages.
-                          </p>
-                        </div>
-                        <button
-                          onClick={() => saveWebsiteChanges(undefined, "Pricing & shipping rules saved!")}
-                          className="glow-button px-4 py-2 text-xs font-bold font-mono rounded-xl cursor-pointer self-start sm:self-auto"
-                        >
-                          Save Pricing Rules
-                        </button>
-                      </div>
-
-                      {/* Thresholds & Shipping Grid */}
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                        <div className="space-y-1.5">
-                          <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">
-                            Free Shipping Threshold (₹)
-                          </label>
-                          <input
-                            type="text"
-                            value={websiteContent.variables?.min_order_free_shipping || "1000"}
-                            onChange={(e) =>
-                              setWebsiteContent((prev) => ({
-                                ...prev,
-                                variables: { ...(prev.variables || {}), min_order_free_shipping: e.target.value },
-                              }))
-                            }
-                            placeholder="e.g. 1000"
-                            className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono"
-                          />
-                          <p className="text-[10px] text-gray-500">Orders above this cart value receive complimentary delivery.</p>
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">
-                            Standard Flat Delivery Fee (₹)
-                          </label>
-                          <input
-                            type="text"
-                            value={websiteContent.variables?.standard_delivery_fee || "50"}
-                            onChange={(e) =>
-                              setWebsiteContent((prev) => ({
-                                ...prev,
-                                variables: { ...(prev.variables || {}), standard_delivery_fee: e.target.value },
-                              }))
-                            }
-                            placeholder="e.g. 50"
-                            className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono"
-                          />
-                          <p className="text-[10px] text-gray-500">Applied to standard domestic dispatches below threshold.</p>
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">
-                            GST Tax Rate (%)
-                          </label>
-                          <input
-                            type="text"
-                            value={websiteContent.variables?.gst_percent || "18"}
-                            onChange={(e) =>
-                              setWebsiteContent((prev) => ({
-                                ...prev,
-                                variables: { ...(prev.variables || {}), gst_percent: e.target.value },
-                              }))
-                            }
-                            placeholder="e.g. 18"
-                            className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono"
-                          />
-                          <p className="text-[10px] text-gray-500">Standard GST percentage applied at checkout invoices.</p>
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">
-                            Standard Turnaround Time
-                          </label>
-                          <input
-                            type="text"
-                            value={websiteContent.variables?.turnaround_days || "3 to 5 business days"}
-                            onChange={(e) =>
-                              setWebsiteContent((prev) => ({
-                                ...prev,
-                                variables: { ...(prev.variables || {}), turnaround_days: e.target.value },
-                              }))
-                            }
-                            placeholder="e.g. 3 to 5 business days"
-                            className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
-                          />
-                          <p className="text-[10px] text-gray-500">Displayed across product fulfilment &amp; shipping tabs.</p>
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">
-                            Studio Support Operating Hours
-                          </label>
-                          <input
-                            type="text"
-                            value={websiteContent.variables?.support_hours || "Mon - Sat: 9:30 AM - 7:30 PM"}
-                            onChange={(e) =>
-                              setWebsiteContent((prev) => ({
-                                ...prev,
-                                variables: { ...(prev.variables || {}), support_hours: e.target.value },
-                              }))
-                            }
-                            placeholder="e.g. Mon - Sat: 9:30 AM - 7:30 PM"
-                            className="w-full h-10 px-4 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
-                          />
-                          <p className="text-[10px] text-gray-500">Shown in customer support dialogs and contact desk.</p>
-                        </div>
-                      </div>
-
-                      {/* Storewide Bulk Volume Discount Tiers */}
-                      <div className="border-t border-white/5 pt-5 space-y-4">
-                        <div>
-                          <h5 className="text-xs font-bold text-white uppercase font-mono tracking-wider">
-                            Storewide Volume Discount Scaling (Fallback Brackets)
-                          </h5>
-                          <p className="text-[10px] text-gray-400">
-                            Automatic quantity-based unit discounts when a product has no custom price matrix.
-                          </p>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                          <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 space-y-2">
-                            <span className="text-[10px] font-bold text-indigo-400 font-mono block">Tier 1 Bracket (10 – 49 pcs)</span>
-                            <div className="flex items-center gap-2">
-                              <input
-                                type="number"
-                                min={0}
-                                max={100}
-                                value={websiteContent.variables?.volume_discount_tier_1_pct || "10"}
-                                onChange={(e) =>
-                                  setWebsiteContent((prev) => ({
-                                    ...prev,
-                                    variables: { ...(prev.variables || {}), volume_discount_tier_1_pct: e.target.value },
-                                  }))
-                                }
-                                className="w-20 h-9 px-3 bg-white/5 border border-white/10 rounded-lg text-xs text-white font-mono"
-                              />
-                              <span className="text-xs text-gray-400 font-bold">% Discount</span>
-                            </div>
-                            <p className="text-[9.5px] text-gray-500">Applied automatically to 10–49 unit orders.</p>
-                          </div>
-
-                          <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 space-y-2">
-                            <span className="text-[10px] font-bold text-indigo-400 font-mono block">Tier 2 Bracket (50 – 99 pcs)</span>
-                            <div className="flex items-center gap-2">
-                              <input
-                                type="number"
-                                min={0}
-                                max={100}
-                                value={websiteContent.variables?.volume_discount_tier_2_pct || "18"}
-                                onChange={(e) =>
-                                  setWebsiteContent((prev) => ({
-                                    ...prev,
-                                    variables: { ...(prev.variables || {}), volume_discount_tier_2_pct: e.target.value },
-                                  }))
-                                }
-                                className="w-20 h-9 px-3 bg-white/5 border border-white/10 rounded-lg text-xs text-white font-mono"
-                              />
-                              <span className="text-xs text-gray-400 font-bold">% Discount</span>
-                            </div>
-                            <p className="text-[9.5px] text-gray-500">Applied automatically to 50–99 unit orders.</p>
-                          </div>
-
-                          <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 space-y-2">
-                            <span className="text-[10px] font-bold text-indigo-400 font-mono block">Tier 3 Bracket (100+ pcs)</span>
-                            <div className="flex items-center gap-2">
-                              <input
-                                type="number"
-                                min={0}
-                                max={100}
-                                value={websiteContent.variables?.volume_discount_tier_3_pct || "25"}
-                                onChange={(e) =>
-                                  setWebsiteContent((prev) => ({
-                                    ...prev,
-                                    variables: { ...(prev.variables || {}), volume_discount_tier_3_pct: e.target.value },
-                                  }))
-                                }
-                                className="w-20 h-9 px-3 bg-white/5 border border-white/10 rounded-lg text-xs text-white font-mono"
-                              />
-                              <span className="text-xs text-gray-400 font-bold">% Discount</span>
-                            </div>
-                            <p className="text-[9.5px] text-gray-500">Wholesale rate for 100+ units.</p>
-                          </div>
+                                </div>
+                              </div>
+                            );
+                          })}
                         </div>
                       </div>
                     </div>
                   )}
                 </div>
               )}
-
-              {/* Tab: Orders Ledger */}
               {activeTab === "orders" && (
                 <div className="space-y-6">
                   {/* Search and filter toolbar */}
@@ -4709,99 +4342,238 @@ export default function AdminDashboard() {
               {activeTab === "products" && (
                 <div className="space-y-6">
                   {/* Product CRUD Action toolbar */}
-                  <div className="glass-panel rounded-2xl p-5 flex justify-between items-center">
+                  <div className="clay-card p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                     <div>
-                      <h4 className="text-sm font-bold text-white">Registered Products Catalog</h4>
-                      <p className="text-[10px] text-gray-400 font-medium">
-                        Inventory listing for the storefront customizer
+                      <div className="flex items-center gap-2 mb-1">
+                        <h4 className="text-base font-extrabold text-[#1C1E23] tracking-tight">Dynamic Product Registry</h4>
+                        <span className="clay-badge-lavender text-[10px] font-bold uppercase font-mono px-2 py-0.5">
+                          {products.length} Products
+                        </span>
+                      </div>
+                      <p className="text-xs text-[#595F6E] font-medium">
+                        Real-time catalog pricing, wholesale tier matrices, media assets &amp; storefront synchronization
                       </p>
                     </div>
 
-                    <button
-                      onClick={() => handleOpenProductModal()}
-                      className="glow-button font-bold text-xs uppercase tracking-widest py-2.5 px-4 rounded-xl flex items-center gap-1.5 cursor-pointer font-mono"
-                    >
-                      <Plus className="w-4 h-4 animate-pulse" />
-                      <span>Register Product</span>
-                    </button>
+                    <div className="flex items-center gap-3 w-full md:w-auto">
+                      <button
+                        onClick={() => handleOpenProductModal()}
+                        className="clay-btn-primary font-bold text-xs uppercase tracking-wider py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 cursor-pointer font-mono w-full md:w-auto"
+                      >
+                        <Plus className="w-4 h-4" />
+                        <span>Register Product</span>
+                      </button>
+                    </div>
                   </div>
 
-                  {/* Registered products grid */}
-                  <div className="glass-panel rounded-2xl overflow-hidden">
+                  {/* Search and Category Filter Strip */}
+                  <div className="clay-card p-4 space-y-3">
+                    <div className="flex flex-col sm:flex-row items-center gap-3">
+                      <div className="relative flex-1 w-full">
+                        <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7A7E89]" />
+                        <input
+                          type="text"
+                          value={productSearchQuery}
+                          onChange={(e) => setProductSearchQuery(e.target.value)}
+                          placeholder="Search products by title, category, slug, or ID..."
+                          className="w-full clay-input pl-10 pr-4 py-2.5 text-xs text-[#1C1E23] placeholder-[#7A7E89] font-sans"
+                        />
+                        {productSearchQuery && (
+                          <button
+                            onClick={() => setProductSearchQuery("")}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2 text-[11px] font-mono text-[#595F6E] whitespace-nowrap self-end sm:self-auto">
+                        <span>Showing</span>
+                        <strong className="text-[#1C1E23]">
+                          {products.filter((p) => {
+                            const matchesCat = selectedCategoryFilter === "All" || (p.category || "Apparel & Uniforms") === selectedCategoryFilter;
+                            const matchesSearch = !productSearchQuery || 
+                              p.name.toLowerCase().includes(productSearchQuery.toLowerCase()) ||
+                              (p.category || "").toLowerCase().includes(productSearchQuery.toLowerCase()) ||
+                              (p.slug || "").toLowerCase().includes(productSearchQuery.toLowerCase()) ||
+                              p.id.toLowerCase().includes(productSearchQuery.toLowerCase());
+                            return matchesCat && matchesSearch;
+                          }).length}
+                        </strong>
+                        <span>of {products.length} products</span>
+                      </div>
+                    </div>
+
+                    {/* Category Filter Pills */}
+                    <div className="flex items-center gap-1.5 overflow-x-auto pb-1 pt-1 no-scrollbar text-xs">
+                      {[
+                        "All",
+                        "Business Cards",
+                        "Apparel & Uniforms",
+                        "Corporate Identity",
+                        "Marketing & Promotions",
+                        "Corporate Gifting",
+                        "Stickers & Tags",
+                        "Office & Stationery",
+                        "Speciality Printing",
+                      ].map((cat) => {
+                        const isSelected = selectedCategoryFilter === cat;
+                        return (
+                          <button
+                            key={cat}
+                            type="button"
+                            onClick={() => setSelectedCategoryFilter(cat)}
+                            className={`px-3 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap transition-all duration-200 cursor-pointer font-mono ${
+                              isSelected
+                                ? "clay-btn-inset-active text-[#473BBA] shadow-inner font-extrabold"
+                                : "clay-btn-secondary text-[#595F6E] hover:text-[#1C1E23]"
+                            }`}
+                          >
+                            {cat}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Registered products table */}
+                  <div className="clay-card overflow-hidden">
                     <div className="overflow-x-auto">
                       <table className="w-full text-left border-collapse">
                         <thead>
-                          <tr className="border-b border-white/5 text-[9px] text-gray-400 font-bold uppercase tracking-wider bg-white/[0.01] font-mono">
-                            <th className="py-4 px-6">ID</th>
-                            <th className="py-4 px-6">Product name</th>
-                            <th className="py-4 px-6">Base Unit Price</th>
-                            <th className="py-4 px-6">Raw Stock Balance</th>
-                            <th className="py-4 px-6">MOQ</th>
-                            <th className="py-4 px-6">Custom variants</th>
-                            <th className="py-4 px-6">Status</th>
-                            <th className="py-4 px-6 text-right"></th>
+                          <tr className="border-b border-[#E8E4DC] text-[10px] text-[#595F6E] font-bold uppercase tracking-wider bg-[#F9F7F2] font-mono">
+                            <th className="py-4 px-5">Item</th>
+                            <th className="py-4 px-5">Category &amp; Slug</th>
+                            <th className="py-4 px-5">Base Unit Rate</th>
+                            <th className="py-4 px-5">Wholesale Tiers</th>
+                            <th className="py-4 px-5">Inventory / MOQ</th>
+                            <th className="py-4 px-5">Status</th>
+                            <th className="py-4 px-5 text-right">Actions</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-white/5 text-xs font-semibold">
-                          {products.map((p) => {
-                            let statusClass = "glow-badge-zinc";
-                            if (p.status === "Active")
-                              statusClass = "glow-badge-emerald";
-                            else if (p.status === "Draft")
-                              statusClass = "glow-badge-amber";
-                            else if (p.status === "Archived")
-                              statusClass = "glow-badge-zinc";
+                        <tbody className="divide-y divide-[#EFECE6] text-xs font-semibold">
+                          {products
+                            .filter((p) => {
+                              const matchesCat = selectedCategoryFilter === "All" || (p.category || "Apparel & Uniforms") === selectedCategoryFilter;
+                              const matchesSearch = !productSearchQuery || 
+                                p.name.toLowerCase().includes(productSearchQuery.toLowerCase()) ||
+                                (p.category || "").toLowerCase().includes(productSearchQuery.toLowerCase()) ||
+                                (p.slug || "").toLowerCase().includes(productSearchQuery.toLowerCase()) ||
+                                p.id.toLowerCase().includes(productSearchQuery.toLowerCase());
+                              return matchesCat && matchesSearch;
+                            })
+                            .map((p) => {
+                              let statusBadge = "clay-badge-mint";
+                              if (p.status === "Draft") statusBadge = "clay-badge-amber";
+                              else if (p.status === "Archived") statusBadge = "clay-badge-rose";
 
-                            return (
-                              <tr
-                                key={p.id}
-                                className="hover:bg-white/[0.01] border-b border-white/5 transition-colors"
-                              >
-                                <td className="py-4 px-6 font-bold font-mono text-gray-200 text-xs">
-                                  {p.id}
-                                </td>
-                                <td className="py-4 px-6 font-bold text-white flex items-center gap-2">
-                                  <Package className="w-3.5 h-3.5 text-indigo-400" />
-                                  <span>{p.name}</span>
-                                </td>
-                                <td className="py-4 px-6 font-bold text-gray-200 font-mono">
-                                  {formatINR(p.price)}
-                                </td>
-                                <td
-                                  className={`py-4 px-6 font-mono font-bold ${
-                                    p.stock < 15 ? "text-rose-400 font-black animate-pulse" : "text-gray-300"
-                                  }`}
+                              const imageList = (p.images || "").split(",").map((s) => s.trim()).filter(Boolean);
+                              const primaryImg = imageList[0] || "/products/custom-tshirts/tshirt.webp";
+                              const tierCount = Array.isArray(p.price_tiers) ? p.price_tiers.length : 0;
+
+                              return (
+                                <tr
+                                  key={p.id}
+                                  className="hover:bg-[#FAF8F5] transition-colors"
                                 >
-                                  {p.stock} units raw
-                                </td>
-                                <td className="py-4 px-6 font-bold text-indigo-400 font-mono">
-                                  {p.moq || 1} units
-                                </td>
-                                <td className="py-4 px-6 font-semibold text-gray-400">{p.variants}</td>
-                                <td className="py-4 px-6">
-                                  <span className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded-full tracking-wider font-mono ${statusClass}`}>
-                                    {p.status}
-                                  </span>
-                                </td>
-                                <td className="py-4 px-6 text-right">
-                                  <button
-                                    onClick={() => handleOpenProductModal(p)}
-                                    className="glow-button-secondary text-[10px] font-bold uppercase tracking-wider py-1.5 px-3 rounded-lg inline-flex items-center gap-1 text-gray-300 mr-2 cursor-pointer font-mono"
-                                  >
-                                    <Sliders className="w-3 h-3 text-[#6366f1]" />
-                                    <span>Adjust</span>
-                                  </button>
-                                  <button
-                                    onClick={() => handleDeleteProduct(p.id)}
-                                    className="bg-transparent hover:bg-rose-500/10 hover:text-rose-400 border border-white/5 hover:border-rose-500/20 text-[10px] font-bold uppercase tracking-wider py-1.5 px-3 rounded-lg transition-all duration-300 inline-flex items-center gap-1 cursor-pointer font-mono"
-                                  >
-                                    <Trash2 className="w-3 h-3" />
-                                    <span>Remove</span>
-                                  </button>
-                                </td>
-                              </tr>
-                            );
-                          })}
+                                  <td className="py-4 px-5">
+                                    <div className="flex items-center gap-3">
+                                      <div className="w-12 h-12 rounded-xl bg-white border border-[#E8E4DC] overflow-hidden shrink-0 shadow-sm relative flex items-center justify-center">
+                                        <img
+                                          src={primaryImg}
+                                          alt={p.name}
+                                          className="w-full h-full object-contain p-1"
+                                          onError={(e) => {
+                                            const target = e.target as HTMLImageElement;
+                                            if (!target.dataset.retried && target.src.includes("/products/")) {
+                                              target.dataset.retried = "true";
+                                              const rawPath = target.getAttribute("src") || "";
+                                              target.src = `http://localhost:3000${rawPath.startsWith("/") ? rawPath : "/" + rawPath}`;
+                                            } else {
+                                              target.src = "/products/custom-tshirts/tshirt.webp";
+                                            }
+                                          }}
+                                        />
+                                      </div>
+                                      <div>
+                                        <div className="font-extrabold text-[#1C1E23] text-sm flex items-center gap-1.5">
+                                          <span>{p.name}</span>
+                                          {p.badge && (
+                                            <span className="clay-badge-rose text-[9px] font-bold font-mono px-1.5 py-0.2">
+                                              {p.badge}
+                                            </span>
+                                          )}
+                                        </div>
+                                        <div className="text-[10px] text-[#7A7E89] font-mono flex items-center gap-2 mt-0.5">
+                                          <span>ID: {p.id}</span>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </td>
+                                  <td className="py-4 px-5">
+                                    <span className="clay-badge-lavender text-[10px] font-bold font-mono px-2 py-0.5 inline-block mb-1">
+                                      {p.category || "Apparel & Uniforms"}
+                                    </span>
+                                    <p className="text-[10px] text-[#7A7E89] font-mono truncate max-w-[140px]" title={p.slug}>
+                                      /{p.slug || p.id}
+                                    </p>
+                                  </td>
+                                  <td className="py-4 px-5 font-mono">
+                                    <div className="text-sm font-extrabold text-[#1C1E23]">
+                                      {formatINR(p.price)}
+                                    </div>
+                                    {p.original_price && p.original_price > p.price && (
+                                      <div className="text-[10px] text-[#7A7E89] line-through">
+                                        {formatINR(p.original_price)}
+                                      </div>
+                                    )}
+                                  </td>
+                                  <td className="py-4 px-5">
+                                    <div className="flex items-center gap-1.5">
+                                      <span className="clay-badge-sky text-[10px] font-bold font-mono px-2 py-0.5">
+                                        {tierCount > 0 ? `${tierCount} Tiers` : "Default Tier"}
+                                      </span>
+                                    </div>
+                                    {tierCount > 0 && Array.isArray(p.price_tiers) && p.price_tiers[0] && (
+                                      <p className="text-[10px] text-[#595F6E] font-mono mt-0.5">
+                                        from {formatINR(p.price_tiers[p.price_tiers.length - 1]?.price || p.price)}/ea
+                                      </p>
+                                    )}
+                                  </td>
+                                  <td className="py-4 px-5 font-mono">
+                                    <div className="text-xs font-bold text-[#1C1E23]">
+                                      {p.stock} in stock
+                                    </div>
+                                    <div className="text-[10px] text-[#595F6E]">
+                                      MOQ: {p.moq || 1} units
+                                    </div>
+                                  </td>
+                                  <td className="py-4 px-5">
+                                    <span className={`text-[9px] font-extrabold uppercase px-2.5 py-0.5 font-mono ${statusBadge}`}>
+                                      {p.status}
+                                    </span>
+                                  </td>
+                                  <td className="py-4 px-5 text-right whitespace-nowrap">
+                                    <button
+                                      onClick={() => handleOpenProductModal(p)}
+                                      className="clay-btn-secondary text-[11px] font-bold uppercase tracking-wider py-1.5 px-3 rounded-lg inline-flex items-center gap-1.5 mr-2 cursor-pointer font-mono text-[#3A3385]"
+                                      title="Edit details and view live real-time storefront simulator"
+                                    >
+                                      <Eye className="w-3.5 h-3.5" />
+                                      <span>Edit &amp; Preview</span>
+                                    </button>
+                                    <button
+                                      onClick={() => handleDeleteProduct(p.id)}
+                                      className="clay-badge-rose text-[11px] font-bold uppercase tracking-wider py-1.5 px-2.5 rounded-lg inline-flex items-center gap-1 cursor-pointer font-mono hover:opacity-80 transition-opacity"
+                                      title="Remove product"
+                                    >
+                                      <Trash2 className="w-3.5 h-3.5" />
+                                    </button>
+                                  </td>
+                                </tr>
+                              );
+                            })}
                         </tbody>
                       </table>
                     </div>
@@ -4869,16 +4641,26 @@ export default function AdminDashboard() {
                                     </span>
                                   </td>
                                   <td className="py-4 px-6 text-right">
-                                    <select
-                                      value={l.status}
-                                      onChange={(e) => handleUpdateLeadStatus(l.id, e.target.value)}
-                                      className="bg-[#030712] border border-white/5 text-[10px] font-bold text-gray-300 py-1.5 px-2.5 rounded-lg focus:outline-none focus:border-indigo-500 cursor-pointer font-mono"
-                                    >
-                                      <option value="New Lead">New Lead</option>
-                                      <option value="Contacted">Contacted</option>
-                                      <option value="Converted">Converted</option>
-                                      <option value="Lost">Lost</option>
-                                    </select>
+                                    <div className="flex items-center justify-end gap-2">
+                                      <select
+                                        value={l.status}
+                                        onChange={(e) => handleUpdateLeadStatus(l.id, e.target.value)}
+                                        className="bg-[#030712] border border-white/5 text-[10px] font-bold text-gray-300 py-1.5 px-2.5 rounded-lg focus:outline-none focus:border-indigo-500 cursor-pointer font-mono"
+                                      >
+                                        <option value="New Lead">New Lead</option>
+                                        <option value="Contacted">Contacted</option>
+                                        <option value="Converted">Converted</option>
+                                        <option value="Lost">Lost</option>
+                                      </select>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleDeleteLead(l.id)}
+                                        className="p-1.5 rounded-lg text-red-400 hover:text-red-300 hover:bg-red-500/10 border border-transparent hover:border-red-500/20 transition-all cursor-pointer"
+                                        title="Delete Lead"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                    </div>
                                   </td>
                                 </tr>
                               );
@@ -6221,249 +6003,989 @@ export default function AdminDashboard() {
         )}
       </AnimatePresence>
 
-      {/* Modal: Base Product Registry CRUD Form */}
+      {/* Modal: Comprehensive Product Registry Studio & Live Storefront Simulator */}
       <AnimatePresence>
         {productModalOpen && (
-          <div className="fixed inset-0 flex items-center justify-center z-[100] p-4">
+          <div className="fixed inset-0 flex items-center justify-center z-[100] p-2 sm:p-4">
             {/* Backdrop overlay */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setProductModalOpen(false)}
-              className="absolute inset-0 bg-black/80 backdrop-blur-sm cursor-pointer"
+              className="absolute inset-0 bg-black/60 backdrop-blur-md cursor-pointer"
             />
 
-            {/* Form modal container */}
+            {/* Modal Container */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              className="glass-panel rounded-2xl w-full max-w-[600px] p-6 shadow-2xl relative overflow-hidden z-10"
+              initial={{ opacity: 0, scale: 0.97, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.97, y: 10 }}
+              className="bg-[#F6F3ED] border border-[#E8E4DC] rounded-3xl w-full max-w-[1380px] h-[92vh] shadow-[0_25px_60px_rgba(0,0,0,0.25)] relative overflow-hidden z-10 flex flex-col"
             >
-              <div className="absolute top-0 left-0 w-full h-[3px] bg-[#6366f1]"></div>
+              {/* Studio Header Bar */}
+              <div className="px-6 py-4 border-b border-[#E8E4DC] bg-[#FAF8F5] flex flex-wrap items-center justify-between gap-3 shrink-0">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-2xl bg-white border border-[#E8E4DC] shadow-sm flex items-center justify-center text-[#473BBA]">
+                    <Sliders className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-sm font-extrabold text-[#1C1E23] tracking-tight">
+                        {editingProduct ? `Edit Product: ${editingProduct.name}` : "Register New Catalog Product"}
+                      </h3>
+                      <span className="clay-badge-lavender text-[9px] font-bold uppercase font-mono px-2 py-0.5">
+                        Dynamic Studio
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#7A7E89] font-medium">
+                      All pricing, images, specifications &amp; wholesale volume tiers update the live website immediately
+                    </p>
+                  </div>
+                </div>
 
-              <div className="flex justify-between items-center mb-6">
-                <h4 className="text-xs font-bold uppercase tracking-widest text-white inline-flex items-center gap-2 font-mono">
-                  <Sliders className="w-4 h-4 text-indigo-400" />
-                  <span>{editingProduct ? "Adjust Registered Product" : "Register Product"}</span>
-                </h4>
-                <button
-                  onClick={() => setProductModalOpen(false)}
-                  className="text-gray-400 hover:text-white cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
+                {/* View Mode & Storefront Link Buttons */}
+                <div className="flex items-center gap-2">
+                  <div className="hidden sm:flex items-center bg-[#EFECE6] p-1 rounded-xl gap-1 text-[11px] font-mono font-bold">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewModalMode("split")}
+                      className={`px-3 py-1.5 rounded-lg transition-all ${
+                        previewModalMode === "split"
+                          ? "bg-white text-[#1C1E23] shadow-sm"
+                          : "text-[#595F6E] hover:text-[#1C1E23]"
+                      }`}
+                    >
+                      Dual View
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPreviewModalMode("editor")}
+                      className={`px-3 py-1.5 rounded-lg transition-all ${
+                        previewModalMode === "editor"
+                          ? "bg-white text-[#1C1E23] shadow-sm"
+                          : "text-[#595F6E] hover:text-[#1C1E23]"
+                      }`}
+                    >
+                      Editor Only
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPreviewModalMode("preview")}
+                      className={`px-3 py-1.5 rounded-lg transition-all ${
+                        previewModalMode === "preview"
+                          ? "bg-white text-[#1C1E23] shadow-sm"
+                          : "text-[#595F6E] hover:text-[#1C1E23]"
+                      }`}
+                    >
+                      Storefront Preview
+                    </button>
+                  </div>
 
-              {/* Tab Selector inside modal */}
-              <div className="flex border-b border-white/5 mb-6 text-[10px] font-bold uppercase tracking-wider font-mono">
-                {[
-                  { id: "general", label: "General Info" },
-                  { id: "assets", label: "Assets & Artwork" },
-                  { id: "specs", label: "Specs & Rules" },
-                ].map((tab) => (
+                  {prodForm.slug && (
+                    <a
+                      href={`http://localhost:3000/products/${prodForm.slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="clay-btn-secondary px-3 py-1.5 rounded-xl text-[11px] font-bold font-mono text-[#473BBA] inline-flex items-center gap-1.5 hover:opacity-80"
+                      title="Open product page on storefront in new tab"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      <span>Live Website</span>
+                    </a>
+                  )}
+
                   <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setProdFormTab(tab.id as any)}
-                    className={`flex-1 pb-2 border-b-2 text-center transition-all cursor-pointer ${
-                      prodFormTab === tab.id
-                        ? "border-[#6366f1] text-[#6366f1] font-black"
-                        : "border-transparent text-gray-400 hover:text-white"
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-
-              <form onSubmit={handleSaveProduct} className="space-y-4 text-xs font-semibold text-gray-400">
-                {prodFormTab === "general" && (
-                  <div className="space-y-4">
-                    <div>
-                      <label className="block text-[9px] font-bold uppercase text-gray-500 tracking-wider mb-2 font-mono">
-                        Product name
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={prodForm.name}
-                        onChange={(e) => setProdForm({ ...prodForm, name: e.target.value })}
-                        placeholder="e.g. Classic Oversized Heavyweight Tee"
-                        className="w-full glass-input rounded-xl px-4 py-3 text-xs text-white placeholder-gray-650 font-sans"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-[9px] font-bold uppercase text-gray-500 tracking-wider mb-2 font-mono">
-                        Description
-                      </label>
-                      <textarea
-                        value={prodForm.description}
-                        onChange={(e) => setProdForm({ ...prodForm, description: e.target.value })}
-                        placeholder="Detailed product descriptions..."
-                        rows={3}
-                        className="w-full glass-input rounded-xl px-4 py-3 text-xs text-white placeholder-gray-650 font-sans resize-none"
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-4">
-                      <div>
-                        <label className="block text-[9px] font-bold uppercase text-gray-500 tracking-wider mb-2 font-mono">
-                          Base Price (INR)
-                        </label>
-                        <input
-                          type="number"
-                          required
-                          min={0}
-                          value={prodForm.price}
-                          onChange={(e) => setProdForm({ ...prodForm, price: e.target.value })}
-                          placeholder="e.g. 1499"
-                          className="w-full glass-input rounded-xl px-4 py-3 text-xs text-white placeholder-gray-650 font-mono"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-[9px] font-bold uppercase text-gray-500 tracking-wider mb-2 font-mono">
-                          Raw Stock
-                        </label>
-                        <input
-                          type="number"
-                          required
-                          min={0}
-                          value={prodForm.stock}
-                          onChange={(e) => setProdForm({ ...prodForm, stock: e.target.value })}
-                          placeholder="e.g. 120"
-                          className="w-full glass-input rounded-xl px-4 py-3 text-xs text-white placeholder-gray-650 font-mono"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-[9px] font-bold uppercase text-gray-500 tracking-wider mb-2 font-mono">
-                          MOQ
-                        </label>
-                        <input
-                          type="number"
-                          required
-                          min={1}
-                          value={prodForm.moq}
-                          onChange={(e) => setProdForm({ ...prodForm, moq: e.target.value })}
-                          placeholder="e.g. 50"
-                          className="w-full glass-input rounded-xl px-4 py-3 text-xs text-white placeholder-gray-650 font-mono"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-[9px] font-bold uppercase text-gray-500 tracking-wider mb-2 font-mono">
-                        Status classification
-                      </label>
-                      <select
-                        value={prodForm.status}
-                        onChange={(e) =>
-                          setProdForm({ ...prodForm, status: e.target.value as "Active" | "Draft" | "Archived" })
-                        }
-                        className="w-full glass-input rounded-xl px-4 py-3 text-xs text-white font-mono cursor-pointer uppercase font-bold"
-                      >
-                        <option value="Active">ACTIVE IN CATALOG</option>
-                        <option value="Draft">DRAFT / DORMANT</option>
-                        <option value="Archived">ARCHIVED / DISCONTINUED</option>
-                      </select>
-                    </div>
-                  </div>
-                )}
-
-                {prodFormTab === "assets" && (
-                  <div className="space-y-4">
-                    <div>
-                      <label className="block text-[9px] font-bold uppercase text-gray-500 tracking-wider mb-2 font-mono">
-                        Product image URLs (comma-separated)
-                      </label>
-                      <textarea
-                        value={prodForm.images}
-                        onChange={(e) => setProdForm({ ...prodForm, images: e.target.value })}
-                        placeholder="e.g. https://images.unsplash.com/photo-1, https://images.unsplash.com/photo-2"
-                        rows={4}
-                        className="w-full glass-input rounded-xl px-4 py-3 text-xs text-white placeholder-gray-650 font-mono resize-none"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-[9px] font-bold uppercase text-gray-500 tracking-wider mb-2 font-mono">
-                        Upload Requirements
-                      </label>
-                      <textarea
-                        value={prodForm.uploadRequirements}
-                        onChange={(e) => setProdForm({ ...prodForm, uploadRequirements: e.target.value })}
-                        placeholder="e.g. Artwork must be high-resolution PDF or transparent PNG, minimum 300 DPI."
-                        rows={4}
-                        className="w-full glass-input rounded-xl px-4 py-3 text-xs text-white placeholder-gray-655 font-sans resize-none"
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {prodFormTab === "specs" && (
-                  <div className="space-y-4">
-                    <div>
-                      <label className="block text-[9px] font-bold uppercase text-gray-500 tracking-wider mb-2 font-mono">
-                        Available variants (options)
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={prodForm.variants}
-                        onChange={(e) => setProdForm({ ...prodForm, variants: e.target.value })}
-                        placeholder="e.g. S, M, L, XL / Black, White, Charcoal, Beige"
-                        className="w-full glass-input rounded-xl px-4 py-3 text-xs text-white placeholder-gray-650 font-sans"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-[9px] font-bold uppercase text-gray-500 tracking-wider mb-2 font-mono">
-                        Specifications (materials, dimensions, etc.)
-                      </label>
-                      <textarea
-                        value={prodForm.specifications}
-                        onChange={(e) => setProdForm({ ...prodForm, specifications: e.target.value })}
-                        placeholder="e.g. Material: 100% Cotton, Weight: 240 GSM"
-                        rows={3}
-                        className="w-full glass-input rounded-xl px-4 py-3 text-xs text-white placeholder-gray-650 font-sans resize-none"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-[9px] font-bold uppercase text-gray-500 tracking-wider mb-2 font-mono">
-                        Custom Pricing Rules
-                      </label>
-                      <textarea
-                        value={prodForm.pricingRules}
-                        onChange={(e) => setProdForm({ ...prodForm, pricingRules: e.target.value })}
-                        placeholder="e.g. MOQ: 50+, Bulk discount: 10% off for 100+"
-                        rows={3}
-                        className="w-full glass-input rounded-xl px-4 py-3 text-xs text-white placeholder-gray-650 font-sans resize-none"
-                      />
-                    </div>
-                  </div>
-                )}
-
-                <div className="flex justify-end gap-3 pt-4 border-t border-white/5">
-                  <button
-                    type="button"
                     onClick={() => setProductModalOpen(false)}
-                    className="px-4 py-2 bg-transparent hover:bg-white/[0.04] text-gray-300 border border-white/5 text-xs font-bold rounded-xl transition-all duration-300 cursor-pointer font-mono"
+                    className="w-8 h-8 rounded-xl bg-white border border-[#E8E4DC] text-[#7A7E89] hover:text-[#1C1E23] flex items-center justify-center cursor-pointer shadow-sm ml-1"
                   >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className="glow-button px-5 py-2 rounded-xl text-xs font-bold cursor-pointer font-mono"
-                  >
-                    Save product profile
+                    <X className="w-4 h-4" />
                   </button>
                 </div>
-              </form>
+              </div>
+
+              {/* Main Dual-Pane Body */}
+              <div className="flex-1 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+                {/* LEFT PANE: ADMINISTRATOR DYNAMIC EDITOR */}
+                {(previewModalMode === "split" || previewModalMode === "editor") && (
+                  <div
+                    className={`${
+                      previewModalMode === "editor" ? "lg:col-span-12" : "lg:col-span-7"
+                    } h-full overflow-y-auto p-6 space-y-6 border-r border-[#E8E4DC] bg-[#FAF8F5]`}
+                  >
+                    {/* Navigation Tabs */}
+                    <div className="flex items-center gap-2 border-b border-[#E8E4DC] pb-3 text-xs font-mono font-bold">
+                      {[
+                        { id: "general", label: "General Details" },
+                        { id: "pricing", label: "Wholesale Tiers & Pricing" },
+                        { id: "assets", label: "Media Gallery" },
+                        { id: "specs", label: "Specs & Copy" },
+                      ].map((tab) => (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => setProdFormTab(tab.id as any)}
+                          className={`px-3.5 py-2 rounded-xl transition-all cursor-pointer ${
+                            prodFormTab === tab.id
+                              ? "clay-btn-inset-active text-[#473BBA] font-extrabold shadow-inner"
+                              : "text-[#595F6E] hover:text-[#1C1E23] hover:bg-white/50"
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <form id="productRegistryForm" onSubmit={handleSaveProduct} className="space-y-6">
+                      {/* TAB 1: GENERAL DETAILS */}
+                      {prodFormTab === "general" && (
+                        <div className="space-y-4">
+                          <div>
+                            <label className="block text-[10px] font-bold uppercase text-[#595F6E] tracking-wider mb-1.5 font-mono">
+                              Product Name *
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              value={prodForm.name}
+                              onChange={(e) => {
+                                const newName = e.target.value;
+                                setProdForm((prev) => ({
+                                  ...prev,
+                                  name: newName,
+                                  slug: prev.slug || newName.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+                                }));
+                              }}
+                              placeholder="e.g. Classic Oversized Heavyweight Tee"
+                              className="w-full clay-input px-4 py-2.5 text-xs text-[#1C1E23] font-sans"
+                            />
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase text-[#595F6E] tracking-wider mb-1.5 font-mono">
+                                Storefront URL Slug *
+                              </label>
+                              <div className="relative">
+                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-mono text-[11px]">
+                                  /products/
+                                </span>
+                                <input
+                                  type="text"
+                                  required
+                                  value={prodForm.slug}
+                                  onChange={(e) => setProdForm({ ...prodForm, slug: e.target.value })}
+                                  placeholder="visiting-card-300gsm"
+                                  className="w-full clay-input pl-22 pr-4 py-2.5 text-xs text-[#1C1E23] font-mono"
+                                />
+                              </div>
+                            </div>
+
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase text-[#595F6E] tracking-wider mb-1.5 font-mono">
+                                Primary Category *
+                              </label>
+                              <select
+                                value={prodForm.category}
+                                onChange={(e) => setProdForm({ ...prodForm, category: e.target.value })}
+                                className="w-full clay-input px-4 py-2.5 text-xs text-[#1C1E23] font-mono cursor-pointer font-bold"
+                              >
+                                <option value="Business Cards">Business Cards</option>
+                                <option value="Apparel & Uniforms">Apparel &amp; Uniforms</option>
+                                <option value="Corporate Identity">Corporate Identity</option>
+                                <option value="Marketing & Promotions">Marketing &amp; Promotions</option>
+                                <option value="Corporate Gifting">Corporate Gifting</option>
+                                <option value="Stickers & Tags">Stickers &amp; Tags</option>
+                                <option value="Office & Stationery">Office &amp; Stationery</option>
+                                <option value="Speciality Printing">Speciality Printing</option>
+                              </select>
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase text-[#595F6E] tracking-wider mb-1.5 font-mono">
+                                Promotional Badge
+                              </label>
+                              <input
+                                type="text"
+                                value={prodForm.badge}
+                                onChange={(e) => setProdForm({ ...prodForm, badge: e.target.value })}
+                                placeholder="e.g. Bestseller, Opening Sale"
+                                className="w-full clay-input px-4 py-2.5 text-xs text-[#1C1E23] font-sans"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase text-[#595F6E] tracking-wider mb-1.5 font-mono">
+                                Customizer Engine
+                              </label>
+                              <select
+                                value={prodForm.customizerType}
+                                onChange={(e) => setProdForm({ ...prodForm, customizerType: e.target.value })}
+                                className="w-full clay-input px-4 py-2.5 text-xs text-[#1C1E23] font-mono cursor-pointer"
+                              >
+                                <option value="standard-tiers">Standard Volume Tiers</option>
+                                <option value="business-cards">Business Cards Matrix</option>
+                                <option value="apparel">Apparel &amp; Uniforms</option>
+                                <option value="banners">Banners &amp; Signage</option>
+                                <option value="lanyards">Lanyards &amp; IDs</option>
+                                <option value="email-quote-only">Enquiry / Quote Only</option>
+                              </select>
+                            </div>
+
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase text-[#595F6E] tracking-wider mb-1.5 font-mono">
+                                Catalog Status
+                              </label>
+                              <select
+                                value={prodForm.status}
+                                onChange={(e) =>
+                                  setProdForm({ ...prodForm, status: e.target.value as "Active" | "Draft" | "Archived" })
+                                }
+                                className="w-full clay-input px-4 py-2.5 text-xs text-[#1C1E23] font-mono cursor-pointer font-bold"
+                              >
+                                <option value="Active">ACTIVE IN CATALOG</option>
+                                <option value="Draft">DRAFT / HIDDEN</option>
+                                <option value="Archived">ARCHIVED / DISCONTINUED</option>
+                              </select>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* TAB 2: WHOLESALE TIERS & PRICING */}
+                      {prodFormTab === "pricing" && (
+                        <div className="space-y-6">
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase text-[#595F6E] tracking-wider mb-1.5 font-mono">
+                                Base Price (₹) *
+                              </label>
+                              <input
+                                type="number"
+                                required
+                                min={0}
+                                step="any"
+                                value={prodForm.price}
+                                onChange={(e) => setProdForm({ ...prodForm, price: e.target.value })}
+                                placeholder="149"
+                                className="w-full clay-input px-4 py-2.5 text-xs text-[#1C1E23] font-mono font-bold"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase text-[#595F6E] tracking-wider mb-1.5 font-mono">
+                                Strikethrough Price (₹)
+                              </label>
+                              <input
+                                type="number"
+                                min={0}
+                                step="any"
+                                value={prodForm.originalPrice}
+                                onChange={(e) => setProdForm({ ...prodForm, originalPrice: e.target.value })}
+                                placeholder="199"
+                                className="w-full clay-input px-4 py-2.5 text-xs text-[#7A7E89] font-mono"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase text-[#595F6E] tracking-wider mb-1.5 font-mono">
+                                MOQ (Min Units) *
+                              </label>
+                              <input
+                                type="number"
+                                required
+                                min={1}
+                                value={prodForm.moq}
+                                onChange={(e) => setProdForm({ ...prodForm, moq: e.target.value })}
+                                placeholder="50"
+                                className="w-full clay-input px-4 py-2.5 text-xs text-[#1C1E23] font-mono"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase text-[#595F6E] tracking-wider mb-1.5 font-mono">
+                                Raw Stock Count
+                              </label>
+                              <input
+                                type="number"
+                                required
+                                min={0}
+                                value={prodForm.stock}
+                                onChange={(e) => setProdForm({ ...prodForm, stock: e.target.value })}
+                                placeholder="150"
+                                className="w-full clay-input px-4 py-2.5 text-xs text-[#1C1E23] font-mono"
+                              />
+                            </div>
+                          </div>
+
+                          {/* Dynamic Wholesale Tiers Section */}
+                          <div className="clay-card p-4 space-y-3">
+                            <div className="flex items-center justify-between">
+                              <div>
+                                <h5 className="text-xs font-extrabold text-[#1C1E23] tracking-tight">
+                                  Wholesale Volume Tier Matrix
+                                </h5>
+                                <p className="text-[10px] text-[#595F6E]">
+                                  Progressive bulk price breaks. When customers increase quantity, the rate drops dynamically.
+                                </p>
+                              </div>
+
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const base = Number(prodForm.price) || 100;
+                                    const moq = Number(prodForm.moq) || 50;
+                                    const generated: PriceTier[] = [
+                                      { min: moq, max: Math.max(moq * 2 - 1, moq), price: Math.round(base * 100) / 100 },
+                                      { min: moq * 2, max: Math.max(moq * 5 - 1, moq * 2), price: Math.round(base * 0.9 * 100) / 100 },
+                                      { min: moq * 5, max: Math.max(moq * 10 - 1, moq * 5), price: Math.round(base * 0.8 * 100) / 100 },
+                                      { min: moq * 10, max: 999999, price: Math.round(base * 0.7 * 100) / 100 },
+                                    ];
+                                    setProdForm((prev) => ({ ...prev, priceTiers: generated }));
+                                    toast.success("Standard 4-tier volume curve generated!");
+                                  }}
+                                  className="clay-btn-secondary px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold text-[#473BBA]"
+                                >
+                                  Auto-Generate Curve
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const lastTier = prodForm.priceTiers[prodForm.priceTiers.length - 1];
+                                    const newMin = lastTier ? (lastTier.max === 999999 ? lastTier.min * 2 : lastTier.max + 1) : (Number(prodForm.moq) || 50);
+                                    const newMax = newMin * 2;
+                                    const newPrice = lastTier ? Math.round(lastTier.price * 0.9 * 100) / 100 : (Number(prodForm.price) || 100);
+                                    setProdForm((prev) => ({
+                                      ...prev,
+                                      priceTiers: [...prev.priceTiers, { min: newMin, max: newMax, price: newPrice }],
+                                    }));
+                                  }}
+                                  className="clay-btn-primary px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold flex items-center gap-1"
+                                >
+                                  <Plus className="w-3 h-3" />
+                                  <span>Add Tier</span>
+                                </button>
+                              </div>
+                            </div>
+
+                            {/* Tiers List */}
+                            <div className="space-y-2 pt-2">
+                              {prodForm.priceTiers.length === 0 ? (
+                                <div className="text-center py-6 text-[#7A7E89] text-xs font-mono">
+                                  No wholesale tiers configured. Flat base price ({formatINR(Number(prodForm.price) || 0)}) will apply across all volumes.
+                                </div>
+                              ) : (
+                                prodForm.priceTiers.map((tier, idx) => {
+                                  const base = Number(prodForm.price) || tier.price;
+                                  const discount = base > 0 ? Math.round(((base - tier.price) / base) * 100) : 0;
+                                  return (
+                                    <div
+                                      key={idx}
+                                      className="flex items-center gap-2 bg-white/70 p-2.5 rounded-xl border border-[#E8E4DC] text-xs font-mono"
+                                    >
+                                      <span className="w-6 text-center font-bold text-[#7A7E89]">#{idx + 1}</span>
+                                      <div className="flex items-center gap-1.5 flex-1">
+                                        <div className="flex-1">
+                                          <span className="text-[9px] text-[#7A7E89] block font-sans">Min Qty</span>
+                                          <input
+                                            type="number"
+                                            value={tier.min}
+                                            onChange={(e) => {
+                                              const updated = [...prodForm.priceTiers];
+                                              updated[idx] = { ...updated[idx], min: Number(e.target.value) };
+                                              setProdForm({ ...prodForm, priceTiers: updated });
+                                            }}
+                                            className="w-full clay-input px-2 py-1 text-xs font-mono"
+                                          />
+                                        </div>
+                                        <span className="text-[#7A7E89] pt-3">-</span>
+                                        <div className="flex-1">
+                                          <span className="text-[9px] text-[#7A7E89] block font-sans">Max Qty</span>
+                                          <input
+                                            type="number"
+                                            value={tier.max === 999999 ? 99999 : tier.max}
+                                            onChange={(e) => {
+                                              const updated = [...prodForm.priceTiers];
+                                              updated[idx] = { ...updated[idx], max: Number(e.target.value) };
+                                              setProdForm({ ...prodForm, priceTiers: updated });
+                                            }}
+                                            className="w-full clay-input px-2 py-1 text-xs font-mono"
+                                          />
+                                        </div>
+                                        <div className="flex-1">
+                                          <span className="text-[9px] text-[#7A7E89] block font-sans">Rate (₹/unit)</span>
+                                          <input
+                                            type="number"
+                                            step="any"
+                                            value={tier.price}
+                                            onChange={(e) => {
+                                              const updated = [...prodForm.priceTiers];
+                                              updated[idx] = { ...updated[idx], price: Number(e.target.value) };
+                                              setProdForm({ ...prodForm, priceTiers: updated });
+                                            }}
+                                            className="w-full clay-input px-2 py-1 text-xs font-mono font-extrabold text-[#1C1E23]"
+                                          />
+                                        </div>
+                                      </div>
+
+                                      <div className="w-20 text-center shrink-0">
+                                        {discount > 0 ? (
+                                          <span className="clay-badge-mint text-[9px] font-bold px-1.5 py-0.5">
+                                            -{discount}% off
+                                          </span>
+                                        ) : (
+                                          <span className="text-[10px] text-[#7A7E89]">Base</span>
+                                        )}
+                                      </div>
+
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          const updated = prodForm.priceTiers.filter((_, i) => i !== idx);
+                                          setProdForm({ ...prodForm, priceTiers: updated });
+                                        }}
+                                        className="text-[#7A7E89] hover:text-rose-500 p-1.5 cursor-pointer"
+                                        title="Remove tier"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                    </div>
+                                  );
+                                })
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* TAB 3: MEDIA ASSETS */}
+                      {prodFormTab === "assets" && (
+                        <div className="space-y-5">
+                          {/* Database Media Upload Card */}
+                          <div className="clay-card p-4 space-y-3 bg-[#FAF8F5]">
+                            <div className="flex items-center justify-between border-b border-[#E8E4DC] pb-2.5">
+                              <div>
+                                <h5 className="text-xs font-extrabold text-[#1C1E23] tracking-tight font-mono uppercase">
+                                  Database Image Storage (PostgreSQL)
+                                </h5>
+                                <p className="text-[11px] text-[#595F6E] font-sans">
+                                  Upload images directly to Neon Postgres. Bytes are kept in the database instead of local disk.
+                                </p>
+                              </div>
+                              <span className="clay-badge-mint text-[9px] font-bold font-mono px-2 py-0.5">
+                                Database BYTEA
+                              </span>
+                            </div>
+
+                            <div className="flex flex-col sm:flex-row items-center gap-3">
+                              <input
+                                type="file"
+                                accept="image/webp,image/png,image/jpeg,image/svg+xml"
+                                disabled={imageUploading}
+                                className="hidden"
+                                id="dbProductImageInput"
+                                onChange={(e) => {
+                                  if (e.target.files?.[0]) {
+                                    handleUploadProductImageToDatabase(e.target.files[0]);
+                                    e.target.value = "";
+                                  }
+                                }}
+                              />
+                              <label
+                                htmlFor="dbProductImageInput"
+                                className={`clay-btn-primary px-4 py-2.5 rounded-xl font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer w-full sm:w-auto ${
+                                  imageUploading ? "opacity-60 cursor-not-allowed" : ""
+                                }`}
+                              >
+                                <Upload className="w-4 h-4" />
+                                <span>{imageUploading ? "Saving to Database..." : "Upload Image to Database"}</span>
+                              </label>
+
+                              <span className="text-[10px] text-[#7A7E89] font-mono">
+                                Max 15MB • WebP, PNG, JPG, SVG
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Image URL / Database Key Append bar */}
+                          <div>
+                            <label className="block text-[10px] font-bold uppercase text-[#595F6E] tracking-wider mb-1.5 font-mono">
+                              Or Link Custom / Database Image URL
+                            </label>
+                            <div className="flex gap-2">
+                              <input
+                                type="text"
+                                value={newImageUrlInput}
+                                onChange={(e) => setNewImageUrlInput(e.target.value)}
+                                placeholder="Paste link, e.g. /api/products/images/card-1 or https://..."
+                                className="w-full clay-input px-4 py-2.5 text-xs text-[#1C1E23] font-mono"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (!newImageUrlInput.trim()) return;
+                                  const currentList = (prodForm.images || "").split(/[\n,]+/).map((s) => s.trim()).filter(Boolean);
+                                  currentList.push(newImageUrlInput.trim());
+                                  setProdForm({ ...prodForm, images: currentList.join(", ") });
+                                  setNewImageUrlInput("");
+                                  toast.success("Image URL added to gallery!");
+                                }}
+                                className="clay-btn-primary px-4 py-2 text-xs font-mono font-bold shrink-0 flex items-center gap-1.5"
+                              >
+                                <Plus className="w-3.5 h-3.5" />
+                                <span>Add</span>
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Visual Gallery Grid */}
+                          <div className="clay-card p-4 space-y-3">
+                            <h5 className="text-xs font-extrabold text-[#1C1E23] tracking-tight">
+                              Current Gallery Assets ({(prodForm.images || "").split(/[\n,]+/).filter(Boolean).length})
+                            </h5>
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                              {(prodForm.images || "")
+                                .split(/[\n,]+/)
+                                .map((s) => s.trim())
+                                .filter(Boolean)
+                                .map((imgUrl, imgIdx) => {
+                                  const isPrimary = imgIdx === 0;
+                                  const isDatabaseImage = imgUrl.includes("/images/") || imgUrl.startsWith("/products/");
+                                  const resolvedDisplayUrl = imgUrl.startsWith("http")
+                                    ? imgUrl
+                                    : `${API_URL.replace(/\/api\/?$/, "")}${imgUrl.startsWith("/") ? "" : "/"}${imgUrl}`;
+                                  return (
+                                    <div
+                                      key={imgIdx}
+                                      className={`relative bg-white rounded-2xl border p-2 flex flex-col items-center group ${
+                                        isPrimary ? "border-[#6355EE] ring-2 ring-[#6355EE]/20 shadow-sm" : "border-[#E8E4DC]"
+                                      }`}
+                                    >
+                                      <div className="w-full h-24 rounded-xl overflow-hidden bg-[#FAF8F5] relative flex items-center justify-center mb-2">
+                                        <img
+                                          src={resolvedDisplayUrl}
+                                          alt={`Product photo ${imgIdx + 1}`}
+                                          className="w-full h-full object-contain p-1"
+                                          onError={(e) => {
+                                            const target = e.target as HTMLImageElement;
+                                            if (!target.dataset.retried && target.src.includes("/products/")) {
+                                              target.dataset.retried = "true";
+                                              const rawPath = target.getAttribute("src") || "";
+                                              target.src = `http://localhost:3000${rawPath.startsWith("/") ? rawPath : "/" + rawPath}`;
+                                            } else {
+                                              target.src = "/products/custom-tshirts/tshirt.webp";
+                                            }
+                                          }}
+                                        />
+                                        <div className="absolute top-1 left-1 flex flex-col gap-1">
+                                          {isPrimary && (
+                                            <span className="clay-badge-lavender text-[9px] font-bold font-mono px-1.5 py-0.2">
+                                              PRIMARY
+                                            </span>
+                                          )}
+                                          {isDatabaseImage && (
+                                            <span className="clay-badge-mint text-[8px] font-bold font-mono px-1 py-0.2">
+                                              DB
+                                            </span>
+                                          )}
+                                        </div>
+                                      </div>
+
+                                      <p className="text-[9px] text-[#7A7E89] font-mono truncate w-full mb-1" title={imgUrl}>
+                                        {imgUrl}
+                                      </p>
+
+                                      <div className="flex items-center justify-between w-full pt-1 border-t border-[#E8E4DC]">
+                                        {!isPrimary && (
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              const list = (prodForm.images || "").split(/[\n,]+/).map((s) => s.trim()).filter(Boolean);
+                                              const target = list.splice(imgIdx, 1)[0];
+                                              list.unshift(target);
+                                              setProdForm({ ...prodForm, images: list.join(", ") });
+                                              setPreviewActiveImage(0);
+                                            }}
+                                            className="text-[9px] font-bold text-[#473BBA] hover:underline font-mono"
+                                          >
+                                            Make Primary
+                                          </button>
+                                        )}
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            const list = (prodForm.images || "").split(/[\n,]+/).map((s) => s.trim()).filter(Boolean);
+                                            list.splice(imgIdx, 1);
+                                            setProdForm({ ...prodForm, images: list.join(", ") });
+                                            if (previewActiveImage >= list.length) setPreviewActiveImage(0);
+                                          }}
+                                          className="text-[#7A7E89] hover:text-rose-500 p-1 ml-auto cursor-pointer"
+                                          title="Remove photo"
+                                        >
+                                          <Trash2 className="w-3 h-3" />
+                                        </button>
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                            </div>
+                          </div>
+
+                          {/* Raw Textarea Fallback */}
+                          <div>
+                            <label className="block text-[10px] font-bold uppercase text-[#595F6E] tracking-wider mb-1.5 font-mono">
+                              Raw Comma or Line-Separated URLs
+                            </label>
+                            <textarea
+                              value={prodForm.images}
+                              onChange={(e) => setProdForm({ ...prodForm, images: e.target.value })}
+                              rows={3}
+                              className="w-full clay-input px-4 py-2.5 text-xs text-[#1C1E23] font-mono resize-none"
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      {/* TAB 4: SPECS & COPY */}
+                      {prodFormTab === "specs" && (
+                        <div className="space-y-4">
+                          <div>
+                            <label className="block text-[10px] font-bold uppercase text-[#595F6E] tracking-wider mb-1.5 font-mono">
+                              Detailed Description
+                            </label>
+                            <textarea
+                              value={prodForm.description}
+                              onChange={(e) => setProdForm({ ...prodForm, description: e.target.value })}
+                              placeholder="Product features, materials, and selling points..."
+                              rows={4}
+                              className="w-full clay-input px-4 py-2.5 text-xs text-[#1C1E23] font-sans resize-none"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-[10px] font-bold uppercase text-[#595F6E] tracking-wider mb-1.5 font-mono">
+                              Specifications (Bullet Points or Attributes)
+                            </label>
+                            <textarea
+                              value={prodForm.specifications}
+                              onChange={(e) => setProdForm({ ...prodForm, specifications: e.target.value })}
+                              placeholder="• Material: 350 GSM Matte Cardstock&#10;• Size: 3.5 x 2 inches&#10;• Finish: Velvet Soft-Touch"
+                              rows={3}
+                              className="w-full clay-input px-4 py-2.5 text-xs text-[#1C1E23] font-mono resize-none"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-[10px] font-bold uppercase text-[#595F6E] tracking-wider mb-1.5 font-mono">
+                              Customer Artwork Upload Instructions
+                            </label>
+                            <textarea
+                              value={prodForm.uploadRequirements}
+                              onChange={(e) => setProdForm({ ...prodForm, uploadRequirements: e.target.value })}
+                              placeholder="Minimum 300 DPI, Vector PDF / AI / High-res PNG with transparent background."
+                              rows={2}
+                              className="w-full clay-input px-4 py-2.5 text-xs text-[#1C1E23] font-sans resize-none"
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Save Action Footer */}
+                      <div className="flex items-center justify-between pt-4 border-t border-[#E8E4DC]">
+                        <button
+                          type="button"
+                          onClick={() => setProductModalOpen(false)}
+                          className="clay-btn-secondary px-4 py-2 rounded-xl text-xs font-bold font-mono text-[#595F6E]"
+                        >
+                          Cancel
+                        </button>
+
+                        <button
+                          type="submit"
+                          className="clay-btn-primary px-6 py-2.5 rounded-xl text-xs font-bold font-mono uppercase tracking-wider flex items-center gap-2"
+                        >
+                          <Save className="w-4 h-4" />
+                          <span>Save &amp; Sync to Website</span>
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                )}
+
+                {/* RIGHT PANE: REAL WEBSITE PAGE LIVE STOREFRONT SIMULATOR */}
+                {(previewModalMode === "split" || previewModalMode === "preview") && (() => {
+                  const imageList = (prodForm.images || "").split(/[\n,]+/).map((s) => s.trim()).filter(Boolean);
+                  const activeImg = imageList[previewActiveImage] || imageList[0] || "/products/custom-tshirts/tshirt.webp";
+
+                  // Calculate active wholesale tier for current simulator quantity
+                  let activeTier = prodForm.priceTiers.find((t) => previewQty >= t.min && previewQty <= t.max);
+                  if (!activeTier && prodForm.priceTiers.length > 0) {
+                    if (previewQty < prodForm.priceTiers[0].min) {
+                      activeTier = prodForm.priceTiers[0];
+                    } else {
+                      activeTier = prodForm.priceTiers[prodForm.priceTiers.length - 1];
+                    }
+                  }
+                  const baseRate = Number(prodForm.price) || 0;
+                  const currentRate = activeTier ? activeTier.price : baseRate;
+                  const originalPriceNum = Number(prodForm.originalPrice) || (baseRate * 1.35);
+                  const discountPct = baseRate > 0 && currentRate < baseRate 
+                    ? Math.round(((baseRate - currentRate) / baseRate) * 100) 
+                    : 0;
+                  const orderTotal = currentRate * previewQty;
+
+                  return (
+                    <div
+                      className={`${
+                        previewModalMode === "preview" ? "lg:col-span-12" : "lg:col-span-5"
+                      } h-full overflow-y-auto p-6 bg-white space-y-6 select-none`}
+                    >
+                      {/* Storefront Mirror Banner */}
+                      <div className="bg-[#FAF8F5] border border-[#E8E4DC] p-3 rounded-2xl flex items-center justify-between text-xs font-mono">
+                        <div className="flex items-center gap-2">
+                          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                          <span className="font-extrabold text-[#1C1E23]">Storefront Simulator</span>
+                          <span className="text-[10px] text-[#7A7E89] hidden sm:inline">• Live website mirror</span>
+                        </div>
+                        <span className="text-[10px] font-bold text-[#473BBA] uppercase">Interactive Mode</span>
+                      </div>
+
+                      {/* Storefront Breadcrumbs */}
+                      <div className="text-[11px] text-[#7A7E89] font-mono flex items-center gap-1.5 flex-wrap">
+                        <span>Home</span>
+                        <span>/</span>
+                        <span>Shop</span>
+                        <span>/</span>
+                        <span className="text-[#473BBA] font-bold">{prodForm.category}</span>
+                        <span>/</span>
+                        <span className="text-[#1C1E23] font-semibold truncate max-w-[150px]">{prodForm.name || "Untitled Product"}</span>
+                      </div>
+
+                      {/* Storefront Main Image Gallery Showcase */}
+                      <div className="space-y-3">
+                        <div className="w-full h-64 sm:h-72 rounded-2xl bg-[#FAF8F5] border border-[#E8E4DC] overflow-hidden relative flex items-center justify-center p-4">
+                          <img
+                            src={activeImg}
+                            alt="Storefront photo preview"
+                            className="w-full h-full object-contain"
+                            onError={(e) => {
+                              const target = e.target as HTMLImageElement;
+                              if (!target.dataset.retried && target.src.includes("/products/")) {
+                                target.dataset.retried = "true";
+                                const rawPath = target.getAttribute("src") || "";
+                                target.src = `http://localhost:3000${rawPath.startsWith("/") ? rawPath : "/" + rawPath}`;
+                              } else {
+                                target.src = "/products/custom-tshirts/tshirt.webp";
+                              }
+                            }}
+                          />
+                          {prodForm.badge && (
+                            <span className="absolute top-3 left-3 bg-[#1C1E23] text-white text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-md tracking-wider font-mono shadow-md">
+                              {prodForm.badge}
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Interactive Thumbnails */}
+                        {imageList.length > 1 && (
+                          <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+                            {imageList.map((img, i) => (
+                              <button
+                                key={i}
+                                type="button"
+                                onClick={() => setPreviewActiveImage(i)}
+                                className={`w-14 h-14 rounded-xl border shrink-0 bg-[#FAF8F5] overflow-hidden p-1 transition-all ${
+                                  previewActiveImage === i
+                                    ? "border-[#473BBA] ring-2 ring-[#473BBA]/20 shadow-sm"
+                                    : "border-[#E8E4DC] opacity-70 hover:opacity-100"
+                                }`}
+                              >
+                                <img
+                                  src={img}
+                                  alt={`Thumbnail ${i + 1}`}
+                                  className="w-full h-full object-contain"
+                                  onError={(e) => {
+                                    const target = e.target as HTMLImageElement;
+                                    if (!target.dataset.retried && target.src.includes("/products/")) {
+                                      target.dataset.retried = "true";
+                                      const rawPath = target.getAttribute("src") || "";
+                                      target.src = `http://localhost:3000${rawPath.startsWith("/") ? rawPath : "/" + rawPath}`;
+                                    } else {
+                                      target.src = "/products/custom-tshirts/tshirt.webp";
+                                    }
+                                  }}
+                                />
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Storefront Title & Ratings */}
+                      <div>
+                        <h4 className="text-xl font-black text-[#1C1E23] tracking-tight mb-1 font-sans">
+                          {prodForm.name || "Product Name Preview"}
+                        </h4>
+                        <div className="flex items-center gap-2 text-xs">
+                          <div className="flex text-amber-400">
+                            {"★".repeat(5)}
+                          </div>
+                          <span className="font-bold text-[#1C1E23]">4.9</span>
+                          <span className="text-[#7A7E89] text-[11px]">(128+ verified corporate reviews)</span>
+                        </div>
+                      </div>
+
+                      {/* Storefront Dynamic Price Breakdown */}
+                      <div className="p-4 rounded-2xl bg-[#F9F7F2] border border-[#E8E4DC] space-y-1">
+                        <div className="flex items-baseline gap-2.5">
+                          <span className="text-2xl font-black text-[#1C1E23] font-mono">
+                            {formatINR(currentRate)}
+                          </span>
+                          <span className="text-xs text-[#7A7E89] font-mono">/ unit</span>
+                          {originalPriceNum > currentRate && (
+                            <span className="text-xs text-[#7A7E89] line-through font-mono">
+                              {formatINR(originalPriceNum)}
+                            </span>
+                          )}
+                          {discountPct > 0 && (
+                            <span className="clay-badge-mint text-[10px] font-extrabold font-mono px-2 py-0.5">
+                              SAVE {discountPct}% BULK
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[10px] text-[#595F6E] font-medium">
+                          Inclusive of all GST. Volume discount dynamically applied based on selected units.
+                        </p>
+                      </div>
+
+                      {/* Live Wholesale Volume Tiers Matrix */}
+                      {prodForm.priceTiers.length > 0 && (
+                        <div className="space-y-2">
+                          <label className="block text-[11px] font-extrabold uppercase text-[#1C1E23] tracking-wide font-mono">
+                            Wholesale Volume Pricing Tiers
+                          </label>
+                          <div className="grid grid-cols-2 gap-2">
+                            {prodForm.priceTiers.map((t, idx) => {
+                              const isTierActive = previewQty >= t.min && (previewQty <= t.max || idx === prodForm.priceTiers.length - 1);
+                              return (
+                                <button
+                                  key={idx}
+                                  type="button"
+                                  onClick={() => setPreviewQty(t.min)}
+                                  className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer font-mono ${
+                                    isTierActive
+                                      ? "bg-[#FAF8F5] border-[#473BBA] ring-2 ring-[#473BBA]/20 shadow-sm"
+                                      : "bg-white border-[#E8E4DC] hover:border-[#1C1E23]"
+                                  }`}
+                                >
+                                  <div className="text-[10px] text-[#7A7E89]">
+                                    {t.min} - {t.max === 999999 ? "Unlimited" : t.max} units
+                                  </div>
+                                  <div className="text-xs font-extrabold text-[#1C1E23] mt-0.5">
+                                    {formatINR(t.price)}
+                                    <span className="text-[9px] font-normal text-[#7A7E89]"> /ea</span>
+                                  </div>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Storefront Quantity Simulator & Order Value */}
+                      <div className="space-y-3 pt-2">
+                        <div className="flex items-center justify-between">
+                          <label className="text-[11px] font-extrabold uppercase text-[#1C1E23] font-mono">
+                            Simulated Order Quantity
+                          </label>
+                          <span className="text-[10px] font-mono text-[#7A7E89]">
+                            MOQ: {prodForm.moq || 1} units
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-3">
+                          <div className="flex items-center border border-[#E8E4DC] rounded-xl overflow-hidden bg-[#FAF8F5]">
+                            <button
+                              type="button"
+                              onClick={() => setPreviewQty((prev) => Math.max(Number(prodForm.moq) || 1, prev - 10))}
+                              className="w-10 h-10 flex items-center justify-center font-bold text-lg hover:bg-white text-[#1C1E23]"
+                            >
+                              -
+                            </button>
+                            <input
+                              type="number"
+                              min={Number(prodForm.moq) || 1}
+                              value={previewQty}
+                              onChange={(e) => setPreviewQty(Math.max(1, Number(e.target.value)))}
+                              className="w-16 h-10 text-center font-mono font-extrabold text-sm border-x border-[#E8E4DC] bg-white text-[#1C1E23]"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setPreviewQty((prev) => prev + 10)}
+                              className="w-10 h-10 flex items-center justify-center font-bold text-lg hover:bg-white text-[#1C1E23]"
+                            >
+                              +
+                            </button>
+                          </div>
+
+                          <div className="flex-1 text-right">
+                            <span className="text-[10px] text-[#7A7E89] block font-mono">Total Estimated Spend</span>
+                            <span className="text-lg font-black text-[#1C1E23] font-mono">
+                              {formatINR(orderTotal)}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Storefront CTA Buttons Preview */}
+                      <div className="space-y-2 pt-2">
+                        <button
+                          type="button"
+                          className="w-full h-11 bg-[#1C1E23] text-white rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-[#33353D] transition-colors"
+                        >
+                          <Sparkles className="w-4 h-4 text-amber-300" />
+                          <span>Customise &amp; Upload Artwork</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="w-full h-10 border border-[#E8E4DC] rounded-xl text-xs font-bold text-[#595F6E] hover:text-[#1C1E23] hover:bg-[#FAF8F5] transition-colors"
+                        >
+                          Request Corporate Sample Pack
+                        </button>
+                      </div>
+
+                      {/* Storefront Trust Badges */}
+                      <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#E8E4DC] text-[10px] text-[#595F6E] font-medium text-center">
+                        <div className="p-2 bg-[#FAF8F5] rounded-xl">
+                          <Truck className="w-4 h-4 mx-auto mb-1 text-[#473BBA]" />
+                          <span>Free Express Delivery</span>
+                        </div>
+                        <div className="p-2 bg-[#FAF8F5] rounded-xl">
+                          <ShieldCheck className="w-4 h-4 mx-auto mb-1 text-emerald-600" />
+                          <span>Pantone Color Match</span>
+                        </div>
+                        <div className="p-2 bg-[#FAF8F5] rounded-xl">
+                          <Tag className="w-4 h-4 mx-auto mb-1 text-amber-600" />
+                          <span>Instant GST Invoice</span>
+                        </div>
+                      </div>
+
+                      {/* Storefront Description Preview */}
+                      {prodForm.description && (
+                        <div className="space-y-1.5 pt-2 border-t border-[#E8E4DC]">
+                          <span className="text-[10px] font-extrabold uppercase font-mono text-[#7A7E89]">Overview</span>
+                          <p className="text-xs text-[#595F6E] leading-relaxed whitespace-pre-line font-sans">
+                            {prodForm.description}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+              </div>
             </motion.div>
           </div>
         )}
@@ -6573,174 +7095,265 @@ export default function AdminDashboard() {
             </motion.div>
           </div>
         )}
-        {/* Testimonial Add/Edit Modal */}
+
+        {/* Storefront Testimonial Edit / Create Modal */}
         {testimonialModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 bg-[#1C1E23]/50 backdrop-blur-sm z-[120] flex items-center justify-center p-4 overflow-y-auto">
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setTestimonialModalOpen(false)}
-              className="absolute inset-0 bg-black/80 backdrop-blur-sm cursor-pointer"
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              className="glass-panel rounded-2xl w-full max-w-lg p-6 shadow-2xl relative overflow-hidden z-10 border border-white/10"
+              initial={{ opacity: 0, scale: 0.95, y: 15 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 15 }}
+              className="clay-card w-full max-w-xl p-6 sm:p-7 space-y-5 max-h-[92vh] overflow-y-auto relative my-auto shadow-2xl"
             >
-              <div className="absolute top-0 left-0 w-full h-[3px] bg-indigo-500"></div>
-              <div className="flex justify-between items-center mb-5">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-2 font-mono">
-                  <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
-                  <span>{editingTestimonial ? "Edit Storefront Testimonial" : "Add Storefront Testimonial"}</span>
-                </h4>
+              <div className="flex items-center justify-between border-b border-[#E8E4DC] pb-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-500">
+                    <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-[#1C1E23]">
+                      {editingTestimonial ? "Edit Customer Testimonial & Logo" : "Add Storefront Testimonial"}
+                    </h3>
+                    <p className="text-[11px] text-[#595F6E] font-medium font-sans">
+                      Updates appear dynamically on the live homepage marquee.
+                    </p>
+                  </div>
+                </div>
                 <button
+                  type="button"
                   onClick={() => setTestimonialModalOpen(false)}
-                  className="text-gray-400 hover:text-white cursor-pointer"
+                  className="w-8 h-8 rounded-full bg-[#E8E4DC]/50 hover:bg-[#E8E4DC] flex items-center justify-center text-[#595F6E] transition-colors"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
               <form
-                onSubmit={(e) => {
+                onSubmit={async (e) => {
                   e.preventDefault();
-                  const form = e.currentTarget;
-                  const name = (form.elements.namedItem("t_name") as HTMLInputElement).value;
-                  const role = (form.elements.namedItem("t_role") as HTMLInputElement).value;
-                  const review = (form.elements.namedItem("t_review") as HTMLTextAreaElement).value;
-                  const rating = Number((form.elements.namedItem("t_rating") as HTMLSelectElement).value) || 5;
-                  const gender = (form.elements.namedItem("t_gender") as HTMLSelectElement).value as any;
-                  const avatarUrl = (form.elements.namedItem("t_avatar") as HTMLInputElement).value;
-                  const active = (form.elements.namedItem("t_active") as HTMLInputElement).checked;
-
-                  let updated: any[];
+                  if (!testimonialForm.name.trim() || !testimonialForm.review.trim()) {
+                    toast.error("Please provide at least a customer name and quote text.");
+                    return;
+                  }
+                  let updatedList: TestimonialItem[];
                   if (editingTestimonial) {
-                    updated = websiteContent.testimonials.map((item) =>
-                      item.id === editingTestimonial.id
-                        ? { ...item, name, role, review, rating, gender, avatarUrl, active }
-                        : item
+                    updatedList = testimonialsList.map((item) =>
+                      item.id === editingTestimonial.id ? { ...testimonialForm, id: item.id } : item
                     );
                   } else {
-                    const newItem = {
-                      id: `test-${Date.now()}`,
-                      name,
-                      role,
-                      review,
-                      rating,
-                      gender,
-                      avatarUrl,
-                      active,
+                    const newItem: TestimonialItem = {
+                      ...testimonialForm,
+                      id: testimonialForm.id || `test-${Date.now()}`,
                     };
-                    updated = [newItem, ...(websiteContent.testimonials || [])];
+                    updatedList = [newItem, ...testimonialsList];
                   }
-
-                  saveWebsiteChanges({ testimonials: updated }, editingTestimonial ? "Testimonial updated!" : "Testimonial added!");
                   setTestimonialModalOpen(false);
+                  await handleSaveTestimonialsToStorefront(updatedList);
                 }}
                 className="space-y-4"
               >
-                <div className="grid grid-cols-2 gap-3">
+                {/* Customer Name & Role in 2 columns */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Customer Name</label>
+                    <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                      Customer / Client Name *
+                    </label>
                     <input
-                      name="t_name"
+                      type="text"
                       required
-                      defaultValue={editingTestimonial?.name || ""}
-                      placeholder="e.g. Kunal Shah"
-                      className="w-full h-10 px-3.5 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
+                      value={testimonialForm.name}
+                      onChange={(e) => setTestimonialForm({ ...testimonialForm, name: e.target.value })}
+                      placeholder="e.g. Dr. Sandeep Kumar"
+                      className="w-full clay-input px-3.5 py-2.5 text-xs text-[#1C1E23] placeholder-[#7A7E89] font-sans"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Role or Organization</label>
+                    <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                      Role / Organization *
+                    </label>
                     <input
-                      name="t_role"
+                      type="text"
                       required
-                      defaultValue={editingTestimonial?.role || ""}
-                      placeholder="e.g. Operations Manager"
-                      className="w-full h-10 px-3.5 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
+                      value={testimonialForm.role}
+                      onChange={(e) => setTestimonialForm({ ...testimonialForm, role: e.target.value })}
+                      placeholder="e.g. Faculty Coordinator / IIT Bombay"
+                      className="w-full clay-input px-3.5 py-2.5 text-xs text-[#1C1E23] placeholder-[#7A7E89] font-sans"
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                {/* Rating & Active Status */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Rating (1 to 5 Stars)</label>
-                    <select
-                      name="t_rating"
-                      defaultValue={editingTestimonial?.rating || 5}
-                      className="w-full h-10 px-3 bg-white/5 border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-indigo-500/50 cursor-pointer"
-                    >
-                      <option value={5}>⭐⭐⭐⭐⭐ (5 Stars)</option>
-                      <option value={4}>⭐⭐⭐⭐ (4 Stars)</option>
-                      <option value={3}>⭐⭐⭐ (3 Stars)</option>
-                      <option value={2}>⭐⭐ (2 Stars)</option>
-                      <option value={1}>⭐ (1 Star)</option>
-                    </select>
+                    <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                      Star Rating ({testimonialForm.rating} Stars)
+                    </label>
+                    <div className="flex items-center gap-1.5 bg-[#F2EFE8] px-3 py-2 rounded-xl border border-[#E8E4DC]">
+                      {[1, 2, 3, 4, 5].map((starVal) => (
+                        <button
+                          key={starVal}
+                          type="button"
+                          onClick={() => setTestimonialForm({ ...testimonialForm, rating: starVal })}
+                          className="p-1 hover:scale-110 transition-transform cursor-pointer"
+                        >
+                          <Star
+                            size={18}
+                            className={
+                              starVal <= (testimonialForm.rating || 5)
+                                ? "fill-amber-400 text-amber-400"
+                                : "text-gray-300 fill-transparent"
+                            }
+                          />
+                        </button>
+                      ))}
+                    </div>
                   </div>
+
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Avatar Silhouette</label>
-                    <select
-                      name="t_gender"
-                      defaultValue={editingTestimonial?.gender || "man"}
-                      className="w-full h-10 px-3 bg-white/5 border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-indigo-500/50 cursor-pointer"
-                    >
-                      <option value="man">Man Avatar (Blue)</option>
-                      <option value="woman">Woman Avatar (Pink)</option>
-                      <option value="neutral">Neutral Avatar</option>
-                    </select>
+                    <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                      Storefront Visibility
+                    </label>
+                    <label className="flex items-center gap-3 bg-[#F2EFE8] px-3.5 py-2 rounded-xl border border-[#E8E4DC] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={testimonialForm.active !== false}
+                        onChange={(e) => setTestimonialForm({ ...testimonialForm, active: e.target.checked })}
+                        className="w-4 h-4 accent-[#473BBA] rounded cursor-pointer"
+                      />
+                      <span className="text-xs font-semibold text-[#1C1E23]">
+                        {testimonialForm.active !== false ? "Visible on Live Website" : "Hidden (Draft)"}
+                      </span>
+                    </label>
                   </div>
                 </div>
 
+                {/* Review Text */}
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Custom Avatar Image URL (Optional)</label>
-                  <input
-                    name="t_avatar"
-                    defaultValue={editingTestimonial?.avatarUrl || ""}
-                    placeholder="https://... or /images/..."
-                    className="w-full h-10 px-3.5 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Testimonial Quote</label>
+                  <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                    Testimonial Quote / Review *
+                  </label>
                   <textarea
-                    name="t_review"
                     required
                     rows={3}
-                    defaultValue={editingTestimonial?.review || ""}
-                    placeholder="What the customer said about CustomWorks quality and turnaround..."
-                    className="w-full p-3 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 resize-none"
+                    value={testimonialForm.review}
+                    onChange={(e) => setTestimonialForm({ ...testimonialForm, review: e.target.value })}
+                    placeholder="Enter what the customer said about Custom Works products, printing, and service..."
+                    className="w-full clay-input p-3 text-xs text-[#1C1E23] placeholder-[#7A7E89] font-sans resize-none leading-relaxed"
                   />
                 </div>
 
-                <div className="flex items-center gap-2 pt-1">
-                  <input
-                    type="checkbox"
-                    id="t_active"
-                    name="t_active"
-                    defaultChecked={editingTestimonial ? editingTestimonial.active : true}
-                    className="w-4 h-4 accent-indigo-500 cursor-pointer rounded"
-                  />
-                  <label htmlFor="t_active" className="text-xs text-gray-300 font-medium cursor-pointer">
-                    Display actively on storefront review marquee
-                  </label>
+                {/* Avatar / Brand Logo Section */}
+                <div className="space-y-2.5 pt-2 border-t border-[#E8E4DC]">
+                  <div className="flex items-center justify-between">
+                    <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                      Client Logo or Avatar
+                    </label>
+                    <span className="text-[10px] text-[#7A7E89] font-mono">
+                      Image URL or Pick Preset Below
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-2xl bg-white border border-[#E8E4DC] shadow-sm flex items-center justify-center shrink-0 overflow-hidden relative">
+                      {testimonialForm.avatarUrl ? (
+                        <img
+                          src={testimonialForm.avatarUrl}
+                          alt="Preview"
+                          className="w-full h-full object-contain p-1"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).src = "/customer list/1.webp";
+                          }}
+                        />
+                      ) : testimonialForm.gender === "woman" ? (
+                        <span className="text-xl">👩</span>
+                      ) : (
+                        <span className="text-xl">👨</span>
+                      )}
+                    </div>
+                    <input
+                      type="text"
+                      value={testimonialForm.avatarUrl || ""}
+                      onChange={(e) => setTestimonialForm({ ...testimonialForm, avatarUrl: e.target.value })}
+                      placeholder="/customer list/1.webp or https://..."
+                      className="flex-1 clay-input px-3.5 py-2.5 text-xs text-[#1C1E23] placeholder-[#7A7E89] font-sans"
+                    />
+                  </div>
+
+                  {/* Preset Brand Logos from /customer list/ */}
+                  <div className="space-y-1.5">
+                    <p className="text-[10px] font-bold text-[#595F6E] uppercase tracking-wider font-mono">
+                      Quick Pick From Preset Brand Logos (18 Available):
+                    </p>
+                    <div className="flex items-center gap-2 overflow-x-auto py-1 px-1 bg-[#F2EFE8] rounded-xl border border-[#E8E4DC] scrollbar-thin">
+                      {Array.from({ length: 18 }, (_, i) => `/customer list/${i + 1}.webp`).map((presetUrl, pIdx) => {
+                        const isSelected = testimonialForm.avatarUrl === presetUrl;
+                        return (
+                          <button
+                            key={pIdx}
+                            type="button"
+                            onClick={() => setTestimonialForm({ ...testimonialForm, avatarUrl: presetUrl })}
+                            className={`w-9 h-9 rounded-xl shrink-0 p-1 bg-white border transition-all cursor-pointer flex items-center justify-center ${
+                              isSelected
+                                ? "border-[#473BBA] ring-2 ring-[#473BBA]/30 scale-105"
+                                : "border-[#E8E4DC] hover:border-[#473BBA]/50"
+                            }`}
+                            title={`Select Logo Preset #${pIdx + 1}`}
+                          >
+                            <img
+                              src={presetUrl}
+                              alt={`Preset ${pIdx + 1}`}
+                              className="w-full h-full object-contain"
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Gender Avatar Fallback Options */}
+                  <div className="flex items-center gap-2 pt-1">
+                    <span className="text-[10px] font-bold text-[#595F6E] uppercase tracking-wider font-mono mr-1">
+                      Or Silhouette:
+                    </span>
+                    {(["man", "woman", "neutral"] as const).map((g) => (
+                      <button
+                        key={g}
+                        type="button"
+                        onClick={() =>
+                          setTestimonialForm({
+                            ...testimonialForm,
+                            gender: g,
+                            avatarUrl: g === "neutral" ? "/customer list/1.webp" : "",
+                          })
+                        }
+                        className={`px-2.5 py-1 rounded-lg text-[10px] font-bold font-mono transition-all capitalize ${
+                          testimonialForm.gender === g && !testimonialForm.avatarUrl
+                            ? "clay-btn-inset-active text-[#473BBA]"
+                            : "bg-[#F2EFE8] text-[#595F6E] hover:text-[#1C1E23]"
+                        }`}
+                      >
+                        {g === "man" ? "👨 Male" : g === "woman" ? "👩 Female" : "🏢 Brand Logo"}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
-                <div className="flex justify-end gap-3 pt-4 border-t border-white/5">
+                {/* Modal Footer Buttons */}
+                <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E8E4DC]">
                   <button
                     type="button"
                     onClick={() => setTestimonialModalOpen(false)}
-                    className="px-4 py-2 bg-transparent hover:bg-white/[0.04] text-gray-300 border border-white/5 text-xs font-bold rounded-xl cursor-pointer font-mono"
+                    className="clay-btn-secondary px-4 py-2 rounded-xl text-xs font-bold font-mono text-[#595F6E]"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="glow-button px-5 py-2 rounded-xl text-xs font-bold cursor-pointer font-mono"
+                    disabled={cmsSaving}
+                    className="clay-btn-primary px-5 py-2 rounded-xl text-xs font-bold font-mono flex items-center gap-2 disabled:opacity-60"
                   >
-                    Save Testimonial
+                    <Save className="w-3.5 h-3.5" />
+                    <span>{cmsSaving ? "Saving..." : editingTestimonial ? "Update & Publish" : "Add & Publish"}</span>
                   </button>
                 </div>
               </form>
@@ -6748,31 +7361,33 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {/* Partner Client Add/Edit Modal */}
-        {clientModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        {/* Social Media Channel Modal */}
+        {socialModalOpen && (
+          <div className="fixed inset-0 bg-[#1C1E23]/50 backdrop-blur-sm z-[120] flex items-center justify-center p-4 overflow-y-auto">
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setClientModalOpen(false)}
-              className="absolute inset-0 bg-black/80 backdrop-blur-sm cursor-pointer"
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              className="glass-panel rounded-2xl w-full max-w-md p-6 shadow-2xl relative overflow-hidden z-10 border border-white/10"
+              initial={{ opacity: 0, scale: 0.95, y: 15 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 15 }}
+              className="clay-card w-full max-w-lg p-6 sm:p-7 space-y-5 my-auto shadow-2xl relative"
             >
-              <div className="absolute top-0 left-0 w-full h-[3px] bg-indigo-500"></div>
-              <div className="flex justify-between items-center mb-5">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-2 font-mono">
-                  <ImageIcon className="w-4 h-4 text-indigo-400" />
-                  <span>{editingClient ? "Edit Brand Partner" : "Add Brand Partner Logo"}</span>
-                </h4>
+              <div className="flex items-center justify-between border-b border-[#E8E4DC] pb-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-pink-50 border border-pink-200 flex items-center justify-center text-pink-500">
+                    <Share2 className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-[#1C1E23]">
+                      {editingSocial ? "Edit Social Media Channel" : "Add New Social Media"}
+                    </h3>
+                    <p className="text-[11px] text-[#595F6E] font-medium font-sans">
+                      Connect your brand channels directly to the storefront footer and contact hub.
+                    </p>
+                  </div>
+                </div>
                 <button
-                  onClick={() => setClientModalOpen(false)}
-                  className="text-gray-400 hover:text-white cursor-pointer"
+                  type="button"
+                  onClick={() => setSocialModalOpen(false)}
+                  className="w-8 h-8 rounded-full bg-[#E8E4DC]/50 hover:bg-[#E8E4DC] flex items-center justify-center text-[#595F6E] transition-colors"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -6781,94 +7396,146 @@ export default function AdminDashboard() {
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  const form = e.currentTarget;
-                  const name = (form.elements.namedItem("c_name") as HTMLInputElement).value;
-                  const logoUrl = (form.elements.namedItem("c_logo") as HTMLInputElement).value;
-                  const websiteUrl = (form.elements.namedItem("c_web") as HTMLInputElement).value;
-                  const active = (form.elements.namedItem("c_active") as HTMLInputElement).checked;
-
-                  let updated: any[];
-                  if (editingClient) {
-                    updated = websiteContent.clients.map((item) =>
-                      item.id === editingClient.id ? { ...item, name, logoUrl, websiteUrl, active } : item
+                  if (!socialForm.platform.trim() || !socialForm.url.trim()) {
+                    toast.error("Please provide both a platform name and destination link.");
+                    return;
+                  }
+                  let updatedSocials: SocialMediaItem[];
+                  if (editingSocial) {
+                    updatedSocials = linksForm.socials.map((s) =>
+                      s.id === editingSocial.id ? { ...socialForm, id: s.id } : s
                     );
                   } else {
-                    const newItem = {
-                      id: `client-${Date.now()}`,
-                      name,
-                      logoUrl,
-                      websiteUrl,
-                      active,
+                    const newSocial: SocialMediaItem = {
+                      ...socialForm,
+                      id: socialForm.id || `soc-${Date.now()}`,
                     };
-                    updated = [...(websiteContent.clients || []), newItem];
+                    updatedSocials = [...linksForm.socials, newSocial];
                   }
-
-                  saveWebsiteChanges({ clients: updated }, editingClient ? "Brand partner updated!" : "Brand partner added!");
-                  setClientModalOpen(false);
+                  setLinksForm({ ...linksForm, socials: updatedSocials });
+                  setSocialModalOpen(false);
+                  toast.success(`${socialForm.platform} channel updated. Click "Save & Publish" to push live.`);
                 }}
                 className="space-y-4"
               >
+                {/* Platform Presets Quick Picker */}
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Brand / Company Name</label>
+                  <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                    Choose Platform Preset
+                  </label>
+                  <div className="flex flex-wrap gap-1.5 bg-[#F2EFE8] p-2 rounded-xl border border-[#E8E4DC]">
+                    {[
+                      { name: "Instagram", defaultUrl: "https://instagram.com/customworks.in", handle: "@customworks.in" },
+                      { name: "WhatsApp", defaultUrl: "https://wa.me/919632022529", handle: "+91 96320 22529" },
+                      { name: "Twitter / X", defaultUrl: "https://x.com/", handle: "@customworks" },
+                      { name: "LinkedIn", defaultUrl: "https://linkedin.com/company/", handle: "CustomWorks" },
+                      { name: "YouTube", defaultUrl: "https://youtube.com/@", handle: "@customworks" },
+                      { name: "Facebook", defaultUrl: "https://facebook.com/", handle: "customworks" },
+                      { name: "GitHub", defaultUrl: "https://github.com/", handle: "customworks" },
+                      { name: "Pinterest", defaultUrl: "https://pinterest.com/", handle: "@customworks" },
+                    ].map((preset) => (
+                      <button
+                        key={preset.name}
+                        type="button"
+                        onClick={() => {
+                          setSocialForm({
+                            ...socialForm,
+                            platform: preset.name,
+                            url: socialForm.url || preset.defaultUrl,
+                            handle: socialForm.handle || preset.handle,
+                          });
+                        }}
+                        className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-all cursor-pointer ${
+                          socialForm.platform.toLowerCase() === preset.name.toLowerCase()
+                            ? "clay-btn-inset-active text-[#473BBA]"
+                            : "bg-white border border-[#E8E4DC] text-[#595F6E] hover:text-[#1C1E23]"
+                        }`}
+                      >
+                        {preset.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Platform Name (Editable) */}
+                <div className="space-y-1.5">
+                  <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                    Platform Name *
+                  </label>
                   <input
-                    name="c_name"
+                    type="text"
                     required
-                    defaultValue={editingClient?.name || ""}
-                    placeholder="e.g. Acme Corp, Google, Red Bull"
-                    className="w-full h-10 px-3.5 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50"
+                    value={socialForm.platform}
+                    onChange={(e) => setSocialForm({ ...socialForm, platform: e.target.value })}
+                    placeholder="e.g. Instagram, Twitter / X, LinkedIn, Discord..."
+                    className="w-full clay-input px-3.5 py-2.5 text-xs text-[#1C1E23] placeholder-[#7A7E89] font-sans"
                   />
                 </div>
 
+                {/* Channel / Profile URL */}
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Logo Image Path or URL</label>
+                  <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                    Destination Link URL *
+                  </label>
                   <input
-                    name="c_logo"
+                    type="url"
                     required
-                    defaultValue={editingClient?.logoUrl || ""}
-                    placeholder="e.g. /customer list/1.webp or https://..."
-                    className="w-full h-10 px-3.5 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono text-[11px]"
+                    value={socialForm.url}
+                    onChange={(e) => setSocialForm({ ...socialForm, url: e.target.value })}
+                    placeholder="https://www.instagram.com/customworks.in"
+                    className="w-full clay-input px-3.5 py-2.5 text-xs text-[#1C1E23] placeholder-[#7A7E89] font-sans"
                   />
-                  <p className="text-[9px] text-gray-500 font-mono">
-                    Presets: <code>/customer list/1.webp</code> up to <code>/customer list/18.webp</code>, or external URL.
-                  </p>
                 </div>
 
+                {/* Handle / Label */}
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-bold uppercase text-gray-400 font-mono">Website URL (Optional)</label>
+                  <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                    Handle / Display Label
+                  </label>
                   <input
-                    name="c_web"
-                    defaultValue={editingClient?.websiteUrl || ""}
-                    placeholder="https://example.com"
-                    className="w-full h-10 px-3.5 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500/50 font-mono text-[11px]"
+                    type="text"
+                    value={socialForm.handle || ""}
+                    onChange={(e) => setSocialForm({ ...socialForm, handle: e.target.value })}
+                    placeholder="e.g. @customworks.in or +91 96320 22529"
+                    className="w-full clay-input px-3.5 py-2.5 text-xs text-[#1C1E23] placeholder-[#7A7E89] font-sans"
                   />
                 </div>
 
-                <div className="flex items-center gap-2 pt-1">
-                  <input
-                    type="checkbox"
-                    id="c_active"
-                    name="c_active"
-                    defaultChecked={editingClient ? editingClient.active : true}
-                    className="w-4 h-4 accent-indigo-500 cursor-pointer rounded"
-                  />
-                  <label htmlFor="c_active" className="text-xs text-gray-300 font-medium cursor-pointer">
-                    Display in marquee showcase
+                {/* Active Live Visibility Switch */}
+                <div className="space-y-1.5 pt-1">
+                  <label className="flex items-center gap-3 bg-[#F2EFE8] px-3.5 py-2.5 rounded-xl border border-[#E8E4DC] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={socialForm.active !== false}
+                      onChange={(e) => setSocialForm({ ...socialForm, active: e.target.checked })}
+                      className="w-4 h-4 accent-[#473BBA] rounded cursor-pointer"
+                    />
+                    <div className="flex-1">
+                      <p className="text-xs font-bold text-[#1C1E23]">
+                        {socialForm.active !== false ? "Visible on Live Website" : "Hidden (Draft)"}
+                      </p>
+                      <p className="text-[10px] text-[#595F6E]">
+                        When active, this channel link appears in the storefront footer row.
+                      </p>
+                    </div>
                   </label>
                 </div>
 
-                <div className="flex justify-end gap-3 pt-4 border-t border-white/5">
+                {/* Modal Footer Buttons */}
+                <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E8E4DC]">
                   <button
                     type="button"
-                    onClick={() => setClientModalOpen(false)}
-                    className="px-4 py-2 bg-transparent hover:bg-white/[0.04] text-gray-300 border border-white/5 text-xs font-bold rounded-xl cursor-pointer font-mono"
+                    onClick={() => setSocialModalOpen(false)}
+                    className="clay-btn-secondary px-4 py-2 rounded-xl text-xs font-bold font-mono text-[#595F6E]"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="glow-button px-5 py-2 rounded-xl text-xs font-bold cursor-pointer font-mono"
+                    className="clay-btn-primary px-5 py-2 rounded-xl text-xs font-bold font-mono flex items-center gap-2"
                   >
-                    Save Partner Logo
+                    <Save className="w-3.5 h-3.5" />
+                    <span>{editingSocial ? "Save Changes" : "Add Channel"}</span>
                   </button>
                 </div>
               </form>

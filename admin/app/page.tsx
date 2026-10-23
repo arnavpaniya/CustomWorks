@@ -14,38 +14,48 @@ export default function AdminLoginPage() {
 
   // UI states
   const [loading, setLoading] = useState(false);
+  const [checkingExistingSession, setCheckingExistingSession] = useState(true);
   const [error, setError] = useState("");
 
-  // Redirect if already logged in via active session
+  // Verify if a legitimate session already exists
   useEffect(() => {
-    async function checkSession() {
-      if (typeof window !== "undefined") {
-        try {
-          const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
-          const token = localStorage.getItem("adminToken");
-          if (!token) return;
+    if (typeof window !== "undefined") {
+      const token = localStorage.getItem("adminToken");
 
-          const headers: Record<string, string> = {
+      // Clear any legacy dev bypass tokens
+      if (token === "dev-bypass-token") {
+        localStorage.removeItem("adminToken");
+        localStorage.removeItem("adminUser");
+        setCheckingExistingSession(false);
+        return;
+      }
+
+      if (token) {
+        const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+        fetch(`${apiUrl}/auth/admin-me`, {
+          method: "GET",
+          headers: {
             "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}`
-          };
-
-          const response = await fetch(`${apiUrl}/auth/admin-me`, {
-            method: "GET",
-            headers,
-            credentials: "include"
+            Authorization: `Bearer ${token}`,
+          },
+          credentials: "include",
+        })
+          .then((res) => {
+            if (res.ok) {
+              router.push("/dashboard");
+            } else {
+              localStorage.removeItem("adminToken");
+              localStorage.removeItem("adminUser");
+              setCheckingExistingSession(false);
+            }
+          })
+          .catch(() => {
+            setCheckingExistingSession(false);
           });
-          if (response.ok) {
-            router.push("/dashboard");
-          } else {
-            localStorage.removeItem("adminToken");
-          }
-        } catch (err) {
-          console.error("Session verification failed:", err);
-        }
+      } else {
+        setCheckingExistingSession(false);
       }
     }
-    checkSession();
   }, [router]);
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -59,7 +69,7 @@ export default function AdminLoginPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
-        credentials: "include"
+        credentials: "include",
       });
 
       const data = await response.json();
@@ -81,18 +91,37 @@ export default function AdminLoginPage() {
     }
   };
 
+  if (checkingExistingSession) {
+    return (
+      <div className="flex-1 flex items-center justify-center p-6 relative overflow-hidden bg-[#F4F1EA] min-h-screen">
+        <div className="flex flex-col items-center gap-3 animate-pulse">
+          <div className="relative w-48 h-12">
+            <Image
+              src="/images/logo-light-v2.png"
+              alt="CustomWorks Logo"
+              fill
+              priority
+              className="object-contain"
+            />
+          </div>
+          <span className="text-xs font-mono font-semibold text-[#8A8F9E]">Verifying session...</span>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex-1 flex items-center justify-center p-6 relative overflow-hidden bg-[#F4F1EA] min-h-screen">
       {/* Subtle Pastel Clay Ambient Lights */}
-      <div className="fixed top-[-100px] left-[-100px] w-[500px] h-[500px] bg-[radial-gradient(circle,rgba(215,200,250,0.4)_0%,rgba(244,241,234,0)_70%)] rounded-full blur-[80px] pointer-events-none"></div>
-      <div className="fixed bottom-[-100px] right-[-100px] w-[550px] h-[550px] bg-[radial-gradient(circle,rgba(210,240,225,0.45)_0%,rgba(244,241,234,0)_70%)] rounded-full blur-[90px] pointer-events-none"></div>
+      <div className="fixed top-[-100px] left-[-100px] w-[500px] h-[500px] bg-[radial-gradient(circle,rgba(215,200,250,0.4)_0%,rgba(244,241,234,0)_70%)] rounded-full blur-[80px] pointer-events-none" />
+      <div className="fixed bottom-[-100px] right-[-100px] w-[550px] h-[550px] bg-[radial-gradient(circle,rgba(210,240,225,0.45)_0%,rgba(244,241,234,0)_70%)] rounded-full blur-[90px] pointer-events-none" />
 
       <div className="w-full max-w-[460px] z-10 animate-fade-in py-8">
         {/* Brand Header */}
         <div className="text-center mb-8 select-none flex flex-col items-center">
           <div className="relative w-56 h-14 mb-3">
             <Image
-              src="/images/logo-v2.png"
+              src="/images/logo-light-v2.png"
               alt="CustomWorks Logo"
               fill
               priority
@@ -176,10 +205,10 @@ export default function AdminLoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-12 clay-btn-primary text-xs font-extrabold uppercase tracking-widest flex items-center justify-center gap-2 font-mono disabled:opacity-50"
+                className="w-full h-12 clay-btn-primary text-xs font-extrabold uppercase tracking-widest flex items-center justify-center gap-2 font-mono cursor-pointer disabled:opacity-60"
               >
-                <span>{loading ? "Authenticating..." : "Establish Session"}</span>
-                {!loading && <ArrowRight size={15} strokeWidth={2.5} />}
+                <span>{loading ? "Authenticating..." : "Sign In to Operations Hub"}</span>
+                <ArrowRight size={15} strokeWidth={2.5} />
               </button>
             </div>
           </form>

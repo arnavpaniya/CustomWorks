@@ -79,6 +79,7 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
   const [isFullscreenImageOpen, setIsFullscreenImageOpen] = useState(false);
   const [relatedIndex, setRelatedIndex] = useState(0);
   const [showStickyBar, setShowStickyBar] = useState(false);
+  const [imageLoadErrors, setImageLoadErrors] = useState<Record<string, boolean>>({});
 
   // Apparel variant selections
   const [selectedColor, setSelectedColor] = useState("White");
@@ -123,14 +124,19 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
             : catalogProduct.basePrice,
         description: dyn?.description || catalogProduct.description,
         moq: dyn?.moq || catalogProduct.moq,
-        images: dyn?.images
-          ? Array.isArray(dyn.images)
-            ? dyn.images
-            : String(dyn.images)
-                .split(",")
-                .map((s: string) => s.trim())
-                .filter(Boolean)
-          : catalogProduct.images,
+        images: (() => {
+          const raw: any = dyn?.images && dyn.images.length > 0 ? dyn.images : catalogProduct.images;
+          const list = Array.isArray(raw)
+            ? raw.flatMap((item: any) =>
+                typeof item === "string" && item.includes(",")
+                  ? item.split(",").map((s: string) => s.trim()).filter(Boolean)
+                  : [item]
+              )
+            : typeof raw === "string"
+            ? raw.split(/[\n,]+/).map((s: string) => s.trim()).filter(Boolean)
+            : [];
+          return list.length > 0 ? list : catalogProduct.images;
+        })(),
         priceTiers: dyn?.priceTiers && dyn.priceTiers.length > 0 ? dyn.priceTiers : catalogProduct.priceTiers,
         options: dyn?.options && dyn.options.length > 0 ? dyn.options : catalogProduct.options,
         specifications: (dyn as any)?.specifications || (catalogProduct as any)?.specifications,
@@ -148,14 +154,19 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
         basePrice: Number(dyn.basePrice) || 0,
         description: dyn.description || "",
         moq: Number(dyn.moq) || 1,
-        images: dyn.images
-          ? Array.isArray(dyn.images)
-            ? dyn.images
-            : String(dyn.images)
-                .split(",")
-                .map((s: string) => s.trim())
-                .filter(Boolean)
-          : ["/products/custom-tshirts/tshirt.webp"],
+        images: (() => {
+          const raw: any = dyn.images;
+          const list = Array.isArray(raw)
+            ? raw.flatMap((item: any) =>
+                typeof item === "string" && item.includes(",")
+                  ? item.split(",").map((s) => s.trim()).filter(Boolean)
+                  : [item]
+              )
+            : typeof raw === "string"
+            ? raw.split(/[\n,]+/).map((s: string) => s.trim()).filter(Boolean)
+            : [];
+          return list.length > 0 ? list : ["/products/custom-tshirts/tshirt.webp"];
+        })(),
         customizerType: "apparel" as const,
         priceTiers: dyn.priceTiers && dyn.priceTiers.length > 0 ? dyn.priceTiers : [
           { min: 1, max: 9, price: Number(dyn.basePrice) || 0 },
@@ -968,14 +979,22 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                       aria-label={`View thumbnail ${i + 1}`}
                       aria-current={isSelected}
                     >
-                      <Image
-                        src={img}
-                        alt={`${product.name} view ${i + 1}`}
-                        width={160}
-                        height={160}
-                        sizes="80px"
-                        className="object-cover w-full h-full"
-                      />
+                      {(() => {
+                        const thumbSrc = imageLoadErrors[img]
+                          ? catalogProduct?.images?.[i] || catalogProduct?.images?.[0] || "/images/placeholder-product.jpg"
+                          : img;
+                        return (
+                          <Image
+                            src={thumbSrc}
+                            alt={`${product.name} view ${i + 1}`}
+                            width={160}
+                            height={160}
+                            sizes="80px"
+                            className="object-cover w-full h-full"
+                            onError={() => setImageLoadErrors((prev) => ({ ...prev, [img]: true }))}
+                          />
+                        );
+                      })()}
                     </button>
                   );
                 })}
@@ -984,15 +1003,25 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
 
             {/* Main Stage Image Surface */}
             <div className="order-1 sm:order-2 flex-1 relative aspect-[4/4.5] sm:aspect-square w-full rounded-2xl overflow-hidden bg-[#EAE4D9] border border-[#DED8CC] shadow-[0_4px_24px_rgba(23,23,21,0.04)] group">
-              <Image
-                src={product.images[activeImage] ?? "/images/placeholder-product.jpg"}
-                alt={product.name}
-                width={1200}
-                height={1200}
-                priority
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 550px"
-                className="object-contain p-4 sm:p-6 transition-all duration-300"
-              />
+              {(() => {
+                const rawSrc = product.images[activeImage] ?? "/images/placeholder-product.jpg";
+                const displaySrc = imageLoadErrors[rawSrc]
+                  ? catalogProduct?.images?.[activeImage] || catalogProduct?.images?.[0] || "/images/placeholder-product.jpg"
+                  : rawSrc;
+                return (
+                  <Image
+                    key={displaySrc}
+                    src={displaySrc}
+                    alt={product.name}
+                    width={1200}
+                    height={1200}
+                    priority
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 550px"
+                    className="object-contain p-4 sm:p-6 transition-all duration-300"
+                    onError={() => setImageLoadErrors((prev) => ({ ...prev, [rawSrc]: true }))}
+                  />
+                );
+              })()}
 
               {/* Top-Right Heart Wishlist Floating Button */}
               <button
@@ -2106,13 +2135,23 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
             >
               <X size={18} />
             </button>
-            <Image
-              src={product.images[activeImage] ?? "/images/placeholder-product.jpg"}
-              alt={product.name}
-              width={1600}
-              height={1600}
-              className="object-contain p-8"
-            />
+            {(() => {
+              const rawSrc = product.images[activeImage] ?? "/images/placeholder-product.jpg";
+              const displaySrc = imageLoadErrors[rawSrc]
+                ? catalogProduct?.images?.[activeImage] || catalogProduct?.images?.[0] || "/images/placeholder-product.jpg"
+                : rawSrc;
+              return (
+                <Image
+                  key={displaySrc}
+                  src={displaySrc}
+                  alt={product.name}
+                  width={1600}
+                  height={1600}
+                  className="object-contain p-8"
+                  onError={() => setImageLoadErrors((prev) => ({ ...prev, [rawSrc]: true }))}
+                />
+              );
+            })()}
           </div>
         </div>
       )}
