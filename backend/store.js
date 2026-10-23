@@ -1574,6 +1574,7 @@ module.exports = {
           dispatched: dispatchedCount
         }
       },
+      revenueHistory: dailySalesTrend.slice(-7).map(d => ({ date: d.label, amount: d.revenue })),
       dailySalesTrend,
       monthlySalesTrend,
       periodComparisons,

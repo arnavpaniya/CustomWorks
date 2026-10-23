@@ -157,9 +157,9 @@ export default function ProductCard({ product, className }: ProductCardProps) {
         <div className="flex items-center justify-between gap-1.5 sm:gap-2 border-t border-[#DED8CC]/70 pt-2.5">
           {/* Price */}
           <div className="flex flex-col min-w-0">
-            {product.originalPrice && product.originalPrice > product.basePrice && (
+            {Boolean(product.originalPrice && product.originalPrice > product.basePrice) && (
               <span className="text-[9.5px] sm:text-[10px] text-[#777168] line-through font-mono">
-                {formatPrice(product.originalPrice)}
+                {formatPrice(product.originalPrice!)}
               </span>
             )}
             <span className="font-dm-sans text-[11.5px] sm:text-sm font-bold text-[#171715] leading-tight truncate">

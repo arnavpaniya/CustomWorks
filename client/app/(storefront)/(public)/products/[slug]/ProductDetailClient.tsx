@@ -1075,9 +1075,9 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                 <span className="font-dm-sans text-3xl sm:text-[34px] font-black text-[#171715] tracking-tight">
                   {formatPrice(unitPrice)}
                 </span>
-                {product.originalPrice && product.originalPrice > unitPrice && (
+                {Boolean(product.originalPrice && product.originalPrice > unitPrice) && (
                   <span className="font-dm-sans text-base text-[#777168] line-through font-medium">
-                    {formatPrice(product.originalPrice)}
+                    {formatPrice(product.originalPrice!)}
                   </span>
                 )}
               </div>

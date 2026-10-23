@@ -907,60 +907,74 @@ export default function AdminDashboard() {
 
   // Weekly Revenue Growth Chart Mount
   useEffect(() => {
-    if (activeTab === "overview" && analytics.revenueHistory && overviewChartRef.current) {
-      if (overviewChartInstance.current) {
-        overviewChartInstance.current.destroy();
-      }
+    let timer: NodeJS.Timeout;
 
-      const hist = analytics.revenueHistory || [];
-      const labels = hist.map((h) => h.date);
-      const values = hist.map((h) => h.amount);
+    if (activeTab === "overview") {
+      timer = setTimeout(() => {
+        if (!overviewChartRef.current) return;
+        if (overviewChartInstance.current) {
+          overviewChartInstance.current.destroy();
+        }
 
-      const ctx = overviewChartRef.current.getContext("2d");
-      if (ctx) {
-        overviewChartInstance.current = new Chart(ctx, {
-          type: "line",
-          data: {
-            labels: labels,
-            datasets: [
-              {
-                label: "Gross collections (INR)",
-                data: values,
-                borderColor: "#6366f1",
-                backgroundColor: "rgba(99, 102, 241, 0.04)",
-                borderWidth: 3,
-                pointBackgroundColor: "#6366f1",
-                pointBorderColor: "#030712",
-                pointBorderWidth: 2,
-                pointRadius: 4,
-                pointHoverRadius: 6,
-                tension: 0.35,
-                fill: true,
-              },
-            ],
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { display: false },
+        const hist = (analytics.revenueHistory && analytics.revenueHistory.length > 0)
+          ? analytics.revenueHistory
+          : (analytics.dailySalesTrend && analytics.dailySalesTrend.length > 0)
+          ? analytics.dailySalesTrend.slice(-7).map((d: any) => ({ date: d.label, amount: d.revenue }))
+          : Array.from({ length: 7 }, (_, i) => {
+              const d = new Date(Date.now() - (6 - i) * 86400000);
+              return { date: d.toLocaleDateString("en-US", { weekday: "short" }), amount: 0 };
+            });
+
+        const labels = hist.map((h: any) => h.date);
+        const values = hist.map((h: any) => h.amount);
+
+        const ctx = overviewChartRef.current.getContext("2d");
+        if (ctx) {
+          overviewChartInstance.current = new Chart(ctx, {
+            type: "line",
+            data: {
+              labels: labels,
+              datasets: [
+                {
+                  label: "Gross collections (INR)",
+                  data: values,
+                  borderColor: "#6366f1",
+                  backgroundColor: "rgba(99, 102, 241, 0.08)",
+                  borderWidth: 3,
+                  pointBackgroundColor: "#6366f1",
+                  pointBorderColor: "#ffffff",
+                  pointBorderWidth: 2,
+                  pointRadius: 4,
+                  pointHoverRadius: 6,
+                  tension: 0.35,
+                  fill: true,
+                },
+              ],
             },
-            scales: {
-              y: {
-                grid: { color: "rgba(255, 255, 255, 0.05)" },
-                ticks: { color: "#9ca3af", font: { size: 10, family: "JetBrains Mono" } },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
               },
-              x: {
-                grid: { display: false },
-                ticks: { color: "#9ca3af", font: { size: 10, family: "JetBrains Mono" } },
+              scales: {
+                y: {
+                  grid: { color: "rgba(100, 116, 139, 0.12)" },
+                  ticks: { color: "#64748b", font: { size: 10, family: "JetBrains Mono" } },
+                },
+                x: {
+                  grid: { display: false },
+                  ticks: { color: "#64748b", font: { size: 10, family: "JetBrains Mono" } },
+                },
               },
             },
-          },
-        });
-      }
+          });
+        }
+      }, 50);
     }
 
     return () => {
+      clearTimeout(timer);
       if (overviewChartInstance.current) {
         overviewChartInstance.current.destroy();
         overviewChartInstance.current = null;
@@ -972,143 +986,162 @@ export default function AdminDashboard() {
 
   // Analytics Trends Charts Mount
   useEffect(() => {
-    if (activeTab === "analytics" && analytics.dailySalesTrend && analytics.monthlySalesTrend) {
-      // 1. Daily Sales Trend
-      if (dailyTrendChartInstance.current) dailyTrendChartInstance.current.destroy();
-      if (dailyTrendChartRef.current) {
-        const ctx = dailyTrendChartRef.current.getContext("2d");
-        if (ctx) {
-          dailyTrendChartInstance.current = new Chart(ctx, {
-            type: "line",
-            data: {
-              labels: analytics.dailySalesTrend.map((d: any) => d.label),
-              datasets: [{
-                label: "Daily Revenue (INR)",
-                data: analytics.dailySalesTrend.map((d: any) => d.revenue),
-                borderColor: "#3b82f6",
-                backgroundColor: "rgba(59, 130, 246, 0.04)",
-                borderWidth: 2,
-                pointBackgroundColor: "#3b82f6",
-                tension: 0.3,
-                fill: true
-              }]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: { legend: { display: false } },
-              scales: {
-                y: { grid: { color: "rgba(255, 255, 255, 0.05)" }, ticks: { color: "#9ca3af", font: { size: 9, family: "JetBrains Mono" } } },
-                x: { grid: { display: false }, ticks: { color: "#9ca3af", font: { size: 9, family: "JetBrains Mono" } } }
-              }
-            }
-          });
-        }
-      }
+    let timer: NodeJS.Timeout;
 
-      // 2. Monthly Sales Trend
-      if (monthlyTrendChartInstance.current) monthlyTrendChartInstance.current.destroy();
-      if (monthlyTrendChartRef.current) {
-        const ctx = monthlyTrendChartRef.current.getContext("2d");
-        if (ctx) {
-          monthlyTrendChartInstance.current = new Chart(ctx, {
-            type: "bar",
-            data: {
-              labels: analytics.monthlySalesTrend.map((d: any) => d.label),
-              datasets: [{
-                label: "Monthly Revenue (INR)",
-                data: analytics.monthlySalesTrend.map((d: any) => d.revenue),
-                backgroundColor: "rgba(99, 102, 241, 0.8)",
-                borderColor: "#6366f1",
-                borderWidth: 1
-              }]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: { legend: { display: false } },
-              scales: {
-                y: { grid: { color: "rgba(255, 255, 255, 0.05)" }, ticks: { color: "#9ca3af", font: { size: 9, family: "JetBrains Mono" } } },
-                x: { grid: { display: false }, ticks: { color: "#9ca3af", font: { size: 9, family: "JetBrains Mono" } } }
-              }
-            }
-          });
-        }
-      }
+    if (activeTab === "analytics") {
+      timer = setTimeout(() => {
+        const dailyData = (analytics.dailySalesTrend && analytics.dailySalesTrend.length > 0)
+          ? analytics.dailySalesTrend
+          : Array.from({ length: 14 }, (_, i) => {
+              const d = new Date(Date.now() - (13 - i) * 86400000);
+              return { label: d.toLocaleDateString("en-US", { month: "short", day: "numeric" }), revenue: 0, orders: 0 };
+            });
 
-      // 3. Cumulative Revenue Growth
-      if (revenueGrowthChartInstance.current) revenueGrowthChartInstance.current.destroy();
-      if (revenueGrowthChartRef.current) {
-        const ctx = revenueGrowthChartRef.current.getContext("2d");
-        if (ctx) {
-          let cumSum = 0;
-          const cumData = analytics.monthlySalesTrend.map((d: any) => {
-            cumSum += d.revenue;
-            return cumSum;
-          });
-          revenueGrowthChartInstance.current = new Chart(ctx, {
-            type: "line",
-            data: {
-              labels: analytics.monthlySalesTrend.map((d: any) => d.label),
-              datasets: [{
-                label: "Cumulative Revenue (INR)",
-                data: cumData,
-                borderColor: "#10b981",
-                backgroundColor: "rgba(16, 185, 129, 0.04)",
-                borderWidth: 2.5,
-                pointBackgroundColor: "#10b981",
-                tension: 0.2,
-                fill: true
-              }]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: { legend: { display: false } },
-              scales: {
-                y: { grid: { color: "rgba(255, 255, 255, 0.05)" }, ticks: { color: "#9ca3af", font: { size: 9, family: "JetBrains Mono" } } },
-                x: { grid: { display: false }, ticks: { color: "#9ca3af", font: { size: 9, family: "JetBrains Mono" } } }
-              }
-            }
-          });
-        }
-      }
+        const monthlyData = (analytics.monthlySalesTrend && analytics.monthlySalesTrend.length > 0)
+          ? analytics.monthlySalesTrend
+          : Array.from({ length: 6 }, (_, i) => {
+              const d = new Date(new Date().getFullYear(), new Date().getMonth() - (5 - i), 1);
+              return { label: d.toLocaleDateString("en-US", { month: "short" }), revenue: 0, orders: 0 };
+            });
 
-      // 4. Order Volume Trend
-      if (orderVolumeChartInstance.current) orderVolumeChartInstance.current.destroy();
-      if (orderVolumeChartRef.current) {
-        const ctx = orderVolumeChartRef.current.getContext("2d");
-        if (ctx) {
-          orderVolumeChartInstance.current = new Chart(ctx, {
-            type: "line",
-            data: {
-              labels: analytics.dailySalesTrend.map((d: any) => d.label),
-              datasets: [{
-                label: "Daily Orders",
-                data: analytics.dailySalesTrend.map((d: any) => d.orders),
-                borderColor: "#f59e0b",
-                backgroundColor: "rgba(245, 158, 11, 0.04)",
-                borderWidth: 2,
-                pointBackgroundColor: "#f59e0b",
-                tension: 0.35,
-                fill: true
-              }]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: { legend: { display: false } },
-              scales: {
-                y: { grid: { color: "rgba(255, 255, 255, 0.05)" }, ticks: { color: "#9ca3af", font: { size: 9, family: "JetBrains Mono" } } },
-                x: { grid: { display: false }, ticks: { color: "#9ca3af", font: { size: 9, family: "JetBrains Mono" } } }
+        // 1. Daily Sales Trend
+        if (dailyTrendChartInstance.current) dailyTrendChartInstance.current.destroy();
+        if (dailyTrendChartRef.current) {
+          const ctx = dailyTrendChartRef.current.getContext("2d");
+          if (ctx) {
+            dailyTrendChartInstance.current = new Chart(ctx, {
+              type: "line",
+              data: {
+                labels: dailyData.map((d: any) => d.label),
+                datasets: [{
+                  label: "Daily Revenue (INR)",
+                  data: dailyData.map((d: any) => d.revenue),
+                  borderColor: "#3b82f6",
+                  backgroundColor: "rgba(59, 130, 246, 0.08)",
+                  borderWidth: 2,
+                  pointBackgroundColor: "#3b82f6",
+                  tension: 0.3,
+                  fill: true
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                  y: { grid: { color: "rgba(100, 116, 139, 0.12)" }, ticks: { color: "#64748b", font: { size: 9, family: "JetBrains Mono" } } },
+                  x: { grid: { display: false }, ticks: { color: "#64748b", font: { size: 9, family: "JetBrains Mono" } } }
+                }
               }
-            }
-          });
+            });
+          }
         }
-      }
+
+        // 2. Monthly Sales Trend
+        if (monthlyTrendChartInstance.current) monthlyTrendChartInstance.current.destroy();
+        if (monthlyTrendChartRef.current) {
+          const ctx = monthlyTrendChartRef.current.getContext("2d");
+          if (ctx) {
+            monthlyTrendChartInstance.current = new Chart(ctx, {
+              type: "bar",
+              data: {
+                labels: monthlyData.map((d: any) => d.label),
+                datasets: [{
+                  label: "Monthly Revenue (INR)",
+                  data: monthlyData.map((d: any) => d.revenue),
+                  backgroundColor: "rgba(99, 102, 241, 0.8)",
+                  borderColor: "#6366f1",
+                  borderWidth: 1
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                  y: { grid: { color: "rgba(100, 116, 139, 0.12)" }, ticks: { color: "#64748b", font: { size: 9, family: "JetBrains Mono" } } },
+                  x: { grid: { display: false }, ticks: { color: "#64748b", font: { size: 9, family: "JetBrains Mono" } } }
+                }
+              }
+            });
+          }
+        }
+
+        // 3. Cumulative Revenue Growth
+        if (revenueGrowthChartInstance.current) revenueGrowthChartInstance.current.destroy();
+        if (revenueGrowthChartRef.current) {
+          const ctx = revenueGrowthChartRef.current.getContext("2d");
+          if (ctx) {
+            let cumSum = 0;
+            const cumData = monthlyData.map((d: any) => {
+              cumSum += d.revenue;
+              return cumSum;
+            });
+            revenueGrowthChartInstance.current = new Chart(ctx, {
+              type: "line",
+              data: {
+                labels: monthlyData.map((d: any) => d.label),
+                datasets: [{
+                  label: "Cumulative Revenue (INR)",
+                  data: cumData,
+                  borderColor: "#10b981",
+                  backgroundColor: "rgba(16, 185, 129, 0.08)",
+                  borderWidth: 2.5,
+                  pointBackgroundColor: "#10b981",
+                  tension: 0.2,
+                  fill: true
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                  y: { grid: { color: "rgba(100, 116, 139, 0.12)" }, ticks: { color: "#64748b", font: { size: 9, family: "JetBrains Mono" } } },
+                  x: { grid: { display: false }, ticks: { color: "#64748b", font: { size: 9, family: "JetBrains Mono" } } }
+                }
+              }
+            });
+          }
+        }
+
+        // 4. Order Volume Trend
+        if (orderVolumeChartInstance.current) orderVolumeChartInstance.current.destroy();
+        if (orderVolumeChartRef.current) {
+          const ctx = orderVolumeChartRef.current.getContext("2d");
+          if (ctx) {
+            orderVolumeChartInstance.current = new Chart(ctx, {
+              type: "line",
+              data: {
+                labels: dailyData.map((d: any) => d.label),
+                datasets: [{
+                  label: "Daily Orders",
+                  data: dailyData.map((d: any) => d.orders),
+                  borderColor: "#f59e0b",
+                  backgroundColor: "rgba(245, 158, 11, 0.08)",
+                  borderWidth: 2,
+                  pointBackgroundColor: "#f59e0b",
+                  tension: 0.35,
+                  fill: true
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                  y: { grid: { color: "rgba(100, 116, 139, 0.12)" }, ticks: { color: "#64748b", font: { size: 9, family: "JetBrains Mono" } } },
+                  x: { grid: { display: false }, ticks: { color: "#64748b", font: { size: 9, family: "JetBrains Mono" } } }
+                }
+              }
+            });
+          }
+        }
+      }, 50);
     }
 
     return () => {
+      clearTimeout(timer);
       if (dailyTrendChartInstance.current) { dailyTrendChartInstance.current.destroy(); dailyTrendChartInstance.current = null; }
       if (monthlyTrendChartInstance.current) { monthlyTrendChartInstance.current.destroy(); monthlyTrendChartInstance.current = null; }
       if (revenueGrowthChartInstance.current) { revenueGrowthChartInstance.current.destroy(); revenueGrowthChartInstance.current = null; }
