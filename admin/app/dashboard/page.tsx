@@ -494,6 +494,37 @@ interface AnalyticsData {
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
 const monthsShort = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+const PRODUCT_PLACEHOLDER_ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2' ry='2'%3E%3C/rect%3E%3Ccircle cx='8.5' cy='8.5' r='1.5'%3E%3C/circle%3E%3Cpolyline points='21 15 16 10 5 21'%3E%3C/polyline%3E%3C/svg%3E";
+
+const resolveProductImageUrl = (rawUrl?: string): string => {
+  if (!rawUrl) return "";
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return "";
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("data:") || trimmed.startsWith("blob:")) {
+    return trimmed;
+  }
+  if (trimmed.startsWith("/api/products/images/") || trimmed.startsWith("api/products/images/")) {
+    const cleanRoute = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
+    return `${API_URL.replace(/\/api\/?$/, "")}${cleanRoute}`;
+  }
+  return trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
+};
+
+const handleProductImgError = (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
+  const target = e.currentTarget;
+  if (!target.dataset.retried) {
+    target.dataset.retried = "true";
+    try {
+      const pathname = new URL(target.src, window.location.origin).pathname;
+      if (pathname.startsWith("/products/")) {
+        target.src = `${API_URL}/products/images/${pathname.replace(/^\/products\//, "")}`;
+        return;
+      }
+    } catch {}
+  }
+  target.src = PRODUCT_PLACEHOLDER_ICON;
+};
+
 export default function AdminDashboard() {
   const router = useRouter();
   
@@ -1632,7 +1663,7 @@ export default function AdminDashboard() {
         stock: "100",
         variants: "Standard / Premium",
         status: "Active",
-        images: "/products/custom-tshirts/tshirt.webp",
+        images: "",
         moq: "50",
         description: "",
         specifications: "",
@@ -4502,7 +4533,7 @@ export default function AdminDashboard() {
                               else if (p.status === "Archived") statusBadge = "clay-badge-rose";
 
                               const imageList = (p.images || "").split(",").map((s) => s.trim()).filter(Boolean);
-                              const primaryImg = imageList[0] || "/products/custom-tshirts/tshirt.webp";
+                              const primaryImg = resolveProductImageUrl(imageList[0]);
                               const tierCount = Array.isArray(p.price_tiers) ? p.price_tiers.length : 0;
 
                               return (
@@ -4514,19 +4545,10 @@ export default function AdminDashboard() {
                                     <div className="flex items-center gap-3">
                                       <div className="w-12 h-12 rounded-xl bg-white border border-[#E8E4DC] overflow-hidden shrink-0 shadow-sm relative flex items-center justify-center">
                                         <img
-                                          src={primaryImg}
+                                          src={primaryImg || PRODUCT_PLACEHOLDER_ICON}
                                           alt={p.name}
                                           className="w-full h-full object-contain p-1"
-                                          onError={(e) => {
-                                            const target = e.target as HTMLImageElement;
-                                            if (!target.dataset.retried && target.src.includes("/products/")) {
-                                              target.dataset.retried = "true";
-                                              const rawPath = target.getAttribute("src") || "";
-                                              target.src = `http://localhost:3000${rawPath.startsWith("/") ? rawPath : "/" + rawPath}`;
-                                            } else {
-                                              target.src = "/products/custom-tshirts/tshirt.webp";
-                                            }
-                                          }}
+                                          onError={handleProductImgError}
                                         />
                                       </div>
                                       <div>
@@ -6586,10 +6608,8 @@ export default function AdminDashboard() {
                                 .filter(Boolean)
                                 .map((imgUrl, imgIdx) => {
                                   const isPrimary = imgIdx === 0;
-                                  const isDatabaseImage = imgUrl.includes("/images/") || imgUrl.startsWith("/products/");
-                                  const resolvedDisplayUrl = imgUrl.startsWith("http")
-                                    ? imgUrl
-                                    : `${API_URL.replace(/\/api\/?$/, "")}${imgUrl.startsWith("/") ? "" : "/"}${imgUrl}`;
+                                  const isDatabaseImage = imgUrl.includes("/images/") || imgUrl.startsWith("data:");
+                                  const resolvedDisplayUrl = resolveProductImageUrl(imgUrl);
                                   return (
                                     <div
                                       key={imgIdx}
@@ -6599,19 +6619,10 @@ export default function AdminDashboard() {
                                     >
                                       <div className="w-full h-24 rounded-xl overflow-hidden bg-[#FAF8F5] relative flex items-center justify-center mb-2">
                                         <img
-                                          src={resolvedDisplayUrl}
+                                          src={resolvedDisplayUrl || PRODUCT_PLACEHOLDER_ICON}
                                           alt={`Product photo ${imgIdx + 1}`}
                                           className="w-full h-full object-contain p-1"
-                                          onError={(e) => {
-                                            const target = e.target as HTMLImageElement;
-                                            if (!target.dataset.retried && target.src.includes("/products/")) {
-                                              target.dataset.retried = "true";
-                                              const rawPath = target.getAttribute("src") || "";
-                                              target.src = `http://localhost:3000${rawPath.startsWith("/") ? rawPath : "/" + rawPath}`;
-                                            } else {
-                                              target.src = "/products/custom-tshirts/tshirt.webp";
-                                            }
-                                          }}
+                                          onError={handleProductImgError}
                                         />
                                         <div className="absolute top-1 left-1 flex flex-col gap-1">
                                           {isPrimary && (
@@ -6751,7 +6762,7 @@ export default function AdminDashboard() {
                 {/* RIGHT PANE: REAL WEBSITE PAGE LIVE STOREFRONT SIMULATOR */}
                 {(previewModalMode === "split" || previewModalMode === "preview") && (() => {
                   const imageList = (prodForm.images || "").split(/[\n,]+/).map((s) => s.trim()).filter(Boolean);
-                  const activeImg = imageList[previewActiveImage] || imageList[0] || "/products/custom-tshirts/tshirt.webp";
+                  const activeImg = resolveProductImageUrl(imageList[previewActiveImage] || imageList[0]);
 
                   // Calculate active wholesale tier for current simulator quantity
                   let activeTier = prodForm.priceTiers.find((t) => previewQty >= t.min && previewQty <= t.max);
@@ -6801,19 +6812,10 @@ export default function AdminDashboard() {
                       <div className="space-y-3">
                         <div className="w-full h-64 sm:h-72 rounded-2xl bg-[#FAF8F5] border border-[#E8E4DC] overflow-hidden relative flex items-center justify-center p-4">
                           <img
-                            src={activeImg}
+                            src={activeImg || PRODUCT_PLACEHOLDER_ICON}
                             alt="Storefront photo preview"
                             className="w-full h-full object-contain"
-                            onError={(e) => {
-                              const target = e.target as HTMLImageElement;
-                              if (!target.dataset.retried && target.src.includes("/products/")) {
-                                target.dataset.retried = "true";
-                                const rawPath = target.getAttribute("src") || "";
-                                target.src = `http://localhost:3000${rawPath.startsWith("/") ? rawPath : "/" + rawPath}`;
-                              } else {
-                                target.src = "/products/custom-tshirts/tshirt.webp";
-                              }
-                            }}
+                            onError={handleProductImgError}
                           />
                           {prodForm.badge && (
                             <span className="absolute top-3 left-3 bg-[#1C1E23] text-white text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-md tracking-wider font-mono shadow-md">
@@ -6837,19 +6839,10 @@ export default function AdminDashboard() {
                                 }`}
                               >
                                 <img
-                                  src={img}
+                                  src={resolveProductImageUrl(img) || PRODUCT_PLACEHOLDER_ICON}
                                   alt={`Thumbnail ${i + 1}`}
                                   className="w-full h-full object-contain"
-                                  onError={(e) => {
-                                    const target = e.target as HTMLImageElement;
-                                    if (!target.dataset.retried && target.src.includes("/products/")) {
-                                      target.dataset.retried = "true";
-                                      const rawPath = target.getAttribute("src") || "";
-                                      target.src = `http://localhost:3000${rawPath.startsWith("/") ? rawPath : "/" + rawPath}`;
-                                    } else {
-                                      target.src = "/products/custom-tshirts/tshirt.webp";
-                                    }
-                                  }}
+                                  onError={handleProductImgError}
                                 />
                               </button>
                             ))}
