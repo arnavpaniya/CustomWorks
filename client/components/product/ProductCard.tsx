@@ -127,14 +127,14 @@ export default function ProductCard({ product, className }: ProductCardProps) {
         </div>
 
         {/* Product Information Body */}
-        <div className="p-3.5 sm:p-4">
+        <div className="p-3 sm:p-4">
           {/* Category */}
-          <p className="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-[#777168] mb-1 truncate">
+          <p className="text-[9.5px] sm:text-[10.5px] font-mono uppercase tracking-wider text-[#777168] mb-1 line-clamp-1 leading-tight">
             {product.category}
           </p>
 
           {/* Product Name */}
-          <h3 className="font-dm-sans text-xs sm:text-sm font-bold text-[#171715] leading-snug line-clamp-2 mb-1.5">
+          <h3 className="font-dm-sans text-xs sm:text-sm font-bold text-[#171715] leading-snug line-clamp-2 mb-1 min-h-[2rem]">
             <Link
               href={`/products/${product.slug}`}
               className="hover:text-[#4A4843] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#171715]"
@@ -145,7 +145,7 @@ export default function ProductCard({ product, className }: ProductCardProps) {
 
           {/* Real Metadata: MOQ */}
           {typeof product.moq === "number" && (
-            <p className="text-[10px] font-mono text-[#777168]">
+            <p className="text-[9.5px] sm:text-[10px] font-mono text-[#777168]">
               {product.moq === 1 ? "Single piece available" : `Min. run: ${product.moq} pcs`}
             </p>
           )}
@@ -153,23 +153,23 @@ export default function ProductCard({ product, className }: ProductCardProps) {
       </div>
 
       {/* Card Footer: Price & Customize Button */}
-      <div className="px-3.5 pb-3.5 sm:px-4 sm:pb-4 pt-0">
-        <div className="flex items-center justify-between gap-2 border-t border-[#DED8CC]/70 pt-2.5">
+      <div className="px-3 pb-3 sm:px-4 sm:pb-4 pt-0">
+        <div className="flex items-center justify-between gap-1.5 sm:gap-2 border-t border-[#DED8CC]/70 pt-2.5">
           {/* Price */}
-          <div className="flex flex-col">
+          <div className="flex flex-col min-w-0">
             {product.originalPrice && product.originalPrice > product.basePrice && (
-              <span className="text-[10px] text-[#777168] line-through font-mono">
+              <span className="text-[9.5px] sm:text-[10px] text-[#777168] line-through font-mono">
                 {formatPrice(product.originalPrice)}
               </span>
             )}
-            <span className="font-dm-sans text-xs sm:text-sm font-bold text-[#171715]">
+            <span className="font-dm-sans text-[11.5px] sm:text-sm font-bold text-[#171715] leading-tight truncate">
               {product.basePrice > 0 ? (
                 <>
-                  <span className="text-[10px] font-normal text-[#777168] mr-0.5">From</span>
+                  <span className="text-[9.5px] font-normal text-[#777168] mr-0.5">From</span>
                   {formatPrice(product.basePrice)}
                 </>
               ) : (
-                "Quote on request"
+                "On request"
               )}
             </span>
           </div>
@@ -177,10 +177,10 @@ export default function ProductCard({ product, className }: ProductCardProps) {
           {/* Purchase / Customize Action */}
           <Link
             href={`/products/${product.slug}`}
-            className="inline-flex items-center gap-1 bg-[#171715] hover:bg-[#252522] group-hover:bg-[#171715] text-[#FBF7EF] text-[10px] sm:text-xs font-dm-sans font-semibold px-2 sm:px-3 py-1.5 rounded-lg transition-all duration-200 shrink-0 cursor-pointer active:scale-95 shadow-xs"
+            className="inline-flex items-center gap-1 bg-[#171715] hover:bg-[#252522] group-hover:bg-[#171715] text-[#FBF7EF] text-[10px] sm:text-xs font-dm-sans font-semibold px-2 sm:px-2.5 py-1.5 rounded-lg transition-all duration-200 shrink-0 cursor-pointer active:scale-95 shadow-xs"
           >
             <span>Customize</span>
-            <ArrowRight size={11} className="stroke-[2.5]" />
+            <ArrowRight size={10} className="stroke-[2.5]" />
           </Link>
         </div>
       </div>

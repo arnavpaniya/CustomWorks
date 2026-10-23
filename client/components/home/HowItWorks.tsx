@@ -1077,11 +1077,11 @@ export default function HowItWorks() {
                       </span>
 
                       {/* Title & Minimal Info */}
-                      <div className="overflow-hidden">
-                        <h3 className="font-anton uppercase tracking-wide text-lg sm:text-xl text-[#211B2B] leading-tight">
+                      <div className="overflow-hidden min-w-0">
+                        <h3 className="font-anton uppercase tracking-wide text-base sm:text-xl text-[#211B2B] leading-tight">
                           {step.title}
                         </h3>
-                        <p className="font-dm-sans text-xs text-[#211B2B]/75 truncate mt-0.5">
+                        <p className="font-dm-sans text-[11.5px] sm:text-xs text-[#211B2B]/80 leading-snug line-clamp-2 sm:line-clamp-none break-words mt-0.5">
                           {step.tagline}
                         </p>
                       </div>
@@ -1116,8 +1116,8 @@ export default function HowItWorks() {
               })}
 
               {/* Hand-Drawn Sketched Return Loop (From Step 4 back to Step 1) */}
-              <div className="mt-4 pt-3 border-t border-[#DCD2C3]/60 flex items-center justify-between text-xs text-[#777168]">
-                <div className="flex items-center gap-2 font-caveat text-base sm:text-lg text-[#211F1B]">
+              <div className="mt-4 pt-3 border-t border-[#DCD2C3]/60 flex flex-wrap items-center justify-between gap-2 text-xs text-[#777168]">
+                <div className="flex items-center gap-2 font-caveat text-base sm:text-lg text-[#211F1B] min-w-0">
                   <svg
                     viewBox="0 0 24 24"
                     fill="none"
@@ -1132,10 +1132,10 @@ export default function HowItWorks() {
                       strokeLinejoin="round"
                     />
                   </svg>
-                  <span>and the cycle loops for every new idea :)</span>
+                  <span className="truncate xs:whitespace-normal">and the cycle loops for every new idea :)</span>
                 </div>
 
-                <span className="font-mono text-[10px] text-[#777168]/70">
+                <span className="font-mono text-[9.5px] sm:text-[10px] text-[#777168]/70 shrink-0">
                   CONTINUOUS LOOP
                 </span>
               </div>

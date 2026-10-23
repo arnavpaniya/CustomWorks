@@ -953,14 +953,14 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
           <div className="flex flex-col sm:flex-row gap-3.5 sm:gap-4.5 w-full">
             {/* Vertical Thumbnail Column */}
             {product.images.length > 1 && (
-              <div className="order-2 sm:order-1 flex sm:flex-col gap-2.5 overflow-x-auto sm:overflow-x-visible pb-2 sm:pb-0 scrollbar-none shrink-0">
+              <div className="order-2 sm:order-1 flex sm:flex-col gap-2 sm:gap-2.5 overflow-x-auto sm:overflow-x-visible pb-1 sm:pb-0 scrollbar-none shrink-0 px-1 snap-x scroll-smooth overscroll-x-contain">
                 {product.images.map((img, i) => {
                   const isSelected = activeImage === i;
                   return (
                     <button
                       key={i}
                       onClick={() => setActiveImage(i)}
-                      className={`relative w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-xl overflow-hidden bg-[#EAE4D9] transition-all cursor-pointer border-2 shrink-0 ${
+                      className={`relative w-15 h-15 sm:w-[72px] sm:h-[72px] rounded-xl overflow-hidden bg-[#EAE4D9] transition-all cursor-pointer border-2 shrink-0 snap-start ${
                         isSelected
                           ? "border-[#C9FF00] ring-2 ring-[#C9FF00]/40 shadow-xs scale-102"
                           : "border-[#DED8CC] hover:border-[#171715]/40 opacity-75 hover:opacity-100"
@@ -1101,13 +1101,13 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                 return (
                   <div
                     key={idx}
-                    className="p-2.5 rounded-xl bg-[#FAF5EA] border border-[#DED8CC] flex flex-col items-center justify-center text-center overflow-hidden"
+                    className="p-2.5 rounded-xl bg-[#FAF5EA] border border-[#DED8CC] flex flex-col items-center justify-center text-center overflow-hidden min-h-[74px]"
                   >
                     <ChipIcon size={18} className="text-[#171715] mb-1 stroke-[1.8] shrink-0" />
-                    <span className="font-dm-sans text-[11px] font-bold text-[#171715] leading-tight truncate max-w-full">
+                    <span className="font-dm-sans text-[10.5px] sm:text-[11px] font-bold text-[#171715] leading-tight line-clamp-2 max-w-full">
                       {chip.label}
                     </span>
-                    <span className="font-dm-sans text-[9.5px] text-[#777168] truncate max-w-full">
+                    <span className="font-dm-sans text-[9px] sm:text-[9.5px] text-[#777168] truncate max-w-full mt-0.5">
                       {chip.sub}
                     </span>
                   </div>
@@ -1116,28 +1116,28 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
             </div>
 
             {/* Trust Strip (Pan-India, Easy Returns, Secure Payments) */}
-            <div className="pt-3 border-t border-[#DED8CC] flex flex-wrap items-center justify-between gap-3 text-xs font-dm-sans">
-              <div className="flex items-center gap-1.5">
-                <Truck size={15} className="text-[#171715] shrink-0" />
-                <div>
-                  <p className="font-bold text-[#171715] leading-tight text-[11.5px]">Pan India Delivery</p>
-                  <p className="text-[10px] text-[#777168]">3–7 working days</p>
+            <div className="pt-3 border-t border-[#DED8CC] grid grid-cols-3 gap-1.5 sm:gap-3 text-xs font-dm-sans">
+              <div className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-1 sm:gap-1.5 min-w-0">
+                <Truck size={15} className="text-[#171715] shrink-0 mt-0.5" />
+                <div className="min-w-0">
+                  <p className="font-bold text-[#171715] leading-tight text-[10.5px] sm:text-[11.5px] truncate sm:whitespace-normal">Pan India Delivery</p>
+                  <p className="text-[9px] sm:text-[10px] text-[#777168] truncate sm:whitespace-normal">3–7 days</p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5">
-                <RotateCcw size={15} className="text-[#171715] shrink-0" />
-                <div>
-                  <p className="font-bold text-[#171715] leading-tight text-[11.5px]">Quality Guarantee</p>
-                  <p className="text-[10px] text-[#777168]">Free reprint for defects</p>
+              <div className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-1 sm:gap-1.5 min-w-0">
+                <RotateCcw size={15} className="text-[#171715] shrink-0 mt-0.5" />
+                <div className="min-w-0">
+                  <p className="font-bold text-[#171715] leading-tight text-[10.5px] sm:text-[11.5px] truncate sm:whitespace-normal">Quality Guarantee</p>
+                  <p className="text-[9px] sm:text-[10px] text-[#777168] truncate sm:whitespace-normal">Free reprint</p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5">
-                <ShieldCheck size={15} className="text-[#171715] shrink-0" />
-                <div>
-                  <p className="font-bold text-[#171715] leading-tight text-[11.5px]">Secure Payments</p>
-                  <p className="text-[10px] text-[#777168]">Razorpay secured</p>
+              <div className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-1 sm:gap-1.5 min-w-0">
+                <ShieldCheck size={15} className="text-[#171715] shrink-0 mt-0.5" />
+                <div className="min-w-0">
+                  <p className="font-bold text-[#171715] leading-tight text-[10.5px] sm:text-[11.5px] truncate sm:whitespace-normal">Secure Payments</p>
+                  <p className="text-[9px] sm:text-[10px] text-[#777168] truncate sm:whitespace-normal">Razorpay secured</p>
                 </div>
               </div>
             </div>
@@ -1258,7 +1258,7 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                               key={c.value}
                               type="button"
                               onClick={() => setOption(opt.key, c.value)}
-                              className={`h-9 px-3 rounded-xl font-dm-sans text-xs font-bold transition-all cursor-pointer ${
+                              className={`min-h-[38px] py-1.5 px-3 rounded-xl font-dm-sans text-xs font-bold transition-all cursor-pointer text-center leading-snug ${
                                 isSelected
                                   ? "bg-[#171715] text-[#FBF7EF] shadow-2xs"
                                   : "bg-[#FAF5EA] hover:bg-[#ECE4D6] text-[#171715] border border-[#DED8CC]"
