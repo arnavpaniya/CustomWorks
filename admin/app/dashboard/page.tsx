@@ -183,6 +183,47 @@ interface Product {
   price_tiers?: PriceTier[];
   options?: ProductOption[];
   track_stock?: boolean;
+  gst_rate?: number;
+}
+
+interface CategoryItem {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  active: boolean;
+}
+
+interface ShippingMethodItem {
+  id: string;
+  name: string;
+  description?: string;
+  price: number;
+  freeAbove?: number;
+  estimatedDays?: string;
+  active: boolean;
+}
+
+interface CouponItem {
+  id: string;
+  code: string;
+  description?: string;
+  discountType: "percentage" | "flat";
+  discountValue: number;
+  minOrder?: number;
+  maxDiscount?: number;
+  active: boolean;
+}
+
+interface TaxConfig {
+  defaultGstPct: number;
+  pricesIncludeGst: boolean;
+  showTaxBreakdown: boolean;
+  originState: string;
+  intraStateCgstPct: number;
+  intraStateSgstPct: number;
+  interStateIgstPct: number;
+  hsnCodeDefault?: string;
 }
 
 interface TestimonialItem {
@@ -620,7 +661,66 @@ export default function AdminDashboard() {
     customizerType: "standard-tiers",
     priceTiers: [] as PriceTier[],
     options: [] as ProductOption[],
+    gstRate: "18",
   });
+
+  // Commerce, Tax & Storefront Configuration States
+  const [storeConfigSubTab, setStoreConfigSubTab] = useState<"categories" | "tax" | "shipping" | "coupons">("categories");
+  const [categoriesList, setCategoriesList] = useState<CategoryItem[]>([
+    { id: "business-cards", name: "Business Cards", slug: "business-cards", description: "Visiting cards & card accessories", active: true },
+    { id: "apparel", name: "Apparel & Uniforms", slug: "apparel-uniforms", description: "T-Shirts, Hoodies, Polos, and Workwear", active: true },
+    { id: "corporate-identity", name: "Corporate Identity", slug: "corporate-identity", description: "Lanyards, ID badges, letterheads, seals", active: true },
+    { id: "marketing", name: "Marketing & Promotions", slug: "marketing-promotions", description: "Flyers, brochures, standees, posters", active: true },
+    { id: "gifting", name: "Corporate Gifting", slug: "corporate-gifting", description: "Drinkware, bottles, diaries, gift sets", active: true },
+    { id: "stickers", name: "Stickers & Tags", slug: "stickers-tags", description: "Vinyl stickers, packaging tags, labels", active: true },
+    { id: "stationery", name: "Office & Stationery", slug: "office-stationery", description: "Envelopes, folders, notebooks, pens", active: true },
+    { id: "speciality", name: "Speciality Printing", slug: "speciality-printing", description: "Acrylic, wood engraving, banners", active: true },
+  ]);
+  const [shippingMethodsList, setShippingMethodsList] = useState<ShippingMethodItem[]>([
+    { id: "standard", name: "Standard Surface Delivery", description: "Reliable surface transport across India", price: 50, freeAbove: 1000, estimatedDays: "3-5 Business Days", active: true },
+    { id: "express", name: "Priority Air Express", description: "Fast-tracked air courier for urgent runs", price: 150, freeAbove: 5000, estimatedDays: "1-2 Business Days", active: true },
+    { id: "same_day", name: "Urgent Same-Day Dispatch (Metro)", description: "Direct studio run with local courier", price: 350, freeAbove: 15000, estimatedDays: "Same Day / 24 Hours", active: false },
+  ]);
+  const [couponsList, setCouponsList] = useState<CouponItem[]>([
+    { id: "c1", code: "WELCOME10", description: "10% Welcome Discount for New Clients", discountType: "percentage", discountValue: 10, minOrder: 500, maxDiscount: 500, active: true },
+    { id: "c2", code: "BULK500", description: "Flat ₹500 Off for Large Studio Orders", discountType: "flat", discountValue: 500, minOrder: 3000, maxDiscount: 500, active: true },
+    { id: "c3", code: "FESTIVE15", description: "15% Seasonal Festive Discount", discountType: "percentage", discountValue: 15, minOrder: 1500, maxDiscount: 1000, active: true },
+    { id: "c4", code: "FREESHIP", description: "Free Express Shipping on Orders above ₹500", discountType: "flat", discountValue: 50, minOrder: 500, maxDiscount: 50, active: true },
+  ]);
+  const [taxConfigState, setTaxConfigState] = useState<TaxConfig>({
+    defaultGstPct: 18,
+    pricesIncludeGst: true,
+    showTaxBreakdown: true,
+    originState: "Karnataka",
+    intraStateCgstPct: 9,
+    intraStateSgstPct: 9,
+    interStateIgstPct: 18,
+    hsnCodeDefault: "4911",
+  });
+  const [storeConfigSaving, setStoreConfigSaving] = useState(false);
+
+  // New Category Inline Creator
+  const [showAddCategoryModal, setShowAddCategoryModal] = useState(false);
+  const [newCatName, setNewCatName] = useState("");
+  const [newCatSlug, setNewCatSlug] = useState("");
+  const [newCatDesc, setNewCatDesc] = useState("");
+
+  // New Shipping Inline Creator
+  const [showAddShippingModal, setShowAddShippingModal] = useState(false);
+  const [newShipName, setNewShipName] = useState("");
+  const [newShipDesc, setNewShipDesc] = useState("");
+  const [newShipPrice, setNewShipPrice] = useState("50");
+  const [newShipFreeAbove, setNewShipFreeAbove] = useState("1000");
+  const [newShipDays, setNewShipDays] = useState("3-5 Business Days");
+
+  // New Coupon Inline Creator
+  const [showAddCouponModal, setShowAddCouponModal] = useState(false);
+  const [newCouponCode, setNewCouponCode] = useState("");
+  const [newCouponDesc, setNewCouponDesc] = useState("");
+  const [newCouponType, setNewCouponType] = useState<"percentage" | "flat">("percentage");
+  const [newCouponValue, setNewCouponValue] = useState("10");
+  const [newCouponMinOrder, setNewCouponMinOrder] = useState("500");
+  const [newCouponMaxDiscount, setNewCouponMaxDiscount] = useState("500");
 
   // Chart References
   const overviewChartRef = useRef<HTMLCanvasElement | null>(null);
@@ -874,6 +974,30 @@ export default function AdminDashboard() {
             } catch (parseErr) {
               console.warn("Failed to parse site_links from settings:", parseErr);
             }
+          }
+          if (s.site_categories) {
+            try {
+              const parsed = typeof s.site_categories === "string" ? JSON.parse(s.site_categories) : s.site_categories;
+              if (Array.isArray(parsed) && parsed.length > 0) setCategoriesList(parsed);
+            } catch (e) {}
+          }
+          if (s.site_shipping_methods) {
+            try {
+              const parsed = typeof s.site_shipping_methods === "string" ? JSON.parse(s.site_shipping_methods) : s.site_shipping_methods;
+              if (Array.isArray(parsed) && parsed.length > 0) setShippingMethodsList(parsed);
+            } catch (e) {}
+          }
+          if (s.site_coupons) {
+            try {
+              const parsed = typeof s.site_coupons === "string" ? JSON.parse(s.site_coupons) : s.site_coupons;
+              if (Array.isArray(parsed) && parsed.length > 0) setCouponsList(parsed);
+            } catch (e) {}
+          }
+          if (s.site_tax_config) {
+            try {
+              const parsed = typeof s.site_tax_config === "string" ? JSON.parse(s.site_tax_config) : s.site_tax_config;
+              if (parsed && typeof parsed === "object") setTaxConfigState(prev => ({ ...prev, ...parsed }));
+            } catch (e) {}
           }
         }
       } catch (e) { console.error('Settings fetch error:', e); }
@@ -1658,6 +1782,7 @@ export default function AdminDashboard() {
         customizerType: product.customizer_type || "standard-tiers",
         priceTiers: tiers,
         options: product.options || [],
+        gstRate: product.gst_rate !== undefined ? String(product.gst_rate) : "18",
       });
       setPreviewQty(Number(product.moq) || 50);
     } else {
@@ -1687,6 +1812,7 @@ export default function AdminDashboard() {
         customizerType: "standard-tiers",
         priceTiers: defaultTiers,
         options: [],
+        gstRate: String(taxConfigState.defaultGstPct || 18),
       });
       setPreviewQty(50);
     }
@@ -2012,6 +2138,7 @@ export default function AdminDashboard() {
       customizer_type: prodForm.customizerType || "standard-tiers",
       price_tiers: prodForm.priceTiers,
       options: prodForm.options,
+      gst_rate: cleanNum(prodForm.gstRate, 18),
     };
 
     const method = editingProduct ? "PUT" : "POST";
@@ -2491,6 +2618,162 @@ export default function AdminDashboard() {
     }
   };
 
+  const saveStoreSetting = async (key: string, value: any, successMsg: string) => {
+    try {
+      setStoreConfigSaving(true);
+      const token = typeof window !== "undefined" ? localStorage.getItem("adminToken") : null;
+      const csrfCookie = typeof document !== "undefined"
+        ? document.cookie.split("; ").find((part) => part.startsWith("__Host-adminCsrf=") || part.startsWith("adminCsrf="))
+        : null;
+      const csrfToken = csrfCookie ? decodeURIComponent(csrfCookie.split("=").slice(1).join("=")) : "";
+
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+      if (csrfToken) headers["X-CSRF-Token"] = csrfToken;
+
+      const res = await fetch(`${API_URL}/settings`, {
+        method: "POST",
+        headers,
+        credentials: "include",
+        body: JSON.stringify({ key, value: JSON.stringify(value) })
+      });
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => null);
+        throw new Error(errorData?.error || `HTTP ${res.status} failed`);
+      }
+      toast.success(successMsg);
+    } catch (e: any) {
+      console.error(e);
+      toast.error(`Save failed: ${e.message}`);
+    } finally {
+      setStoreConfigSaving(false);
+    }
+  };
+
+  // Category Handlers
+  const handleAddCategory = () => {
+    if (!newCatName.trim()) {
+      toast.error("Category name is required");
+      return;
+    }
+    const slug = newCatSlug.trim() || newCatName.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const newCat: CategoryItem = {
+      id: slug,
+      name: newCatName.trim(),
+      slug,
+      description: newCatDesc.trim(),
+      active: true,
+    };
+    const updated = [...categoriesList, newCat];
+    setCategoriesList(updated);
+    saveStoreSetting("site_categories", updated, `Category "${newCat.name}" added and published!`);
+    setNewCatName("");
+    setNewCatSlug("");
+    setNewCatDesc("");
+    setShowAddCategoryModal(false);
+  };
+
+  const handleToggleCategory = (catId: string) => {
+    const updated = categoriesList.map(c => c.id === catId ? { ...c, active: !c.active } : c);
+    setCategoriesList(updated);
+    saveStoreSetting("site_categories", updated, "Category status updated!");
+  };
+
+  const handleDeleteCategory = (catId: string) => {
+    if (!confirm("Are you sure you want to remove this category?")) return;
+    const updated = categoriesList.filter(c => c.id !== catId);
+    setCategoriesList(updated);
+    saveStoreSetting("site_categories", updated, "Category removed!");
+  };
+
+  // Tax Config Handler
+  const handleSaveTaxConfig = async () => {
+    await saveStoreSetting("site_tax_config", taxConfigState, "Tax and GST breakdown configuration saved!");
+    try {
+      const vars = {
+        min_order_free_shipping: String(shippingMethodsList.find(m => m.id === "standard")?.freeAbove || 1000),
+        standard_delivery_fee: String(shippingMethodsList.find(m => m.id === "standard")?.price || 50),
+        gst_percent: String(taxConfigState.defaultGstPct),
+      };
+      await saveStoreSetting("site_variables", vars, "Store variables updated!");
+    } catch {}
+  };
+
+  // Shipping Method Handlers
+  const handleAddShippingMethod = () => {
+    if (!newShipName.trim()) {
+      toast.error("Shipping method name is required");
+      return;
+    }
+    const id = newShipName.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+    const newMethod: ShippingMethodItem = {
+      id,
+      name: newShipName.trim(),
+      description: newShipDesc.trim(),
+      price: parseFloat(newShipPrice) || 0,
+      freeAbove: parseFloat(newShipFreeAbove) || 0,
+      estimatedDays: newShipDays.trim() || "3-5 Business Days",
+      active: true,
+    };
+    const updated = [...shippingMethodsList, newMethod];
+    setShippingMethodsList(updated);
+    saveStoreSetting("site_shipping_methods", updated, `Shipping method "${newMethod.name}" added!`);
+    setNewShipName("");
+    setNewShipDesc("");
+    setShowAddShippingModal(false);
+  };
+
+  const handleToggleShippingMethod = (methodId: string) => {
+    const updated = shippingMethodsList.map(m => m.id === methodId ? { ...m, active: !m.active } : m);
+    setShippingMethodsList(updated);
+    saveStoreSetting("site_shipping_methods", updated, "Shipping method updated!");
+  };
+
+  const handleDeleteShippingMethod = (methodId: string) => {
+    if (!confirm("Are you sure you want to remove this shipping method?")) return;
+    const updated = shippingMethodsList.filter(m => m.id !== methodId);
+    setShippingMethodsList(updated);
+    saveStoreSetting("site_shipping_methods", updated, "Shipping method removed!");
+  };
+
+  // Coupon Handlers
+  const handleAddCoupon = () => {
+    const cleanCode = newCouponCode.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+    if (!cleanCode) {
+      toast.error("Coupon code is required");
+      return;
+    }
+    const newCoupon: CouponItem = {
+      id: `c_${Date.now()}`,
+      code: cleanCode,
+      description: newCouponDesc.trim() || `${newCouponValue}${newCouponType === "percentage" ? "%" : "₹"} Discount`,
+      discountType: newCouponType,
+      discountValue: parseFloat(newCouponValue) || 0,
+      minOrder: parseFloat(newCouponMinOrder) || 0,
+      maxDiscount: parseFloat(newCouponMaxDiscount) || 0,
+      active: true,
+    };
+    const updated = [...couponsList, newCoupon];
+    setCouponsList(updated);
+    saveStoreSetting("site_coupons", updated, `Coupon code "${cleanCode}" created!`);
+    setNewCouponCode("");
+    setNewCouponDesc("");
+    setShowAddCouponModal(false);
+  };
+
+  const handleToggleCoupon = (couponId: string) => {
+    const updated = couponsList.map(c => c.id === couponId ? { ...c, active: !c.active } : c);
+    setCouponsList(updated);
+    saveStoreSetting("site_coupons", updated, "Coupon status updated!");
+  };
+
+  const handleDeleteCoupon = (couponId: string) => {
+    if (!confirm("Are you sure you want to delete this coupon?")) return;
+    const updated = couponsList.filter(c => c.id !== couponId);
+    setCouponsList(updated);
+    saveStoreSetting("site_coupons", updated, "Coupon deleted!");
+  };
+
   return (
     <div className="clay-dashboard flex h-screen w-screen bg-[#F4F1EA] text-[#1C1E23] font-sans relative overflow-hidden select-none">
       <Toaster position="top-right" theme="light" />
@@ -2570,6 +2853,7 @@ export default function AdminDashboard() {
           <nav className="flex-1 px-3 space-y-1.5 overflow-y-auto custom-scrollbar">
             {[
               { id: "overview", label: "Overview Console", icon: Activity, badge: 0 },
+              { id: "store_config", label: "Commerce & Tax Config", icon: Settings, badge: 0 },
               { id: "cms", label: "Storefront CMS", icon: Sparkles, badge: 0 },
               { id: "invoices", label: "Invoicing Queue", icon: FileText, badge: orders.filter((o) => o.status === "order_received").length, highlight: true },
               { id: "designs", label: "Design Review", icon: Clock, badge: designs.length, highlight: true },
@@ -2923,6 +3207,750 @@ export default function AdminDashboard() {
                       </div>
                     </div>
                   </div>
+                </div>
+              )}
+
+              {/* Tab: Commerce & Tax Configuration */}
+              {activeTab === "store_config" && (
+                <div className="space-y-6">
+                  {/* Header Toolbar */}
+                  <div className="clay-card p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <div className="w-8 h-8 rounded-xl bg-[#473BBA]/10 text-[#473BBA] flex items-center justify-center">
+                          <Settings className="w-4 h-4" />
+                        </div>
+                        <h4 className="text-base font-extrabold text-[#1C1E23] tracking-tight">Commerce &amp; Tax Configuration</h4>
+                        <span className="clay-badge-mint text-[10px] font-bold uppercase font-mono px-2 py-0.5">
+                          Live Storefront Engine
+                        </span>
+                      </div>
+                      <p className="text-xs text-[#595F6E] font-medium">
+                        Manage catalog categories, product GST %, shopping cart tax breakdown, shipping methods, and coupon discounts.
+                      </p>
+                    </div>
+
+                    {/* Sub-tab Navigation */}
+                    <div className="flex items-center gap-1.5 p-1 bg-[#FAF8F5] border border-[#E8E4DC] rounded-2xl flex-wrap">
+                      {[
+                        { id: "categories", label: `Categories (${categoriesList.length})`, icon: Tag },
+                        { id: "tax", label: `Tax & GST (${taxConfigState.defaultGstPct}%)`, icon: ShieldCheck },
+                        { id: "shipping", label: `Shipping (${shippingMethodsList.length})`, icon: Truck },
+                        { id: "coupons", label: `Coupons (${couponsList.length})`, icon: Sparkles },
+                      ].map((st) => {
+                        const Icon = st.icon;
+                        const isSubActive = storeConfigSubTab === st.id;
+                        return (
+                          <button
+                            key={st.id}
+                            type="button"
+                            onClick={() => setStoreConfigSubTab(st.id as any)}
+                            className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                              isSubActive
+                                ? "clay-btn-inset-active text-[#473BBA] shadow-inner font-extrabold"
+                                : "text-[#595F6E] hover:text-[#1C1E23] hover:bg-white/60"
+                            }`}
+                          >
+                            <Icon className="w-3.5 h-3.5" />
+                            <span>{st.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* SUB-TAB 1: CATEGORIES MANAGER */}
+                  {storeConfigSubTab === "categories" && (
+                    <div className="space-y-6">
+                      {/* Top Action Card */}
+                      <div className="clay-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white">
+                        <div>
+                          <h5 className="text-xs font-black text-[#1C1E23] font-mono uppercase tracking-wide">
+                            Product Categories Directory
+                          </h5>
+                          <p className="text-[11px] text-[#595F6E] font-sans">
+                            Categories configured here appear in product filters, navigation menus, and product creation forms.
+                          </p>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => setShowAddCategoryModal(!showAddCategoryModal)}
+                          className="clay-btn-primary px-3.5 py-2 rounded-xl text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer shadow-sm self-start sm:self-auto"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>{showAddCategoryModal ? "Close Form" : "Add New Category"}</span>
+                        </button>
+                      </div>
+
+                      {/* Inline Add Category Form */}
+                      {showAddCategoryModal && (
+                        <div className="clay-card p-5 bg-[#FAF8F5] border border-[#473BBA]/30 rounded-2xl space-y-4">
+                          <h6 className="text-xs font-black text-[#1C1E23] font-mono uppercase">Create New Product Category</h6>
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase text-[#595F6E] font-mono mb-1">
+                                Category Name *
+                              </label>
+                              <input
+                                type="text"
+                                value={newCatName}
+                                onChange={(e) => {
+                                  setNewCatName(e.target.value);
+                                  if (!newCatSlug) {
+                                    setNewCatSlug(e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, "-"));
+                                  }
+                                }}
+                                placeholder="e.g. Drinkware & Bottles"
+                                className="w-full clay-input px-3.5 py-2 text-xs font-bold text-[#1C1E23]"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase text-[#595F6E] font-mono mb-1">
+                                Category Slug / Identifier
+                              </label>
+                              <input
+                                type="text"
+                                value={newCatSlug}
+                                onChange={(e) => setNewCatSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))}
+                                placeholder="e.g. drinkware-bottles"
+                                className="w-full clay-input px-3.5 py-2 text-xs font-mono text-[#1C1E23]"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase text-[#595F6E] font-mono mb-1">
+                                Tagline / Short Description
+                              </label>
+                              <input
+                                type="text"
+                                value={newCatDesc}
+                                onChange={(e) => setNewCatDesc(e.target.value)}
+                                placeholder="e.g. Stainless steel flasks & ceramic mugs"
+                                className="w-full clay-input px-3.5 py-2 text-xs text-[#1C1E23]"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-end gap-2 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => setShowAddCategoryModal(false)}
+                              className="px-3 py-1.5 rounded-xl border border-[#D5D0C7] text-xs font-mono font-bold text-[#595F6E] hover:bg-white cursor-pointer"
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              type="button"
+                              onClick={handleAddCategory}
+                              disabled={storeConfigSaving || !newCatName.trim()}
+                              className="clay-btn-primary px-4 py-1.5 rounded-xl text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+                            >
+                              {storeConfigSaving ? "Saving..." : "Save & Publish Category"}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Categories Table / Cards */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {categoriesList.map((cat) => {
+                          const matchingCount = products.filter(p => p.category?.toLowerCase() === cat.name.toLowerCase()).length;
+                          return (
+                            <div
+                              key={cat.id}
+                              className={`clay-card p-4 space-y-3 bg-white border rounded-2xl transition-all ${
+                                cat.active ? "border-[#E8E4DC]" : "border-gray-200 opacity-60"
+                              }`}
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                  <span className="text-[10px] font-mono text-[#7A7E89] block truncate">
+                                    /{cat.slug || cat.id}
+                                  </span>
+                                  <h6 className="text-sm font-black text-[#1C1E23] truncate">
+                                    {cat.name}
+                                  </h6>
+                                </div>
+
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleCategory(cat.id)}
+                                  className={`px-2 py-0.5 rounded-full text-[9px] font-mono font-extrabold cursor-pointer border ${
+                                    cat.active
+                                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                      : "bg-gray-100 text-gray-500 border-gray-200"
+                                  }`}
+                                  title="Toggle visibility"
+                                >
+                                  {cat.active ? "ACTIVE" : "HIDDEN"}
+                                </button>
+                              </div>
+
+                              {cat.description && (
+                                <p className="text-[11px] text-[#595F6E] line-clamp-2 font-sans">
+                                  {cat.description}
+                                </p>
+                              )}
+
+                              <div className="flex items-center justify-between pt-2 border-t border-[#E8E4DC] text-[10px] font-mono">
+                                <span className="text-[#7A7E89]">
+                                  {matchingCount} products assigned
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteCategory(cat.id)}
+                                  className="text-rose-500 hover:text-rose-700 hover:bg-rose-50 p-1 rounded-lg transition-colors cursor-pointer"
+                                  title="Remove category"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* SUB-TAB 2: TAX & GST CONFIGURATION */}
+                  {storeConfigSubTab === "tax" && (
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                      <div className="lg:col-span-7 space-y-5">
+                        <div className="clay-card p-6 bg-white space-y-4">
+                          <div>
+                            <h5 className="text-xs font-black text-[#1C1E23] font-mono uppercase tracking-wide">
+                              GST Compliance &amp; Tax Rules
+                            </h5>
+                            <p className="text-[11px] text-[#595F6E] font-sans">
+                              Configure standard GST rates and itemized tax breakdowns shown in cart, checkout, and invoices.
+                            </p>
+                          </div>
+
+                          <div className="space-y-4 pt-2">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                              <div>
+                                <label className="block text-[10px] font-bold uppercase text-[#595F6E] font-mono mb-1">
+                                  Default Global GST Rate (%) *
+                                </label>
+                                <select
+                                  value={taxConfigState.defaultGstPct}
+                                  onChange={(e) => setTaxConfigState({ ...taxConfigState, defaultGstPct: parseFloat(e.target.value) || 18 })}
+                                  className="w-full clay-input px-3.5 py-2 text-xs font-mono font-bold text-[#1C1E23] cursor-pointer"
+                                >
+                                  <option value="18">18% (Standard Printing &amp; Merchandise)</option>
+                                  <option value="12">12% (Standard Apparel &amp; Uniforms)</option>
+                                  <option value="5">5% (Essential Paper / Books)</option>
+                                  <option value="0">0% (GST Exempt / Nil Rate)</option>
+                                  <option value="28">28% (Luxury Goods)</option>
+                                </select>
+                              </div>
+
+                              <div>
+                                <label className="block text-[10px] font-bold uppercase text-[#595F6E] font-mono mb-1">
+                                  Origin State (Intra-State Anchor) *
+                                </label>
+                                <input
+                                  type="text"
+                                  value={taxConfigState.originState}
+                                  onChange={(e) => setTaxConfigState({ ...taxConfigState, originState: e.target.value })}
+                                  placeholder="Karnataka"
+                                  className="w-full clay-input px-3.5 py-2 text-xs font-bold text-[#1C1E23]"
+                                />
+                              </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 bg-[#FAF8F5] border border-[#E8E4DC] rounded-xl">
+                              <div>
+                                <label className="block text-[9px] font-bold uppercase text-[#7A7E89] font-mono mb-1">
+                                  Intra-State CGST %
+                                </label>
+                                <input
+                                  type="number"
+                                  step="0.5"
+                                  value={taxConfigState.intraStateCgstPct}
+                                  onChange={(e) => setTaxConfigState({ ...taxConfigState, intraStateCgstPct: parseFloat(e.target.value) || 0 })}
+                                  className="w-full bg-white border border-[#E8E4DC] rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold"
+                                />
+                              </div>
+
+                              <div>
+                                <label className="block text-[9px] font-bold uppercase text-[#7A7E89] font-mono mb-1">
+                                  Intra-State SGST %
+                                </label>
+                                <input
+                                  type="number"
+                                  step="0.5"
+                                  value={taxConfigState.intraStateSgstPct}
+                                  onChange={(e) => setTaxConfigState({ ...taxConfigState, intraStateSgstPct: parseFloat(e.target.value) || 0 })}
+                                  className="w-full bg-white border border-[#E8E4DC] rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold"
+                                />
+                              </div>
+
+                              <div>
+                                <label className="block text-[9px] font-bold uppercase text-[#7A7E89] font-mono mb-1">
+                                  Inter-State IGST %
+                                </label>
+                                <input
+                                  type="number"
+                                  step="0.5"
+                                  value={taxConfigState.interStateIgstPct}
+                                  onChange={(e) => setTaxConfigState({ ...taxConfigState, interStateIgstPct: parseFloat(e.target.value) || 0 })}
+                                  className="w-full bg-white border border-[#E8E4DC] rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold"
+                                />
+                              </div>
+                            </div>
+
+                            <div className="space-y-3 pt-2">
+                              <label className="flex items-center gap-2.5 cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={taxConfigState.showTaxBreakdown}
+                                  onChange={(e) => setTaxConfigState({ ...taxConfigState, showTaxBreakdown: e.target.checked })}
+                                  className="w-4 h-4 rounded text-[#473BBA] accent-[#473BBA] cursor-pointer"
+                                />
+                                <span className="text-xs font-bold text-[#1C1E23]">
+                                  Show transparent itemized CGST + SGST tax breakdown in shopping cart &amp; checkout
+                                </span>
+                              </label>
+
+                              <label className="flex items-center gap-2.5 cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={taxConfigState.pricesIncludeGst}
+                                  onChange={(e) => setTaxConfigState({ ...taxConfigState, pricesIncludeGst: e.target.checked })}
+                                  className="w-4 h-4 rounded text-[#473BBA] accent-[#473BBA] cursor-pointer"
+                                />
+                                <span className="text-xs font-bold text-[#1C1E23]">
+                                  Display catalog prices as Inclusive of GST on storefront buy box
+                                </span>
+                              </label>
+                            </div>
+
+                            <div className="pt-3">
+                              <button
+                                type="button"
+                                onClick={handleSaveTaxConfig}
+                                disabled={storeConfigSaving}
+                                className="clay-btn-primary px-5 py-2.5 rounded-xl text-xs font-mono font-bold cursor-pointer disabled:opacity-50 flex items-center gap-2 shadow-sm"
+                              >
+                                <Save className="w-4 h-4" />
+                                <span>{storeConfigSaving ? "Saving..." : "Save Tax & GST Configuration"}</span>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Right Pane: Live Cart Tax Breakdown Preview */}
+                      <div className="lg:col-span-5 space-y-4">
+                        <div className="clay-card p-5 bg-[#FAF8F5] border border-[#E8E4DC] rounded-2xl space-y-3">
+                          <span className="text-[10px] font-bold uppercase font-mono text-[#7A7E89] block">
+                            Live Storefront Cart Tax Breakdown Preview
+                          </span>
+                          <div className="p-4 bg-white rounded-xl border border-[#E8E4DC] space-y-2.5 text-xs font-mono">
+                            <div className="flex justify-between text-[#595F6E]">
+                              <span>Simulated Base Subtotal</span>
+                              <span className="font-bold text-[#1C1E23]">₹1,694.92</span>
+                            </div>
+                            <div className="p-2.5 bg-[#FAF8F5] rounded-lg border border-[#E8E4DC] space-y-1 text-[11px]">
+                              <div className="flex justify-between text-[#7A7E89]">
+                                <span>CGST ({taxConfigState.intraStateCgstPct}%)</span>
+                                <span>₹152.54</span>
+                              </div>
+                              <div className="flex justify-between text-[#7A7E89]">
+                                <span>SGST ({taxConfigState.intraStateSgstPct}%)</span>
+                                <span>₹152.54</span>
+                              </div>
+                              <div className="flex justify-between text-[#1C1E23] font-bold border-t border-[#E8E4DC] pt-1">
+                                <span>Total GST ({taxConfigState.defaultGstPct}%)</span>
+                                <span>₹305.08</span>
+                              </div>
+                            </div>
+                            <div className="flex justify-between text-[#595F6E]">
+                              <span>Shipping (Express / Free)</span>
+                              <span className="text-emerald-700 font-bold">FREE</span>
+                            </div>
+                            <div className="flex justify-between font-black text-sm text-[#1C1E23] border-t border-[#E8E4DC] pt-2">
+                              <span>Total Payable</span>
+                              <span>₹2,000.00</span>
+                            </div>
+                          </div>
+                          <p className="text-[10px] text-[#7A7E89] leading-relaxed">
+                            Clients in {taxConfigState.originState || "Karnataka"} will see itemized CGST + SGST, while out-of-state orders automatically calculate IGST.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* SUB-TAB 3: SHIPPING OPTIONS EDITOR */}
+                  {storeConfigSubTab === "shipping" && (
+                    <div className="space-y-6">
+                      <div className="clay-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white">
+                        <div>
+                          <h5 className="text-xs font-black text-[#1C1E23] font-mono uppercase tracking-wide">
+                            Shipping Methods &amp; Delivery Rates
+                          </h5>
+                          <p className="text-[11px] text-[#595F6E] font-sans">
+                            Configure standard, express, and local courier options shown in the customer shopping cart.
+                          </p>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => setShowAddShippingModal(!showAddShippingModal)}
+                          className="clay-btn-primary px-3.5 py-2 rounded-xl text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer shadow-sm self-start sm:self-auto"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>{showAddShippingModal ? "Close Form" : "Add Shipping Method"}</span>
+                        </button>
+                      </div>
+
+                      {/* Inline Add Shipping Form */}
+                      {showAddShippingModal && (
+                        <div className="clay-card p-5 bg-[#FAF8F5] border border-[#473BBA]/30 rounded-2xl space-y-4">
+                          <h6 className="text-xs font-black text-[#1C1E23] font-mono uppercase">Add New Shipping Method</h6>
+                          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase text-[#595F6E] font-mono mb-1">
+                                Method Name *
+                              </label>
+                              <input
+                                type="text"
+                                value={newShipName}
+                                onChange={(e) => setNewShipName(e.target.value)}
+                                placeholder="e.g. Priority Air Express"
+                                className="w-full clay-input px-3.5 py-2 text-xs font-bold text-[#1C1E23]"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase text-[#595F6E] font-mono mb-1">
+                                Delivery Rate (₹) *
+                              </label>
+                              <input
+                                type="number"
+                                min="0"
+                                value={newShipPrice}
+                                onChange={(e) => setNewShipPrice(e.target.value)}
+                                placeholder="150"
+                                className="w-full clay-input px-3.5 py-2 text-xs font-mono text-[#1C1E23]"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase text-[#595F6E] font-mono mb-1">
+                                Free Above Order Value (₹)
+                              </label>
+                              <input
+                                type="number"
+                                min="0"
+                                value={newShipFreeAbove}
+                                onChange={(e) => setNewShipFreeAbove(e.target.value)}
+                                placeholder="5000"
+                                className="w-full clay-input px-3.5 py-2 text-xs font-mono text-[#1C1E23]"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase text-[#595F6E] font-mono mb-1">
+                                Estimated Timeline
+                              </label>
+                              <input
+                                type="text"
+                                value={newShipDays}
+                                onChange={(e) => setNewShipDays(e.target.value)}
+                                placeholder="e.g. 1-2 Business Days"
+                                className="w-full clay-input px-3.5 py-2 text-xs text-[#1C1E23]"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-end gap-2 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => setShowAddShippingModal(false)}
+                              className="px-3 py-1.5 rounded-xl border border-[#D5D0C7] text-xs font-mono font-bold text-[#595F6E] hover:bg-white cursor-pointer"
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              type="button"
+                              onClick={handleAddShippingMethod}
+                              disabled={storeConfigSaving || !newShipName.trim()}
+                              className="clay-btn-primary px-4 py-1.5 rounded-xl text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+                            >
+                              {storeConfigSaving ? "Saving..." : "Save Shipping Method"}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Shipping Cards List */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {shippingMethodsList.map((method) => (
+                          <div
+                            key={method.id}
+                            className={`clay-card p-5 space-y-3 bg-white border rounded-2xl transition-all ${
+                              method.active ? "border-[#E8E4DC]" : "border-gray-200 opacity-60"
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <span className="text-[10px] font-mono text-[#7A7E89] block">
+                                  ID: {method.id}
+                                </span>
+                                <h6 className="text-sm font-black text-[#1C1E23] truncate">
+                                  {method.name}
+                                </h6>
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={() => handleToggleShippingMethod(method.id)}
+                                className={`px-2 py-0.5 rounded-full text-[9px] font-mono font-extrabold cursor-pointer border ${
+                                  method.active
+                                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                    : "bg-gray-100 text-gray-500 border-gray-200"
+                                }`}
+                              >
+                                {method.active ? "ENABLED" : "DISABLED"}
+                              </button>
+                            </div>
+
+                            <div className="space-y-1 text-xs font-mono">
+                              <div className="flex justify-between text-[#595F6E]">
+                                <span>Standard Rate:</span>
+                                <span className="font-bold text-[#1C1E23]">₹{method.price}</span>
+                              </div>
+                              <div className="flex justify-between text-[#595F6E]">
+                                <span>Free Above:</span>
+                                <span className="font-bold text-[#1C1E23]">
+                                  {method.freeAbove ? `₹${method.freeAbove}` : "Never Free"}
+                                </span>
+                              </div>
+                              <div className="flex justify-between text-[#595F6E]">
+                                <span>Timeline:</span>
+                                <span className="text-[#1C1E23]">{method.estimatedDays || "3-5 Days"}</span>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center justify-end pt-2 border-t border-[#E8E4DC]">
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteShippingMethod(method.id)}
+                                className="text-rose-500 hover:text-rose-700 hover:bg-rose-50 p-1 rounded-lg transition-colors cursor-pointer"
+                                title="Remove shipping option"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* SUB-TAB 4: COUPONS & DISCOUNTS EDITOR */}
+                  {storeConfigSubTab === "coupons" && (
+                    <div className="space-y-6">
+                      <div className="clay-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white">
+                        <div>
+                          <h5 className="text-xs font-black text-[#1C1E23] font-mono uppercase tracking-wide">
+                            Discount Coupons &amp; Promotional Codes
+                          </h5>
+                          <p className="text-[11px] text-[#595F6E] font-sans">
+                            Create discount coupons that customers can apply in the shopping cart and checkout.
+                          </p>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => setShowAddCouponModal(!showAddCouponModal)}
+                          className="clay-btn-primary px-3.5 py-2 rounded-xl text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer shadow-sm self-start sm:self-auto"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>{showAddCouponModal ? "Close Form" : "Create Coupon Code"}</span>
+                        </button>
+                      </div>
+
+                      {/* Inline Add Coupon Form */}
+                      {showAddCouponModal && (
+                        <div className="clay-card p-5 bg-[#FAF8F5] border border-[#473BBA]/30 rounded-2xl space-y-4">
+                          <h6 className="text-xs font-black text-[#1C1E23] font-mono uppercase">Create Promotional Coupon</h6>
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase text-[#595F6E] font-mono mb-1">
+                                Coupon Code *
+                              </label>
+                              <input
+                                type="text"
+                                value={newCouponCode}
+                                onChange={(e) => setNewCouponCode(e.target.value.toUpperCase())}
+                                placeholder="e.g. SAVE20"
+                                className="w-full clay-input px-3.5 py-2 text-xs font-mono font-bold uppercase text-[#1C1E23]"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase text-[#595F6E] font-mono mb-1">
+                                Discount Type *
+                              </label>
+                              <select
+                                value={newCouponType}
+                                onChange={(e) => setNewCouponType(e.target.value as any)}
+                                className="w-full clay-input px-3.5 py-2 text-xs font-mono font-bold text-[#1C1E23] cursor-pointer"
+                              >
+                                <option value="percentage">Percentage (%) Discount</option>
+                                <option value="flat">Flat Cash (₹) Discount</option>
+                              </select>
+                            </div>
+
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase text-[#595F6E] font-mono mb-1">
+                                Discount Value *
+                              </label>
+                              <input
+                                type="number"
+                                min="1"
+                                value={newCouponValue}
+                                onChange={(e) => setNewCouponValue(e.target.value)}
+                                placeholder="10"
+                                className="w-full clay-input px-3.5 py-2 text-xs font-mono font-bold text-[#1C1E23]"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase text-[#595F6E] font-mono mb-1">
+                                Minimum Order Value (₹)
+                              </label>
+                              <input
+                                type="number"
+                                min="0"
+                                value={newCouponMinOrder}
+                                onChange={(e) => setNewCouponMinOrder(e.target.value)}
+                                placeholder="500"
+                                className="w-full clay-input px-3.5 py-2 text-xs font-mono text-[#1C1E23]"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase text-[#595F6E] font-mono mb-1">
+                                Maximum Discount Cap (₹)
+                              </label>
+                              <input
+                                type="number"
+                                min="0"
+                                value={newCouponMaxDiscount}
+                                onChange={(e) => setNewCouponMaxDiscount(e.target.value)}
+                                placeholder="1000"
+                                className="w-full clay-input px-3.5 py-2 text-xs font-mono text-[#1C1E23]"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase text-[#595F6E] font-mono mb-1">
+                                Internal Description / Note
+                              </label>
+                              <input
+                                type="text"
+                                value={newCouponDesc}
+                                onChange={(e) => setNewCouponDesc(e.target.value)}
+                                placeholder="e.g. Promotional offer"
+                                className="w-full clay-input px-3.5 py-2 text-xs text-[#1C1E23]"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-end gap-2 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => setShowAddCouponModal(false)}
+                              className="px-3 py-1.5 rounded-xl border border-[#D5D0C7] text-xs font-mono font-bold text-[#595F6E] hover:bg-white cursor-pointer"
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              type="button"
+                              onClick={handleAddCoupon}
+                              disabled={storeConfigSaving || !newCouponCode.trim()}
+                              className="clay-btn-primary px-4 py-1.5 rounded-xl text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+                            >
+                              {storeConfigSaving ? "Saving..." : "Create & Publish Coupon"}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Coupons List Cards */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {couponsList.map((coupon) => (
+                          <div
+                            key={coupon.id}
+                            className={`clay-card p-5 space-y-3 bg-white border rounded-2xl transition-all ${
+                              coupon.active ? "border-[#E8E4DC]" : "border-gray-200 opacity-60"
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div>
+                                <span className="px-2.5 py-1 rounded-lg bg-[#473BBA]/10 text-[#473BBA] font-mono font-black text-xs tracking-wider inline-block">
+                                  {coupon.code}
+                                </span>
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={() => handleToggleCoupon(coupon.id)}
+                                className={`px-2 py-0.5 rounded-full text-[9px] font-mono font-extrabold cursor-pointer border ${
+                                  coupon.active
+                                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                    : "bg-gray-100 text-gray-500 border-gray-200"
+                                }`}
+                              >
+                                {coupon.active ? "ACTIVE" : "PAUSED"}
+                              </button>
+                            </div>
+
+                            <p className="text-xs font-semibold text-[#1C1E23]">
+                              {coupon.description}
+                            </p>
+
+                            <div className="space-y-1 text-xs font-mono bg-[#FAF8F5] p-2.5 rounded-xl border border-[#E8E4DC]">
+                              <div className="flex justify-between text-[#595F6E]">
+                                <span>Discount:</span>
+                                <span className="font-bold text-[#1C1E23]">
+                                  {coupon.discountType === "percentage" ? `${coupon.discountValue}% OFF` : `₹${coupon.discountValue} FLAT`}
+                                </span>
+                              </div>
+                              <div className="flex justify-between text-[#595F6E]">
+                                <span>Min Order:</span>
+                                <span className="text-[#1C1E23]">₹{coupon.minOrder || 0}</span>
+                              </div>
+                              {coupon.maxDiscount ? (
+                                <div className="flex justify-between text-[#595F6E]">
+                                  <span>Max Cap:</span>
+                                  <span className="text-[#1C1E23]">₹{coupon.maxDiscount}</span>
+                                </div>
+                              ) : null}
+                            </div>
+
+                            <div className="flex items-center justify-end pt-1">
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteCoupon(coupon.id)}
+                                className="text-rose-500 hover:text-rose-700 hover:bg-rose-50 p-1 rounded-lg transition-colors cursor-pointer"
+                                title="Delete coupon code"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -6583,27 +7611,39 @@ export default function AdminDashboard() {
                             </div>
 
                             <div>
-                              <label className="block text-[10px] font-bold uppercase text-[#595F6E] tracking-wider mb-1.5 font-mono">
-                                Primary Category *
-                              </label>
+                              <div className="flex items-center justify-between mb-1.5">
+                                <label className="block text-[10px] font-bold uppercase text-[#595F6E] tracking-wider font-mono">
+                                  Primary Category *
+                                </label>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setProductModalOpen(false);
+                                    setActiveTab("store_config");
+                                    setStoreConfigSubTab("categories");
+                                  }}
+                                  className="text-[10px] text-[#473BBA] hover:underline font-mono font-bold cursor-pointer"
+                                  title="Open Categories Manager"
+                                >
+                                  + Edit Categories
+                                </button>
+                              </div>
                               <select
                                 value={prodForm.category}
                                 onChange={(e) => setProdForm({ ...prodForm, category: e.target.value })}
                                 className="w-full clay-input px-4 py-2.5 text-xs text-[#1C1E23] font-mono cursor-pointer font-bold"
                               >
-                                <option value="Business Cards">Business Cards</option>
-                                <option value="Apparel & Uniforms">Apparel &amp; Uniforms</option>
-                                <option value="Corporate Identity">Corporate Identity</option>
-                                <option value="Marketing & Promotions">Marketing &amp; Promotions</option>
-                                <option value="Corporate Gifting">Corporate Gifting</option>
-                                <option value="Stickers & Tags">Stickers &amp; Tags</option>
-                                <option value="Office & Stationery">Office &amp; Stationery</option>
-                                <option value="Speciality Printing">Speciality Printing</option>
+                                {categoriesList.filter(c => c.active).map(c => (
+                                  <option key={c.id} value={c.name}>{c.name}</option>
+                                ))}
+                                {prodForm.category && !categoriesList.some(c => c.name === prodForm.category) && (
+                                  <option value={prodForm.category}>{prodForm.category}</option>
+                                )}
                               </select>
                             </div>
                           </div>
 
-                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
                             <div>
                               <label className="block text-[10px] font-bold uppercase text-[#595F6E] tracking-wider mb-1.5 font-mono">
                                 Promotional Badge
@@ -6632,6 +7672,23 @@ export default function AdminDashboard() {
                                 <option value="banners">Banners &amp; Signage</option>
                                 <option value="lanyards">Lanyards &amp; IDs</option>
                                 <option value="email-quote-only">Enquiry / Quote Only</option>
+                              </select>
+                            </div>
+
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase text-[#595F6E] tracking-wider mb-1.5 font-mono">
+                                Product GST % Rate
+                              </label>
+                              <select
+                                value={prodForm.gstRate}
+                                onChange={(e) => setProdForm({ ...prodForm, gstRate: e.target.value })}
+                                className="w-full clay-input px-4 py-2.5 text-xs text-[#1C1E23] font-mono cursor-pointer font-bold"
+                              >
+                                <option value="18">18% (Standard Print &amp; Merch)</option>
+                                <option value="12">12% (Apparel &amp; Uniforms)</option>
+                                <option value="5">5% (Essential Paper &amp; Books)</option>
+                                <option value="0">0% (GST Exempt / Nil)</option>
+                                <option value="28">28% (Luxury Goods)</option>
                               </select>
                             </div>
 

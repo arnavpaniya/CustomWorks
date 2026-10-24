@@ -197,6 +197,7 @@ async function initDb() {
     await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS customizer_type VARCHAR(100) DEFAULT \'standard-tiers\';');
     await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS price_tiers JSONB DEFAULT \'[]\'::jsonb;');
     await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS options JSONB DEFAULT \'[]\'::jsonb;');
+    await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS gst_rate NUMERIC(5, 2) DEFAULT 18.00;');
 
     // Seed / Sync product catalog with rich dynamic defaults if needed
     try {
@@ -1090,7 +1091,8 @@ module.exports = {
         customizer_type: row.customizer_type || 'standard-tiers',
         price_tiers: parsedTiers,
         options: parsedOptions,
-        track_stock: row.track_stock === true
+        track_stock: row.track_stock === true,
+        gst_rate: Number(row.gst_rate !== undefined && row.gst_rate !== null ? row.gst_rate : 18)
       };
     });
   },
@@ -1108,13 +1110,14 @@ module.exports = {
       : numPrice;
     const numStock = Number.isFinite(Number(product.stock)) ? Math.round(Number(product.stock)) : 0;
     const numMoq = Number.isFinite(Number(product.moq)) ? Math.max(1, Math.round(Number(product.moq))) : 1;
+    const numGstRate = Number.isFinite(Number(product.gst_rate ?? product.gstRate)) ? Number(product.gst_rate ?? product.gstRate) : 18;
 
     const res = await pool.query(
       `INSERT INTO products (
         id, name, slug, category, badge, price, original_price, stock, status, variants,
         images, moq, description, specifications, pricing_rules, upload_requirements,
-        customizer_type, price_tiers, options, track_stock
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18::jsonb, $19::jsonb, $20) RETURNING *`,
+        customizer_type, price_tiers, options, track_stock, gst_rate
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18::jsonb, $19::jsonb, $20, $21) RETURNING *`,
       [
         id, 
         product.name,
@@ -1135,7 +1138,8 @@ module.exports = {
         product.customizer_type || product.customizerType || 'standard-tiers',
         priceTiersJson,
         optionsJson,
-        product.track_stock === true
+        product.track_stock === true,
+        numGstRate
       ]
     );
     
@@ -1175,6 +1179,9 @@ module.exports = {
       : numPrice;
     const numStock = Number.isFinite(Number(updated.stock)) ? Math.round(Number(updated.stock)) : 0;
     const numMoq = Number.isFinite(Number(updated.moq)) ? Math.max(1, Math.round(Number(updated.moq))) : 1;
+    const numGstRate = updated.gst_rate !== undefined || updated.gstRate !== undefined
+      ? Number(updated.gst_rate ?? updated.gstRate)
+      : null;
 
     const res = await pool.query(
       `UPDATE products SET 
@@ -1196,8 +1203,9 @@ module.exports = {
         original_price = COALESCE($16, original_price),
         customizer_type = COALESCE($17, customizer_type),
         price_tiers = $18::jsonb,
-        options = $19::jsonb
-      WHERE id = $20 OR slug = $20 RETURNING *`,
+        options = $19::jsonb,
+        gst_rate = COALESCE($20, gst_rate)
+      WHERE id = $21 OR slug = $21 RETURNING *`,
       [
         updated.name, 
         numPrice, 
@@ -1218,6 +1226,7 @@ module.exports = {
         updated.customizer_type || updated.customizerType || 'standard-tiers',
         priceTiersJson,
         optionsJson,
+        numGstRate,
         id
       ]
     );

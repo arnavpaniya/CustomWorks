@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { calculateShippingCharge } from "@/lib/shipping-engine";
-import { Check, CreditCard, MapPin, ShoppingBag, ShieldCheck, Smartphone, Landmark, Upload, X, Minus, Plus, Trash2, ChevronDown } from "lucide-react";
+import { Check, CreditCard, MapPin, ShoppingBag, ShieldCheck, Smartphone, Landmark, Upload, X, Minus, Plus, Trash2, ChevronDown, Tag, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCartStore } from "@/store/cart.store";
 import { formatPrice } from "@/lib/utils";
@@ -15,7 +15,7 @@ import { getUserProfile } from "@/lib/profile-service";
 import { useRouter } from "next/navigation";
 import { PRODUCTS_CATALOG } from "@/lib/products-catalog";
 import { calculatePricing } from "@/lib/pricing-engine";
-import { useSiteContent } from "@/lib/site-content";
+import { useSiteContent, useShippingMethods, useTaxConfig } from "@/lib/site-content";
 
 const STEPS = [
   { id: 1, label: "Address", icon: MapPin },
@@ -165,8 +165,35 @@ export default function CheckoutPage() {
     updateItem,
     updateQuantity,
     removeItem,
-    clearCart
+    clearCart,
+    taxBreakdown,
+    couponCode,
+    couponDiscount,
+    validateAndApplyCoupon,
+    removeCoupon
   } = useCartStore();
+
+  const [couponInput, setCouponInput] = useState("");
+  const shippingMethods = useShippingMethods();
+  const taxConfig = useTaxConfig();
+  const breakdown = taxBreakdown();
+
+  const handleApplyCoupon = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!couponInput.trim()) return;
+    const res = validateAndApplyCoupon(couponInput);
+    if (res.success) {
+      toast.success(res.message);
+      setCouponInput("");
+    } else {
+      toast.error(res.message);
+    }
+  };
+
+  const handleRemoveCoupon = () => {
+    removeCoupon();
+    toast.info("Coupon removed.");
+  };
 
   useEffect(() => {
     if (!loading && !user) {
@@ -951,31 +978,99 @@ export default function CheckoutPage() {
 
         {/* Order summary */}
         <div className="lg:col-span-1">
-          <div className="bg-white rounded-2xl border border-[#E5E5E5] p-5 sticky top-24">
-            <h3 className="font-bold text-sm text-[#0A0A0A] mb-4">Order Summary</h3>
-            <div className="space-y-2.5 text-sm">
-              <div className="flex justify-between"><span className="text-[#6B6B6B]">Subtotal</span><span>{formatPrice(sub)}</span></div>
-              <div className="flex justify-between"><span className="text-[#6B6B6B]">GST ({dynamicGstPercent}%)</span><span>{formatPrice(gst)}</span></div>
+          <div className="bg-white rounded-2xl border border-[#E5E5E5] p-5 sticky top-24 space-y-4">
+            <h3 className="font-bold text-sm text-[#0A0A0A]">Order Summary</h3>
+
+            {/* Coupon Code Input & Applied State */}
+            <div className="space-y-1.5">
+              <label className="block text-[11px] font-bold uppercase text-[#77736B]">
+                Discount Coupon
+              </label>
+              {couponCode ? (
+                <div className="flex items-center justify-between p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs">
+                  <div className="flex items-center gap-1.5 text-emerald-800 font-bold font-mono">
+                    <Tag size={13} />
+                    <span>{couponCode}</span>
+                    <span className="text-[10px] font-sans font-normal text-emerald-700">
+                      (−{formatPrice(couponDiscount)})
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleRemoveCoupon}
+                    className="text-xs font-bold text-rose-600 hover:text-rose-800 cursor-pointer flex items-center gap-0.5"
+                  >
+                    <X size={13} />
+                    <span>Remove</span>
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleApplyCoupon} className="flex gap-1.5">
+                  <input
+                    type="text"
+                    value={couponInput}
+                    onChange={(e) => setCouponInput(e.target.value)}
+                    placeholder="Coupon (e.g. WELCOME10)"
+                    className="flex-1 px-3 py-1.5 text-xs font-mono uppercase bg-zinc-50 border border-[#E5E5E5] rounded-xl text-[#0A0A0A] focus:outline-none focus:border-[#0A0A0A]"
+                  />
+                  <button
+                    type="submit"
+                    className="px-3 py-1.5 rounded-xl bg-[#0A0A0A] hover:bg-zinc-800 text-white font-bold text-xs cursor-pointer transition-colors"
+                  >
+                    Apply
+                  </button>
+                </form>
+              )}
+            </div>
+
+            {/* Transparent Tax and Charges Breakdown */}
+            <div className="space-y-2 text-xs border-y border-[#E5E5E5] py-3">
               <div className="flex justify-between">
-                <span className="text-[#6B6B6B]">Shipping</span>
-                <div className="text-right">
-                  <span className={shipping === 0 ? "text-green-600" : ""}>
-                    {shipping === 0 ? "FREE" : formatPrice(shipping)}
-                  </span>
-                  {address.city && address.pincode && (
-                    <p className="text-[10px] text-zinc-500 font-light mt-0.5">
-                      {shippingMethod === "founder" 
-                        ? "Delivered personally by founders" 
-                        : shippingMethod === "express" 
-                        ? "Express Delivery" 
-                        : "Standard Shipping"}
-                    </p>
-                  )}
+                <span className="text-[#6B6B6B]">Base Subtotal</span>
+                <span className="font-mono font-bold">{formatPrice(breakdown.subtotal)}</span>
+              </div>
+
+              {/* GST Breakdown (CGST 9% + SGST 9% or IGST 18%) */}
+              <div className="space-y-1 bg-zinc-50 p-2.5 rounded-xl border border-zinc-200/60 text-[11px]">
+                <div className="flex justify-between text-[#6B6B6B]">
+                  <span>CGST ({taxConfig?.intraStateCgstPct || 9}%)</span>
+                  <span className="font-mono">{formatPrice(breakdown.cgst)}</span>
+                </div>
+                <div className="flex justify-between text-[#6B6B6B]">
+                  <span>SGST ({taxConfig?.intraStateSgstPct || 9}%)</span>
+                  <span className="font-mono">{formatPrice(breakdown.sgst)}</span>
+                </div>
+                <div className="flex justify-between text-[#0A0A0A] font-bold border-t border-zinc-200 pt-1 mt-1">
+                  <span>Total GST ({breakdown.effectiveGstPct}%)</span>
+                  <span className="font-mono">{formatPrice(breakdown.gstAmount)}</span>
                 </div>
               </div>
-              <div className="border-t border-[#E5E5E5] pt-2.5 flex justify-between font-bold text-base">
-                <span>Total</span><span>{formatPrice(finalTotal)}</span>
+
+              <div className="flex justify-between">
+                <span className="text-[#6B6B6B]">Shipping &amp; Handling</span>
+                <div className="text-right">
+                  <span className={breakdown.shipping === 0 ? "text-emerald-700 font-bold" : "font-mono font-bold"}>
+                    {breakdown.shipping === 0 ? "FREE" : formatPrice(breakdown.shipping)}
+                  </span>
+                </div>
               </div>
+
+              {breakdown.discount > 0 && (
+                <div className="flex justify-between text-emerald-800 font-bold">
+                  <span>Coupon Discount ({couponCode})</span>
+                  <span className="font-mono">−{formatPrice(breakdown.discount)}</span>
+                </div>
+              )}
+
+              <div className="border-t border-[#E5E5E5] pt-2 flex justify-between font-bold text-base text-[#0A0A0A]">
+                <span>Total Payable</span>
+                <span className="font-mono font-black">{formatPrice(breakdown.total)}</span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 text-[11px] text-[#6B6B6B] leading-tight">
+              <ShieldCheck size={14} className="text-emerald-600 shrink-0" />
+              <span>Inclusive of all GST. Instant B2B tax invoice issued with payment.</span>
             </div>
           </div>
         </div>

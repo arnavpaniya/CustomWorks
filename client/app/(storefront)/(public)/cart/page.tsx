@@ -1,11 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, FileText, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { ArrowRight, FileText, Minus, Plus, ShoppingBag, Trash2, Tag, Truck, ShieldCheck, Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCartStore } from "@/store/cart.store";
 import { formatPrice } from "@/lib/utils";
+import { useShippingMethods, useTaxConfig, ShippingMethodItem } from "@/lib/site-content";
+import { toast } from "sonner";
 
 interface ParsedSummary { options: string; artworks: string[]; needsHelp: boolean; specs: string }
 function parseCustomSummary(summary?: string): ParsedSummary {
@@ -25,11 +28,46 @@ function parseCustomSummary(summary?: string): ParsedSummary {
 }
 
 export default function CartPage() {
-  const { items, removeItem, updateQuantity, subtotal, total, getShippingCharge, couponCode, couponDiscount } = useCartStore();
-  const sub = subtotal();
-  const gst = items.filter((item) => !item.gstExempt).reduce((sum, item) => sum + item.price * item.quantity * ((item.gstRate || 18) / 100), 0);
-  const freeShipping = items.length > 0 && items.every((item) => item.freeShipping);
-  const shipping = freeShipping ? 0 : getShippingCharge();
+  const {
+    items,
+    removeItem,
+    updateQuantity,
+    taxBreakdown,
+    couponCode,
+    couponDiscount,
+    validateAndApplyCoupon,
+    removeCoupon,
+    shippingMethod,
+    setShippingMethod,
+  } = useCartStore();
+
+  const [couponInput, setCouponInput] = useState("");
+  const shippingMethods = useShippingMethods();
+  const taxConfig = useTaxConfig();
+  const breakdown = taxBreakdown();
+
+  const activeShippingMethods = shippingMethods.filter((m: ShippingMethodItem) => m.active);
+  const selectedMethod = activeShippingMethods.find((m: ShippingMethodItem) => m.id === shippingMethod) || activeShippingMethods[0];
+  const freeThreshold = selectedMethod?.freeAbove || 1000;
+  const progressToFreeShipping = Math.min(100, Math.round((breakdown.subtotal / freeThreshold) * 100));
+  const amountNeededForFree = Math.max(0, freeThreshold - breakdown.subtotal);
+
+  const handleApplyCoupon = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!couponInput.trim()) return;
+    const res = validateAndApplyCoupon(couponInput);
+    if (res.success) {
+      toast.success(res.message);
+      setCouponInput("");
+    } else {
+      toast.error(res.message);
+    }
+  };
+
+  const handleRemoveCoupon = () => {
+    removeCoupon();
+    toast.info("Coupon removed.");
+  };
 
   if (!items.length) return (
     <main className="min-h-[55vh] bg-[#F5F0E6] px-4 py-14 sm:py-20">
@@ -82,19 +120,170 @@ export default function CartPage() {
               </article>;
             })}
           </section>
-          <aside className="border border-[#DED8CC] bg-[#FBF7EF] p-5 sm:p-6 lg:sticky lg:top-24">
-            <p className="font-dm-sans text-[10px] font-bold uppercase tracking-[.18em] text-[#77736B]">The numbers</p>
-            <h2 className="mt-1 font-anton text-2xl uppercase">Order summary</h2>
-            <div className="mt-5 space-y-3 border-y border-[#DED8CC] py-4 text-sm">
-              <div className="flex justify-between gap-3"><span className="text-[#625F58]">Subtotal</span><span className="font-semibold tabular-nums">{formatPrice(sub)}</span></div>
-              <div className="flex justify-between gap-3"><span className="text-[#625F58]">GST</span><span className="font-semibold tabular-nums">{formatPrice(gst)}</span></div>
-              <div className="flex justify-between gap-3"><span className="text-[#625F58]">Shipping</span><span className="font-semibold tabular-nums">{shipping === 0 ? "FREE" : formatPrice(shipping)}</span></div>
-              {couponDiscount > 0 && <div className="flex justify-between gap-3 text-[#3F4D00]"><span>Discount{couponCode ? ` (${couponCode})` : ""}</span><span className="font-semibold tabular-nums">−{formatPrice(couponDiscount)}</span></div>}
-              <div className="flex justify-between gap-3 border-t border-[#DED8CC] pt-3 text-base font-bold"><span>Total</span><span className="tabular-nums">{formatPrice(total())}</span></div>
+          <aside className="border border-[#DED8CC] bg-[#FBF7EF] p-5 sm:p-6 lg:sticky lg:top-24 space-y-5">
+            <div>
+              <p className="font-dm-sans text-[10px] font-bold uppercase tracking-[.18em] text-[#77736B]">The numbers</p>
+              <h2 className="mt-1 font-anton text-2xl uppercase">Order summary</h2>
             </div>
-            <p className="mt-3 text-[11px] leading-5 text-[#77736B]">Shipping and final charges are confirmed at checkout. Payment is securely processed through Razorpay.</p>
-            <Link href="/checkout" className="mt-5 block"><Button variant="accent" size="lg" className="h-12 w-full justify-between rounded-none border border-[#171715] bg-[#C9FF00] px-4 font-dm-sans font-bold text-[#171715] shadow-[3px_3px_0_#171715] hover:bg-[#d5ff32]">Continue to checkout <ArrowRight size={16}/></Button></Link>
-            <Link href="/products" className="mt-4 block text-center text-xs font-bold uppercase tracking-wider underline decoration-[#171715]/30 underline-offset-4 hover:decoration-[#171715]">Keep exploring</Link>
+
+            {/* Free Shipping Progress Bar */}
+            <div className="p-3 bg-[#FAF5EA] border border-[#DED8CC] rounded-xl space-y-1.5">
+              <div className="flex items-center justify-between text-xs font-dm-sans">
+                <span className="font-bold text-[#171715] flex items-center gap-1.5">
+                  <Truck size={14} className="text-[#473BBA]" />
+                  <span>{amountNeededForFree === 0 ? "FREE Delivery Unlocked! 🎉" : `Add ${formatPrice(amountNeededForFree)} for FREE Delivery`}</span>
+                </span>
+                <span className="font-bold text-[11px] text-[#77736B]">{progressToFreeShipping}%</span>
+              </div>
+              <div className="w-full bg-[#E8E2D5] h-2 rounded-full overflow-hidden">
+                <div
+                  className="bg-[#C9FF00] h-full rounded-full transition-all duration-300"
+                  style={{ width: `${progressToFreeShipping}%` }}
+                />
+              </div>
+            </div>
+
+            {/* Shipping Options Selector */}
+            {activeShippingMethods.length > 0 && (
+              <div className="space-y-2">
+                <label className="block text-[11px] font-bold uppercase font-dm-sans text-[#77736B] tracking-wider">
+                  Select Shipping Method
+                </label>
+                <div className="space-y-1.5">
+                  {activeShippingMethods.map((method: ShippingMethodItem) => {
+                    const isSelected = (shippingMethod || "standard") === method.id;
+                    const isFree = method.freeAbove && breakdown.subtotal >= method.freeAbove;
+                    const cost = isFree ? 0 : method.price;
+                    return (
+                      <button
+                        key={method.id}
+                        type="button"
+                        onClick={() => setShippingMethod(method.id)}
+                        className={`w-full p-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between text-xs ${
+                          isSelected
+                            ? "bg-white border-[#171715] shadow-xs"
+                            : "bg-[#FAF5EA] border-[#DED8CC] hover:border-[#171715]"
+                        }`}
+                      >
+                        <div className="min-w-0 pr-2">
+                          <p className="font-bold text-[#171715] truncate">{method.name}</p>
+                          {method.estimatedDays && (
+                            <p className="text-[10px] text-[#77736B]">{method.estimatedDays}</p>
+                          )}
+                        </div>
+                        <span className="font-bold font-mono shrink-0">
+                          {cost === 0 ? (
+                            <span className="text-emerald-700 font-extrabold">FREE</span>
+                          ) : (
+                            formatPrice(cost)
+                          )}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Coupon Code Input & Applied State */}
+            <div className="space-y-2">
+              <label className="block text-[11px] font-bold uppercase font-dm-sans text-[#77736B] tracking-wider">
+                Discount Coupon
+              </label>
+              {couponCode ? (
+                <div className="flex items-center justify-between p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs">
+                  <div className="flex items-center gap-2 text-emerald-800 font-bold font-mono">
+                    <Tag size={13} />
+                    <span>{couponCode}</span>
+                    <span className="text-[10px] font-sans font-normal text-emerald-700">
+                      (−{formatPrice(couponDiscount)})
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleRemoveCoupon}
+                    className="text-xs font-bold text-rose-600 hover:text-rose-800 cursor-pointer flex items-center gap-0.5"
+                  >
+                    <X size={13} />
+                    <span>Remove</span>
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleApplyCoupon} className="flex gap-1.5">
+                  <input
+                    type="text"
+                    value={couponInput}
+                    onChange={(e) => setCouponInput(e.target.value)}
+                    placeholder="Enter Coupon (e.g. WELCOME10)"
+                    className="flex-1 px-3 py-2 text-xs font-mono uppercase bg-white border border-[#DED8CC] rounded-xl text-[#171715] focus:outline-none focus:border-[#171715]"
+                  />
+                  <button
+                    type="submit"
+                    className="px-3.5 py-2 rounded-xl bg-[#171715] hover:bg-[#333] text-white font-dm-sans font-bold text-xs cursor-pointer transition-colors"
+                  >
+                    Apply
+                  </button>
+                </form>
+              )}
+            </div>
+
+            {/* Detailed Tax & Charges Breakdown */}
+            <div className="space-y-2.5 border-y border-[#DED8CC] py-3.5 text-xs font-dm-sans">
+              <div className="flex justify-between gap-3 text-[#625F58]">
+                <span>Base Subtotal</span>
+                <span className="font-semibold tabular-nums text-[#171715]">{formatPrice(breakdown.subtotal)}</span>
+              </div>
+
+              {/* GST Breakdown (CGST 9% + SGST 9% or IGST 18%) */}
+              <div className="space-y-1 bg-[#FAF5EA] p-2 rounded-lg border border-[#E8E2D5] text-[11px]">
+                <div className="flex justify-between text-[#77736B]">
+                  <span>CGST ({taxConfig?.intraStateCgstPct || 9}%)</span>
+                  <span className="font-mono">{formatPrice(breakdown.cgst)}</span>
+                </div>
+                <div className="flex justify-between text-[#77736B]">
+                  <span>SGST ({taxConfig?.intraStateSgstPct || 9}%)</span>
+                  <span className="font-mono">{formatPrice(breakdown.sgst)}</span>
+                </div>
+                <div className="flex justify-between text-[#171715] font-bold border-t border-[#E8E2D5] pt-1 mt-1">
+                  <span>Total GST ({breakdown.effectiveGstPct}%)</span>
+                  <span className="font-mono">{formatPrice(breakdown.gstAmount)}</span>
+                </div>
+              </div>
+
+              <div className="flex justify-between gap-3 text-[#625F58]">
+                <span>Estimated Shipping</span>
+                <span className="font-semibold tabular-nums text-[#171715]">
+                  {breakdown.shipping === 0 ? <span className="text-emerald-700 font-bold">FREE</span> : formatPrice(breakdown.shipping)}
+                </span>
+              </div>
+
+              {breakdown.discount > 0 && (
+                <div className="flex justify-between gap-3 text-emerald-800 font-bold">
+                  <span>Coupon Savings ({couponCode})</span>
+                  <span className="tabular-nums font-mono">−{formatPrice(breakdown.discount)}</span>
+                </div>
+              )}
+
+              <div className="flex justify-between gap-3 border-t border-[#DED8CC] pt-2.5 text-base font-bold text-[#171715]">
+                <span>Total Amount</span>
+                <span className="tabular-nums font-black font-mono">{formatPrice(breakdown.total)}</span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 text-[11px] text-[#77736B] leading-tight">
+              <ShieldCheck size={15} className="text-emerald-600 shrink-0" />
+              <span>Inclusive of all GST. Instant B2B tax invoice generated upon order confirmation.</span>
+            </div>
+
+            <Link href="/checkout" className="block">
+              <Button variant="accent" size="lg" className="h-12 w-full justify-between rounded-xl border border-[#171715] bg-[#C9FF00] px-4 font-dm-sans font-bold text-[#171715] shadow-[0_4px_16px_rgba(201,255,0,0.35)] hover:bg-[#d5ff32] cursor-pointer">
+                <span>Continue to Checkout</span>
+                <ArrowRight size={16} />
+              </Button>
+            </Link>
+            <Link href="/products" className="block text-center text-xs font-bold uppercase tracking-wider underline decoration-[#171715]/30 underline-offset-4 hover:decoration-[#171715]">
+              Keep Exploring Products
+            </Link>
           </aside>
         </div>
       </div>
@@ -104,7 +293,7 @@ export default function CartPage() {
         <div className="flex items-center justify-between gap-3 max-w-md mx-auto">
           <div>
             <p className="font-dm-sans text-[10px] uppercase font-bold text-[#77736B] tracking-wider">Estimated Total</p>
-            <p className="font-dm-sans text-lg font-black text-[#171715] tabular-nums">{formatPrice(total())}</p>
+            <p className="font-dm-sans text-lg font-black text-[#171715] tabular-nums">{formatPrice(breakdown.total)}</p>
           </div>
           <Link href="/checkout" className="flex-1 max-w-[200px]">
             <Button variant="accent" size="lg" className="h-11 w-full justify-center gap-2 rounded-xl border border-[#171715] bg-[#C9FF00] font-dm-sans font-bold text-xs text-[#171715] shadow-xs hover:bg-[#d5ff32] active:scale-98">

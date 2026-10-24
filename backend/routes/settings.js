@@ -110,6 +110,37 @@ const DEFAULT_WEBSITE_CONTENT = {
     volume_discount_tier_1_pct: "10",
     volume_discount_tier_2_pct: "18",
     volume_discount_tier_3_pct: "25",
+  }),
+  site_categories: JSON.stringify([
+    { id: "business-cards", name: "Business Cards", slug: "business-cards", description: "Visiting cards & card accessories", active: true },
+    { id: "apparel", name: "Apparel & Uniforms", slug: "apparel-uniforms", description: "T-Shirts, Hoodies, Polos, and Workwear", active: true },
+    { id: "corporate-identity", name: "Corporate Identity", slug: "corporate-identity", description: "Lanyards, ID badges, letterheads, seals", active: true },
+    { id: "marketing", name: "Marketing & Promotions", slug: "marketing-promotions", description: "Flyers, brochures, standees, posters", active: true },
+    { id: "gifting", name: "Corporate Gifting", slug: "corporate-gifting", description: "Drinkware, bottles, diaries, gift sets", active: true },
+    { id: "stickers", name: "Stickers & Tags", slug: "stickers-tags", description: "Vinyl stickers, packaging tags, labels", active: true },
+    { id: "stationery", name: "Office & Stationery", slug: "office-stationery", description: "Envelopes, folders, notebooks, pens", active: true },
+    { id: "speciality", name: "Speciality Printing", slug: "speciality-printing", description: "Acrylic, wood engraving, banners", active: true },
+  ]),
+  site_shipping_methods: JSON.stringify([
+    { id: "standard", name: "Standard Surface Delivery", description: "Reliable surface transport across India", price: 50, freeAbove: 1000, estimatedDays: "3-5 Business Days", active: true },
+    { id: "express", name: "Priority Air Express", description: "Fast-tracked air courier for urgent runs", price: 150, freeAbove: 5000, estimatedDays: "1-2 Business Days", active: true },
+    { id: "same_day", name: "Urgent Same-Day Dispatch (Metro)", description: "Direct studio run with local courier", price: 350, freeAbove: 15000, estimatedDays: "Same Day / 24 Hours", active: false },
+  ]),
+  site_coupons: JSON.stringify([
+    { id: "c1", code: "WELCOME10", description: "10% Welcome Discount for New Clients", discountType: "percentage", discountValue: 10, minOrder: 500, maxDiscount: 500, active: true },
+    { id: "c2", code: "BULK500", description: "Flat ₹500 Off for Large Studio Orders", discountType: "flat", discountValue: 500, minOrder: 3000, maxDiscount: 500, active: true },
+    { id: "c3", code: "FESTIVE15", description: "15% Seasonal Festive Discount", discountType: "percentage", discountValue: 15, minOrder: 1500, maxDiscount: 1000, active: true },
+    { id: "c4", code: "FREESHIP", description: "Free Express Shipping on Orders above ₹500", discountType: "flat", discountValue: 50, minOrder: 500, maxDiscount: 50, active: true },
+  ]),
+  site_tax_config: JSON.stringify({
+    defaultGstPct: 18,
+    pricesIncludeGst: true,
+    showTaxBreakdown: true,
+    originState: "Karnataka",
+    intraStateCgstPct: 9,
+    intraStateSgstPct: 9,
+    interStateIgstPct: 18,
+    hsnCodeDefault: "4911",
   })
 };
 

@@ -103,6 +103,46 @@ export interface StatsConfig {
   experience?: string;
 }
 
+export interface CategoryItem {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  active: boolean;
+}
+
+export interface ShippingMethodItem {
+  id: string;
+  name: string;
+  description?: string;
+  price: number;
+  freeAbove?: number;
+  estimatedDays?: string;
+  active: boolean;
+}
+
+export interface CouponItem {
+  id: string;
+  code: string;
+  description?: string;
+  discountType: "percentage" | "flat";
+  discountValue: number;
+  minOrder?: number;
+  maxDiscount?: number;
+  active: boolean;
+}
+
+export interface TaxConfig {
+  defaultGstPct: number;
+  pricesIncludeGst: boolean;
+  showTaxBreakdown: boolean;
+  originState: string;
+  intraStateCgstPct: number;
+  intraStateSgstPct: number;
+  interStateIgstPct: number;
+  hsnCodeDefault?: string;
+}
+
 export interface SiteContentData {
   announcement: AnnouncementConfig;
   contact: ContactConfig;
@@ -114,6 +154,10 @@ export interface SiteContentData {
   spotlight: SpotlightConfig;
   stats: StatsConfig;
   variables: Record<string, string>;
+  categories?: CategoryItem[];
+  shippingMethods?: ShippingMethodItem[];
+  coupons?: CouponItem[];
+  taxConfig?: TaxConfig;
 }
 
 export const DEFAULT_SITE_CONTENT: SiteContentData = {
@@ -395,6 +439,37 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
     volume_discount_tier_2_pct: "18",
     volume_discount_tier_3_pct: "25",
   },
+  categories: [
+    { id: "business-cards", name: "Business Cards", slug: "business-cards", description: "Visiting cards & card accessories", active: true },
+    { id: "apparel", name: "Apparel & Uniforms", slug: "apparel-uniforms", description: "T-Shirts, Hoodies, Polos, and Workwear", active: true },
+    { id: "corporate-identity", name: "Corporate Identity", slug: "corporate-identity", description: "Lanyards, ID badges, letterheads, seals", active: true },
+    { id: "marketing", name: "Marketing & Promotions", slug: "marketing-promotions", description: "Flyers, brochures, standees, posters", active: true },
+    { id: "gifting", name: "Corporate Gifting", slug: "corporate-gifting", description: "Drinkware, bottles, diaries, gift sets", active: true },
+    { id: "stickers", name: "Stickers & Tags", slug: "stickers-tags", description: "Vinyl stickers, packaging tags, labels", active: true },
+    { id: "stationery", name: "Office & Stationery", slug: "office-stationery", description: "Envelopes, folders, notebooks, pens", active: true },
+    { id: "speciality", name: "Speciality Printing", slug: "speciality-printing", description: "Acrylic, wood engraving, banners", active: true },
+  ],
+  shippingMethods: [
+    { id: "standard", name: "Standard Surface Delivery", description: "Reliable surface transport across India", price: 50, freeAbove: 1000, estimatedDays: "3-5 Business Days", active: true },
+    { id: "express", name: "Priority Air Express", description: "Fast-tracked air courier for urgent runs", price: 150, freeAbove: 5000, estimatedDays: "1-2 Business Days", active: true },
+    { id: "same_day", name: "Urgent Same-Day Dispatch (Metro)", description: "Direct studio run with local courier", price: 350, freeAbove: 15000, estimatedDays: "Same Day / 24 Hours", active: false },
+  ],
+  coupons: [
+    { id: "c1", code: "WELCOME10", description: "10% Welcome Discount for New Clients", discountType: "percentage", discountValue: 10, minOrder: 500, maxDiscount: 500, active: true },
+    { id: "c2", code: "BULK500", description: "Flat ₹500 Off for Large Studio Orders", discountType: "flat", discountValue: 500, minOrder: 3000, maxDiscount: 500, active: true },
+    { id: "c3", code: "FESTIVE15", description: "15% Seasonal Festive Discount", discountType: "percentage", discountValue: 15, minOrder: 1500, maxDiscount: 1000, active: true },
+    { id: "c4", code: "FREESHIP", description: "Free Express Shipping on Orders above ₹500", discountType: "flat", discountValue: 50, minOrder: 500, maxDiscount: 50, active: true },
+  ],
+  taxConfig: {
+    defaultGstPct: 18,
+    pricesIncludeGst: true,
+    showTaxBreakdown: true,
+    originState: "Karnataka",
+    intraStateCgstPct: 9,
+    intraStateSgstPct: 9,
+    interStateIgstPct: 18,
+    hsnCodeDefault: "4911",
+  },
 };
 
 // Global in-memory cache to prevent duplicate fetches across components
@@ -455,6 +530,10 @@ export async function fetchSiteContent(): Promise<SiteContentData> {
         spotlight: safeParseJson(s.site_spotlight, DEFAULT_SITE_CONTENT.spotlight),
         stats: safeParseJson(s.site_stats, DEFAULT_SITE_CONTENT.stats),
         variables: safeParseJson(s.site_variables, DEFAULT_SITE_CONTENT.variables),
+        categories: safeParseJson(s.site_categories, DEFAULT_SITE_CONTENT.categories),
+        shippingMethods: safeParseJson(s.site_shipping_methods, DEFAULT_SITE_CONTENT.shippingMethods),
+        coupons: safeParseJson(s.site_coupons, DEFAULT_SITE_CONTENT.coupons),
+        taxConfig: safeParseJson(s.site_tax_config, DEFAULT_SITE_CONTENT.taxConfig),
       };
 
       cachedSiteContent = content;
@@ -611,7 +690,7 @@ export function useDynamicProducts() {
               reviewCount: Number(p.reviewCount) || catalogMatch?.reviewCount || 124,
               isNew: catalogMatch?.isNew,
               isQuoteOnly: catalogMatch?.isQuoteOnly,
-              gstRate: catalogMatch?.gstRate,
+              gstRate: Number(p.gst_rate ?? p.gstRate ?? catalogMatch?.gstRate ?? 18),
               originalPrice: Number(p.original_price ?? p.originalPrice ?? catalogMatch?.originalPrice ?? p.price ?? 0),
               customizerType: p.customizer_type || p.customizerType || catalogMatch?.customizerType || "standard-tiers",
               priceTiers: resolvedTiers,
@@ -641,4 +720,24 @@ export function useDynamicProducts() {
   }, []);
 
   return { products, loading };
+}
+
+export function useCategories() {
+  const { content } = useSiteContent();
+  return content.categories || DEFAULT_SITE_CONTENT.categories || [];
+}
+
+export function useShippingMethods() {
+  const { content } = useSiteContent();
+  return content.shippingMethods || DEFAULT_SITE_CONTENT.shippingMethods || [];
+}
+
+export function useCoupons() {
+  const { content } = useSiteContent();
+  return content.coupons || DEFAULT_SITE_CONTENT.coupons || [];
+}
+
+export function useTaxConfig() {
+  const { content } = useSiteContent();
+  return content.taxConfig || DEFAULT_SITE_CONTENT.taxConfig;
 }

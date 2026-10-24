@@ -54,7 +54,7 @@ router.post('/', authMiddleware, requirePermission('products:write'), async (req
       name, price, stock, status, variants, images, moq, description,
       specifications, pricing_rules, upload_requirements, track_stock,
       category, slug, badge, original_price, originalPrice, customizer_type,
-      customizerType, price_tiers, priceTiers, options
+      customizerType, price_tiers, priceTiers, options, gst_rate, gstRate
     } = req.body;
     if (!name || price === undefined || stock === undefined) {
       return res.status(400).json({ error: 'Name, price, and stock are required' });
@@ -65,7 +65,8 @@ router.post('/', authMiddleware, requirePermission('products:write'), async (req
       category, slug, badge, original_price: original_price ?? originalPrice,
       customizer_type: customizer_type ?? customizerType,
       price_tiers: price_tiers ?? priceTiers,
-      options
+      options,
+      gst_rate: gst_rate ?? gstRate
     });
     res.status(201).json(newProduct);
   } catch (err) {
@@ -82,7 +83,7 @@ router.put('/:id', authMiddleware, requirePermission('products:write'), async (r
       name, price, stock, status, variants, images, moq, description,
       specifications, pricing_rules, upload_requirements, track_stock,
       category, slug, badge, original_price, originalPrice, customizer_type,
-      customizerType, price_tiers, priceTiers, options
+      customizerType, price_tiers, priceTiers, options, gst_rate, gstRate
     } = req.body;
     const updated = await store.updateProduct(productId, {
       name, price, stock, status, variants, images, moq, description,
@@ -90,7 +91,8 @@ router.put('/:id', authMiddleware, requirePermission('products:write'), async (r
       category, slug, badge, original_price: original_price ?? originalPrice,
       customizer_type: customizer_type ?? customizerType,
       price_tiers: price_tiers ?? priceTiers,
-      options
+      options,
+      gst_rate: gst_rate ?? gstRate
     });
     if (!updated) return res.status(404).json({ error: `Product '${productId}' not found in catalog` });
     res.json(updated);

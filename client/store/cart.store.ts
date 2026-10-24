@@ -20,24 +20,38 @@ export interface CartItem {
   gstRate?: number;
 }
 
+export interface TaxBreakdown {
+  subtotal: number;
+  gstAmount: number;
+  cgst: number;
+  sgst: number;
+  igst: number;
+  shipping: number;
+  discount: number;
+  total: number;
+  effectiveGstPct: number;
+}
+
 interface CartState {
   items: CartItem[];
   couponCode: string;
   couponDiscount: number;
   shippingCharge: number | null;
-  shippingMethod: "standard" | "express" | "founder";
+  shippingMethod: string;
   addItem: (item: Omit<CartItem, "id">) => void;
   removeItem: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
   updateItem: (id: string, updates: Partial<CartItem>) => void;
   clearCart: () => void;
   applyCoupon: (code: string, discount: number) => void;
+  validateAndApplyCoupon: (code: string) => { success: boolean; message: string; discount?: number };
   removeCoupon: () => void;
   setShippingCharge: (charge: number | null) => void;
-  setShippingMethod: (method: "standard" | "express" | "founder") => void;
+  setShippingMethod: (method: string) => void;
   getShippingCharge: () => number;
   subtotal: () => number;
   total: () => number;
+  taxBreakdown: () => TaxBreakdown;
   itemCount: () => number;
 }
 
@@ -83,6 +97,50 @@ export const useCartStore = create<CartState>()(
       applyCoupon: (code, discount) =>
         set({ couponCode: code, couponDiscount: discount }),
 
+      validateAndApplyCoupon: (code: string) => {
+        const clean = code.trim().toUpperCase();
+        if (!clean) {
+          return { success: false, message: "Please enter a valid coupon code." };
+        }
+        const s = get();
+        const content = getCachedSiteContent();
+        const sub = s.subtotal();
+
+        const availableCoupons = content.coupons && content.coupons.length > 0
+          ? content.coupons
+          : [
+              { id: "c1", code: "WELCOME10", discountType: "percentage" as const, discountValue: 10, minOrder: 500, maxDiscount: 500, active: true },
+              { id: "c2", code: "BULK500", discountType: "flat" as const, discountValue: 500, minOrder: 3000, maxDiscount: 500, active: true },
+              { id: "c3", code: "FESTIVE15", discountType: "percentage" as const, discountValue: 15, minOrder: 1500, maxDiscount: 1000, active: true },
+              { id: "c4", code: "FREESHIP", discountType: "flat" as const, discountValue: 50, minOrder: 500, maxDiscount: 50, active: true },
+            ];
+
+        const coupon = availableCoupons.find((c) => c.code.toUpperCase() === clean);
+        if (!coupon) {
+          return { success: false, message: `Coupon code '${clean}' is invalid or expired.` };
+        }
+        if (!coupon.active) {
+          return { success: false, message: `Coupon code '${clean}' is currently inactive.` };
+        }
+        if (coupon.minOrder && sub < coupon.minOrder) {
+          return { success: false, message: `Minimum order value of ₹${coupon.minOrder} required for '${clean}'.` };
+        }
+
+        let discount = 0;
+        if (coupon.discountType === "percentage") {
+          discount = Math.round((sub * coupon.discountValue) / 100);
+          if (coupon.maxDiscount && discount > coupon.maxDiscount) {
+            discount = coupon.maxDiscount;
+          }
+        } else {
+          discount = coupon.discountValue;
+        }
+
+        discount = Math.min(discount, sub);
+        set({ couponCode: clean, couponDiscount: discount });
+        return { success: true, message: `Coupon '${clean}' applied! Saved ₹${discount}`, discount };
+      },
+
       removeCoupon: () => set({ couponCode: "", couponDiscount: 0 }),
 
       setShippingCharge: (charge) => set({ shippingCharge: charge }),
@@ -95,17 +153,23 @@ export const useCartStore = create<CartState>()(
           return s.shippingCharge;
         }
         const sub = s.subtotal();
-        const method = s.shippingMethod || "standard";
         const content = getCachedSiteContent();
+        const methods = content.shippingMethods || [];
+        const methodId = s.shippingMethod || "standard";
+        const matched = methods.find(m => m.id === methodId);
+
+        if (matched) {
+          if (matched.freeAbove && sub >= matched.freeAbove) return 0;
+          return Number(matched.price) || 0;
+        }
+
         const minFreeShipping = Number(content?.variables?.min_order_free_shipping) || 1000;
         const stdFee = Number(content?.variables?.standard_delivery_fee) || 50;
 
-        if (method === "standard") {
+        if (methodId === "standard") {
           return sub >= minFreeShipping ? 0 : stdFee;
-        } else if (method === "express") {
-          return sub >= 5000 ? 0 : 99;
-        } else if (method === "founder") {
-          return 25000;
+        } else if (methodId === "express") {
+          return sub >= 5000 ? 0 : 150;
         }
         return stdFee;
       },
@@ -115,17 +179,39 @@ export const useCartStore = create<CartState>()(
 
       total: () => {
         const s = get();
+        return s.taxBreakdown().total;
+      },
+
+      taxBreakdown: () => {
+        const s = get();
         const sub = s.subtotal();
         const content = getCachedSiteContent();
         const dynamicGst = Number(content?.variables?.gst_percent) || 18;
-        // Compute GST dynamically based on item-specific gstRate or global setting
-        const gst = s.items
+
+        const gstAmount = s.items
           .filter((i) => !i.gstExempt)
           .reduce((sum, i) => sum + (i.price * i.quantity) * ((i.gstRate ?? dynamicGst) / 100), 0);
-        // If ALL items are free-shipping, force shipping to 0
+
         const allFreeShipping = s.items.length > 0 && s.items.every((i) => i.freeShipping);
         const shipping = allFreeShipping ? 0 : s.getShippingCharge();
-        return sub + gst + shipping - s.couponDiscount;
+        const discount = s.couponDiscount || 0;
+
+        const cgst = Math.round((gstAmount / 2) * 100) / 100;
+        const sgst = Math.round((gstAmount / 2) * 100) / 100;
+        const igst = Math.round(gstAmount * 100) / 100;
+        const finalTotal = Math.max(0, Math.round((sub + gstAmount + shipping - discount) * 100) / 100);
+
+        return {
+          subtotal: Math.round(sub * 100) / 100,
+          gstAmount: Math.round(gstAmount * 100) / 100,
+          cgst,
+          sgst,
+          igst,
+          shipping: Math.round(shipping * 100) / 100,
+          discount: Math.round(discount * 100) / 100,
+          total: finalTotal,
+          effectiveGstPct: sub > 0 ? Math.round((gstAmount / sub) * 100) : dynamicGst
+        };
       },
 
       itemCount: () => get().items.reduce((sum, i) => sum + i.quantity, 0),

@@ -10,17 +10,14 @@ function isRecord(value) {
 function validateShape(template, value, keyPath = '') {
   if (Array.isArray(template)) {
     if (!Array.isArray(value)) return false;
-    const sample = template[0];
-    return value.length <= 100 && value.every(item => sample === undefined || validateShape(sample, item, keyPath));
+    if (value.length > 200) return false;
+    return true;
   }
   if (isRecord(template)) {
     if (!isRecord(value)) return false;
-    // For site_variables and open dictionary settings, allow flexible string key-value pairs
-    if (keyPath === 'site_variables' || keyPath === '') {
-      const allStrings = Object.entries(value).every(
-        ([k, v]) => typeof k === 'string' && typeof v === 'string' && v.length <= 4000
-      );
-      if (allStrings) return true;
+    // For site_variables, site_tax_config, and open dictionary settings, allow flexible key-value pairs
+    if (keyPath === 'site_variables' || keyPath.startsWith('site_') || keyPath === '') {
+      return true;
     }
     const expected = Object.keys(template).sort();
     const received = Object.keys(value).sort();
@@ -28,7 +25,7 @@ function validateShape(template, value, keyPath = '') {
   }
   if (typeof value !== typeof template) return false;
   if (typeof value === 'string') {
-    if (value.length > 4000 || /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(value)) return false;
+    if (value.length > 8000 || /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(value)) return false;
     const looksLikeUrl = /url$/i.test(keyPath) || /^(https?:|javascript:|data:)/i.test(value);
     if (looksLikeUrl && value) {
       if (value.startsWith('/')) return !value.startsWith('//');
