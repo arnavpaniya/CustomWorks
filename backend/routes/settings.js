@@ -28,7 +28,11 @@ const DEFAULT_WEBSITE_CONTENT = {
     about: "/about",
     contact: "/contact",
     designerName: "Arnav Paniya",
-    designerUrl: "https://arnavpaniya.netlify.app/"
+    designerUrl: "https://arnavpaniya.netlify.app/",
+    socials: [
+      { id: "s-ig", platform: "Instagram", url: "https://www.instagram.com/customworks.in", handle: "@customworks.in", active: true },
+      { id: "s-wa", platform: "WhatsApp", url: "https://wa.me/919632022529", handle: "+91 96320 22529", active: true }
+    ]
   }),
   site_hero: JSON.stringify({
     line1: "We turn",
@@ -54,6 +58,7 @@ const DEFAULT_WEBSITE_CONTENT = {
       review: "Ordered custom collar tees for our tech symposium. The logo print was sharp and the fabric was really comfortable. Saved us a lot of back-and-forth!",
       rating: 5,
       gender: "man",
+      avatarUrl: "",
       active: true
     },
     {
@@ -63,6 +68,7 @@ const DEFAULT_WEBSITE_CONTENT = {
       review: "Got our staff t-shirts and promotional mugs printed. The colors matched our branding perfectly and the print doesn't fade after washing. Highly recommend for bulk orders.",
       rating: 5,
       gender: "man",
+      avatarUrl: "",
       active: true
     },
     {
@@ -72,6 +78,7 @@ const DEFAULT_WEBSITE_CONTENT = {
       review: "Needed customized notebook bundles and pens for a distribution drive. The quality was great and they accommodated our tight budget and timeline.",
       rating: 5,
       gender: "man",
+      avatarUrl: "",
       active: true
     },
     {
@@ -90,6 +97,7 @@ const DEFAULT_WEBSITE_CONTENT = {
       review: "Our fest hoodies came out amazing! The print is thick, high-quality, and the fleece fabric is super soft. The group discount was a huge help too.",
       rating: 5,
       gender: "man",
+      avatarUrl: "",
       active: true
     }
   ]),
@@ -122,9 +130,9 @@ const DEFAULT_WEBSITE_CONTENT = {
     { id: "speciality", name: "Speciality Printing", slug: "speciality-printing", description: "Acrylic, wood engraving, banners", active: true },
   ]),
   site_shipping_methods: JSON.stringify([
-    { id: "standard", name: "Standard Surface Delivery", description: "Reliable surface transport across India", price: 50, freeAbove: 1000, estimatedDays: "3-5 Business Days", active: true },
-    { id: "express", name: "Priority Air Express", description: "Fast-tracked air courier for urgent runs", price: 150, freeAbove: 5000, estimatedDays: "1-2 Business Days", active: true },
-    { id: "same_day", name: "Urgent Same-Day Dispatch (Metro)", description: "Direct studio run with local courier", price: 350, freeAbove: 15000, estimatedDays: "Same Day / 24 Hours", active: false },
+    { id: "standard", name: "Standard Surface Delivery", description: "Reliable surface transport across India", price: 99, freeAbove: 999, estimatedDays: "3-5 Business Days", active: true },
+    { id: "express", name: "Priority Air Express", description: "Fast-tracked air courier for urgent runs", price: 150, freeAbove: 4999, estimatedDays: "1-2 Business Days", active: true },
+    { id: "same_day", name: "Urgent Same-Day Dispatch (Metro)", description: "Direct studio run with local courier", price: 250, freeAbove: 9999, estimatedDays: "Same Day (Bengaluru)", active: false },
   ]),
   site_coupons: JSON.stringify([]),
   site_tax_config: JSON.stringify({

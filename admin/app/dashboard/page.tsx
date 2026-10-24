@@ -677,9 +677,9 @@ export default function AdminDashboard() {
     { id: "speciality", name: "Speciality Printing", slug: "speciality-printing", description: "Acrylic, wood engraving, banners", active: true },
   ]);
   const [shippingMethodsList, setShippingMethodsList] = useState<ShippingMethodItem[]>([
-    { id: "standard", name: "Standard Surface Delivery", description: "Reliable surface transport across India", price: 50, freeAbove: 1000, estimatedDays: "3-5 Business Days", active: true },
-    { id: "express", name: "Priority Air Express", description: "Fast-tracked air courier for urgent runs", price: 150, freeAbove: 5000, estimatedDays: "1-2 Business Days", active: true },
-    { id: "same_day", name: "Urgent Same-Day Dispatch (Metro)", description: "Direct studio run with local courier", price: 350, freeAbove: 15000, estimatedDays: "Same Day / 24 Hours", active: false },
+    { id: "standard", name: "Standard Surface Delivery", description: "Reliable surface transport across India", price: 99, freeAbove: 999, estimatedDays: "3-5 Business Days", active: true },
+    { id: "express", name: "Priority Air Express", description: "Fast-tracked air courier for urgent runs", price: 150, freeAbove: 4999, estimatedDays: "1-2 Business Days", active: true },
+    { id: "same_day", name: "Urgent Same-Day Dispatch (Metro)", description: "Direct studio run with local courier", price: 250, freeAbove: 9999, estimatedDays: "Same Day (Bengaluru)", active: false },
   ]);
   const [couponsList, setCouponsList] = useState<CouponItem[]>([]);
   const [taxConfigState, setTaxConfigState] = useState<TaxConfig>({
@@ -757,9 +757,10 @@ export default function AdminDashboard() {
     review: "",
     rating: 5,
     gender: "neutral",
-    avatarUrl: "/customer list/1.webp",
+    avatarUrl: "",
     active: true,
   });
+  const [testimonialLogoUploading, setTestimonialLogoUploading] = useState(false);
 
   // Contact Details & Social Media Links State
   const [contactForm, setContactForm] = useState<ContactConfig>(DEFAULT_CONTACT_DETAILS);
@@ -2543,20 +2544,86 @@ export default function AdminDashboard() {
     }
   };
 
+  // Upload custom testimonial logo
+  const handleUploadTestimonialLogo = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error("Logo file exceeds 10MB limit.");
+      return;
+    }
+    try {
+      setTestimonialLogoUploading(true);
+      const token = typeof window !== "undefined" ? localStorage.getItem("adminToken") : null;
+      const headers: Record<string, string> = {};
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
+      const formData = new FormData();
+      formData.append("image", file);
+
+      const res = await fetch(`${API_URL}/products/upload-image`, {
+        method: "POST",
+        headers,
+        body: formData,
+      });
+
+      if (!res.ok) {
+        // Local Data URL fallback if network upload fails
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const dataUrl = event.target?.result as string;
+          if (dataUrl) {
+            setTestimonialForm((prev) => ({ ...prev, avatarUrl: dataUrl }));
+            toast.success("Logo loaded from local file!");
+          }
+        };
+        reader.readAsDataURL(file);
+        return;
+      }
+
+      const data = await res.json();
+      if (data.url) {
+        setTestimonialForm((prev) => ({ ...prev, avatarUrl: data.url }));
+        toast.success("Logo uploaded successfully!");
+      }
+    } catch (err: any) {
+      console.warn("Upload fallback to data URL:", err.message);
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const dataUrl = event.target?.result as string;
+        if (dataUrl) {
+          setTestimonialForm((prev) => ({ ...prev, avatarUrl: dataUrl }));
+          toast.success("Logo loaded from local file!");
+        }
+      };
+      reader.readAsDataURL(file);
+    } finally {
+      setTestimonialLogoUploading(false);
+      e.target.value = "";
+    }
+  };
+
   // Synchronize Testimonials CMS to live storefront via Neon DB settings
   const handleSaveTestimonialsToStorefront = async (listToSave = testimonialsList) => {
     if (!adminSession) return;
     try {
       setCmsSaving(true);
+      const token = typeof window !== "undefined" ? localStorage.getItem("adminToken") : null;
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
       const res = await fetch(`${API_URL}/settings`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({
           key: "site_testimonials",
           value: JSON.stringify(listToSave),
         }),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => null);
+        throw new Error(errJson?.error || `HTTP ${res.status}`);
+      }
       setTestimonialsList(listToSave);
       toast.success("Storefront testimonials published and live!");
     } catch (err: any) {
@@ -2572,6 +2639,27 @@ export default function AdminDashboard() {
     if (!adminSession) return;
     try {
       setCmsSaving(true);
+      const token = typeof window !== "undefined" ? localStorage.getItem("adminToken") : null;
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
+      let cleanMapUrl = (contactForm.mapUrl || "").trim();
+      if (cleanMapUrl && !cleanMapUrl.startsWith("http://") && !cleanMapUrl.startsWith("https://") && !cleanMapUrl.startsWith("/")) {
+        cleanMapUrl = `https://${cleanMapUrl}`;
+      }
+      if (!cleanMapUrl) {
+        cleanMapUrl = "https://maps.google.com";
+      }
+
+      const contactToSave: ContactConfig = {
+        phone: (contactForm.phone || "").trim(),
+        whatsapp: (contactForm.whatsapp || "").trim(),
+        email: (contactForm.email || "").trim(),
+        address: (contactForm.address || "").trim(),
+        supportNote: (contactForm.supportNote || "").trim(),
+        mapUrl: cleanMapUrl,
+      };
+
       const igSocial = linksForm.socials.find((s) => s.platform.toLowerCase().includes("insta") && s.active !== false);
       const waSocial = linksForm.socials.find((s) => (s.platform.toLowerCase().includes("whats") || s.platform.toLowerCase().includes("wa")) && s.active !== false);
 
@@ -2584,25 +2672,32 @@ export default function AdminDashboard() {
       // 1. Save site_contact
       const resContact = await fetch(`${API_URL}/settings`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({
           key: "site_contact",
-          value: JSON.stringify(contactForm),
+          value: JSON.stringify(contactToSave),
         }),
       });
-      if (!resContact.ok) throw new Error("Failed to save site_contact");
+      if (!resContact.ok) {
+        const errJson = await resContact.json().catch(() => null);
+        throw new Error(errJson?.error || "Failed to save site_contact");
+      }
 
       // 2. Save site_links
       const resLinks = await fetch(`${API_URL}/settings`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({
           key: "site_links",
           value: JSON.stringify(linksToSave),
         }),
       });
-      if (!resLinks.ok) throw new Error("Failed to save site_links");
+      if (!resLinks.ok) {
+        const errJson = await resLinks.json().catch(() => null);
+        throw new Error(errJson?.error || "Failed to save site_links");
+      }
 
+      setContactForm(contactToSave);
       setLinksForm(linksToSave);
       toast.success("Contact details and social channels published live to storefront!");
     } catch (err: any) {
@@ -9049,98 +9144,63 @@ export default function AdminDashboard() {
                 </div>
 
                 {/* Avatar / Brand Logo Section */}
-                <div className="space-y-2.5 pt-2 border-t border-[#E8E4DC]">
+                <div className="space-y-3 pt-2 border-t border-[#E8E4DC]">
                   <div className="flex items-center justify-between">
                     <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
                       Client Logo or Avatar
                     </label>
                     <span className="text-[10px] text-[#7A7E89] font-mono">
-                      Image URL or Pick Preset Below
+                      Upload Logo File or Paste Image URL
                     </span>
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-2xl bg-white border border-[#E8E4DC] shadow-sm flex items-center justify-center shrink-0 overflow-hidden relative">
+                    <div className="w-14 h-14 rounded-2xl bg-white border border-[#E8E4DC] shadow-sm flex items-center justify-center shrink-0 overflow-hidden relative">
                       {testimonialForm.avatarUrl ? (
                         <img
                           src={testimonialForm.avatarUrl}
-                          alt="Preview"
-                          className="w-full h-full object-contain p-1"
+                          alt="Logo Preview"
+                          className="w-full h-full object-contain p-1.5"
                           onError={(e) => {
                             (e.target as HTMLImageElement).src = "/customer list/1.webp";
                           }}
                         />
-                      ) : testimonialForm.gender === "woman" ? (
-                        <span className="text-xl">👩</span>
                       ) : (
-                        <span className="text-xl">👨</span>
+                        <span className="text-[10px] font-mono text-[#7A7E89] text-center px-1">No Logo</span>
                       )}
                     </div>
-                    <input
-                      type="text"
-                      value={testimonialForm.avatarUrl || ""}
-                      onChange={(e) => setTestimonialForm({ ...testimonialForm, avatarUrl: e.target.value })}
-                      placeholder="/customer list/1.webp or https://..."
-                      className="flex-1 clay-input px-3.5 py-2.5 text-xs text-[#1C1E23] placeholder-[#7A7E89] font-sans"
-                    />
-                  </div>
 
-                  {/* Preset Brand Logos from /customer list/ */}
-                  <div className="space-y-1.5">
-                    <p className="text-[10px] font-bold text-[#595F6E] uppercase tracking-wider font-mono">
-                      Quick Pick From Preset Brand Logos (18 Available):
-                    </p>
-                    <div className="flex items-center gap-2 overflow-x-auto py-1 px-1 bg-[#F2EFE8] rounded-xl border border-[#E8E4DC] scrollbar-thin">
-                      {Array.from({ length: 18 }, (_, i) => `/customer list/${i + 1}.webp`).map((presetUrl, pIdx) => {
-                        const isSelected = testimonialForm.avatarUrl === presetUrl;
-                        return (
+                    <div className="flex-1 space-y-2">
+                      <div className="flex items-center gap-2">
+                        <label className="clay-btn-secondary px-3.5 py-2 rounded-xl text-xs font-bold font-mono text-[#473BBA] hover:text-[#382E9B] cursor-pointer inline-flex items-center gap-1.5 border border-[#473BBA]/20">
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>{testimonialLogoUploading ? "Uploading..." : "Upload Logo File"}</span>
+                          <input
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                            className="hidden"
+                            onChange={handleUploadTestimonialLogo}
+                            disabled={testimonialLogoUploading}
+                          />
+                        </label>
+                        {testimonialForm.avatarUrl && (
                           <button
-                            key={pIdx}
                             type="button"
-                            onClick={() => setTestimonialForm({ ...testimonialForm, avatarUrl: presetUrl })}
-                            className={`w-9 h-9 rounded-xl shrink-0 p-1 bg-white border transition-all cursor-pointer flex items-center justify-center ${
-                              isSelected
-                                ? "border-[#473BBA] ring-2 ring-[#473BBA]/30 scale-105"
-                                : "border-[#E8E4DC] hover:border-[#473BBA]/50"
-                            }`}
-                            title={`Select Logo Preset #${pIdx + 1}`}
+                            onClick={() => setTestimonialForm({ ...testimonialForm, avatarUrl: "" })}
+                            className="px-2.5 py-2 text-xs text-red-500 hover:text-red-700 font-mono font-bold cursor-pointer"
                           >
-                            <img
-                              src={presetUrl}
-                              alt={`Preset ${pIdx + 1}`}
-                              className="w-full h-full object-contain"
-                            />
+                            Clear
                           </button>
-                        );
-                      })}
+                        )}
+                      </div>
+                      <input
+                        type="text"
+                        value={testimonialForm.avatarUrl || ""}
+                        onChange={(e) => setTestimonialForm({ ...testimonialForm, avatarUrl: e.target.value })}
+                        placeholder="Paste image URL (https://...) or upload file above"
+                        className="w-full clay-input px-3.5 py-2 text-xs text-[#1C1E23] placeholder-[#7A7E89] font-sans"
+                      />
                     </div>
-                  </div>
-
-                  {/* Gender Avatar Fallback Options */}
-                  <div className="flex items-center gap-2 pt-1">
-                    <span className="text-[10px] font-bold text-[#595F6E] uppercase tracking-wider font-mono mr-1">
-                      Or Silhouette:
-                    </span>
-                    {(["man", "woman", "neutral"] as const).map((g) => (
-                      <button
-                        key={g}
-                        type="button"
-                        onClick={() =>
-                          setTestimonialForm({
-                            ...testimonialForm,
-                            gender: g,
-                            avatarUrl: g === "neutral" ? "/customer list/1.webp" : "",
-                          })
-                        }
-                        className={`px-2.5 py-1 rounded-lg text-[10px] font-bold font-mono transition-all capitalize ${
-                          testimonialForm.gender === g && !testimonialForm.avatarUrl
-                            ? "clay-btn-inset-active text-[#473BBA]"
-                            : "bg-[#F2EFE8] text-[#595F6E] hover:text-[#1C1E23]"
-                        }`}
-                      >
-                        {g === "man" ? "👨 Male" : g === "woman" ? "👩 Female" : "🏢 Brand Logo"}
-                      </button>
-                    ))}
                   </div>
                 </div>
 
