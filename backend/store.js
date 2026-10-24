@@ -185,6 +185,7 @@ async function initDb() {
     // Migrate products table to support extended fields
     await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS images TEXT DEFAULT \'\';');
     await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS moq INTEGER DEFAULT 1;');
+    await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS increment INTEGER DEFAULT 1;');
     await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS description TEXT DEFAULT \'\';');
     await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS specifications TEXT DEFAULT \'\';');
     await client.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS pricing_rules TEXT DEFAULT \'\';');
@@ -489,7 +490,7 @@ module.exports = {
       }
       const productIds = [...new Set((orderData.items || []).map(item => item.productId))];
       const productRows = await client.query(
-        'SELECT id, name, price, stock, status, moq, pricing_rules, track_stock FROM products WHERE id = ANY($1::varchar[]) FOR UPDATE',
+        'SELECT id, name, price, stock, status, moq, increment, pricing_rules, track_stock FROM products WHERE id = ANY($1::varchar[]) FOR UPDATE',
         [productIds]
       );
       const products = new Map(productRows.rows.map(product => [product.id, product]));
@@ -1085,6 +1086,7 @@ module.exports = {
         status: row.status,
         images: row.images || '',
         moq: Number(row.moq || 1),
+        increment: Number(row.increment || 1),
         description: row.description || '',
         specifications: row.specifications || '',
         pricing_rules: row.pricing_rules || '',
@@ -1111,14 +1113,15 @@ module.exports = {
       : numPrice;
     const numStock = Number.isFinite(Number(product.stock)) ? Math.round(Number(product.stock)) : 0;
     const numMoq = Number.isFinite(Number(product.moq)) ? Math.max(1, Math.round(Number(product.moq))) : 1;
+    const numIncrement = Number.isFinite(Number(product.increment)) ? Math.max(1, Math.round(Number(product.increment))) : 1;
     const numGstRate = Number.isFinite(Number(product.gst_rate ?? product.gstRate)) ? Number(product.gst_rate ?? product.gstRate) : 18;
 
     const res = await pool.query(
       `INSERT INTO products (
         id, name, slug, category, badge, price, original_price, stock, status, variants,
-        images, moq, description, specifications, pricing_rules, upload_requirements,
+        images, moq, increment, description, specifications, pricing_rules, upload_requirements,
         customizer_type, price_tiers, options, track_stock, gst_rate
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18::jsonb, $19::jsonb, $20, $21) RETURNING *`,
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19::jsonb, $20::jsonb, $21, $22) RETURNING *`,
       [
         id, 
         product.name,
@@ -1132,6 +1135,7 @@ module.exports = {
         product.variants || '',
         product.images || '',
         numMoq,
+        numIncrement,
         product.description || '',
         product.specifications || '',
         product.pricing_rules || '',
@@ -1159,6 +1163,7 @@ module.exports = {
       variants: row.variants,
       images: row.images,
       moq: Number(row.moq),
+      increment: Number(row.increment || 1),
       description: row.description,
       specifications: row.specifications,
       pricing_rules: row.pricing_rules,
@@ -1180,6 +1185,7 @@ module.exports = {
       : numPrice;
     const numStock = Number.isFinite(Number(updated.stock)) ? Math.round(Number(updated.stock)) : 0;
     const numMoq = Number.isFinite(Number(updated.moq)) ? Math.max(1, Math.round(Number(updated.moq))) : 1;
+    const numIncrement = updated.increment !== undefined && Number.isFinite(Number(updated.increment)) ? Math.max(1, Math.round(Number(updated.increment))) : null;
     const numGstRate = updated.gst_rate !== undefined || updated.gstRate !== undefined
       ? Number(updated.gst_rate ?? updated.gstRate)
       : null;
@@ -1193,20 +1199,21 @@ module.exports = {
         variants = $5, 
         images = $6, 
         moq = $7, 
-        description = $8, 
-        specifications = $9, 
-        pricing_rules = $10, 
-        upload_requirements = $11, 
-        track_stock = COALESCE($12, track_stock),
-        category = COALESCE($13, category),
-        slug = COALESCE($14, slug),
-        badge = COALESCE($15, badge),
-        original_price = COALESCE($16, original_price),
-        customizer_type = COALESCE($17, customizer_type),
-        price_tiers = $18::jsonb,
-        options = $19::jsonb,
-        gst_rate = COALESCE($20, gst_rate)
-      WHERE id = $21 OR slug = $21 RETURNING *`,
+        increment = COALESCE($8, increment),
+        description = $9, 
+        specifications = $10, 
+        pricing_rules = $11, 
+        upload_requirements = $12, 
+        track_stock = COALESCE($13, track_stock),
+        category = COALESCE($14, category),
+        slug = COALESCE($15, slug),
+        badge = COALESCE($16, badge),
+        original_price = COALESCE($17, original_price),
+        customizer_type = COALESCE($18, customizer_type),
+        price_tiers = $19::jsonb,
+        options = $20::jsonb,
+        gst_rate = COALESCE($21, gst_rate)
+      WHERE id = $22 OR slug = $22 RETURNING *`,
       [
         updated.name, 
         numPrice, 
@@ -1215,6 +1222,7 @@ module.exports = {
         updated.variants || '',
         updated.images || '',
         numMoq,
+        numIncrement,
         updated.description || '',
         updated.specifications || '',
         updated.pricing_rules || '',

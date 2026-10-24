@@ -454,6 +454,21 @@ export default function CheckoutPage() {
     try {
       setIsProcessing(true);
 
+      for (const item of items) {
+        const moq = Math.max(1, item.moq || 1);
+        const inc = Math.max(1, item.increment || 1);
+        if (item.quantity < moq) {
+          toast.error(`"${item.name}" requires a minimum order quantity of ${moq}.`);
+          setIsProcessing(false);
+          return;
+        }
+        if (inc > 1 && (item.quantity - moq) % inc !== 0) {
+          toast.error(`"${item.name}" quantity must be in multiples of ${inc} starting from ${moq} (e.g. ${moq}, ${moq + inc}, ${moq + inc * 2}).`);
+          setIsProcessing(false);
+          return;
+        }
+      }
+
       const payload = {
         items: items.map((item) => {
           const product = PRODUCTS_CATALOG.find((entry) => entry.id === item.productId);
@@ -768,22 +783,34 @@ export default function CheckoutPage() {
                                 <div className="flex items-center gap-2">
                                   <button
                                     type="button"
-                                    onClick={() => handleUpdateOptionOrQuantity(item.id, item, item.quantity - 1)}
+                                    onClick={() => {
+                                      const step = item.increment || 1;
+                                      const moq = item.moq || 1;
+                                      handleUpdateOptionOrQuantity(item.id, item, Math.max(moq, item.quantity - step));
+                                    }}
                                     disabled={item.quantity <= (item.moq || 1)}
                                     className="h-8 w-8 rounded-xl border border-[#E5E5E5] flex items-center justify-center hover:border-[#0A0A0A] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-[#E5E5E5] transition-all bg-white cursor-pointer"
                                     aria-label="Decrease quantity"
                                   >
                                     <Minus size={14} />
                                   </button>
-                                  <span className="text-sm font-semibold w-8 text-center">{item.quantity}</span>
+                                  <span className="text-sm font-semibold min-w-8 text-center">{item.quantity}</span>
                                   <button
                                     type="button"
-                                    onClick={() => handleUpdateOptionOrQuantity(item.id, item, item.quantity + 1)}
+                                    onClick={() => {
+                                      const step = item.increment || 1;
+                                      handleUpdateOptionOrQuantity(item.id, item, item.quantity + step);
+                                    }}
                                     className="h-8 w-8 rounded-xl border border-[#E5E5E5] flex items-center justify-center hover:border-[#0A0A0A] transition-all bg-white cursor-pointer"
                                     aria-label="Increase quantity"
                                   >
                                     <Plus size={14} />
                                   </button>
+                                  {item.increment && item.increment > 1 ? (
+                                    <span className="text-[10px] text-zinc-500 font-mono">
+                                      (+{item.increment})
+                                    </span>
+                                  ) : null}
                                 </div>
 
                                 <button

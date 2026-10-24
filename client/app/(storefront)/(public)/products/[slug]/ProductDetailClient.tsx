@@ -124,6 +124,7 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
             : catalogProduct.basePrice,
         description: dyn?.description || catalogProduct.description,
         moq: dyn?.moq || catalogProduct.moq,
+        increment: dyn?.increment || catalogProduct.increment || 1,
         images: (() => {
           const raw: any = dyn?.images && dyn.images.length > 0 ? dyn.images : catalogProduct.images;
           const list = Array.isArray(raw)
@@ -154,6 +155,7 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
         basePrice: Number(dyn.basePrice) || 0,
         description: dyn.description || "",
         moq: Number(dyn.moq) || 1,
+        increment: Number(dyn.increment) || 1,
         images: (() => {
           const raw: any = dyn.images;
           const list = Array.isArray(raw)
@@ -320,16 +322,12 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
     const chip2Label = "High Quality Print";
     const chip2Sub = isApparel ? "Screen / DTF" : "Digital Offset";
 
-    const chip3Label = product.moq > 1 ? `MOQ: ${product.moq} pcs` : "Zero MOQ";
-    const chip3Sub = product.moq > 1 ? "Bulk Discount" : "Single Piece";
-
     const chip4Label = "Quality Assured";
     const chip4Sub = "100% Inspected";
 
     return [
       { icon: isApparel ? Shirt : Sparkles, label: chip1Label, sub: chip1Sub },
       { icon: Sparkles, label: chip2Label, sub: chip2Sub },
-      { icon: Feather, label: chip3Label, sub: chip3Sub },
       { icon: ShieldCheck, label: chip4Label, sub: chip4Sub },
     ];
   }, [product, isApparel, specLines]);
@@ -873,9 +871,15 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
   // Direct quick Add to Cart handler
   const handleDirectAddToCart = () => {
     if (!product) return;
-    if (quantity < product.moq) {
-      toast.error(`Minimum order quantity for this item is ${product.moq}`);
-      setQuantity(product.moq);
+    const moq = product.moq || 1;
+    const step = product.increment || 1;
+    if (quantity < moq) {
+      toast.error(`Minimum order quantity for this item is ${moq}`);
+      setQuantity(moq);
+      return;
+    }
+    if (step > 1 && (quantity - moq) % step !== 0) {
+      toast.error(`Quantity must be in increments of ${step} starting from ${moq} (e.g. ${moq}, ${moq + step}, ${moq + step * 2})`);
       return;
     }
 
@@ -899,6 +903,7 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
       gstExempt: product.gstExempt,
       freeShipping: product.freeShipping,
       moq: product.moq,
+      increment: product.increment || 1,
     });
 
     toast.success(`${product.name} (${quantity} units) added to cart!`);
@@ -1123,8 +1128,8 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
               {cleanDescription || product.description}
             </p>
 
-            {/* 4 Dynamic Feature Icon Chips */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+            {/* Dynamic Feature Icon Chips */}
+            <div className="grid grid-cols-3 gap-2 pt-2">
               {productChips.map((chip, idx) => {
                 const ChipIcon = chip.icon;
                 return (
@@ -1428,25 +1433,57 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                   <button
                     type="button"
                     onClick={() => {
-                      const newQty = quantity - 1;
-                      if (newQty >= product.moq) {
+                      const step = product.increment || 1;
+                      const moq = product.moq || 1;
+                      const newQty = quantity - step;
+                      if (newQty >= moq) {
                         setQuantity(newQty);
                       } else {
-                        toast.error(`Minimum order quantity is ${product.moq}`);
+                        toast.error(`Minimum order quantity is ${moq}`);
+                        setQuantity(moq);
                       }
                     }}
-                    disabled={quantity <= product.moq}
+                    disabled={quantity <= (product.moq || 1)}
                     className="w-8 h-8 rounded-lg flex items-center justify-center text-[#171715] hover:bg-[#ECE4D6] disabled:opacity-30 disabled:cursor-not-allowed font-bold cursor-pointer"
                     aria-label="Decrease quantity"
                   >
                     &minus;
                   </button>
-                  <span className="w-10 text-center font-mono font-bold text-sm text-[#171715]">
-                    {quantity}
-                  </span>
+                  <input
+                    type="number"
+                    value={quantity}
+                    onChange={(e) => {
+                      const val = parseInt(e.target.value, 10);
+                      if (!isNaN(val)) setQuantity(val);
+                    }}
+                    onBlur={() => {
+                      const moq = product.moq || 1;
+                      const step = product.increment || 1;
+                      if (quantity < moq) {
+                        toast.error(`Minimum order quantity is ${moq}`);
+                        setQuantity(moq);
+                        return;
+                      }
+                      if (step > 1) {
+                        const rem = (quantity - moq) % step;
+                        if (rem !== 0) {
+                          const snapped = quantity - rem + (rem >= step / 2 ? step : 0);
+                          const finalQty = Math.max(moq, snapped);
+                          toast.info(`Adjusted to nearest batch multiple of ${step} (minimum: ${moq})`);
+                          setQuantity(finalQty);
+                        }
+                      }
+                    }}
+                    min={product.moq || 1}
+                    step={product.increment || 1}
+                    className="w-16 text-center font-mono font-bold text-sm text-[#171715] bg-transparent focus:outline-none"
+                  />
                   <button
                     type="button"
-                    onClick={() => setQuantity(quantity + 1)}
+                    onClick={() => {
+                      const step = product.increment || 1;
+                      setQuantity(quantity + step);
+                    }}
                     className="w-8 h-8 rounded-lg flex items-center justify-center text-[#171715] hover:bg-[#ECE4D6] font-bold cursor-pointer"
                     aria-label="Increase quantity"
                   >
@@ -1455,7 +1492,11 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                 </div>
 
                 <span className="font-dm-sans text-xs text-[#777168]">
-                  {product.moq > 1 ? `MOQ: ${product.moq} pcs` : "In stock"}
+                  {product.moq > 1
+                    ? product.increment && product.increment > 1
+                      ? `MOQ: ${product.moq} pcs · Steps of ${product.increment}`
+                      : `MOQ: ${product.moq} pcs`
+                    : "In stock"}
                 </span>
               </div>
             </div>

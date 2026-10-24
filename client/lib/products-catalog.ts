@@ -12,6 +12,7 @@ export interface ProductCatalogItem {
   basePrice: number;
   description: string;
   moq: number;
+  increment?: number;
   images: string[];
   rating?: number;
   reviewCount?: number;
@@ -47,6 +48,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     badge: "Opening Sale",
     description: "Premium-quality business cards printed on durable card stock, designed to leave a lasting professional impression. Customise your visiting cards with your logo, brand colours, contact details, and unique design elements to reflect your identity. Choose standard 300 GSM, thicker 350 GSM, or heavy-duty 400 GSM cardstock.\n\n• Material: Premium Card Stock (300 / 350 / 400 GSM)\n• Finish: Smooth Matte Finish\n• Printing Technology: High-Quality Digital Printing\n• Card Size: Standard Visiting Card Size",
     moq: 200,
+    increment: 50,
     images: [
       "/products/visiting-cards/visiting-card-1.webp",
       "/products/visiting-cards/visiting-card-2.webp",

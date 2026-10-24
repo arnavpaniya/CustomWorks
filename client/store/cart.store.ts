@@ -17,6 +17,7 @@ export interface CartItem {
   gstExempt?: boolean;
   freeShipping?: boolean;
   moq?: number;
+  increment?: number;
   gstRate?: number;
 }
 
@@ -69,7 +70,17 @@ export const useCartStore = create<CartState>()(
         const catalogItem = PRODUCTS_CATALOG.find(p => p.id === item.productId);
         const dynamicGst = Number(getCachedSiteContent()?.variables?.gst_percent) || 18;
         const gstRate = item.gstRate ?? catalogItem?.gstRate ?? dynamicGst;
-        set((s) => ({ items: [...s.items, { ...item, id, gstRate }] }));
+        const moq = Math.max(1, item.moq ?? catalogItem?.moq ?? 1);
+        const increment = Math.max(1, item.increment ?? catalogItem?.increment ?? 1);
+        let quantity = Math.max(moq, item.quantity);
+        if (increment > 1) {
+          const remainder = (quantity - moq) % increment;
+          if (remainder !== 0) {
+            quantity = quantity - remainder + (remainder >= increment / 2 ? increment : 0);
+            if (quantity < moq) quantity = moq;
+          }
+        }
+        set((s) => ({ items: [...s.items, { ...item, id, gstRate, moq, increment, quantity }] }));
       },
 
       removeItem: (id) =>
@@ -80,9 +91,20 @@ export const useCartStore = create<CartState>()(
           items:
             quantity < 1
               ? s.items.filter((i) => i.id !== id)
-              : s.items.map((i) =>
-                  i.id === id ? { ...i, quantity: Math.max(i.moq || 1, quantity) } : i
-                ),
+              : s.items.map((i) => {
+                  if (i.id !== id) return i;
+                  const moq = Math.max(1, i.moq || 1);
+                  const inc = Math.max(1, i.increment || 1);
+                  let validQty = Math.max(moq, quantity);
+                  if (inc > 1) {
+                    const remainder = (validQty - moq) % inc;
+                    if (remainder !== 0) {
+                      validQty = validQty - remainder + (remainder >= inc / 2 ? inc : 0);
+                      if (validQty < moq) validQty = moq;
+                    }
+                  }
+                  return { ...i, quantity: validQty };
+                }),
         })),
 
       updateItem: (id, updates) =>

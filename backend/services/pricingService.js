@@ -49,7 +49,7 @@ function isBengaluru(city, pincode) {
 
 function shippingPaisa(subtotalPaisa, city, pincode) {
   const pin = String(pincode || '').trim().replace(/\s+/g, '');
-  if (!isBengaluru(city, pin)) return subtotalPaisa >= 99900 ? 0 : 9900;
+  if (!isBengaluru(city, pin)) return subtotalPaisa >= 100000 ? 0 : 5000;
   let distance = 10;
   if (BANGALORE_PINCODES[pin] !== undefined) distance = BANGALORE_PINCODES[pin];
   else if (pin.startsWith('560') && pin.length === 6) {
@@ -65,8 +65,13 @@ function calculateOrderPricing({ items, address, products }) {
     const product = products.get(input.productId);
     if (!product || product.status !== 'Active') throw new Error('Product is unavailable');
     const quantity = input.quantity;
-    if (!Number.isSafeInteger(quantity) || quantity < Number(product.moq || 1) || quantity > MAX_QUANTITY) {
-      throw new Error('Invalid product quantity');
+    const moq = Math.max(1, Number(product.moq || 1));
+    const increment = Math.max(1, Number(product.increment || 1));
+    if (!Number.isSafeInteger(quantity) || quantity < moq || quantity > MAX_QUANTITY) {
+      throw new Error(`Invalid product quantity (minimum is ${moq})`);
+    }
+    if (increment > 1 && (quantity - moq) % increment !== 0) {
+      throw new Error(`Quantity ${quantity} does not align with required increment of ${increment} (minimum: ${moq})`);
     }
     const rules = readRules(product.pricing_rules);
     if (rules.quoteOnly === true) throw new Error('Product requires a custom quote');

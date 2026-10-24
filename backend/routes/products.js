@@ -51,7 +51,7 @@ router.get('/public', async (req, res) => {
 router.post('/', authMiddleware, requirePermission('products:write'), async (req, res) => {
   try {
     const {
-      name, price, stock, status, variants, images, moq, description,
+      name, price, stock, status, variants, images, moq, increment, description,
       specifications, pricing_rules, upload_requirements, track_stock,
       category, slug, badge, original_price, originalPrice, customizer_type,
       customizerType, price_tiers, priceTiers, options, gst_rate, gstRate
@@ -60,7 +60,7 @@ router.post('/', authMiddleware, requirePermission('products:write'), async (req
       return res.status(400).json({ error: 'Name, price, and stock are required' });
     }
     const newProduct = await store.addProduct({
-      name, price, stock, status, variants, images, moq, description,
+      name, price, stock, status, variants, images, moq, increment, description,
       specifications, pricing_rules, upload_requirements, track_stock,
       category, slug, badge, original_price: original_price ?? originalPrice,
       customizer_type: customizer_type ?? customizerType,
@@ -80,13 +80,13 @@ router.put('/:id', authMiddleware, requirePermission('products:write'), async (r
   try {
     const productId = decodeURIComponent(req.params.id);
     const {
-      name, price, stock, status, variants, images, moq, description,
+      name, price, stock, status, variants, images, moq, increment, description,
       specifications, pricing_rules, upload_requirements, track_stock,
       category, slug, badge, original_price, originalPrice, customizer_type,
       customizerType, price_tiers, priceTiers, options, gst_rate, gstRate
     } = req.body;
     const updated = await store.updateProduct(productId, {
-      name, price, stock, status, variants, images, moq, description,
+      name, price, stock, status, variants, images, moq, increment, description,
       specifications, pricing_rules, upload_requirements, track_stock,
       category, slug, badge, original_price: original_price ?? originalPrice,
       customizer_type: customizer_type ?? customizerType,

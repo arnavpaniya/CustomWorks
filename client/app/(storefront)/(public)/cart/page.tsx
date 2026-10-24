@@ -109,10 +109,39 @@ export default function CartPage() {
                     {summary.needsHelp && <p className="font-semibold">Design help requested</p>}
                   </div>}
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#DED8CC] pt-3">
-                    <div className="inline-flex h-10 items-center border border-[#DED8CC] bg-white" aria-label={`Quantity for ${item.name}`}>
-                      <button type="button" onClick={() => updateQuantity(item.id, item.quantity - 1)} disabled={item.quantity <= (item.moq || 1)} aria-label={`Decrease ${item.name} quantity`} className="grid h-10 w-10 place-items-center disabled:cursor-not-allowed disabled:opacity-40 hover:bg-[#F5F0E6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#171715]"><Minus size={14}/></button>
-                      <span aria-live="polite" className="min-w-9 text-center text-sm font-bold tabular-nums">{item.quantity}</span>
-                      <button type="button" onClick={() => updateQuantity(item.id, item.quantity + 1)} aria-label={`Increase ${item.name} quantity`} className="grid h-10 w-10 place-items-center hover:bg-[#F5F0E6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#171715]"><Plus size={14}/></button>
+                    <div className="flex items-center gap-2">
+                      <div className="inline-flex h-10 items-center border border-[#DED8CC] bg-white" aria-label={`Quantity for ${item.name}`}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const step = item.increment || 1;
+                            const moq = item.moq || 1;
+                            updateQuantity(item.id, Math.max(moq, item.quantity - step));
+                          }}
+                          disabled={item.quantity <= (item.moq || 1)}
+                          aria-label={`Decrease ${item.name} quantity`}
+                          className="grid h-10 w-10 place-items-center disabled:cursor-not-allowed disabled:opacity-40 hover:bg-[#F5F0E6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#171715]"
+                        >
+                          <Minus size={14}/>
+                        </button>
+                        <span aria-live="polite" className="min-w-9 px-2 text-center text-sm font-bold tabular-nums">{item.quantity}</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const step = item.increment || 1;
+                            updateQuantity(item.id, item.quantity + step);
+                          }}
+                          aria-label={`Increase ${item.name} quantity`}
+                          className="grid h-10 w-10 place-items-center hover:bg-[#F5F0E6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#171715]"
+                        >
+                          <Plus size={14}/>
+                        </button>
+                      </div>
+                      {item.increment && item.increment > 1 ? (
+                        <span className="text-[10px] text-[#77736B] font-mono">
+                          (Batch of {item.increment})
+                        </span>
+                      ) : null}
                     </div>
                     <p className="font-dm-sans text-sm font-bold tabular-nums sm:text-base">{formatPrice(item.price * item.quantity)}</p>
                   </div>

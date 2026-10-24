@@ -23,6 +23,7 @@ export interface Product {
   originalPrice?: number;
   description?: string;
   moq?: number;
+  increment?: number;
   customizerType?: string;
   priceTiers?: any[];
   options?: any[];

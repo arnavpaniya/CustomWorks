@@ -156,8 +156,12 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                       <div className="flex items-center border border-[#DED8CC] rounded-lg bg-[#FAF5EA] p-0.5">
                         <button
                           type="button"
-                          onClick={() => updateQuantity(item.id, item.quantity - 100)}
-                          disabled={item.quantity <= (item.moq || 100)}
+                          onClick={() => {
+                            const step = item.increment || 1;
+                            const moq = item.moq || 1;
+                            updateQuantity(item.id, Math.max(moq, item.quantity - step));
+                          }}
+                          disabled={item.quantity <= (item.moq || 1)}
                           className="p-1 rounded text-[#777168] hover:text-[#211B2B] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                           aria-label="Decrease quantity"
                         >
@@ -168,7 +172,10 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                         </span>
                         <button
                           type="button"
-                          onClick={() => updateQuantity(item.id, item.quantity + 100)}
+                          onClick={() => {
+                            const step = item.increment || 1;
+                            updateQuantity(item.id, item.quantity + step);
+                          }}
                           className="p-1 rounded text-[#777168] hover:text-[#211B2B] cursor-pointer"
                           aria-label="Increase quantity"
                         >

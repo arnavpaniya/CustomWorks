@@ -450,9 +450,9 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
     { id: "speciality", name: "Speciality Printing", slug: "speciality-printing", description: "Acrylic, wood engraving, banners", active: true },
   ],
   shippingMethods: [
-    { id: "standard", name: "Standard Surface Delivery", description: "Reliable surface transport across India", price: 99, freeAbove: 999, estimatedDays: "3-5 Business Days", active: true },
-    { id: "express", name: "Priority Air Express", description: "Fast-tracked air courier for urgent runs", price: 150, freeAbove: 4999, estimatedDays: "1-2 Business Days", active: true },
-    { id: "same_day", name: "Urgent Same-Day Dispatch (Metro)", description: "Direct studio run with local courier", price: 250, freeAbove: 9999, estimatedDays: "Same Day (Bengaluru)", active: false },
+    { id: "standard", name: "Standard Surface Delivery", description: "Reliable surface transport across India", price: 50, freeAbove: 1000, estimatedDays: "3-5 Business Days", active: true },
+    { id: "express", name: "Priority Air Express", description: "Fast-tracked air courier for urgent runs", price: 150, freeAbove: 5000, estimatedDays: "1-2 Business Days", active: true },
+    { id: "ceo_delivery", name: "Special Delivery by CEO Himself", description: "White-glove priority hand delivery directly by our CEO", price: 25000, freeAbove: 0, estimatedDays: "VIP Hand Delivery", active: true },
   ],
   coupons: [],
   taxConfig: {
@@ -678,6 +678,7 @@ export function useDynamicProducts() {
               images: resolvedImages,
               badge: p.badge || catalogMatch?.badge || (p.status !== "Active" ? p.status : undefined),
               moq: Number(p.moq) || catalogMatch?.moq || 1,
+              increment: Number(p.increment) || catalogMatch?.increment || 1,
               description: p.description || catalogMatch?.description || "",
               specifications: p.specifications || (catalogMatch as any)?.specifications,
               careInstructions: p.careInstructions || p.care_instructions || (catalogMatch as any)?.careInstructions,

@@ -234,6 +234,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
         gstExempt: product?.gstExempt,
         freeShipping: product?.freeShipping,
         moq: product?.moq || 1,
+        increment: product?.increment || 1,
       });
 
       design.reset();

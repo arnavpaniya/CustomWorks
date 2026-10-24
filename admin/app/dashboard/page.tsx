@@ -175,6 +175,7 @@ interface Product {
   status: "Active" | "Draft" | "Archived";
   images?: string;
   moq?: number;
+  increment?: number;
   description?: string;
   specifications?: string;
   pricing_rules?: string;
@@ -654,6 +655,7 @@ export default function AdminDashboard() {
     status: "Active" as "Active" | "Draft" | "Archived",
     images: "",
     moq: "1",
+    increment: "1",
     description: "",
     specifications: "",
     pricingRules: "",
@@ -677,9 +679,9 @@ export default function AdminDashboard() {
     { id: "speciality", name: "Speciality Printing", slug: "speciality-printing", description: "Acrylic, wood engraving, banners", active: true },
   ]);
   const [shippingMethodsList, setShippingMethodsList] = useState<ShippingMethodItem[]>([
-    { id: "standard", name: "Standard Surface Delivery", description: "Reliable surface transport across India", price: 99, freeAbove: 999, estimatedDays: "3-5 Business Days", active: true },
-    { id: "express", name: "Priority Air Express", description: "Fast-tracked air courier for urgent runs", price: 150, freeAbove: 4999, estimatedDays: "1-2 Business Days", active: true },
-    { id: "same_day", name: "Urgent Same-Day Dispatch (Metro)", description: "Direct studio run with local courier", price: 250, freeAbove: 9999, estimatedDays: "Same Day (Bengaluru)", active: false },
+    { id: "standard", name: "Standard Surface Delivery", description: "Reliable surface transport across India", price: 50, freeAbove: 1000, estimatedDays: "3-5 Business Days", active: true },
+    { id: "express", name: "Priority Air Express", description: "Fast-tracked air courier for urgent runs", price: 150, freeAbove: 5000, estimatedDays: "1-2 Business Days", active: true },
+    { id: "ceo_delivery", name: "Special Delivery by CEO Himself", description: "White-glove priority hand delivery directly by our CEO", price: 25000, freeAbove: 0, estimatedDays: "VIP Hand Delivery", active: true },
   ]);
   const [couponsList, setCouponsList] = useState<CouponItem[]>([]);
   const [taxConfigState, setTaxConfigState] = useState<TaxConfig>({
@@ -1771,6 +1773,7 @@ export default function AdminDashboard() {
         status: product.status || "Active",
         images: product.images || "",
         moq: (product.moq || 1).toString(),
+        increment: (product.increment || 1).toString(),
         description: product.description || "",
         specifications: product.specifications || "",
         pricingRules: product.pricing_rules || "",
@@ -1801,6 +1804,7 @@ export default function AdminDashboard() {
         status: "Active",
         images: "",
         moq: "50",
+        increment: "1",
         description: "",
         specifications: "",
         pricingRules: "",
@@ -2127,6 +2131,7 @@ export default function AdminDashboard() {
       status: prodForm.status,
       images: prodForm.images.trim(),
       moq: Math.max(1, Math.round(cleanNum(prodForm.moq, 1))),
+      increment: Math.max(1, Math.round(cleanNum(prodForm.increment, 1))),
       description: prodForm.description.trim(),
       specifications: prodForm.specifications.trim(),
       pricing_rules: JSON.stringify(prodForm.priceTiers),
@@ -7833,7 +7838,7 @@ export default function AdminDashboard() {
                       {/* TAB 2: WHOLESALE TIERS & PRICING */}
                       {prodFormTab === "pricing" && (
                         <div className="space-y-6">
-                          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                          <div className="grid grid-cols-2 sm:grid-cols-6 gap-3">
                             <div>
                               <label className="block text-[10px] font-bold uppercase text-[#595F6E] tracking-wider mb-1.5 font-mono">
                                 Base Price (₹) *
@@ -7876,7 +7881,22 @@ export default function AdminDashboard() {
                                 value={prodForm.moq}
                                 onChange={(e) => setProdForm({ ...prodForm, moq: e.target.value })}
                                 placeholder="50"
-                                className="w-full clay-input px-4 py-2.5 text-xs text-[#1C1E23] font-mono"
+                                className="w-full clay-input px-4 py-2.5 text-xs text-[#1C1E23] font-mono font-bold"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase text-[#595F6E] tracking-wider mb-1.5 font-mono">
+                                Increment Step *
+                              </label>
+                              <input
+                                type="number"
+                                required
+                                min={1}
+                                value={prodForm.increment}
+                                onChange={(e) => setProdForm({ ...prodForm, increment: e.target.value })}
+                                placeholder="1"
+                                className="w-full clay-input px-4 py-2.5 text-xs text-[#1C1E23] font-mono font-bold"
                               />
                             </div>
 
@@ -8823,7 +8843,7 @@ export default function AdminDashboard() {
                             Simulated Order Quantity
                           </label>
                           <span className="text-[10px] font-mono text-[#7A7E89]">
-                            MOQ: {prodForm.moq || 1} units
+                            MOQ: {prodForm.moq || 1} units {Number(prodForm.increment) > 1 ? `· Step: ${prodForm.increment}` : ""}
                           </span>
                         </div>
 
@@ -8831,7 +8851,7 @@ export default function AdminDashboard() {
                           <div className="flex items-center border border-[#E8E4DC] rounded-xl overflow-hidden bg-[#FAF8F5]">
                             <button
                               type="button"
-                              onClick={() => setPreviewQty((prev) => Math.max(Number(prodForm.moq) || 1, prev - 10))}
+                              onClick={() => setPreviewQty((prev) => Math.max(Number(prodForm.moq) || 1, prev - (Number(prodForm.increment) || 1)))}
                               className="w-10 h-10 flex items-center justify-center font-bold text-lg hover:bg-white text-[#1C1E23]"
                             >
                               -
@@ -8839,13 +8859,14 @@ export default function AdminDashboard() {
                             <input
                               type="number"
                               min={Number(prodForm.moq) || 1}
+                              step={Number(prodForm.increment) || 1}
                               value={previewQty}
                               onChange={(e) => setPreviewQty(Math.max(1, Number(e.target.value)))}
                               className="w-16 h-10 text-center font-mono font-extrabold text-sm border-x border-[#E8E4DC] bg-white text-[#1C1E23]"
                             />
                             <button
                               type="button"
-                              onClick={() => setPreviewQty((prev) => prev + 10)}
+                              onClick={() => setPreviewQty((prev) => prev + (Number(prodForm.increment) || 1))}
                               className="w-10 h-10 flex items-center justify-center font-bold text-lg hover:bg-white text-[#1C1E23]"
                             >
                               +

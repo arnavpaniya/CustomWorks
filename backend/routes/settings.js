@@ -130,9 +130,9 @@ const DEFAULT_WEBSITE_CONTENT = {
     { id: "speciality", name: "Speciality Printing", slug: "speciality-printing", description: "Acrylic, wood engraving, banners", active: true },
   ]),
   site_shipping_methods: JSON.stringify([
-    { id: "standard", name: "Standard Surface Delivery", description: "Reliable surface transport across India", price: 99, freeAbove: 999, estimatedDays: "3-5 Business Days", active: true },
-    { id: "express", name: "Priority Air Express", description: "Fast-tracked air courier for urgent runs", price: 150, freeAbove: 4999, estimatedDays: "1-2 Business Days", active: true },
-    { id: "same_day", name: "Urgent Same-Day Dispatch (Metro)", description: "Direct studio run with local courier", price: 250, freeAbove: 9999, estimatedDays: "Same Day (Bengaluru)", active: false },
+    { id: "standard", name: "Standard Surface Delivery", description: "Reliable surface transport across India", price: 50, freeAbove: 1000, estimatedDays: "3-5 Business Days", active: true },
+    { id: "express", name: "Priority Air Express", description: "Fast-tracked air courier for urgent runs", price: 150, freeAbove: 5000, estimatedDays: "1-2 Business Days", active: true },
+    { id: "ceo_delivery", name: "Special Delivery by CEO Himself", description: "White-glove priority hand delivery directly by our CEO", price: 25000, freeAbove: 0, estimatedDays: "VIP Hand Delivery", active: true },
   ]),
   site_coupons: JSON.stringify([]),
   site_tax_config: JSON.stringify({
