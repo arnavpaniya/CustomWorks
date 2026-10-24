@@ -397,6 +397,7 @@ async function initDb() {
 
     // Migrate: add admin_user column if missing
     await client.query("ALTER TABLE whatsapp_notifications ADD COLUMN IF NOT EXISTS admin_user VARCHAR(100) DEFAULT 'System';");
+    await client.query("ALTER TABLE whatsapp_notifications ALTER COLUMN order_id DROP NOT NULL;");
 
     // Create settings table
     await client.query(`

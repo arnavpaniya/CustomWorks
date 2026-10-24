@@ -79,6 +79,19 @@ router.post('/', submitLimiter, async (req, res) => {
       return res.status(500).json({ error: 'Failed to record enquiry.' });
     }
 
+    // Register enquiry in Unified Communications CRM
+    try {
+      await store.logWhatsappNotification(
+        null,
+        finalPhone,
+        'Commission Brief Received',
+        `[Brief from ${trimmedName}] Type: ${enquiryType || 'Custom'} | Item: ${finalRequirement} (${finalQuantity} pcs) | Phone: ${finalPhone}\n${finalNotes}`,
+        'Storefront Commission Desk'
+      );
+    } catch (crmErr) {
+      console.warn('Could not record lead notification in CRM logs:', crmErr.message);
+    }
+
     res.status(201).json({
       success: true,
       message: 'Enquiry received successfully. Our studio team will get back to you shortly.',

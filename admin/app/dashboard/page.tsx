@@ -681,12 +681,7 @@ export default function AdminDashboard() {
     { id: "express", name: "Priority Air Express", description: "Fast-tracked air courier for urgent runs", price: 150, freeAbove: 5000, estimatedDays: "1-2 Business Days", active: true },
     { id: "same_day", name: "Urgent Same-Day Dispatch (Metro)", description: "Direct studio run with local courier", price: 350, freeAbove: 15000, estimatedDays: "Same Day / 24 Hours", active: false },
   ]);
-  const [couponsList, setCouponsList] = useState<CouponItem[]>([
-    { id: "c1", code: "WELCOME10", description: "10% Welcome Discount for New Clients", discountType: "percentage", discountValue: 10, minOrder: 500, maxDiscount: 500, active: true },
-    { id: "c2", code: "BULK500", description: "Flat ₹500 Off for Large Studio Orders", discountType: "flat", discountValue: 500, minOrder: 3000, maxDiscount: 500, active: true },
-    { id: "c3", code: "FESTIVE15", description: "15% Seasonal Festive Discount", discountType: "percentage", discountValue: 15, minOrder: 1500, maxDiscount: 1000, active: true },
-    { id: "c4", code: "FREESHIP", description: "Free Express Shipping on Orders above ₹500", discountType: "flat", discountValue: 50, minOrder: 500, maxDiscount: 50, active: true },
-  ]);
+  const [couponsList, setCouponsList] = useState<CouponItem[]>([]);
   const [taxConfigState, setTaxConfigState] = useState<TaxConfig>({
     defaultGstPct: 18,
     pricesIncludeGst: true,
@@ -790,10 +785,10 @@ export default function AdminDashboard() {
       }
       const csrfCookie = document.cookie.split("; ").find((part) => part.startsWith("__Host-adminCsrf=") || part.startsWith("adminCsrf="));
       if (csrfCookie) headers.set("X-CSRF-Token", decodeURIComponent(csrfCookie.split("=").slice(1).join("=")));
-      const updatedInit = {
+      const updatedInit: RequestInit = {
         ...init,
         headers,
-        credentials: "include" as const,
+        ...(init?.credentials ? { credentials: init.credentials } : {}),
       };
       return originalFetch(input, updatedInit);
     };
@@ -2634,7 +2629,6 @@ export default function AdminDashboard() {
       const res = await fetch(`${API_URL}/settings`, {
         method: "POST",
         headers,
-        credentials: "include",
         body: JSON.stringify({ key, value: JSON.stringify(value) })
       });
       if (!res.ok) {

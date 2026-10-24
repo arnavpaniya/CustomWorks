@@ -7,8 +7,10 @@ import {
   ArrowRight,
   ChevronDown,
   RefreshCw,
+  MessageCircle,
 } from "lucide-react";
 import { CONTACT_CONFIG } from "@/config/contact";
+import { useSiteContent } from "@/lib/site-content";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -57,6 +59,8 @@ export default function SmartEnquiryForm({
   initialProductRequirement,
   includeCorporateFields = false,
 }: SmartEnquiryFormProps) {
+  const { content } = useSiteContent();
+
   // Core Fields
   const [fullName, setFullName] = useState("");
   const [website, setWebsite] = useState("");
@@ -76,11 +80,69 @@ export default function SmartEnquiryForm({
   // Conditional Existing Order Field
   const [orderNumber, setOrderNumber] = useState("");
 
-  // Lifecycle States
+  // WhatsApp and Lifecycle States
+  const [autoOpenWhatsApp, setAutoOpenWhatsApp] = useState(true);
+  const [submittedBriefData, setSubmittedBriefData] = useState<{
+    fullName: string;
+    email: string;
+    phone: string;
+    enquiryType: EnquiryType;
+    message: string;
+    companyName?: string;
+    artworkStatus?: string;
+    productRequirement?: string;
+    quantity?: string;
+    deliveryDate?: string;
+    budgetRange?: string;
+    orderNumber?: string;
+  } | null>(null);
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const buildWhatsAppUrl = (data: {
+    fullName: string;
+    email: string;
+    phone?: string;
+    enquiryType: string;
+    message: string;
+    companyName?: string;
+    artworkStatus?: string;
+    productRequirement?: string;
+    quantity?: string | number;
+    deliveryDate?: string;
+    budgetRange?: string;
+    orderNumber?: string;
+  }) => {
+    const rawPhone = content?.contact?.whatsapp || CONTACT_CONFIG.direct.whatsappNumber || "919632022529";
+    const cleanStudioPhone = rawPhone.replace(/\D/g, "") || "919632022529";
+
+    const lines: (string | null)[] = [
+      "📋 *NEW STUDIO COMMISSION BRIEF — CUSTOMWORKS*",
+      "━━━━━━━━━━━━━━━━━━━━━━━━━",
+      `👤 *Client Name:* ${data.fullName.trim()}`,
+      data.phone?.trim() ? `📱 *Phone:* ${data.phone.trim()}` : null,
+      data.email?.trim() ? `📧 *Email:* ${data.email.trim()}` : null,
+      `🏷️ *Enquiry Type:* ${data.enquiryType}`,
+      data.companyName?.trim() ? `🏢 *Company / Org:* ${data.companyName.trim()}` : null,
+      data.orderNumber?.trim() ? `🔖 *Order Reference:* ${data.orderNumber.trim()}` : null,
+      data.productRequirement ? `📦 *Product Requirement:* ${data.productRequirement}` : null,
+      data.quantity && Number(data.quantity) > 0 ? `🔢 *Estimated Quantity:* ${data.quantity} units` : null,
+      data.budgetRange ? `💰 *Budget Range:* ${data.budgetRange}` : null,
+      data.deliveryDate ? `📅 *Target Delivery:* ${data.deliveryDate}` : null,
+      data.artworkStatus ? `🎨 *Artwork Status:* ${data.artworkStatus}` : null,
+      "",
+      "📝 *Project Brief & Specifications:*",
+      data.message.trim(),
+      "━━━━━━━━━━━━━━━━━━━━━━━━━",
+      "_Sent via CustomWorks Studio Commission Desk_",
+    ];
+
+    const messageText = lines.filter((l): l is string => l !== null).join("\n");
+    return `https://wa.me/${cleanStudioPhone}?text=${encodeURIComponent(messageText)}`;
+  };
 
   const validate = (): boolean => {
     const errs: Record<string, string> = {};
@@ -182,8 +244,34 @@ export default function SmartEnquiryForm({
         throw new Error(errorData.error || "Failed to submit enquiry. Please try again.");
       }
 
+      const briefSnapshot = {
+        fullName: fullName.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        enquiryType,
+        message: message.trim(),
+        companyName: companyName.trim(),
+        artworkStatus,
+        productRequirement,
+        quantity,
+        deliveryDate,
+        budgetRange,
+        orderNumber: orderNumber.trim(),
+      };
+
+      setSubmittedBriefData(briefSnapshot);
       setSubmitSuccess(true);
       toast.success("Commission brief logged with the studio!");
+
+      // If requested, open WhatsApp with the fully formatted brief
+      if (autoOpenWhatsApp) {
+        try {
+          const waUrl = buildWhatsAppUrl(briefSnapshot);
+          window.open(waUrl, "_blank", "noopener,noreferrer");
+        } catch {
+          // Popup blocker fallback
+        }
+      }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Network error. Please try again.";
       setErrorMessage(msg);
@@ -193,8 +281,35 @@ export default function SmartEnquiryForm({
     }
   };
 
+  const handleDirectWhatsApp = () => {
+    if (!validate()) {
+      toast.error("Please fill in the required fields before sending to WhatsApp.");
+      return;
+    }
+
+    const briefSnapshot = {
+      fullName: fullName.trim(),
+      email: email.trim(),
+      phone: phone.trim(),
+      enquiryType,
+      message: message.trim(),
+      companyName: companyName.trim(),
+      artworkStatus,
+      productRequirement,
+      quantity,
+      deliveryDate,
+      budgetRange,
+      orderNumber: orderNumber.trim(),
+    };
+
+    const waUrl = buildWhatsAppUrl(briefSnapshot);
+    window.open(waUrl, "_blank", "noopener,noreferrer");
+    toast.success("Opening WhatsApp with your full brief...");
+  };
+
   const handleReset = () => {
     setSubmitSuccess(false);
+    setSubmittedBriefData(null);
     setErrorMessage(null);
     setFullName("");
     setCompanyName("");
@@ -238,7 +353,7 @@ export default function SmartEnquiryForm({
               Your brief has been delivered to the studio.
             </h3>
 
-            <div className="space-y-2 text-sm font-dm-sans text-[#171715]/80 max-w-xl leading-relaxed mb-8">
+            <div className="space-y-2 text-sm font-dm-sans text-[#171715]/80 max-w-xl leading-relaxed mb-6">
               <p>
                 Thank you, <strong className="text-[#171715]">{fullName}</strong>. Our print and
                 production team reviews incoming briefs as they arrive.
@@ -252,17 +367,30 @@ export default function SmartEnquiryForm({
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-[#171715]/20">
+            {/* Direct Studio WhatsApp Dispatch Hero */}
+            <div className="p-5 sm:p-6 bg-white border-2 border-[#171715] shadow-[3px_3px_0px_#171715] mb-8">
+              <div className="flex items-center gap-2 mb-2">
+                <MessageCircle className="w-5 h-5 text-[#25D366] fill-[#25D366]" />
+                <span className="font-mono text-xs uppercase tracking-wider font-bold text-[#171715]">
+                  Instant WhatsApp Dispatch Prepared
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-[#171715]/80 font-dm-sans mb-4 leading-relaxed">
+                We have compiled your full requirements, quantity, budget, and project notes into a single pre-formatted message ready to send to our studio team on WhatsApp (+91 96320 22529).
+              </p>
               <a
-                href={CONTACT_CONFIG.direct.whatsappUrl}
+                href={submittedBriefData ? buildWhatsAppUrl(submittedBriefData) : CONTACT_CONFIG.direct.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-[#C9FF00] text-[#171715] hover:bg-[#d5ff1a] font-dm-sans font-bold text-xs uppercase tracking-wider px-5 py-3 rounded-none border border-[#171715] transition-transform active:scale-95 shadow-[2px_2px_0px_#171715]"
+                className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#20bd5a] text-white font-dm-sans font-bold text-xs uppercase tracking-wider px-6 py-3.5 rounded-none border-2 border-[#171715] transition-transform active:scale-95 shadow-[3px_3px_0px_#171715]"
               >
-                <span>Direct WhatsApp Dispatch</span>
+                <MessageCircle className="w-4 h-4 fill-white" />
+                <span>Open / Send Full Brief in WhatsApp</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </a>
+            </div>
 
+            <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-[#171715]/20">
               <button
                 type="button"
                 onClick={handleReset}

@@ -123,7 +123,7 @@ router.post('/admin-login', async (req, res) => {
         profilePic: admin.profile_pic || ''
       },
       secret,
-      { expiresIn: '15m' } // Short-lived access token
+      { expiresIn: '7d' } // Extended admin access token for dashboard stability
     );
 
     // Generate secure cryptographically random refresh token
@@ -195,7 +195,7 @@ router.post('/admin-refresh-token', async (req, res) => {
         profilePic: matchedAdmin.profile_pic || ''
       },
       secret,
-      { expiresIn: '15m' }
+      { expiresIn: '7d' }
     );
 
     const newRefreshToken = crypto.randomBytes(32).toString('hex');

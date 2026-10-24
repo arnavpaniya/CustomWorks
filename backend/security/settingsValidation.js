@@ -15,9 +15,8 @@ function validateShape(template, value, keyPath = '') {
   }
   if (isRecord(template)) {
     if (!isRecord(value)) return false;
-    // For site_variables, site_tax_config, and open dictionary settings, allow flexible key-value pairs
-    if (keyPath === 'site_variables' || keyPath.startsWith('site_') || keyPath === '') {
-      return true;
+    if (keyPath === 'site_variables' || keyPath === 'site_tax_config') {
+      return Object.entries(value).every(([k, v]) => typeof k === 'string' && validateShape(template[k] !== undefined ? template[k] : v, v, k));
     }
     const expected = Object.keys(template).sort();
     const received = Object.keys(value).sort();
@@ -42,7 +41,7 @@ function validatePublicSetting(defaults, key, input) {
   if (!Object.prototype.hasOwnProperty.call(defaults, key)) return { valid: false };
   const template = parseJsonSetting(defaults[key]);
   const value = parseJsonSetting(input);
-  if (!validateShape(template, value)) return { valid: false };
+  if (!validateShape(template, value, key)) return { valid: false };
   const serialized = JSON.stringify(value);
   if (serialized.length > 20000) return { valid: false };
   return { valid: true, value: serialized };
