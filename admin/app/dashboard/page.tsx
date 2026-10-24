@@ -1771,43 +1771,217 @@ export default function AdminDashboard() {
     });
   };
 
-  const handleLoadVisitingCardPreset = () => {
+  const PRESET_SPEC_DEFINITIONS: Record<string, ProductOption> = {
+    size: {
+      name: "Size",
+      key: "size",
+      type: "select",
+      choices: [
+        { label: "S", value: "S", priceAdj: 0 },
+        { label: "M", value: "M", priceAdj: 0 },
+        { label: "L", value: "L", priceAdj: 0 },
+        { label: "XL", value: "XL", priceAdj: 0 },
+        { label: "XXL (+₹30)", value: "XXL", priceAdj: 30 },
+        { label: "3XL (+₹60)", value: "3XL", priceAdj: 60 },
+      ],
+      defaultValue: "L"
+    },
+    color: {
+      name: "Color",
+      key: "color",
+      type: "select",
+      choices: [
+        { label: "White", value: "White", priceAdj: 0 },
+        { label: "Black", value: "Black", priceAdj: 0 },
+        { label: "Navy Blue", value: "Navy Blue", priceAdj: 0 },
+        { label: "Charcoal Grey", value: "Charcoal Grey", priceAdj: 0 },
+        { label: "Beige", value: "Beige", priceAdj: 0 },
+        { label: "Red", value: "Red", priceAdj: 0 },
+      ],
+      defaultValue: "White"
+    },
+    print_type: {
+      name: "Print Position & Type",
+      key: "print_type",
+      type: "select",
+      choices: [
+        { label: "Front Only", value: "Front", priceAdj: 0 },
+        { label: "Back Only", value: "Back", priceAdj: 0 },
+        { label: "Front & Back (+₹75)", value: "Front & Back", priceAdj: 75 },
+        { label: "Left Chest Embroidery (+₹50)", value: "Chest Embroidery", priceAdj: 50 },
+      ],
+      defaultValue: "Front"
+    },
+    gsm: {
+      name: "Paper GSM",
+      key: "gsm",
+      type: "select",
+      choices: [
+        { label: "300 GSM (Standard)", value: "300gsm", priceAdj: 0 },
+        { label: "350 GSM (+₹0.75)", value: "350gsm", priceAdj: 0.75 },
+        { label: "400 GSM Ultra-Thick (+₹1.50)", value: "400gsm", priceAdj: 1.5 },
+      ],
+      defaultValue: "300gsm"
+    },
+    sides: {
+      name: "Print Sides",
+      key: "sides",
+      type: "select",
+      choices: [
+        { label: "Single Sided", value: "single", priceAdj: 0 },
+        { label: "Double Sided (+₹0.50)", value: "double", priceAdj: 0.5 },
+      ],
+      defaultValue: "single"
+    },
+    finish: {
+      name: "Corners Finish",
+      key: "finish",
+      type: "select",
+      choices: [
+        { label: "Standard Sharp / Square", value: "sharp", priceAdj: 0 },
+        { label: "Rounded Corners (+₹0.25)", value: "rounded", priceAdj: 0.25 },
+      ],
+      defaultValue: "sharp"
+    },
+    lamination: {
+      name: "Lamination / Coating",
+      key: "lamination",
+      type: "select",
+      choices: [
+        { label: "No Lamination", value: "none", priceAdj: 0 },
+        { label: "Matte Lamination (+₹0.50)", value: "matte", priceAdj: 0.5 },
+        { label: "Gloss Lamination (+₹0.50)", value: "gloss", priceAdj: 0.5 },
+        { label: "Velvet Soft-Touch (+₹1.25)", value: "velvet", priceAdj: 1.25 },
+      ],
+      defaultValue: "none"
+    },
+    material: {
+      name: "Material / Fabric",
+      key: "material",
+      type: "select",
+      choices: [
+        { label: "100% Cotton Bio-Wash (180 GSM)", value: "cotton-180", priceAdj: 0 },
+        { label: "Combed Heavy Cotton (220 GSM +₹60)", value: "cotton-220", priceAdj: 60 },
+        { label: "French Terry Fleece (320 GSM +₹140)", value: "fleece-320", priceAdj: 140 },
+      ],
+      defaultValue: "cotton-180"
+    },
+  };
+
+  const handleAppendPresetSpec = (specKey: string) => {
+    const spec = PRESET_SPEC_DEFINITIONS[specKey];
+    if (!spec) return;
+    setProdForm(prev => {
+      const existing = prev.options || [];
+      let keyToUse = spec.key;
+      let count = 1;
+      while (existing.some(o => o.key === keyToUse)) {
+        count++;
+        keyToUse = `${spec.key}_${count}`;
+      }
+      return {
+        ...prev,
+        options: [
+          ...existing,
+          {
+            ...spec,
+            key: keyToUse,
+            choices: spec.choices ? spec.choices.map(c => ({ ...c })) : []
+          }
+        ]
+      };
+    });
+  };
+
+  const handleLoadCategoryPreset = (categoryType: "apparel" | "cards" | "banners" | "stickers") => {
+    let presetOptions: ProductOption[] = [];
+    if (categoryType === "apparel") {
+      presetOptions = [
+        PRESET_SPEC_DEFINITIONS.size,
+        PRESET_SPEC_DEFINITIONS.color,
+        PRESET_SPEC_DEFINITIONS.print_type,
+        PRESET_SPEC_DEFINITIONS.material,
+      ];
+    } else if (categoryType === "cards") {
+      presetOptions = [
+        PRESET_SPEC_DEFINITIONS.gsm,
+        PRESET_SPEC_DEFINITIONS.sides,
+        PRESET_SPEC_DEFINITIONS.finish,
+        PRESET_SPEC_DEFINITIONS.lamination,
+      ];
+    } else if (categoryType === "banners") {
+      presetOptions = [
+        {
+          name: "Material Quality",
+          key: "banner_material",
+          type: "select",
+          choices: [
+            { label: "Frontlit Flex (Standard)", value: "frontlit", priceAdj: 0 },
+            { label: "Star Flex Heavy Duty (+₹15/sq.ft)", value: "starflex", priceAdj: 15 },
+            { label: "Backlit Vinyl Translucent (+₹35/sq.ft)", value: "backlit", priceAdj: 35 },
+          ],
+          defaultValue: "frontlit"
+        },
+        {
+          name: "Eyelets / Grommets",
+          key: "eyelets",
+          type: "select",
+          choices: [
+            { label: "All 4 Corners", value: "corners", priceAdj: 0 },
+            { label: "Every 2 Feet All Sides (+₹50)", value: "every_2ft", priceAdj: 50 },
+            { label: "No Eyelets (Flush Cut)", value: "none", priceAdj: 0 },
+          ],
+          defaultValue: "corners"
+        }
+      ];
+    } else if (categoryType === "stickers") {
+      presetOptions = [
+        {
+          name: "Vinyl Material",
+          key: "sticker_material",
+          type: "select",
+          choices: [
+            { label: "White Vinyl (Waterproof)", value: "white_vinyl", priceAdj: 0 },
+            { label: "Clear / Transparent Vinyl (+₹0.50)", value: "clear_vinyl", priceAdj: 0.5 },
+            { label: "Metallic Holographic (+₹1.50)", value: "holographic", priceAdj: 1.5 },
+          ],
+          defaultValue: "white_vinyl"
+        },
+        {
+          name: "Die-Cut Style",
+          key: "cut_style",
+          type: "select",
+          choices: [
+            { label: "Custom Die-Cut (Shape of Design)", value: "die_cut", priceAdj: 0 },
+            { label: "Square / Rectangle Cut", value: "square", priceAdj: 0 },
+            { label: "Circle / Round Cut", value: "circle", priceAdj: 0 },
+            { label: "Kiss-Cut Sticker Sheet", value: "sheet", priceAdj: 0.8 },
+          ],
+          defaultValue: "die_cut"
+        },
+        {
+          name: "Surface Finish",
+          key: "sticker_finish",
+          type: "select",
+          choices: [
+            { label: "Gloss Finish (Vibrant)", value: "gloss", priceAdj: 0 },
+            { label: "Matte Finish (Anti-Glare)", value: "matte", priceAdj: 0 },
+          ],
+          defaultValue: "gloss"
+        }
+      ];
+    }
     setProdForm(prev => ({
       ...prev,
-      options: [
-        {
-          name: "Paper GSM",
-          key: "gsm",
-          type: "select",
-          choices: [
-            { label: "300 GSM (Standard)", value: "300gsm", priceAdj: 0 },
-            { label: "350 GSM (+₹0.75/card)", value: "350gsm", priceAdj: 0.75 },
-            { label: "400 GSM Ultra-Thick (+₹1.50/card)", value: "400gsm", priceAdj: 1.5 },
-          ],
-          defaultValue: "300gsm"
-        },
-        {
-          name: "Print Sides",
-          key: "sides",
-          type: "select",
-          choices: [
-            { label: "Single Sided", value: "single", priceAdj: 0 },
-            { label: "Double Sided (+₹0.50/card)", value: "double", priceAdj: 0.5 },
-          ],
-          defaultValue: "single"
-        },
-        {
-          name: "Corners Finish",
-          key: "finish",
-          type: "select",
-          choices: [
-            { label: "Standard Sharp", value: "sharp", priceAdj: 0 },
-            { label: "Rounded Corners (+₹0.25/card)", value: "rounded", priceAdj: 0.25 },
-          ],
-          defaultValue: "sharp"
-        }
-      ]
+      options: presetOptions.map(p => ({
+        ...p,
+        choices: p.choices ? p.choices.map(c => ({ ...c })) : []
+      }))
     }));
+  };
+
+  const handleLoadVisitingCardPreset = () => {
+    handleLoadCategoryPreset("cards");
   };
 
   const handleSaveProduct = async (e: React.FormEvent) => {
@@ -6478,6 +6652,32 @@ export default function AdminDashboard() {
                               </select>
                             </div>
                           </div>
+
+                          {/* Quick Specification Configurator Shortcut */}
+                          <div className="p-4 bg-white border border-[#E8E4DC] rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+                            <div className="flex items-center gap-3">
+                              <div className="w-9 h-9 rounded-xl bg-[#473BBA]/10 text-[#473BBA] flex items-center justify-center shrink-0">
+                                <Sliders className="w-4 h-4" />
+                              </div>
+                              <div>
+                                <span className="text-xs font-bold font-mono text-[#1C1E23] block">
+                                  Specifications &amp; Finishes ({prodForm.options?.length || 0} active)
+                                </span>
+                                <span className="text-[11px] text-[#595F6E] block font-sans">
+                                  {prodForm.options && prodForm.options.length > 0
+                                    ? `Includes: ${prodForm.options.map(o => o.name).join(", ")}`
+                                    : "Choose Size, Color, Print Type, Paper GSM, Corners, or manual custom specs"}
+                                </span>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setProdFormTab("options")}
+                              className="px-3.5 py-2 rounded-xl bg-[#473BBA] hover:bg-[#3B30A0] text-white text-xs font-mono font-bold transition-all cursor-pointer shrink-0 shadow-xs flex items-center gap-1.5 self-start sm:self-auto"
+                            >
+                              <span>Configure Specifications &rarr;</span>
+                            </button>
+                          </div>
                         </div>
                       )}
 
@@ -6691,64 +6891,127 @@ export default function AdminDashboard() {
                       {/* TAB: SPECIFICATION OPTIONS & FINISHES */}
                       {prodFormTab === "options" && (
                         <div className="space-y-6">
-                          {/* Options Header & Preset Bar */}
-                          <div className="clay-card p-4 bg-[#FAF8F5] border border-[#E8E4DC] rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-3">
-                            <div>
-                              <div className="flex items-center gap-2">
-                                <Sliders className="w-4 h-4 text-[#473BBA]" />
-                                <h5 className="text-xs font-black text-[#1C1E23] tracking-tight font-mono uppercase">
-                                  Storefront Specification Selections
-                                </h5>
-                                <span className="clay-badge-mint text-[9px] font-bold font-mono px-2 py-0.5">
-                                  {prodForm.options?.length || 0} Groups
-                                </span>
+                          {/* Options Header & Presets Bar */}
+                          <div className="clay-card p-5 bg-[#FAF8F5] border border-[#E8E4DC] rounded-2xl space-y-4">
+                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                              <div>
+                                <div className="flex items-center gap-2">
+                                  <Sliders className="w-4 h-4 text-[#473BBA]" />
+                                  <h5 className="text-xs font-black text-[#1C1E23] tracking-tight font-mono uppercase">
+                                    Product Specification Matrix &amp; Finishes
+                                  </h5>
+                                  <span className="clay-badge-mint text-[9px] font-bold font-mono px-2 py-0.5">
+                                    {prodForm.options?.length || 0} Configured
+                                  </span>
+                                </div>
+                                <p className="text-[11px] text-[#595F6E] mt-0.5 font-sans">
+                                  Specify the exact options (Size, Color, Print Type, Paper GSM, Corners, etc.) or add custom specifications.
+                                </p>
                               </div>
-                              <p className="text-[11px] text-[#595F6E] mt-0.5 font-sans">
-                                Configure client-facing options (e.g., Paper GSM, Print Sides, Rounded Corners) with live unit price adjustments.
-                              </p>
-                            </div>
 
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <button
-                                type="button"
-                                onClick={handleLoadVisitingCardPreset}
-                                className="px-3 py-1.5 rounded-xl border border-[#D5D0C7] text-[11px] font-mono font-bold text-[#595F6E] hover:text-[#1C1E23] hover:bg-white transition-all cursor-pointer flex items-center gap-1.5"
-                                title="Preload Paper GSM, Print Sides, and Corner Finishes"
-                              >
-                                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                                <span>Load Visiting Card Template</span>
-                              </button>
                               <button
                                 type="button"
                                 onClick={handleAddOptionGroup}
-                                className="clay-btn-primary px-3.5 py-1.5 rounded-xl text-[11px] font-mono font-bold flex items-center gap-1.5 cursor-pointer shadow-sm"
+                                className="clay-btn-primary px-3.5 py-2 rounded-xl text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer shadow-sm self-start md:self-auto"
                               >
                                 <Plus className="w-3.5 h-3.5" />
-                                <span>Add Specification</span>
+                                <span>+ Custom Specification (Manual)</span>
                               </button>
+                            </div>
+
+                            {/* Quick Add Specification Pills */}
+                            <div className="pt-2 border-t border-[#E8E4DC] space-y-2">
+                              <span className="text-[10px] font-bold uppercase font-mono text-[#7A7E89] block">
+                                Quick Add Standard Specification Groups:
+                              </span>
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                {[
+                                  { key: "size", label: "+ Size (S-3XL)", icon: "📏" },
+                                  { key: "color", label: "+ Color Swatches", icon: "🎨" },
+                                  { key: "print_type", label: "+ Print Position / Method", icon: "🖨️" },
+                                  { key: "gsm", label: "+ Paper GSM", icon: "📄" },
+                                  { key: "sides", label: "+ Print Sides", icon: "📑" },
+                                  { key: "finish", label: "+ Corners Finish", icon: "✂️" },
+                                  { key: "lamination", label: "+ Lamination / Coating", icon: "✨" },
+                                  { key: "material", label: "+ Fabric / Material", icon: "🧵" },
+                                ].map((spec) => (
+                                  <button
+                                    key={spec.key}
+                                    type="button"
+                                    onClick={() => handleAppendPresetSpec(spec.key)}
+                                    className="px-2.5 py-1.5 rounded-lg border border-[#D5D0C7] bg-white hover:border-[#473BBA] hover:text-[#473BBA] text-[11px] font-mono font-semibold text-[#1C1E23] transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs"
+                                  >
+                                    <span>{spec.icon}</span>
+                                    <span>{spec.label}</span>
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+
+                            {/* Category Matrix Templates */}
+                            <div className="pt-2 border-t border-[#E8E4DC] flex items-center justify-between gap-2 flex-wrap">
+                              <span className="text-[10px] font-bold uppercase font-mono text-[#7A7E89]">
+                                Or Preload Full Category Matrix:
+                              </span>
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <button
+                                  type="button"
+                                  onClick={() => handleLoadCategoryPreset("apparel")}
+                                  className="px-2.5 py-1 rounded-lg border border-[#D5D0C7] bg-[#F5F2EC] hover:bg-white text-[10px] font-mono font-bold text-[#1C1E23] cursor-pointer transition-all"
+                                >
+                                  👕 Apparel (Size+Color+Print)
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleLoadCategoryPreset("cards")}
+                                  className="px-2.5 py-1 rounded-lg border border-[#D5D0C7] bg-[#F5F2EC] hover:bg-white text-[10px] font-mono font-bold text-[#1C1E23] cursor-pointer transition-all"
+                                >
+                                  💳 Visiting Cards (GSM+Sides+Corners)
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleLoadCategoryPreset("stickers")}
+                                  className="px-2.5 py-1 rounded-lg border border-[#D5D0C7] bg-[#F5F2EC] hover:bg-white text-[10px] font-mono font-bold text-[#1C1E23] cursor-pointer transition-all"
+                                >
+                                  🏷️ Stickers &amp; Labels
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleLoadCategoryPreset("banners")}
+                                  className="px-2.5 py-1 rounded-lg border border-[#D5D0C7] bg-[#F5F2EC] hover:bg-white text-[10px] font-mono font-bold text-[#1C1E23] cursor-pointer transition-all"
+                                >
+                                  🚩 Banners &amp; Flex
+                                </button>
+                              </div>
                             </div>
                           </div>
 
                           {/* Groups List */}
                           {(!prodForm.options || prodForm.options.length === 0) ? (
-                            <div className="p-8 text-center bg-white rounded-2xl border-2 border-dashed border-[#E8E4DC] space-y-3">
+                            <div className="p-8 text-center bg-white rounded-2xl border-2 border-dashed border-[#E8E4DC] space-y-4">
                               <div className="w-12 h-12 rounded-2xl bg-[#473BBA]/10 text-[#473BBA] mx-auto flex items-center justify-center">
                                 <Sliders className="w-6 h-6" />
                               </div>
                               <div className="max-w-md mx-auto space-y-1">
-                                <h6 className="text-sm font-black text-[#1C1E23] font-mono">No Specification Options Configured</h6>
+                                <h6 className="text-sm font-black text-[#1C1E23] font-mono">No Specifications Configured</h6>
                                 <p className="text-xs text-[#595F6E] font-sans">
-                                  This product has no interactive specification selectors configured. Click below to add custom options or load the standard visiting card template.
+                                  Use the quick add buttons above to pick standard specifications (Size, Color, Print Type, GSM, Corners) or create a custom manual specification.
                                 </p>
                               </div>
-                              <div className="flex items-center justify-center gap-3 pt-2">
+                              <div className="flex items-center justify-center gap-3 pt-1 flex-wrap">
                                 <button
                                   type="button"
-                                  onClick={handleLoadVisitingCardPreset}
-                                  className="px-4 py-2 rounded-xl border border-[#D5D0C7] bg-[#FAF8F5] text-xs font-mono font-bold text-[#1C1E23] hover:bg-white transition-all cursor-pointer flex items-center gap-2"
+                                  onClick={() => handleLoadCategoryPreset("apparel")}
+                                  className="px-3.5 py-2 rounded-xl border border-[#D5D0C7] bg-[#FAF8F5] text-xs font-mono font-bold text-[#1C1E23] hover:bg-white transition-all cursor-pointer flex items-center gap-1.5"
                                 >
-                                  <Sparkles className="w-4 h-4 text-amber-500" />
-                                  <span>Load Visiting Card Template</span>
+                                  <span>👕 Preload Apparel Specs</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleLoadCategoryPreset("cards")}
+                                  className="px-3.5 py-2 rounded-xl border border-[#D5D0C7] bg-[#FAF8F5] text-xs font-mono font-bold text-[#1C1E23] hover:bg-white transition-all cursor-pointer flex items-center gap-1.5"
+                                >
+                                  <span>💳 Preload Visiting Card Specs</span>
                                 </button>
                                 <button
                                   type="button"
@@ -6756,7 +7019,7 @@ export default function AdminDashboard() {
                                   className="clay-btn-primary px-4 py-2 rounded-xl text-xs font-mono font-bold flex items-center gap-2 cursor-pointer shadow-sm"
                                 >
                                   <Plus className="w-4 h-4" />
-                                  <span>Add Specification Option</span>
+                                  <span>+ Create Manual Specification</span>
                                 </button>
                               </div>
                             </div>

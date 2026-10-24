@@ -167,7 +167,7 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
             : [];
           return list.length > 0 ? list : ["/products/custom-tshirts/tshirt.webp"];
         })(),
-        customizerType: "apparel" as const,
+        customizerType: (dyn.customizerType as any) || "standard-tiers",
         priceTiers: dyn.priceTiers && dyn.priceTiers.length > 0 ? dyn.priceTiers : [
           { min: 1, max: 9, price: Number(dyn.basePrice) || 0 },
           { min: 10, max: 49, price: Math.round((Number(dyn.basePrice) || 0) * 0.9) },
@@ -1178,128 +1178,243 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
             ref={purchaseSectionRef}
             className="p-5 sm:p-6 rounded-3xl bg-[#FBF7EF] border border-[#DED8CC] shadow-[0_4px_24px_rgba(23,23,21,0.03)] space-y-4.5"
           >
-            {/* GROUP 1: COLOUR SELECTION */}
-            {isApparel ? (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between font-dm-sans text-xs">
-                  <span className="font-bold uppercase tracking-wider text-[#171715]">COLOUR</span>
-                  <span className="text-[#777168] font-medium">{selectedColor}</span>
-                </div>
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  {APPAREL_COLORS.map((col) => {
-                    const isSelected = selectedColor === col.name;
-                    return (
-                      <button
-                        key={col.name}
-                        type="button"
-                        onClick={() => setSelectedColor(col.name)}
-                        className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full transition-transform cursor-pointer relative ${
-                          isSelected ? "ring-2 ring-[#C9FF00] ring-offset-2 scale-110" : "hover:scale-105"
-                        }`}
-                        style={{
-                          backgroundColor: col.hex,
-                          border: col.border ? `1px solid ${col.border}` : "none",
-                        }}
-                        aria-label={`Select ${col.name} color`}
-                      />
-                    );
-                  })}
-                </div>
-              </div>
-            ) : null}
-
-            {/* GROUP 2: SIZE SELECTION */}
-            {isApparel ? (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between font-dm-sans text-xs">
-                  <span className="font-bold uppercase tracking-wider text-[#171715]">SIZE</span>
-                  <button
-                    type="button"
-                    onClick={() => setIsSizeGuideOpen(true)}
-                    className="text-[#777168] hover:text-[#171715] underline cursor-pointer text-[11px]"
-                  >
-                    Size Guide
-                  </button>
-                </div>
-                <div className="grid grid-cols-5 gap-2">
-                  {APPAREL_SIZES.map((size) => {
-                    const isSelected = selectedSize === size;
-                    return (
-                      <button
-                        key={size}
-                        type="button"
-                        onClick={() => setSelectedSize(size)}
-                        className={`h-9 rounded-xl font-dm-sans text-xs font-bold transition-all cursor-pointer ${
-                          isSelected
-                            ? "bg-[#171715] text-[#FBF7EF] shadow-2xs"
-                            : "bg-[#FAF5EA] hover:bg-[#ECE4D6] text-[#171715] border border-[#DED8CC]"
-                        }`}
-                      >
-                        {size}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ) : null}
-
-            {/* GROUP 3: PRINT TYPE OR PRODUCT OPTIONS */}
-            {isApparel ? (
-              <div className="space-y-2">
-                <span className="font-dm-sans text-xs font-bold uppercase tracking-wider text-[#171715] block">
-                  PRINT TYPE
-                </span>
-                <div className="grid grid-cols-3 gap-2">
-                  {PRINT_TYPES.map((pt) => {
-                    const isSelected = selectedPrintType === pt;
-                    return (
-                      <button
-                        key={pt}
-                        type="button"
-                        onClick={() => setSelectedPrintType(pt)}
-                        className={`h-9 rounded-xl font-dm-sans text-xs font-bold transition-all cursor-pointer ${
-                          isSelected
-                            ? "bg-[#171715] text-[#FBF7EF] shadow-2xs"
-                            : "bg-[#FAF5EA] hover:bg-[#ECE4D6] text-[#171715] border border-[#DED8CC]"
-                        }`}
-                      >
-                        {pt}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ) : product.options && product.options.length > 0 ? (
-              // Non-Apparel Product Options as segmented controls
-              <div className="space-y-3">
+            {/* DYNAMIC PRODUCT SPECIFICATION SELECTIONS */}
+            {product.options && product.options.length > 0 ? (
+              <div className="space-y-4">
                 {product.options
                   .filter((o) => o.type === "select" && o.key !== "bannerDimensions")
-                  .map((opt) => (
-                    <div key={opt.key} className="space-y-1.5">
-                      <span className="font-dm-sans text-xs font-bold uppercase tracking-wider text-[#171715] block">
-                        {opt.name}
-                      </span>
-                      <div className="flex gap-2 flex-wrap">
-                        {opt.choices?.map((c) => {
-                          const isSelected = (options[opt.key] || opt.defaultValue) === c.value;
-                          return (
-                            <button
-                              key={c.value}
-                              type="button"
-                              onClick={() => setOption(opt.key, c.value)}
-                              className={`min-h-[38px] py-1.5 px-3 rounded-xl font-dm-sans text-xs font-bold transition-all cursor-pointer text-center leading-snug ${
-                                isSelected
-                                  ? "bg-[#171715] text-[#FBF7EF] shadow-2xs"
-                                  : "bg-[#FAF5EA] hover:bg-[#ECE4D6] text-[#171715] border border-[#DED8CC]"
-                              }`}
-                            >
-                              {c.label}
-                            </button>
-                          );
-                        })}
+                  .map((opt) => {
+                    const isColorOption = opt.key.toLowerCase().includes("color") || opt.name.toLowerCase().includes("color");
+                    const isSizeOption = opt.key.toLowerCase().includes("size") || opt.name.toLowerCase().includes("size");
+                    const currentVal = options[opt.key] ?? opt.defaultValue;
+
+                    // COLOR OPTION RENDERING
+                    if (isColorOption) {
+                      const activeChoice = opt.choices?.find((c) => c.value === currentVal) || opt.choices?.[0];
+                      return (
+                        <div key={opt.key} className="space-y-2">
+                          <div className="flex items-center justify-between font-dm-sans text-xs">
+                            <span className="font-bold uppercase tracking-wider text-[#171715]">{opt.name}</span>
+                            <span className="text-[#777168] font-medium">{activeChoice?.label || selectedColor}</span>
+                          </div>
+                          <div className="flex items-center gap-2.5 flex-wrap">
+                            {opt.choices?.map((c) => {
+                              const isSelected = currentVal === c.value;
+                              const foundColor = APPAREL_COLORS.find(
+                                (ac) => ac.name.toLowerCase() === c.label.toLowerCase() || ac.name.toLowerCase() === c.value.toLowerCase()
+                              );
+                              if (foundColor) {
+                                return (
+                                  <button
+                                    key={c.value}
+                                    type="button"
+                                    onClick={() => {
+                                      setOption(opt.key, c.value);
+                                      setSelectedColor(c.label);
+                                    }}
+                                    className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full transition-transform cursor-pointer relative ${
+                                      isSelected ? "ring-2 ring-[#C9FF00] ring-offset-2 scale-110" : "hover:scale-105"
+                                    }`}
+                                    style={{
+                                      backgroundColor: foundColor.hex,
+                                      border: foundColor.border ? `1px solid ${foundColor.border}` : "none",
+                                    }}
+                                    aria-label={`Select ${c.label} color`}
+                                    title={c.label}
+                                  />
+                                );
+                              }
+                              return (
+                                <button
+                                  key={c.value}
+                                  type="button"
+                                  onClick={() => {
+                                    setOption(opt.key, c.value);
+                                    setSelectedColor(c.label);
+                                  }}
+                                  className={`h-9 px-3.5 rounded-xl font-dm-sans text-xs font-bold transition-all cursor-pointer ${
+                                    isSelected
+                                      ? "bg-[#171715] text-[#FBF7EF] shadow-2xs"
+                                      : "bg-[#FAF5EA] hover:bg-[#ECE4D6] text-[#171715] border border-[#DED8CC]"
+                                  }`}
+                                >
+                                  {c.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    // SIZE OPTION RENDERING
+                    if (isSizeOption) {
+                      return (
+                        <div key={opt.key} className="space-y-2">
+                          <div className="flex items-center justify-between font-dm-sans text-xs">
+                            <span className="font-bold uppercase tracking-wider text-[#171715]">{opt.name}</span>
+                            {isApparel && (
+                              <button
+                                type="button"
+                                onClick={() => setIsSizeGuideOpen(true)}
+                                className="text-[#777168] hover:text-[#171715] underline cursor-pointer text-[11px]"
+                              >
+                                Size Guide
+                              </button>
+                            )}
+                          </div>
+                          <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
+                            {opt.choices?.map((c) => {
+                              const isSelected = currentVal === c.value;
+                              return (
+                                <button
+                                  key={c.value}
+                                  type="button"
+                                  onClick={() => {
+                                    setOption(opt.key, c.value);
+                                    setSelectedSize(c.label);
+                                  }}
+                                  className={`h-9 rounded-xl font-dm-sans text-xs font-bold transition-all cursor-pointer text-center ${
+                                    isSelected
+                                      ? "bg-[#171715] text-[#FBF7EF] shadow-2xs"
+                                      : "bg-[#FAF5EA] hover:bg-[#ECE4D6] text-[#171715] border border-[#DED8CC]"
+                                  }`}
+                                >
+                                  {c.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    // GENERAL SPECIFICATION (PAPER GSM, SIDES, FINISH, LAMINATION, PRINT TYPE, ETC.)
+                    return (
+                      <div key={opt.key} className="space-y-1.5">
+                        <span className="font-dm-sans text-xs font-bold uppercase tracking-wider text-[#171715] block">
+                          {opt.name}
+                        </span>
+                        <div className="flex gap-2 flex-wrap">
+                          {opt.choices?.map((c) => {
+                            const isSelected = currentVal === c.value;
+                            return (
+                              <button
+                                key={c.value}
+                                type="button"
+                                onClick={() => {
+                                  setOption(opt.key, c.value);
+                                  if (opt.key === "print_type") setSelectedPrintType(c.label);
+                                }}
+                                className={`min-h-[38px] py-1.5 px-3 rounded-xl font-dm-sans text-xs font-bold transition-all cursor-pointer text-center leading-snug flex items-center gap-1.5 ${
+                                  isSelected
+                                    ? "bg-[#171715] text-[#FBF7EF] shadow-2xs"
+                                    : "bg-[#FAF5EA] hover:bg-[#ECE4D6] text-[#171715] border border-[#DED8CC]"
+                                }`}
+                              >
+                                <span>{c.label}</span>
+                                {c.priceAdj && Number(c.priceAdj) > 0 ? (
+                                  <span className={`text-[10px] ${isSelected ? "text-[#C9FF00]" : "text-[#777168]"}`}>
+                                    (+₹{Number(c.priceAdj)})
+                                  </span>
+                                ) : null}
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
+              </div>
+            ) : isApparel ? (
+              // Fallback Legacy Apparel Controls when no custom options defined
+              <div className="space-y-4">
+                {/* Fallback Color */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between font-dm-sans text-xs">
+                    <span className="font-bold uppercase tracking-wider text-[#171715]">COLOUR</span>
+                    <span className="text-[#777168] font-medium">{selectedColor}</span>
+                  </div>
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    {APPAREL_COLORS.map((col) => {
+                      const isSelected = selectedColor === col.name;
+                      return (
+                        <button
+                          key={col.name}
+                          type="button"
+                          onClick={() => setSelectedColor(col.name)}
+                          className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full transition-transform cursor-pointer relative ${
+                            isSelected ? "ring-2 ring-[#C9FF00] ring-offset-2 scale-110" : "hover:scale-105"
+                          }`}
+                          style={{
+                            backgroundColor: col.hex,
+                            border: col.border ? `1px solid ${col.border}` : "none",
+                          }}
+                          aria-label={`Select ${col.name} color`}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Fallback Size */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between font-dm-sans text-xs">
+                    <span className="font-bold uppercase tracking-wider text-[#171715]">SIZE</span>
+                    <button
+                      type="button"
+                      onClick={() => setIsSizeGuideOpen(true)}
+                      className="text-[#777168] hover:text-[#171715] underline cursor-pointer text-[11px]"
+                    >
+                      Size Guide
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-5 gap-2">
+                    {APPAREL_SIZES.map((size) => {
+                      const isSelected = selectedSize === size;
+                      return (
+                        <button
+                          key={size}
+                          type="button"
+                          onClick={() => setSelectedSize(size)}
+                          className={`h-9 rounded-xl font-dm-sans text-xs font-bold transition-all cursor-pointer ${
+                            isSelected
+                              ? "bg-[#171715] text-[#FBF7EF] shadow-2xs"
+                              : "bg-[#FAF5EA] hover:bg-[#ECE4D6] text-[#171715] border border-[#DED8CC]"
+                          }`}
+                        >
+                          {size}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Fallback Print Type */}
+                <div className="space-y-2">
+                  <span className="font-dm-sans text-xs font-bold uppercase tracking-wider text-[#171715] block">
+                    PRINT TYPE
+                  </span>
+                  <div className="grid grid-cols-3 gap-2">
+                    {PRINT_TYPES.map((pt) => {
+                      const isSelected = selectedPrintType === pt;
+                      return (
+                        <button
+                          key={pt}
+                          type="button"
+                          onClick={() => setSelectedPrintType(pt)}
+                          className={`h-9 rounded-xl font-dm-sans text-xs font-bold transition-all cursor-pointer ${
+                            isSelected
+                              ? "bg-[#171715] text-[#FBF7EF] shadow-2xs"
+                              : "bg-[#FAF5EA] hover:bg-[#ECE4D6] text-[#171715] border border-[#DED8CC]"
+                          }`}
+                        >
+                          {pt}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
             ) : null}
 
