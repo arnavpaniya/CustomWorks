@@ -6,7 +6,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   X,
   Upload,
-  MessageCircle,
   ShoppingCart,
   Bookmark,
   FileCheck,
@@ -539,7 +538,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
             <button
               type="button"
               onClick={handleAddToCart}
-              disabled={cartLoading || whatsappLoading}
+              disabled={cartLoading}
               className="flex-1 h-13 rounded-xl bg-[#C9FF00] hover:bg-[#b8eb00] text-[#171715] font-dm-sans font-bold text-sm border border-[#171715]/10 shadow-[0_4px_16px_rgba(201,255,0,0.35)] transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {cartLoading ? (
@@ -555,31 +554,11 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
               )}
             </button>
 
-            {/* Secondary WhatsApp Quote Action */}
-            <button
-              type="button"
-              onClick={handleWhatsApp}
-              disabled={whatsappLoading || cartLoading}
-              className="h-13 px-5 rounded-xl bg-[#FBF7EF] hover:bg-[#FAF5EA] border border-[#DED8CC] hover:border-[#171715] text-[#171715] font-dm-sans font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {whatsappLoading ? (
-                <>
-                  <Loader2 size={16} className="animate-spin" />
-                  <span>Preparing...</span>
-                </>
-              ) : (
-                <>
-                  <MessageCircle size={16} className="text-emerald-600" />
-                  <span>WhatsApp Proof</span>
-                </>
-              )}
-            </button>
-
             {/* Save Draft Action */}
             <button
               type="button"
               onClick={handleSaveDesign}
-              disabled={cartLoading || whatsappLoading}
+              disabled={cartLoading}
               className="h-13 px-4 rounded-xl bg-[#FBF7EF] hover:bg-[#FAF5EA] border border-[#DED8CC] text-[#777168] hover:text-[#171715] font-dm-sans font-medium text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
               title="Save to drafts for later"
             >

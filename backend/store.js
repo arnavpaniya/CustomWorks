@@ -249,6 +249,11 @@ async function initDb() {
             if (!row.images || row.images.trim() === '') {
               updates.push(`images = $${pIdx++}`); vals.push(imagesStr);
             }
+            if (!row.options || row.options === '[]' || (Array.isArray(row.options) && row.options.length === 0)) {
+              if (item.options && item.options.length > 0) {
+                updates.push(`options = $${pIdx++}::jsonb`); vals.push(optionsJson);
+              }
+            }
             if (updates.length > 0) {
               vals.push(row.id);
               await client.query(`UPDATE products SET ${updates.join(', ')} WHERE id = $${pIdx}`, vals);

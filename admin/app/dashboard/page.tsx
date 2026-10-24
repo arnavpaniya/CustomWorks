@@ -148,6 +148,20 @@ interface PriceTier {
   price: number;
 }
 
+interface OptionChoice {
+  label: string;
+  value: string;
+  priceAdj?: number;
+}
+
+interface ProductOption {
+  name: string;
+  key: string;
+  type?: string;
+  choices?: OptionChoice[];
+  defaultValue?: string;
+}
+
 interface Product {
   id: string;
   name: string;
@@ -167,7 +181,7 @@ interface Product {
   upload_requirements?: string;
   customizer_type?: string;
   price_tiers?: PriceTier[];
-  options?: any[];
+  options?: ProductOption[];
   track_stock?: boolean;
 }
 
@@ -578,7 +592,7 @@ export default function AdminDashboard() {
   // Product CRUD Modal & Dynamic Catalog State
   const [productModalOpen, setProductModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
-  const [prodFormTab, setProdFormTab] = useState<"general" | "pricing" | "assets" | "specs">("general");
+  const [prodFormTab, setProdFormTab] = useState<"general" | "pricing" | "options" | "assets" | "specs">("general");
   const [previewModalMode, setPreviewModalMode] = useState<"split" | "editor" | "preview">("split");
   const [previewQty, setPreviewQty] = useState(50);
   const [previewActiveImage, setPreviewActiveImage] = useState(0);
@@ -605,7 +619,7 @@ export default function AdminDashboard() {
     uploadRequirements: "",
     customizerType: "standard-tiers",
     priceTiers: [] as PriceTier[],
-    options: [] as any[],
+    options: [] as ProductOption[],
   });
 
   // Chart References
@@ -1677,6 +1691,123 @@ export default function AdminDashboard() {
       setPreviewQty(50);
     }
     setProductModalOpen(true);
+  };
+
+  // Specification Options handlers
+  const handleAddOptionGroup = () => {
+    const num = (prodForm.options?.length || 0) + 1;
+    const newGroup: ProductOption = {
+      name: `Specification ${num}`,
+      key: `spec_${num}`,
+      type: "select",
+      choices: [
+        { label: "Option 1 (Standard)", value: "option_1", priceAdj: 0 }
+      ],
+      defaultValue: "option_1"
+    };
+    setProdForm(prev => ({
+      ...prev,
+      options: [...(prev.options || []), newGroup]
+    }));
+  };
+
+  const handleRemoveOptionGroup = (optIdx: number) => {
+    setProdForm(prev => ({
+      ...prev,
+      options: (prev.options || []).filter((_, idx) => idx !== optIdx)
+    }));
+  };
+
+  const handleUpdateOptionGroup = (optIdx: number, field: keyof ProductOption, value: any) => {
+    setProdForm(prev => {
+      const next = [...(prev.options || [])];
+      next[optIdx] = { ...next[optIdx], [field]: value };
+      return { ...prev, options: next };
+    });
+  };
+
+  const handleAddChoice = (optIdx: number) => {
+    setProdForm(prev => {
+      const next = [...(prev.options || [])];
+      const opt = next[optIdx];
+      const choices = Array.isArray(opt.choices) ? [...opt.choices] : [];
+      const choiceNum = choices.length + 1;
+      choices.push({
+        label: `Choice ${choiceNum}`,
+        value: `choice_${choiceNum}`,
+        priceAdj: 0
+      });
+      next[optIdx] = { ...opt, choices };
+      return { ...prev, options: next };
+    });
+  };
+
+  const handleUpdateChoice = (optIdx: number, choiceIdx: number, field: keyof OptionChoice, value: any) => {
+    setProdForm(prev => {
+      const next = [...(prev.options || [])];
+      const opt = next[optIdx];
+      const choices = Array.isArray(opt.choices) ? [...opt.choices] : [];
+      choices[choiceIdx] = { ...choices[choiceIdx], [field]: value };
+      next[optIdx] = { ...opt, choices };
+      return { ...prev, options: next };
+    });
+  };
+
+  const handleRemoveChoice = (optIdx: number, choiceIdx: number) => {
+    setProdForm(prev => {
+      const next = [...(prev.options || [])];
+      const opt = next[optIdx];
+      const choices = (opt.choices || []).filter((_, idx) => idx !== choiceIdx);
+      next[optIdx] = { ...opt, choices };
+      return { ...prev, options: next };
+    });
+  };
+
+  const handleSetDefaultChoice = (optIdx: number, choiceValue: string) => {
+    setProdForm(prev => {
+      const next = [...(prev.options || [])];
+      next[optIdx] = { ...next[optIdx], defaultValue: choiceValue };
+      return { ...prev, options: next };
+    });
+  };
+
+  const handleLoadVisitingCardPreset = () => {
+    setProdForm(prev => ({
+      ...prev,
+      options: [
+        {
+          name: "Paper GSM",
+          key: "gsm",
+          type: "select",
+          choices: [
+            { label: "300 GSM (Standard)", value: "300gsm", priceAdj: 0 },
+            { label: "350 GSM (+₹0.75/card)", value: "350gsm", priceAdj: 0.75 },
+            { label: "400 GSM Ultra-Thick (+₹1.50/card)", value: "400gsm", priceAdj: 1.5 },
+          ],
+          defaultValue: "300gsm"
+        },
+        {
+          name: "Print Sides",
+          key: "sides",
+          type: "select",
+          choices: [
+            { label: "Single Sided", value: "single", priceAdj: 0 },
+            { label: "Double Sided (+₹0.50/card)", value: "double", priceAdj: 0.5 },
+          ],
+          defaultValue: "single"
+        },
+        {
+          name: "Corners Finish",
+          key: "finish",
+          type: "select",
+          choices: [
+            { label: "Standard Sharp", value: "sharp", priceAdj: 0 },
+            { label: "Rounded Corners (+₹0.25/card)", value: "rounded", priceAdj: 0.25 },
+          ],
+          defaultValue: "sharp"
+        }
+      ]
+    }));
   };
 
   const handleSaveProduct = async (e: React.FormEvent) => {
@@ -6209,10 +6340,11 @@ export default function AdminDashboard() {
                     } h-full overflow-y-auto p-6 space-y-6 border-r border-[#E8E4DC] bg-[#FAF8F5]`}
                   >
                     {/* Navigation Tabs */}
-                    <div className="flex items-center gap-2 border-b border-[#E8E4DC] pb-3 text-xs font-mono font-bold">
+                    <div className="flex items-center gap-2 border-b border-[#E8E4DC] pb-3 text-xs font-mono font-bold overflow-x-auto">
                       {[
                         { id: "general", label: "General Details" },
                         { id: "pricing", label: "Wholesale Tiers & Pricing" },
+                        { id: "options", label: `Specifications & Options (${prodForm.options?.length || 0})` },
                         { id: "assets", label: "Media Gallery" },
                         { id: "specs", label: "Specs & Copy" },
                       ].map((tab) => (
@@ -6553,6 +6685,250 @@ export default function AdminDashboard() {
                               )}
                             </div>
                           </div>
+                        </div>
+                      )}
+
+                      {/* TAB: SPECIFICATION OPTIONS & FINISHES */}
+                      {prodFormTab === "options" && (
+                        <div className="space-y-6">
+                          {/* Options Header & Preset Bar */}
+                          <div className="clay-card p-4 bg-[#FAF8F5] border border-[#E8E4DC] rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-3">
+                            <div>
+                              <div className="flex items-center gap-2">
+                                <Sliders className="w-4 h-4 text-[#473BBA]" />
+                                <h5 className="text-xs font-black text-[#1C1E23] tracking-tight font-mono uppercase">
+                                  Storefront Specification Selections
+                                </h5>
+                                <span className="clay-badge-mint text-[9px] font-bold font-mono px-2 py-0.5">
+                                  {prodForm.options?.length || 0} Groups
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-[#595F6E] mt-0.5 font-sans">
+                                Configure client-facing options (e.g., Paper GSM, Print Sides, Rounded Corners) with live unit price adjustments.
+                              </p>
+                            </div>
+
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <button
+                                type="button"
+                                onClick={handleLoadVisitingCardPreset}
+                                className="px-3 py-1.5 rounded-xl border border-[#D5D0C7] text-[11px] font-mono font-bold text-[#595F6E] hover:text-[#1C1E23] hover:bg-white transition-all cursor-pointer flex items-center gap-1.5"
+                                title="Preload Paper GSM, Print Sides, and Corner Finishes"
+                              >
+                                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                                <span>Load Visiting Card Template</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={handleAddOptionGroup}
+                                className="clay-btn-primary px-3.5 py-1.5 rounded-xl text-[11px] font-mono font-bold flex items-center gap-1.5 cursor-pointer shadow-sm"
+                              >
+                                <Plus className="w-3.5 h-3.5" />
+                                <span>Add Specification</span>
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Groups List */}
+                          {(!prodForm.options || prodForm.options.length === 0) ? (
+                            <div className="p-8 text-center bg-white rounded-2xl border-2 border-dashed border-[#E8E4DC] space-y-3">
+                              <div className="w-12 h-12 rounded-2xl bg-[#473BBA]/10 text-[#473BBA] mx-auto flex items-center justify-center">
+                                <Sliders className="w-6 h-6" />
+                              </div>
+                              <div className="max-w-md mx-auto space-y-1">
+                                <h6 className="text-sm font-black text-[#1C1E23] font-mono">No Specification Options Configured</h6>
+                                <p className="text-xs text-[#595F6E] font-sans">
+                                  This product has no interactive specification selectors configured. Click below to add custom options or load the standard visiting card template.
+                                </p>
+                              </div>
+                              <div className="flex items-center justify-center gap-3 pt-2">
+                                <button
+                                  type="button"
+                                  onClick={handleLoadVisitingCardPreset}
+                                  className="px-4 py-2 rounded-xl border border-[#D5D0C7] bg-[#FAF8F5] text-xs font-mono font-bold text-[#1C1E23] hover:bg-white transition-all cursor-pointer flex items-center gap-2"
+                                >
+                                  <Sparkles className="w-4 h-4 text-amber-500" />
+                                  <span>Load Visiting Card Template</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={handleAddOptionGroup}
+                                  className="clay-btn-primary px-4 py-2 rounded-xl text-xs font-mono font-bold flex items-center gap-2 cursor-pointer shadow-sm"
+                                >
+                                  <Plus className="w-4 h-4" />
+                                  <span>Add Specification Option</span>
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="space-y-4">
+                              {prodForm.options.map((opt, optIdx) => (
+                                <div
+                                  key={optIdx}
+                                  className="clay-card p-5 space-y-4 bg-white border border-[#E8E4DC] rounded-2xl shadow-sm"
+                                >
+                                  {/* Group Header */}
+                                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E8E4DC]">
+                                    <div className="flex items-center gap-2">
+                                      <span className="clay-badge-mint text-[10px] font-mono font-extrabold px-2.5 py-1">
+                                        SPEC #{optIdx + 1}
+                                      </span>
+                                      <span className="text-xs font-black text-[#1C1E23] font-mono uppercase tracking-wide">
+                                        {opt.name || `Option Group ${optIdx + 1}`}
+                                      </span>
+                                    </div>
+
+                                    <div className="flex items-center gap-2">
+                                      <button
+                                        type="button"
+                                        onClick={() => handleRemoveOptionGroup(optIdx)}
+                                        className="text-rose-500 hover:text-rose-700 hover:bg-rose-50 px-2.5 py-1 rounded-lg text-xs font-mono font-bold flex items-center gap-1 transition-all cursor-pointer border border-transparent hover:border-rose-200"
+                                        title="Delete specification group"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                        <span>Remove Group</span>
+                                      </button>
+                                    </div>
+                                  </div>
+
+                                  {/* Group Configuration Fields */}
+                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                      <label className="block text-[10px] font-bold uppercase text-[#595F6E] tracking-wider mb-1 font-mono">
+                                        Display Name (Client Facing) *
+                                      </label>
+                                      <input
+                                        type="text"
+                                        value={opt.name || ""}
+                                        onChange={(e) => handleUpdateOptionGroup(optIdx, "name", e.target.value)}
+                                        placeholder="e.g. Paper GSM, Print Sides, Corners Finish"
+                                        className="w-full clay-input px-3.5 py-2 text-xs text-[#1C1E23] font-sans font-semibold"
+                                      />
+                                    </div>
+
+                                    <div>
+                                      <label className="block text-[10px] font-bold uppercase text-[#595F6E] tracking-wider mb-1 font-mono">
+                                        Option Key / Code (Unique Identifier) *
+                                      </label>
+                                      <input
+                                        type="text"
+                                        value={opt.key || ""}
+                                        onChange={(e) => handleUpdateOptionGroup(optIdx, "key", e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))}
+                                        placeholder="e.g. gsm, sides, finish, lamination"
+                                        className="w-full clay-input px-3.5 py-2 text-xs text-[#1C1E23] font-mono"
+                                      />
+                                    </div>
+                                  </div>
+
+                                  {/* Choices / Selection Pills */}
+                                  <div className="space-y-2 pt-1">
+                                    <div className="flex items-center justify-between">
+                                      <label className="block text-[10px] font-bold uppercase text-[#595F6E] tracking-wider font-mono">
+                                        Selectable Choices / Pills ({opt.choices?.length || 0})
+                                      </label>
+                                      <span className="text-[10px] text-[#7A7E89] font-mono">
+                                        Default selection is indicated by the checkmark pill
+                                      </span>
+                                    </div>
+
+                                    <div className="space-y-2">
+                                      {opt.choices?.map((choice, choiceIdx) => {
+                                        const isDefault = opt.defaultValue === choice.value;
+                                        return (
+                                          <div
+                                            key={choiceIdx}
+                                            className={`p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center gap-2 transition-all ${
+                                              isDefault
+                                                ? "bg-[#FAF8F5] border-[#473BBA]/30 shadow-xs"
+                                                : "bg-[#FAFAFA] border-[#E8E4DC]"
+                                            }`}
+                                          >
+                                            <div className="flex-1 grid grid-cols-1 sm:grid-cols-12 gap-2">
+                                              {/* Choice Label */}
+                                              <div className="sm:col-span-6">
+                                                <input
+                                                  type="text"
+                                                  value={choice.label || ""}
+                                                  onChange={(e) => handleUpdateChoice(optIdx, choiceIdx, "label", e.target.value)}
+                                                  placeholder="Choice Label (e.g. 300 GSM Standard)"
+                                                  className="w-full bg-white border border-[#E8E4DC] rounded-lg px-2.5 py-1.5 text-xs text-[#1C1E23] font-medium"
+                                                />
+                                              </div>
+
+                                              {/* Choice Value */}
+                                              <div className="sm:col-span-3">
+                                                <input
+                                                  type="text"
+                                                  value={choice.value || ""}
+                                                  onChange={(e) => handleUpdateChoice(optIdx, choiceIdx, "value", e.target.value)}
+                                                  placeholder="Value (e.g. 300gsm)"
+                                                  className="w-full bg-white border border-[#E8E4DC] rounded-lg px-2.5 py-1.5 text-xs text-[#1C1E23] font-mono"
+                                                />
+                                              </div>
+
+                                              {/* Price Adjustment */}
+                                              <div className="sm:col-span-3 flex items-center gap-1">
+                                                <span className="text-[11px] font-mono text-[#7A7E89]">+₹</span>
+                                                <input
+                                                  type="number"
+                                                  step="0.01"
+                                                  min="0"
+                                                  value={choice.priceAdj !== undefined ? choice.priceAdj : 0}
+                                                  onChange={(e) => handleUpdateChoice(optIdx, choiceIdx, "priceAdj", parseFloat(e.target.value) || 0)}
+                                                  placeholder="0.00"
+                                                  className="w-full bg-white border border-[#E8E4DC] rounded-lg px-2 py-1.5 text-xs text-[#1C1E23] font-mono"
+                                                  title="Additional unit price in ₹ for this selection"
+                                                />
+                                              </div>
+                                            </div>
+
+                                            {/* Default Toggle & Delete Buttons */}
+                                            <div className="flex items-center gap-1.5 justify-end">
+                                              <button
+                                                type="button"
+                                                onClick={() => handleSetDefaultChoice(optIdx, choice.value)}
+                                                className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold flex items-center gap-1 transition-all cursor-pointer ${
+                                                  isDefault
+                                                    ? "bg-[#473BBA] text-white shadow-xs"
+                                                    : "bg-white text-[#595F6E] border border-[#E8E4DC] hover:text-[#1C1E23] hover:border-[#1C1E23]"
+                                                }`}
+                                                title={isDefault ? "Current default selection" : "Set as default selection"}
+                                              >
+                                                <Check className={`w-3 h-3 ${isDefault ? "text-white" : "text-[#7A7E89]"}`} />
+                                                <span>{isDefault ? "Default" : "Make Default"}</span>
+                                              </button>
+
+                                              <button
+                                                type="button"
+                                                onClick={() => handleRemoveChoice(optIdx, choiceIdx)}
+                                                disabled={(opt.choices?.length || 0) <= 1}
+                                                className="w-7 h-7 rounded-lg border border-[#E8E4DC] bg-white flex items-center justify-center text-rose-500 hover:text-rose-700 hover:bg-rose-50 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
+                                                title="Remove this choice"
+                                              >
+                                                <Trash2 className="w-3.5 h-3.5" />
+                                              </button>
+                                            </div>
+                                          </div>
+                                        );
+                                      })}
+                                    </div>
+
+                                    {/* Add Choice Button */}
+                                    <div className="pt-1">
+                                      <button
+                                        type="button"
+                                        onClick={() => handleAddChoice(optIdx)}
+                                        className="px-3 py-1.5 rounded-xl border border-dashed border-[#B8B4AC] bg-[#FAF8F5] text-xs font-mono font-bold text-[#473BBA] hover:bg-white hover:border-[#473BBA] transition-all cursor-pointer flex items-center gap-1.5"
+                                      >
+                                        <Plus className="w-3.5 h-3.5" />
+                                        <span>Add Choice to &quot;{opt.name || "Specification"}&quot;</span>
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
                         </div>
                       )}
 
@@ -6968,6 +7344,46 @@ export default function AdminDashboard() {
                               );
                             })}
                           </div>
+                        </div>
+                      )}
+
+                      {/* Live Dynamic Specification Selections Preview */}
+                      {prodForm.options && prodForm.options.length > 0 && (
+                        <div className="space-y-3 pt-2 border-t border-[#E8E4DC]">
+                          {prodForm.options.map((opt, optIdx) => (
+                            <div key={optIdx} className="space-y-1.5">
+                              <div className="flex items-center justify-between">
+                                <label className="text-[11px] font-extrabold uppercase text-[#1C1E23] tracking-wide font-mono">
+                                  {opt.name || `Specification ${optIdx + 1}`}
+                                </label>
+                                <span className="text-[10px] font-mono text-[#7A7E89]">
+                                  Default: {opt.defaultValue || opt.choices?.[0]?.value || "None"}
+                                </span>
+                              </div>
+                              <div className="flex flex-wrap gap-1.5">
+                                {opt.choices?.map((c, cIdx) => {
+                                  const isSelected = opt.defaultValue === c.value || (!opt.defaultValue && cIdx === 0);
+                                  return (
+                                    <div
+                                      key={cIdx}
+                                      className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-all border ${
+                                        isSelected
+                                          ? "bg-[#1C1E23] text-white border-[#1C1E23] shadow-xs"
+                                          : "bg-white text-[#595F6E] border-[#E8E4DC]"
+                                      }`}
+                                    >
+                                      <span>{c.label}</span>
+                                      {c.priceAdj && Number(c.priceAdj) > 0 ? (
+                                        <span className={`ml-1 text-[10px] ${isSelected ? "text-amber-300" : "text-[#473BBA]"}`}>
+                                          (+₹{Number(c.priceAdj).toFixed(2)})
+                                        </span>
+                                      ) : null}
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          ))}
                         </div>
                       )}
 
