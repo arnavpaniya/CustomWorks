@@ -1363,19 +1363,9 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
               </button>
             )}
 
-            {/* GROUP 5: PRIMARY AND SECONDARY CTA BUTTONS (PILL STYLE) */}
-            <div className="space-y-2.5 pt-2">
-              {/* Primary Electric Lime Add to Cart Pill Button */}
-              <button
-                type="button"
-                onClick={handleDirectAddToCart}
-                className="w-full h-12 sm:h-13 rounded-full bg-[#C9FF00] hover:bg-[#b8eb00] text-[#171715] font-dm-sans font-bold text-sm sm:text-base border border-[#171715]/10 shadow-[0_4px_16px_rgba(201,255,0,0.35)] transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-98"
-              >
-                <span>Add to Cart</span>
-                <ArrowRight size={16} className="stroke-[2.5]" />
-              </button>
-
-              {/* Secondary Customize Design Pill Button */}
+            {/* GROUP 5: PRIMARY CTA BUTTON (PILL STYLE) */}
+            <div className="pt-2">
+              {/* Primary Electric Lime Customize & Add to Cart Pill Button */}
               <button
                 type="button"
                 onClick={() => {
@@ -1386,10 +1376,10 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                   }
                   setShowWizard(true);
                 }}
-                className="w-full h-12 rounded-full bg-[#FBF7EF] hover:bg-[#FAF5EA] text-[#171715] font-dm-sans font-bold text-xs sm:text-sm border border-[#DED8CC] hover:border-[#171715] transition-colors cursor-pointer flex items-center justify-center gap-2 active:scale-98"
+                className="w-full h-12 sm:h-13 rounded-full bg-[#C9FF00] hover:bg-[#b8eb00] text-[#171715] font-dm-sans font-bold text-sm sm:text-base border border-[#171715]/10 shadow-[0_4px_16px_rgba(201,255,0,0.35)] transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-98"
               >
-                <Edit3 size={15} />
-                <span>Customize Design</span>
+                <span>Customize &amp; Add to Cart</span>
+                <ArrowRight size={16} className="stroke-[2.5]" />
               </button>
             </div>
 
@@ -1894,10 +1884,17 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
 
               <button
                 type="button"
-                onClick={handleDirectAddToCart}
+                onClick={() => {
+                  if (quantity < product.moq) {
+                    toast.error(`Minimum order quantity is ${product.moq}`);
+                    setQuantity(product.moq);
+                    return;
+                  }
+                  setShowWizard(true);
+                }}
                 className="h-10 px-5 rounded-full bg-[#C9FF00] hover:bg-[#b8eb00] text-[#171715] font-dm-sans font-bold text-xs border border-[#171715]/10 shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-97 shrink-0"
               >
-                <span>Add to Cart</span>
+                <span>Customize &amp; Add to Cart</span>
                 <ArrowRight size={13} className="stroke-[2.5]" />
               </button>
             </div>
