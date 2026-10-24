@@ -77,13 +77,14 @@ router.post('/', authMiddleware, requirePermission('products:write'), async (req
 // PUT /api/products/:id
 router.put('/:id', authMiddleware, requirePermission('products:write'), async (req, res) => {
   try {
+    const productId = decodeURIComponent(req.params.id);
     const {
       name, price, stock, status, variants, images, moq, description,
       specifications, pricing_rules, upload_requirements, track_stock,
       category, slug, badge, original_price, originalPrice, customizer_type,
       customizerType, price_tiers, priceTiers, options
     } = req.body;
-    const updated = await store.updateProduct(req.params.id, {
+    const updated = await store.updateProduct(productId, {
       name, price, stock, status, variants, images, moq, description,
       specifications, pricing_rules, upload_requirements, track_stock,
       category, slug, badge, original_price: original_price ?? originalPrice,
@@ -91,23 +92,24 @@ router.put('/:id', authMiddleware, requirePermission('products:write'), async (r
       price_tiers: price_tiers ?? priceTiers,
       options
     });
-    if (!updated) return res.status(404).json({ error: 'Product not found' });
+    if (!updated) return res.status(404).json({ error: `Product '${productId}' not found in catalog` });
     res.json(updated);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Internal Server Error' });
+    console.error('Error updating product:', err);
+    res.status(500).json({ error: err.message || 'Internal Server Error' });
   }
 });
 
 // DELETE /api/products/:id
 router.delete('/:id', authMiddleware, requirePermission('products:write'), async (req, res) => {
   try {
-    const success = await store.deleteProduct(req.params.id);
-    if (!success) return res.status(404).json({ error: 'Product not found' });
+    const productId = decodeURIComponent(req.params.id);
+    const success = await store.deleteProduct(productId);
+    if (!success) return res.status(404).json({ error: `Product '${productId}' not found in catalog` });
     res.json({ message: 'Product successfully removed from registry' });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Internal Server Error' });
+    console.error('Error deleting product:', err);
+    res.status(500).json({ error: err.message || 'Internal Server Error' });
   }
 });
 

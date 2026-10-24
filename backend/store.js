@@ -1097,25 +1097,32 @@ module.exports = {
     const priceTiersJson = JSON.stringify(product.price_tiers || product.priceTiers || []);
     const optionsJson = JSON.stringify(product.options || []);
 
+    const numPrice = Number.isFinite(Number(product.price)) ? Number(product.price) : 0;
+    const numOrigPrice = Number.isFinite(Number(product.original_price ?? product.originalPrice ?? product.price))
+      ? Number(product.original_price ?? product.originalPrice ?? product.price)
+      : numPrice;
+    const numStock = Number.isFinite(Number(product.stock)) ? Math.round(Number(product.stock)) : 0;
+    const numMoq = Number.isFinite(Number(product.moq)) ? Math.max(1, Math.round(Number(product.moq))) : 1;
+
     const res = await pool.query(
       `INSERT INTO products (
         id, name, slug, category, badge, price, original_price, stock, status, variants,
         images, moq, description, specifications, pricing_rules, upload_requirements,
         customizer_type, price_tiers, options, track_stock
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20) RETURNING *`,
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18::jsonb, $19::jsonb, $20) RETURNING *`,
       [
         id, 
         product.name,
         product.slug || id,
         product.category || 'Apparel & Uniforms',
         product.badge || '',
-        Number(product.price) || 0,
-        Number(product.original_price || product.originalPrice || product.price) || 0,
-        Number(product.stock) || 0,
+        numPrice,
+        numOrigPrice,
+        numStock,
         product.status || 'Active',
         product.variants || '',
         product.images || '',
-        Number(product.moq) || 1,
+        numMoq,
         product.description || '',
         product.specifications || '',
         product.pricing_rules || '',
@@ -1157,6 +1164,13 @@ module.exports = {
     const priceTiersJson = JSON.stringify(updated.price_tiers || updated.priceTiers || []);
     const optionsJson = JSON.stringify(updated.options || []);
 
+    const numPrice = Number.isFinite(Number(updated.price)) ? Number(updated.price) : 0;
+    const numOrigPrice = Number.isFinite(Number(updated.original_price ?? updated.originalPrice ?? updated.price))
+      ? Number(updated.original_price ?? updated.originalPrice ?? updated.price)
+      : numPrice;
+    const numStock = Number.isFinite(Number(updated.stock)) ? Math.round(Number(updated.stock)) : 0;
+    const numMoq = Number.isFinite(Number(updated.moq)) ? Math.max(1, Math.round(Number(updated.moq))) : 1;
+
     const res = await pool.query(
       `UPDATE products SET 
         name = $1, 
@@ -1176,17 +1190,17 @@ module.exports = {
         badge = COALESCE($15, badge),
         original_price = COALESCE($16, original_price),
         customizer_type = COALESCE($17, customizer_type),
-        price_tiers = $18,
-        options = $19
-      WHERE id = $20 RETURNING *`,
+        price_tiers = $18::jsonb,
+        options = $19::jsonb
+      WHERE id = $20 OR slug = $20 RETURNING *`,
       [
         updated.name, 
-        Number(updated.price), 
-        Number(updated.stock), 
-        updated.status, 
+        numPrice, 
+        numStock, 
+        updated.status || 'Active', 
         updated.variants || '',
         updated.images || '',
-        Number(updated.moq) || 1,
+        numMoq,
         updated.description || '',
         updated.specifications || '',
         updated.pricing_rules || '',
@@ -1195,7 +1209,7 @@ module.exports = {
         updated.category || '',
         updated.slug || id,
         updated.badge || '',
-        Number(updated.original_price || updated.originalPrice || updated.price || 0),
+        numOrigPrice,
         updated.customizer_type || updated.customizerType || 'standard-tiers',
         priceTiersJson,
         optionsJson,
@@ -1230,7 +1244,7 @@ module.exports = {
   },
 
   deleteProduct: async (id) => {
-    const res = await pool.query('DELETE FROM products WHERE id = $1', [id]);
+    const res = await pool.query('DELETE FROM products WHERE id = $1 OR slug = $1', [id]);
     return res.rowCount > 0;
   },
 

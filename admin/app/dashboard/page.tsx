@@ -586,6 +586,7 @@ export default function AdminDashboard() {
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState("All");
   const [newImageUrlInput, setNewImageUrlInput] = useState("");
   const [imageUploading, setImageUploading] = useState(false);
+  const [prodSaving, setProdSaving] = useState(false);
   const [prodForm, setProdForm] = useState({
     name: "",
     slug: "",
@@ -1629,9 +1630,9 @@ export default function AdminDashboard() {
         slug: product.slug || product.id.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
         category: product.category || "Apparel & Uniforms",
         badge: product.badge || "",
-        price: product.price.toString(),
-        originalPrice: (product.original_price || product.price * 1.35).toFixed(2),
-        stock: product.stock.toString(),
+        price: product.price !== undefined && product.price !== null ? product.price.toString() : "0",
+        originalPrice: product.original_price ? product.original_price.toString() : (product.price ? (product.price * 1.35).toFixed(2) : "0"),
+        stock: product.stock !== undefined && product.stock !== null ? product.stock.toString() : "0",
         variants: product.variants || "",
         status: product.status || "Active",
         images: product.images || "",
@@ -1680,20 +1681,25 @@ export default function AdminDashboard() {
 
   const handleSaveProduct = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!adminSession) return;
+    if (!adminSession || prodSaving) return;
+
+    const cleanNum = (val: any, fallback = 0) => {
+      const n = Number(String(val ?? "").replace(/[^0-9.-]/g, ""));
+      return Number.isFinite(n) ? n : fallback;
+    };
 
     const payload = {
       name: prodForm.name.trim(),
       slug: prodForm.slug.trim() || prodForm.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
       category: prodForm.category.trim() || "Apparel & Uniforms",
       badge: prodForm.badge.trim(),
-      price: Number(prodForm.price) || 0,
-      original_price: Number(prodForm.originalPrice) || Number(prodForm.price) || 0,
-      stock: Number(prodForm.stock) || 0,
+      price: cleanNum(prodForm.price, 0),
+      original_price: cleanNum(prodForm.originalPrice, cleanNum(prodForm.price, 0)),
+      stock: Math.round(cleanNum(prodForm.stock, 0)),
       variants: prodForm.variants.trim(),
       status: prodForm.status,
       images: prodForm.images.trim(),
-      moq: Number(prodForm.moq) || 1,
+      moq: Math.max(1, Math.round(cleanNum(prodForm.moq, 1))),
       description: prodForm.description.trim(),
       specifications: prodForm.specifications.trim(),
       pricing_rules: JSON.stringify(prodForm.priceTiers),
@@ -1704,24 +1710,44 @@ export default function AdminDashboard() {
     };
 
     const method = editingProduct ? "PUT" : "POST";
-    const url = editingProduct ? `${API_URL}/products/${editingProduct.id}` : `${API_URL}/products`;
+    const url = editingProduct
+      ? `${API_URL}/products/${encodeURIComponent(editingProduct.id)}`
+      : `${API_URL}/products`;
 
     try {
+      setProdSaving(true);
+      const token = typeof window !== "undefined" ? localStorage.getItem("adminToken") : null;
+      const csrfCookie = typeof document !== "undefined"
+        ? document.cookie.split("; ").find((part) => part.startsWith("__Host-adminCsrf=") || part.startsWith("adminCsrf="))
+        : null;
+      const csrfToken = csrfCookie ? decodeURIComponent(csrfCookie.split("=").slice(1).join("=")) : "";
+
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+      };
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+      if (csrfToken) headers["X-CSRF-Token"] = csrfToken;
+
       const response = await fetch(url, {
         method,
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers,
+        credentials: "include",
         body: JSON.stringify(payload),
       });
 
-      if (!response.ok) throw new Error("Product registry operation failed");
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+        throw new Error(errorData?.error || errorData?.message || `HTTP ${response.status} failed`);
+      }
+
       toast.success(editingProduct ? "Dynamic product profile synchronized!" : "New product registered in catalog!");
       setProductModalOpen(false);
       fetchData();
-    } catch (err) {
-      console.error(err);
-      toast.error("Product catalog saving transaction failed.");
+    } catch (err: any) {
+      console.error("Product save transaction error:", err);
+      toast.error(err?.message ? `Failed to save product: ${err.message}` : "Product catalog saving transaction failed.");
+    } finally {
+      setProdSaving(false);
     }
   };
 
@@ -1730,17 +1756,31 @@ export default function AdminDashboard() {
     if (!confirm(`Are you absolutely sure you want to remove product ${prodId} from the customizer catalogue?`)) return;
 
     try {
-      const response = await fetch(`${API_URL}/products/${prodId}`, {
+      const token = typeof window !== "undefined" ? localStorage.getItem("adminToken") : null;
+      const csrfCookie = typeof document !== "undefined"
+        ? document.cookie.split("; ").find((part) => part.startsWith("__Host-adminCsrf=") || part.startsWith("adminCsrf="))
+        : null;
+      const csrfToken = csrfCookie ? decodeURIComponent(csrfCookie.split("=").slice(1).join("=")) : "";
+
+      const headers: Record<string, string> = {};
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+      if (csrfToken) headers["X-CSRF-Token"] = csrfToken;
+
+      const response = await fetch(`${API_URL}/products/${encodeURIComponent(prodId)}`, {
         method: "DELETE",
-        headers: {},
+        headers,
+        credentials: "include",
       });
 
-      if (!response.ok) throw new Error("Product deletion failed");
+      if (!response.ok) {
+        const errData = await response.json().catch(() => null);
+        throw new Error(errData?.error || `HTTP ${response.status} failed`);
+      }
       toast.success("Product deleted from system catalogue!");
       fetchData();
-    } catch (err) {
-      console.error(err);
-      toast.error("Product deletion transaction failed.");
+    } catch (err: any) {
+      console.error("Product delete transaction error:", err);
+      toast.error(err?.message ? `Failed to delete product: ${err.message}` : "Product deletion transaction failed.");
     }
   };
 
@@ -6749,10 +6789,20 @@ export default function AdminDashboard() {
 
                         <button
                           type="submit"
-                          className="clay-btn-primary px-6 py-2.5 rounded-xl text-xs font-bold font-mono uppercase tracking-wider flex items-center gap-2"
+                          disabled={prodSaving}
+                          className="clay-btn-primary px-6 py-2.5 rounded-xl text-xs font-bold font-mono uppercase tracking-wider flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
                         >
-                          <Save className="w-4 h-4" />
-                          <span>Save &amp; Sync to Website</span>
+                          {prodSaving ? (
+                            <>
+                              <RefreshCw className="w-4 h-4 animate-spin" />
+                              <span>Saving...</span>
+                            </>
+                          ) : (
+                            <>
+                              <Save className="w-4 h-4" />
+                              <span>Save &amp; Sync to Website</span>
+                            </>
+                          )}
                         </button>
                       </div>
                     </form>
