@@ -15,7 +15,7 @@ import { getUserProfile } from "@/lib/profile-service";
 import { useRouter } from "next/navigation";
 import { PRODUCTS_CATALOG } from "@/lib/products-catalog";
 import { calculatePricing } from "@/lib/pricing-engine";
-import { useSiteContent, useShippingMethods, useTaxConfig } from "@/lib/site-content";
+import { useSiteContent, useShippingMethods, useTaxConfig, getStoreProduct } from "@/lib/site-content";
 
 const STEPS = [
   { id: 1, label: "Address", icon: MapPin },
@@ -164,6 +164,7 @@ export default function CheckoutPage() {
     setShippingMethod, 
     updateItem,
     updateQuantity,
+    recalculateCartPrices,
     removeItem,
     clearCart,
     taxBreakdown,
@@ -172,6 +173,10 @@ export default function CheckoutPage() {
     validateAndApplyCoupon,
     removeCoupon
   } = useCartStore();
+
+  useEffect(() => {
+    recalculateCartPrices();
+  }, [recalculateCartPrices]);
 
   const [couponInput, setCouponInput] = useState("");
   const shippingMethods = useShippingMethods();
@@ -209,8 +214,19 @@ export default function CheckoutPage() {
     changedOptionKey?: string,
     changedOptionValue?: any
   ) => {
-    const product = PRODUCTS_CATALOG.find((p) => p.id === item.productId);
+    const product = (getStoreProduct(item.productId) || PRODUCTS_CATALOG.find((p) => p.id === item.productId || p.slug === item.productId)) as any;
     if (!product) return;
+
+    const moq = Math.max(1, Number(item.moq || product.moq || 1));
+    const step = Math.max(1, Number(item.increment || (item as any).quantityIncrement || product.increment || (product as any).quantityIncrement || 1));
+    let validQty = Math.max(moq, newQuantity);
+    if (step > 1) {
+      const rem = (validQty - moq) % step;
+      if (rem !== 0) {
+        validQty = validQty - rem + (rem >= step / 2 ? step : 0);
+        if (validQty < moq) validQty = moq;
+      }
+    }
 
     const currentOptions = parseOptionsFromString(item.variant || "Standard", product);
 
@@ -226,17 +242,17 @@ export default function CheckoutPage() {
               const h = Number((val as any).height) || 0;
               const sqft = w * h;
               const effectiveSqft = Math.max(9, sqft);
-              return `Size: ${w}x${h}ft (${effectiveSqft.toFixed(1)} sqft billed${sqft < 9 ? " - min 9 sqft applied" : ""}) × ${newQuantity} pcs`;
+              return `Size: ${w}x${h}ft (${effectiveSqft.toFixed(1)} sqft billed${sqft < 9 ? " - min 9 sqft applied" : ""}) × ${validQty} pcs`;
             }
-            const optDef = product.options?.find(o => o.key === key);
-            const choiceLabel = optDef?.choices?.find(c => c.value === val)?.label || val;
+            const optDef = product.options?.find((o: any) => o.key === key);
+            const choiceLabel = optDef?.choices?.find((c: any) => c.value === val)?.label || val;
             return `${optDef?.name || key}: ${choiceLabel}`;
           })
           .filter(Boolean)
           .join(", ")
       : "Standard";
 
-    const pricing = calculatePricing(product, item.variantId, newQuantity, currentOptions);
+    const pricing = calculatePricing(product, item.variantId, validQty, currentOptions);
     const newUnitPrice = pricing.unitPrice;
 
     const parsedSummary = parseCustomSummary(item.customSummary);
@@ -244,10 +260,13 @@ export default function CheckoutPage() {
     const newCustomSummary = serializeCustomSummary(parsedSummary);
 
     updateItem(itemId, {
-      quantity: newQuantity,
+      quantity: validQty,
       price: newUnitPrice,
       variant: newVariant,
-      customSummary: newCustomSummary
+      customSummary: newCustomSummary,
+      moq,
+      increment: step,
+      quantityIncrement: step
     });
   };
 
@@ -784,8 +803,8 @@ export default function CheckoutPage() {
                                   <button
                                     type="button"
                                     onClick={() => {
-                                      const step = item.increment || 1;
-                                      const moq = item.moq || 1;
+                                      const step = Math.max(1, Number(item.increment || (item as any).quantityIncrement || 1));
+                                      const moq = Math.max(1, Number(item.moq || 1));
                                       handleUpdateOptionOrQuantity(item.id, item, Math.max(moq, item.quantity - step));
                                     }}
                                     disabled={item.quantity <= (item.moq || 1)}
@@ -794,11 +813,34 @@ export default function CheckoutPage() {
                                   >
                                     <Minus size={14} />
                                   </button>
-                                  <span className="text-sm font-semibold min-w-8 text-center">{item.quantity}</span>
+                                  <input
+                                    type="number"
+                                    value={item.quantity}
+                                    onChange={(e) => {
+                                      const val = parseInt(e.target.value, 10);
+                                      if (!isNaN(val)) handleUpdateOptionOrQuantity(item.id, item, val);
+                                    }}
+                                    onBlur={() => {
+                                      const moq = Math.max(1, Number(item.moq || 1));
+                                      const step = Math.max(1, Number(item.increment || (item as any).quantityIncrement || 1));
+                                      if (item.quantity < moq) {
+                                        handleUpdateOptionOrQuantity(item.id, item, moq);
+                                      } else if (step > 1) {
+                                        const rem = (item.quantity - moq) % step;
+                                        if (rem !== 0) {
+                                          const snapped = item.quantity - rem + (rem >= step / 2 ? step : 0);
+                                          handleUpdateOptionOrQuantity(item.id, item, Math.max(moq, snapped));
+                                        }
+                                      }
+                                    }}
+                                    min={item.moq || 1}
+                                    step={item.increment || (item as any).quantityIncrement || 1}
+                                    className="w-16 text-center text-sm font-semibold border-x border-[#E5E5E5] focus:outline-none"
+                                  />
                                   <button
                                     type="button"
                                     onClick={() => {
-                                      const step = item.increment || 1;
+                                      const step = Math.max(1, Number(item.increment || (item as any).quantityIncrement || 1));
                                       handleUpdateOptionOrQuantity(item.id, item, item.quantity + step);
                                     }}
                                     className="h-8 w-8 rounded-xl border border-[#E5E5E5] flex items-center justify-center hover:border-[#0A0A0A] transition-all bg-white cursor-pointer"
@@ -806,9 +848,9 @@ export default function CheckoutPage() {
                                   >
                                     <Plus size={14} />
                                   </button>
-                                  {item.increment && item.increment > 1 ? (
+                                  {((item.increment && item.increment > 1) || ((item as any).quantityIncrement && (item as any).quantityIncrement > 1)) ? (
                                     <span className="text-[10px] text-zinc-500 font-mono">
-                                      (+{item.increment})
+                                      (+{item.increment || (item as any).quantityIncrement})
                                     </span>
                                   ) : null}
                                 </div>
@@ -1053,22 +1095,29 @@ export default function CheckoutPage() {
             {/* Transparent Tax and Charges Breakdown */}
             <div className="space-y-2 text-xs border-y border-[#E5E5E5] py-3">
               <div className="flex justify-between">
-                <span className="text-[#6B6B6B]">Base Subtotal</span>
+                <span className="text-[#6B6B6B]">{breakdown.pricesIncludeGst ? "Items Subtotal (Incl. GST)" : "Taxable Subtotal"}</span>
                 <span className="font-mono font-bold">{formatPrice(breakdown.subtotal)}</span>
               </div>
 
-              {/* GST Breakdown (CGST 9% + SGST 9% or IGST 18%) */}
+              {breakdown.pricesIncludeGst && (
+                <div className="flex justify-between text-[#6B6B6B] text-[11px]">
+                  <span>Taxable Value (Excl. Tax)</span>
+                  <span className="font-mono">{formatPrice(breakdown.taxableAmount)}</span>
+                </div>
+              )}
+
+              {/* GST Breakdown */}
               <div className="space-y-1 bg-zinc-50 p-2.5 rounded-xl border border-zinc-200/60 text-[11px]">
                 <div className="flex justify-between text-[#6B6B6B]">
-                  <span>CGST ({taxConfig?.intraStateCgstPct || 9}%)</span>
+                  <span>CGST</span>
                   <span className="font-mono">{formatPrice(breakdown.cgst)}</span>
                 </div>
                 <div className="flex justify-between text-[#6B6B6B]">
-                  <span>SGST ({taxConfig?.intraStateSgstPct || 9}%)</span>
+                  <span>SGST</span>
                   <span className="font-mono">{formatPrice(breakdown.sgst)}</span>
                 </div>
                 <div className="flex justify-between text-[#0A0A0A] font-bold border-t border-zinc-200 pt-1 mt-1">
-                  <span>Total GST ({breakdown.effectiveGstPct}%)</span>
+                  <span>Total GST ({breakdown.effectiveGstPct}% {breakdown.pricesIncludeGst ? "included" : "added"})</span>
                   <span className="font-mono">{formatPrice(breakdown.gstAmount)}</span>
                 </div>
               </div>

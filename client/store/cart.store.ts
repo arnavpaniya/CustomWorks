@@ -1,7 +1,8 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { PRODUCTS_CATALOG } from "@/lib/products-catalog";
-import { getCachedSiteContent } from "@/lib/site-content";
+import { getCachedSiteContent, getStoreProduct } from "@/lib/site-content";
+import { calculatePricing } from "@/lib/pricing-engine";
 
 export interface CartItem {
   id: string;
@@ -18,11 +19,14 @@ export interface CartItem {
   freeShipping?: boolean;
   moq?: number;
   increment?: number;
+  quantityIncrement?: number;
   gstRate?: number;
 }
 
 export interface TaxBreakdown {
   subtotal: number;
+  taxableAmount: number;
+  pricesIncludeGst: boolean;
   gstAmount: number;
   cgst: number;
   sgst: number;
@@ -43,6 +47,7 @@ interface CartState {
   removeItem: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
   updateItem: (id: string, updates: Partial<CartItem>) => void;
+  recalculateCartPrices: () => void;
   clearCart: () => void;
   applyCoupon: (code: string, discount: number) => void;
   validateAndApplyCoupon: (code: string) => { success: boolean; message: string; discount?: number };
@@ -67,11 +72,11 @@ export const useCartStore = create<CartState>()(
 
       addItem: (item) => {
         const id = `${item.productId}-${item.variantId ?? "default"}-${Date.now()}`;
-        const catalogItem = PRODUCTS_CATALOG.find(p => p.id === item.productId);
+        const catalogItem = getStoreProduct(item.productId) || PRODUCTS_CATALOG.find(p => p.id === item.productId || p.slug === item.productId);
         const dynamicGst = Number(getCachedSiteContent()?.variables?.gst_percent) || 18;
         const gstRate = item.gstRate ?? catalogItem?.gstRate ?? dynamicGst;
-        const moq = Math.max(1, item.moq ?? catalogItem?.moq ?? 1);
-        const increment = Math.max(1, item.increment ?? catalogItem?.increment ?? 1);
+        const moq = Math.max(1, Number(item.moq ?? catalogItem?.moq ?? 1));
+        const increment = Math.max(1, Number(item.increment ?? (item as any).quantityIncrement ?? catalogItem?.increment ?? (catalogItem as any)?.quantityIncrement ?? 1));
         let quantity = Math.max(moq, item.quantity);
         if (increment > 1) {
           const remainder = (quantity - moq) % increment;
@@ -80,7 +85,16 @@ export const useCartStore = create<CartState>()(
             if (quantity < moq) quantity = moq;
           }
         }
-        set((s) => ({ items: [...s.items, { ...item, id, gstRate, moq, increment, quantity }] }));
+        let price = item.price;
+        if (catalogItem) {
+          const pricing = calculatePricing(catalogItem as any, item.variantId, quantity);
+          if (pricing && pricing.unitPrice > 0) {
+            price = pricing.unitPrice;
+          }
+        }
+        set((s) => ({
+          items: [...s.items, { ...item, id, gstRate, moq, increment, quantityIncrement: increment, quantity, price }]
+        }));
       },
 
       removeItem: (id) =>
@@ -93,8 +107,9 @@ export const useCartStore = create<CartState>()(
               ? s.items.filter((i) => i.id !== id)
               : s.items.map((i) => {
                   if (i.id !== id) return i;
-                  const moq = Math.max(1, i.moq || 1);
-                  const inc = Math.max(1, i.increment || 1);
+                  const catalogItem = getStoreProduct(i.productId) || PRODUCTS_CATALOG.find(p => p.id === i.productId || p.slug === i.productId);
+                  const moq = Math.max(1, Number(i.moq ?? catalogItem?.moq ?? 1));
+                  const inc = Math.max(1, Number(i.increment ?? (i as any).quantityIncrement ?? catalogItem?.increment ?? (catalogItem as any)?.quantityIncrement ?? 1));
                   let validQty = Math.max(moq, quantity);
                   if (inc > 1) {
                     const remainder = (validQty - moq) % inc;
@@ -103,8 +118,54 @@ export const useCartStore = create<CartState>()(
                       if (validQty < moq) validQty = moq;
                     }
                   }
-                  return { ...i, quantity: validQty };
+                  let updatedPrice = i.price;
+                  if (catalogItem) {
+                    const pricing = calculatePricing(catalogItem as any, i.variantId, validQty);
+                    if (pricing && pricing.unitPrice > 0) {
+                      updatedPrice = pricing.unitPrice;
+                    }
+                  }
+                  return {
+                    ...i,
+                    quantity: validQty,
+                    moq,
+                    increment: inc,
+                    quantityIncrement: inc,
+                    price: updatedPrice
+                  };
                 }),
+        })),
+
+      recalculateCartPrices: () =>
+        set((s) => ({
+          items: s.items.map((i) => {
+            const catalogItem = getStoreProduct(i.productId) || PRODUCTS_CATALOG.find(p => p.id === i.productId || p.slug === i.productId);
+            const moq = Math.max(1, Number(catalogItem?.moq ?? i.moq ?? 1));
+            const inc = Math.max(1, Number(catalogItem?.increment ?? (catalogItem as any)?.quantityIncrement ?? i.increment ?? (i as any).quantityIncrement ?? 1));
+            let validQty = Math.max(moq, i.quantity);
+            if (inc > 1) {
+              const remainder = (validQty - moq) % inc;
+              if (remainder !== 0) {
+                validQty = validQty - remainder + (remainder >= inc / 2 ? inc : 0);
+                if (validQty < moq) validQty = moq;
+              }
+            }
+            let updatedPrice = i.price;
+            if (catalogItem) {
+              const pricing = calculatePricing(catalogItem as any, i.variantId, validQty);
+              if (pricing && pricing.unitPrice > 0) {
+                updatedPrice = pricing.unitPrice;
+              }
+            }
+            return {
+              ...i,
+              quantity: validQty,
+              moq,
+              increment: inc,
+              quantityIncrement: inc,
+              price: updatedPrice
+            };
+          }),
         })),
 
       updateItem: (id, updates) =>
@@ -209,10 +270,29 @@ export const useCartStore = create<CartState>()(
         const sub = s.subtotal();
         const content = getCachedSiteContent();
         const dynamicGst = Number(content?.variables?.gst_percent) || 18;
+        const pricesIncludeGst = content?.taxConfig?.pricesIncludeGst !== false;
 
-        const gstAmount = s.items
-          .filter((i) => !i.gstExempt)
-          .reduce((sum, i) => sum + (i.price * i.quantity) * ((i.gstRate ?? dynamicGst) / 100), 0);
+        let totalTaxable = 0;
+        let gstAmount = 0;
+
+        s.items.forEach((item) => {
+          const lineTotal = item.price * item.quantity;
+          if (item.gstExempt) {
+            totalTaxable += lineTotal;
+            return;
+          }
+          const rate = (item.gstRate ?? dynamicGst) / 100;
+          if (pricesIncludeGst) {
+            const itemGst = rate > 0 ? (lineTotal * rate) / (1 + rate) : 0;
+            const itemTaxable = lineTotal - itemGst;
+            totalTaxable += itemTaxable;
+            gstAmount += itemGst;
+          } else {
+            const itemGst = lineTotal * rate;
+            totalTaxable += lineTotal;
+            gstAmount += itemGst;
+          }
+        });
 
         const allFreeShipping = s.items.length > 0 && s.items.every((i) => i.freeShipping);
         const shipping = allFreeShipping ? 0 : s.getShippingCharge();
@@ -221,10 +301,15 @@ export const useCartStore = create<CartState>()(
         const cgst = Math.round((gstAmount / 2) * 100) / 100;
         const sgst = Math.round((gstAmount / 2) * 100) / 100;
         const igst = Math.round(gstAmount * 100) / 100;
-        const finalTotal = Math.max(0, Math.round((sub + gstAmount + shipping - discount) * 100) / 100);
+
+        const finalTotal = pricesIncludeGst
+          ? Math.max(0, Math.round((sub + shipping - discount) * 100) / 100)
+          : Math.max(0, Math.round((sub + gstAmount + shipping - discount) * 100) / 100);
 
         return {
           subtotal: Math.round(sub * 100) / 100,
+          taxableAmount: Math.round(totalTaxable * 100) / 100,
+          pricesIncludeGst,
           gstAmount: Math.round(gstAmount * 100) / 100,
           cgst,
           sgst,
@@ -232,7 +317,7 @@ export const useCartStore = create<CartState>()(
           shipping: Math.round(shipping * 100) / 100,
           discount: Math.round(discount * 100) / 100,
           total: finalTotal,
-          effectiveGstPct: sub > 0 ? Math.round((gstAmount / sub) * 100) : dynamicGst
+          effectiveGstPct: totalTaxable > 0 ? Math.round((gstAmount / totalTaxable) * 100) : dynamicGst
         };
       },
 

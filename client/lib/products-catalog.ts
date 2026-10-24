@@ -119,6 +119,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     basePrice: 3.50,
     description: "Premium textured visiting cards crafted to deliver a distinctive and sophisticated impression.\n\n• Material: Premium Textured Card Stock\n• Finish: Elegant Surface Texture",
     moq: 500,
+    increment: 100,
     images: [
       "/products/textured-visiting-cards/textured_visiting_cards_1.webp",
       "/products/textured-visiting-cards/textured_visiting_cards_2.webp",
@@ -177,6 +178,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     basePrice: 2.00,
     description: "Modern square cut visiting cards designed to offer a unique and contemporary alternative to traditional rectangular cards.\n\n• Material: Premium 300 GSM Card Stock\n• Card Shape: Square Cut Format",
     moq: 400,
+    increment: 100,
     images: [
       "/products/square-cut-visiting-card/square_cut_visiting_card_2.webp",
       "/products/square-cut-visiting-card/square_cut_visiting_card_1.webp"
@@ -232,6 +234,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     basePrice: 1.85,
     description: "Compact and stylish mini business cards designed for a modern and minimal presentation.\n\n• Material: Premium 300 GSM Card Stock\n• Card Size: Mini Business Card Format",
     moq: 300,
+    increment: 50,
     images: [
       "/products/mini-business-card/mini_business_card_2.webp",
       "/products/mini-business-card/mini_business_card_1.webp",
@@ -900,6 +903,7 @@ export const PRODUCTS_CATALOG: ProductCatalogItem[] = [
     basePrice: 20.00,
     description: "Custom printed bookmarks designed for branding, promotions, educational use, and event giveaways. Premium Card Stock.",
     moq: 10,
+    increment: 10,
     images: [
       "/products/bookmarks/bookmarks_1.webp",
       "/products/bookmarks/bookmarks_2.webp",

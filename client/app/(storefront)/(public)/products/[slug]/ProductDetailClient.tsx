@@ -123,8 +123,14 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
             ? dyn.basePrice
             : catalogProduct.basePrice,
         description: dyn?.description || catalogProduct.description,
-        moq: dyn?.moq || catalogProduct.moq,
-        increment: dyn?.increment || catalogProduct.increment || 1,
+        moq: Math.max(1, Number(dyn?.moq ?? catalogProduct.moq ?? 1)),
+        increment: (() => {
+          const dInc = Number(dyn?.increment ?? (dyn as any)?.quantityIncrement);
+          const cInc = Number(catalogProduct.increment ?? (catalogProduct as any)?.quantityIncrement);
+          if (dInc > 1) return dInc;
+          if (cInc > 1) return cInc;
+          return dInc || cInc || 1;
+        })(),
         images: (() => {
           const raw: any = dyn?.images && dyn.images.length > 0 ? dyn.images : catalogProduct.images;
           const list = Array.isArray(raw)
@@ -154,8 +160,8 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
         category: dyn.category || "Apparel & Uniforms",
         basePrice: Number(dyn.basePrice) || 0,
         description: dyn.description || "",
-        moq: Number(dyn.moq) || 1,
-        increment: Number(dyn.increment) || 1,
+        moq: Math.max(1, Number(dyn.moq || 1)),
+        increment: Math.max(1, Number(dyn.increment ?? (dyn as any).quantityIncrement ?? 1)),
         images: (() => {
           const raw: any = dyn.images;
           const list = Array.isArray(raw)
@@ -186,12 +192,19 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
   // Wishlist status
   const isFavorite = hasItem(product?.id || "");
 
-  // Safe store initialization to prevent re-render loops
+  // Safe store initialization to prevent re-render loops and synchronize quantity
   useEffect(() => {
-    if (product?.id && currentStoreProductId !== product.id) {
-      setProduct(product.id);
+    if (product?.id) {
+      if (currentStoreProductId !== product.id) {
+        setProduct(product.id);
+      }
+      const moq = Math.max(1, Number(product.moq || 1));
+      const step = Math.max(1, Number(product.increment || (product as any).quantityIncrement || 1));
+      if (quantity < moq || (step > 1 && (quantity - moq) % step !== 0)) {
+        setQuantity(moq);
+      }
     }
-  }, [product?.id, currentStoreProductId, setProduct]);
+  }, [product?.id, product?.moq, product?.increment, currentStoreProductId, setProduct, quantity, setQuantity]);
 
   // Sticky purchase bar observer for mobile viewports
   useEffect(() => {
@@ -871,8 +884,8 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
   // Direct quick Add to Cart handler
   const handleDirectAddToCart = () => {
     if (!product) return;
-    const moq = product.moq || 1;
-    const step = product.increment || 1;
+    const moq = Math.max(1, Number(product.moq || 1));
+    const step = Math.max(1, Number(product.increment || (product as any).quantityIncrement || 1));
     if (quantity < moq) {
       toast.error(`Minimum order quantity for this item is ${moq}`);
       setQuantity(moq);
@@ -902,8 +915,9 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
       customSummary: variantSummary || "Standard Studio Run",
       gstExempt: product.gstExempt,
       freeShipping: product.freeShipping,
-      moq: product.moq,
-      increment: product.increment || 1,
+      moq,
+      increment: step,
+      quantityIncrement: step,
     });
 
     toast.success(`${product.name} (${quantity} units) added to cart!`);
@@ -1433,8 +1447,8 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                   <button
                     type="button"
                     onClick={() => {
-                      const step = product.increment || 1;
-                      const moq = product.moq || 1;
+                      const step = Math.max(1, Number(product.increment || (product as any).quantityIncrement || 1));
+                      const moq = Math.max(1, Number(product.moq || 1));
                       const newQty = quantity - step;
                       if (newQty >= moq) {
                         setQuantity(newQty);
@@ -1457,8 +1471,8 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                       if (!isNaN(val)) setQuantity(val);
                     }}
                     onBlur={() => {
-                      const moq = product.moq || 1;
-                      const step = product.increment || 1;
+                      const moq = Math.max(1, Number(product.moq || 1));
+                      const step = Math.max(1, Number(product.increment || (product as any).quantityIncrement || 1));
                       if (quantity < moq) {
                         toast.error(`Minimum order quantity is ${moq}`);
                         setQuantity(moq);
@@ -1475,13 +1489,13 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                       }
                     }}
                     min={product.moq || 1}
-                    step={product.increment || 1}
+                    step={product.increment || (product as any).quantityIncrement || 1}
                     className="w-16 text-center font-mono font-bold text-sm text-[#171715] bg-transparent focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => {
-                      const step = product.increment || 1;
+                      const step = Math.max(1, Number(product.increment || (product as any).quantityIncrement || 1));
                       setQuantity(quantity + step);
                     }}
                     className="w-8 h-8 rounded-lg flex items-center justify-center text-[#171715] hover:bg-[#ECE4D6] font-bold cursor-pointer"
@@ -2200,10 +2214,19 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                         <div
                           key={index}
                           onClick={() => {
-                            setQuantity(tier.min);
+                            const moq = Math.max(1, Number(product.moq || 1));
+                            const step = Math.max(1, Number(product.increment || (product as any).quantityIncrement || 1));
+                            let targetQty = Math.max(moq, tier.min);
+                            if (step > 1) {
+                              const rem = (targetQty - moq) % step;
+                              if (rem !== 0) {
+                                targetQty = targetQty - rem + step;
+                              }
+                            }
+                            setQuantity(targetQty);
                             setIsPricingModalOpen(false);
                             toast.success(
-                              `Quantity updated to ${tier.min} pcs (${formatPrice(tierUnit)}/pc)`
+                              `Quantity updated to ${targetQty} pcs (${formatPrice(getAdjustedTierPrice(targetQty))}/pc)`
                             );
                           }}
                           className={cn(

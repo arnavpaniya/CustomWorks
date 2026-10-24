@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { PRODUCTS_CATALOG, ProductCatalogItem, PriceTier } from "@/lib/products-catalog";
 import { calculatePricing, PricingResult } from "@/lib/pricing-engine";
+import { getStoreProduct } from "@/lib/site-content";
 
 export interface DesignElement {
   type: "text" | "image";
@@ -100,18 +101,18 @@ export const useDesignStore = create<DesignState>((set, get) => ({
   
   setStep: (step) => set({ step }),
   setProduct: (productId) => {
-    const product = PRODUCTS_CATALOG.find(p => p.id === productId || p.slug === productId);
+    const product = (getStoreProduct(productId) || PRODUCTS_CATALOG.find(p => p.id === productId || p.slug === productId)) as any;
     const targetId = product?.id || productId;
     
     // Avoid re-initialization if already on this product
     if (get().productId === targetId) return;
 
     const defaultVariant = "";
-    const defaultMoq = product?.moq || 10;
+    const defaultMoq = Math.max(1, Number(product?.moq || 1));
     
     // Set some defaults based on options schema
     const initialOptions: Record<string, any> = {};
-    product?.options?.forEach(opt => {
+    product?.options?.forEach((opt: any) => {
       initialOptions[opt.key] = opt.defaultValue;
     });
 
@@ -135,7 +136,21 @@ export const useDesignStore = create<DesignState>((set, get) => ({
   removeElement: (id) =>
     set((s) => ({ elements: s.elements.filter((e) => e.id !== id) })),
   setBaseColor: (baseColor) => set({ baseColor }),
-  setQuantity: (quantity) => set({ quantity }),
+  setQuantity: (quantity) => {
+    const s = get();
+    const product = (getStoreProduct(s.productId) || PRODUCTS_CATALOG.find(p => p.id === s.productId)) as any;
+    const moq = Math.max(1, Number(product?.moq || 1));
+    const inc = Math.max(1, Number(product?.increment || product?.quantityIncrement || 1));
+    let validQty = Math.max(moq, quantity);
+    if (inc > 1) {
+      const rem = (validQty - moq) % inc;
+      if (rem !== 0) {
+        validQty = validQty - rem + (rem >= inc / 2 ? inc : 0);
+        if (validQty < moq) validQty = moq;
+      }
+    }
+    set({ quantity: validQty });
+  },
   setPreviewUrl: (previewUrl) => set({ previewUrl }),
 
   setText: (text) => set({ text }),
@@ -153,7 +168,7 @@ export const useDesignStore = create<DesignState>((set, get) => ({
   // Deep pricing calculations
   getPricingResult: () => {
     const s = get();
-    const product = PRODUCTS_CATALOG.find(p => p.id === s.productId);
+    const product = (getStoreProduct(s.productId) || PRODUCTS_CATALOG.find(p => p.id === s.productId)) as any;
     if (!product) {
       return {
         unitPrice: 0,

@@ -25,12 +25,53 @@ function toPaisa(value) {
   return Number(rupees) * 100 + Number(fraction.padEnd(2, '0'));
 }
 
-function readRules(raw) {
+function readRules(raw, product = {}) {
   try {
-    const rules = typeof raw === 'string' ? JSON.parse(raw) : raw;
-    if (!rules || rules.version !== 1 || !Number.isInteger(rules.gstRateBps) || rules.gstRateBps < 0 || rules.gstRateBps > 10000) {
-      throw new Error();
+    let rules = typeof raw === 'string' && raw.trim() !== '' ? JSON.parse(raw) : raw;
+    if (Array.isArray(rules)) {
+      rules = { tiers: rules };
     }
+    const gstRate = Number(product.gst_rate ?? product.gstRate ?? 18);
+    const gstRateBps = Math.round(gstRate * 100);
+
+    // Extract tiers from product.price_tiers or rules.tiers
+    let tiers = null;
+    if (rules?.tiers && Array.isArray(rules.tiers) && rules.tiers.length > 0) {
+      tiers = rules.tiers.map(t => ({
+        min: Number(t.min) || 1,
+        max: Number(t.max) || 999999,
+        pricePaisa: Number.isSafeInteger(t.pricePaisa) ? t.pricePaisa : toPaisa(t.price)
+      }));
+    } else if (product.price_tiers || product.priceTiers) {
+      const rawTiers = Array.isArray(product.price_tiers)
+        ? product.price_tiers
+        : Array.isArray(product.priceTiers)
+        ? product.priceTiers
+        : (typeof product.price_tiers === 'string' && product.price_tiers.trim() !== '' ? JSON.parse(product.price_tiers) : []);
+      if (rawTiers.length > 0) {
+        tiers = rawTiers.map(t => ({
+          min: Number(t.min) || 1,
+          max: Number(t.max) || 999999,
+          pricePaisa: toPaisa(t.price)
+        }));
+      }
+    }
+
+    if (!rules || typeof rules !== 'object') {
+      if (!tiers) {
+        throw new Error('Product pricing is not configured for secure checkout');
+      }
+      return {
+        version: 1,
+        gstRateBps,
+        tiers
+      };
+    }
+
+    if (rules.version !== 1) rules.version = 1;
+    if (!Number.isInteger(rules.gstRateBps)) rules.gstRateBps = gstRateBps;
+    if (tiers) rules.tiers = tiers;
+
     if (rules.options && (typeof rules.options !== 'object' || Array.isArray(rules.options) || Object.values(rules.options).some(option => !option || !Array.isArray(option.values) || option.values.some(candidate => !candidate || !Object.hasOwn(candidate, 'value') || (candidate.adjustmentPaisa !== undefined && !Number.isSafeInteger(candidate.adjustmentPaisa)))))) throw new Error();
     if (rules.requiredOptions && (!Array.isArray(rules.requiredOptions) || rules.requiredOptions.some(key => typeof key !== 'string'))) throw new Error();
     if (rules.variants && (typeof rules.variants !== 'object' || Array.isArray(rules.variants) || Object.values(rules.variants).some(variant => !variant || (variant.pricePaisa !== undefined && !Number.isSafeInteger(variant.pricePaisa))))) throw new Error();
@@ -59,21 +100,21 @@ function shippingPaisa(subtotalPaisa, city, pincode) {
   return Math.min(25000, 4000 + (distance > 3 ? Math.round((distance - 3) * 8) * 100 : 0));
 }
 
-function calculateOrderPricing({ items, address, products }) {
+function calculateOrderPricing({ items, address, products, taxConfig = {} }) {
   if (!Array.isArray(items) || items.length < 1 || items.length > 50) throw new Error('Invalid checkout items');
   const canonicalItems = items.map(input => {
     const product = products.get(input.productId);
     if (!product || product.status !== 'Active') throw new Error('Product is unavailable');
     const quantity = input.quantity;
-    const moq = Math.max(1, Number(product.moq || 1));
-    const increment = Math.max(1, Number(product.increment || 1));
+    const moq = Math.max(1, Number(product.moq || product.minOrderQuantity || product.min_order_quantity || 1));
+    const increment = Math.max(1, Number(product.increment || product.quantityIncrement || product.quantity_increment || 1));
     if (!Number.isSafeInteger(quantity) || quantity < moq || quantity > MAX_QUANTITY) {
       throw new Error(`Invalid product quantity (minimum is ${moq})`);
     }
     if (increment > 1 && (quantity - moq) % increment !== 0) {
       throw new Error(`Quantity ${quantity} does not align with required increment of ${increment} (minimum: ${moq})`);
     }
-    const rules = readRules(product.pricing_rules);
+    const rules = readRules(product.pricing_rules, product);
     if (rules.quoteOnly === true) throw new Error('Product requires a custom quote');
     const options = input.options || {};
     if (!options || typeof options !== 'object' || Array.isArray(options)) throw new Error('Invalid product options');
@@ -105,6 +146,26 @@ function calculateOrderPricing({ items, address, products }) {
     if (!Number.isSafeInteger(unitPaisa) || unitPaisa < 0 || (unitPaisa === 0 && rules.allowZeroPrice !== true)) throw new Error('Invalid configured product price');
     const linePaisa = unitPaisa * quantity;
     if (!Number.isSafeInteger(linePaisa)) throw new Error('Order total is too large');
+
+    const gstRateBps = rules.gstExempt ? 0 : rules.gstRateBps;
+    const pricesIncludeGst = rules.pricesIncludeGst !== undefined
+      ? Boolean(rules.pricesIncludeGst)
+      : Boolean(taxConfig.pricesIncludeGst);
+
+    let itemGstPaisa = 0;
+    let itemTaxablePaisa = linePaisa;
+    let payableLinePaisa = linePaisa;
+
+    if (pricesIncludeGst) {
+      itemGstPaisa = gstRateBps > 0 ? Math.round((linePaisa * gstRateBps) / (10000 + gstRateBps)) : 0;
+      itemTaxablePaisa = linePaisa - itemGstPaisa;
+      payableLinePaisa = linePaisa;
+    } else {
+      itemGstPaisa = gstRateBps > 0 ? Math.round((linePaisa * gstRateBps) / 10000) : 0;
+      itemTaxablePaisa = linePaisa;
+      payableLinePaisa = linePaisa + itemGstPaisa;
+    }
+
     return {
       productId: product.id,
       name: product.name,
@@ -112,28 +173,39 @@ function calculateOrderPricing({ items, address, products }) {
       variant: input.variant || null,
       options,
       customizationRefs: input.customizationRefs || [],
-      gstRateBps: rules.gstExempt ? 0 : rules.gstRateBps,
+      gstRateBps,
       freeShipping: rules.freeShipping === true,
       unitPrice: unitPaisa / 100,
       unitPricePaisa: unitPaisa,
       totalPrice: linePaisa / 100,
-      totalPricePaisa: linePaisa
+      totalPricePaisa: linePaisa,
+      itemGstPaisa,
+      itemTaxablePaisa,
+      payableLinePaisa,
+      pricesIncludeGst
     };
   });
 
   const subtotalPaisa = canonicalItems.reduce((sum, item) => sum + item.totalPricePaisa, 0);
   if (!Number.isSafeInteger(subtotalPaisa)) throw new Error('Order total is too large');
-  const gstPaisa = canonicalItems.reduce((sum, item) => sum + Math.round((item.totalPricePaisa * item.gstRateBps) / 10000), 0);
+  const taxableBasePaisa = canonicalItems.reduce((sum, item) => sum + item.itemTaxablePaisa, 0);
+  const gstPaisa = canonicalItems.reduce((sum, item) => sum + item.itemGstPaisa, 0);
+  const itemsPayablePaisa = canonicalItems.reduce((sum, item) => sum + item.payableLinePaisa, 0);
   const shippingChargePaisa = canonicalItems.every(item => item.freeShipping) ? 0 : shippingPaisa(subtotalPaisa, address.city, address.pincode);
-  const totalPaisa = subtotalPaisa + gstPaisa + shippingChargePaisa;
+  const totalPaisa = itemsPayablePaisa + shippingChargePaisa;
+  const anyInclusive = canonicalItems.some(i => i.pricesIncludeGst);
+
   return {
     items: canonicalItems,
     pricing: {
       subtotal: subtotalPaisa / 100,
+      taxableAmount: taxableBasePaisa / 100,
       gst: gstPaisa / 100,
       shippingCharge: shippingChargePaisa / 100,
       totalAmount: totalPaisa / 100,
+      pricesIncludeGst: anyInclusive,
       subtotalPaisa,
+      taxableBasePaisa,
       gstPaisa,
       shippingChargePaisa,
       totalPaisa,

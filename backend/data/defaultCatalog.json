@@ -168,6 +168,7 @@
     "basePrice": 3.5,
     "description": "Premium textured visiting cards crafted to deliver a distinctive and sophisticated impression.\n\n• Material: Premium Textured Card Stock\n• Finish: Elegant Surface Texture",
     "moq": 500,
+    "increment": 100,
     "images": [
       "/products/textured-visiting-cards/textured_visiting_cards_1.webp",
       "/products/textured-visiting-cards/textured_visiting_cards_2.webp",
@@ -303,6 +304,7 @@
     "basePrice": 2,
     "description": "Modern square cut visiting cards designed to offer a unique and contemporary alternative to traditional rectangular cards.\n\n• Material: Premium 300 GSM Card Stock\n• Card Shape: Square Cut Format",
     "moq": 400,
+    "increment": 100,
     "images": [
       "/products/square-cut-visiting-card/square_cut_visiting_card_2.webp",
       "/products/square-cut-visiting-card/square_cut_visiting_card_1.webp"
@@ -430,6 +432,7 @@
     "basePrice": 1.85,
     "description": "Compact and stylish mini business cards designed for a modern and minimal presentation.\n\n• Material: Premium 300 GSM Card Stock\n• Card Size: Mini Business Card Format",
     "moq": 300,
+    "increment": 50,
     "images": [
       "/products/mini-business-card/mini_business_card_2.webp",
       "/products/mini-business-card/mini_business_card_1.webp",
@@ -563,6 +566,7 @@
     "basePrice": 20,
     "description": "Professionally printed DL size envelopes designed to enhance brand presentation and maintain a polished corporate identity.\n\n• Material: High-Quality Envelope Paper\n• Size: DL Size Envelope\n• Print: Single-Sided Printing",
     "moq": 10,
+    "increment": 10,
     "images": [
       "/products/envelopes-dl/dl.webp",
       "/products/envelopes-dl/dl-1.webp",
@@ -1191,6 +1195,7 @@
     "basePrice": 100,
     "description": "Premium-quality large-format PVC ID cards designed for enhanced visibility and durability.",
     "moq": 10,
+    "increment": 10,
     "images": [
       "/products/id-card-xxl/id_card_xxl_1.webp",
       "/products/id-card-xxl/id_card_xxl_2.webp",
@@ -1239,6 +1244,7 @@
     "basePrice": 40,
     "description": "Durable PVC ID cards printed using high-resolution digital card printing technology and supplied with a protective transparent plastic card cover.",
     "moq": 10,
+    "increment": 10,
     "images": [
       "/products/id-card-standard-pvc/id_card_standard_pvc_1.webp",
       "/products/id-card-standard-pvc/id_card_standard_pvc_2.webp"
@@ -1286,6 +1292,7 @@
     "basePrice": 25,
     "description": "Cost-effective identification cards printed on high-quality art paper and inserted into protective transparent covers. Ideal for short-term events.",
     "moq": 10,
+    "increment": 10,
     "images": [
       "/products/id-card-paper/id_card_paper_1.webp",
       "/products/id-card-paper/id_card_paper_2.webp"
@@ -1333,6 +1340,7 @@
     "basePrice": 240,
     "description": "Premium-quality customised table calendars (Rectangular Layout) designed to provide year-round brand visibility and professional desk presentation.",
     "moq": 10,
+    "increment": 10,
     "images": [
       "/products/table-calendar-rectangle/table_calendar_rectangle_1.webp"
     ],
@@ -1389,6 +1397,7 @@
     "basePrice": 280,
     "description": "Premium-quality customised table calendars (Square Layout) designed to provide year-round brand visibility and professional desk presentation.",
     "moq": 10,
+    "increment": 10,
     "images": [
       "/products/table-calendar-square/table_calendar_square_1.webp"
     ],
@@ -1445,6 +1454,7 @@
     "isQuoteOnly": true,
     "description": "High-quality custom printed T-Shirts available in round neck and polo styles. Ideal for corporate events, promotional giveaways, and team building. Multiple fabric and printing options available.",
     "moq": 10,
+    "increment": 10,
     "images": [
       "/products/custom-tshirts/tshirt.webp"
     ],
@@ -1459,6 +1469,7 @@
     "isQuoteOnly": true,
     "description": "Premium corporate uniforms, formal shirts, workwear, and promotional apparel customized with your brand logo. Available with high-quality embroidery or premium printing for a professional look.",
     "moq": 10,
+    "increment": 10,
     "images": [
       "/products/corporate-uniforms/corporate-uni.webp"
     ],
@@ -1473,6 +1484,7 @@
     "isQuoteOnly": true,
     "description": "Premium custom hoodies, jackets, and sweatshirts designed to keep your team warm and stylish. Fully customizable with your logo in high-quality print or embroidery.",
     "moq": 10,
+    "increment": 10,
     "images": [
       "/products/corporate-uniforms/jackets.webp"
     ],
@@ -1487,6 +1499,7 @@
     "isQuoteOnly": true,
     "description": "Professional embroidery and personalisation services designed to add premium detailing and durability to apparel, uniforms, and accessories.",
     "moq": 10,
+    "increment": 10,
     "images": [
       "/products/custom-embroidery/custom-apperal.webp"
     ],
@@ -1501,6 +1514,7 @@
     "basePrice": 20,
     "description": "Professionally printed brochures (Single Fold - 2 Panels). Printed on high-quality art paper with precision folding.",
     "moq": 10,
+    "increment": 10,
     "images": [
       "/products/brochures-bifold/brochures_bifold_2.webp",
       "/products/brochures-bifold/brochures_bifold_1.webp",
@@ -1573,6 +1587,7 @@
     "basePrice": 25,
     "description": "Professionally printed brochures (3 Panels - Letter Fold). Ideal for restaurant menus, event details, and corporate services.",
     "moq": 10,
+    "increment": 10,
     "images": [
       "/products/brochures-trifold/brochures_trifold_1.webp",
       "/products/brochures-trifold/brochures_trifold_2.webp",
@@ -1626,6 +1641,7 @@
     "basePrice": 25,
     "description": "Professionally printed brochures (Z-Fold Accordion Style). Ideal for product catalogues and technical information.",
     "moq": 10,
+    "increment": 10,
     "images": [
       "/products/brochures-zfold/brochures_zfold_2.webp",
       "/products/brochures-zfold/brochures_zfold_1.webp",
@@ -1680,6 +1696,7 @@
     "basePrice": 310,
     "description": "Premium-quality customised corporate diaries designed for professional use and brand visibility. PU Leather, Hardbound, or Soft Cover options available. Choose A5 or A4 size.",
     "moq": 10,
+    "increment": 10,
     "images": [
       "/products/diaries-a5/diaries_a5_3.webp",
       "/products/diaries-a5/diaries_a5_2.webp",
@@ -1766,6 +1783,7 @@
     "basePrice": 20,
     "description": "Custom printed bookmarks designed for branding, promotions, educational use, and event giveaways. Premium Card Stock.",
     "moq": 10,
+    "increment": 10,
     "images": [
       "/products/bookmarks/bookmarks_1.webp",
       "/products/bookmarks/bookmarks_2.webp",
@@ -1824,6 +1842,7 @@
     "basePrice": 20,
     "description": "Professionally printed table top tent cards designed for promotional displays, menu presentations, and event branding.",
     "moq": 10,
+    "increment": 10,
     "images": [
       "/products/table-tent-cards/table_tent_cards_1.webp",
       "/products/table-tent-cards/table_tent_cards_2.webp",
@@ -1882,6 +1901,7 @@
     "basePrice": 25,
     "description": "High-quality custom stickers designed for branding, promotional campaigns, packaging, and personalisation.\n\nNote: Stickers are uncut. If required in custom cut then contact us on WhatsApp.",
     "moq": 10,
+    "increment": 10,
     "images": [
       "/products/custom-stickers/custom_stickers_1.webp",
       "/products/custom-stickers/custom_stickers_2.webp",
@@ -1965,6 +1985,7 @@
     "basePrice": 12,
     "description": "Premium hang tags designed to enhance clothing and product presentation while strengthening brand identity.",
     "moq": 10,
+    "increment": 10,
     "images": [
       "/products/hang-tags/hangtag.webp",
       "/products/hang-tags/hangtag-1.webp",
@@ -2024,6 +2045,7 @@
     "basePrice": 200,
     "description": "Custom printed ceramic mugs designed for gifting, corporate branding, promotional merchandise, and personal use.",
     "moq": 10,
+    "increment": 10,
     "images": [
       "/products/custom-mugs/custom_mugs_1.webp",
       "/products/custom-mugs/custom_mugs_2.webp",
@@ -2189,6 +2211,7 @@
     "basePrice": 20,
     "description": "Attractive ceiling danglers designed for retail advertising, store branding, and promotional campaigns. Premium Display Card.",
     "moq": 10,
+    "increment": 10,
     "images": [
       "/products/ceiling-danglers/ceiling_danglers_1.webp",
       "/products/ceiling-danglers/ceiling_danglers_2.webp",
@@ -2247,6 +2270,7 @@
     "basePrice": 185,
     "description": "Professionally designed A5 invoice books created for structured billing and organised transaction recording. Each book contains 50 duplicate sets.",
     "moq": 10,
+    "increment": 10,
     "images": [
       "/products/invoice-books/invoice_books_1.webp",
       "/products/invoice-books/invoice_books_2.webp"
@@ -2304,6 +2328,7 @@
     "basePrice": 155,
     "description": "High-quality duplicate receipt books designed for accurate payment acknowledgement and financial tracking.",
     "moq": 10,
+    "increment": 10,
     "images": [
       "/products/receipt-books/receipt_books_1.webp",
       "/products/receipt-books/receipt_books_2.webp"
@@ -2361,6 +2386,7 @@
     "basePrice": 285,
     "description": "High-quality hardbound register books designed for records, logs, attendance, and general ledger tracking. Standard Ruled pages.",
     "moq": 10,
+    "increment": 10,
     "images": [
       "/products/register-books/register_books_1.webp",
       "/products/register-books/register_books_2.webp",
@@ -2441,6 +2467,7 @@
     "basePrice": 25,
     "description": "Premium A4 certificates printed on thick 300 GSM card stock to provide a prestigious and professional presentation.",
     "moq": 10,
+    "increment": 10,
     "images": [
       "/products/certificates/certificate-1.webp",
       "/products/certificates/certificate-2.webp",

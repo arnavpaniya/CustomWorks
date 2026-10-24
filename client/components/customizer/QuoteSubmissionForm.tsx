@@ -19,8 +19,8 @@ import {
 import { formatPrice, cn } from "@/lib/utils";
 import { useDesignStore } from "@/store/design.store";
 import { useCartStore } from "@/store/cart.store";
-import { PRODUCTS_CATALOG } from "@/lib/products-catalog";
-import { useSiteContent } from "@/lib/site-content";
+import { PRODUCTS_CATALOG, ProductCatalogItem } from "@/lib/products-catalog";
+import { useSiteContent, getStoreProduct } from "@/lib/site-content";
 import { toast } from "sonner";
 
 interface Props {
@@ -42,7 +42,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
   const [cartLoading, setCartLoading] = useState(false);
 
   const product = useMemo(() => {
-    return PRODUCTS_CATALOG.find((p) => p.id === productId || p.slug === productId);
+    return (getStoreProduct(productId) || PRODUCTS_CATALOG.find((p) => p.id === productId || p.slug === productId)) as (ProductCatalogItem & { quantityIncrement?: number }) | undefined;
   }, [productId]);
 
   const priceResult = design.getPricingResult();
@@ -233,8 +233,9 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
         customSummary: summary,
         gstExempt: product?.gstExempt,
         freeShipping: product?.freeShipping,
-        moq: product?.moq || 1,
-        increment: product?.increment || 1,
+        moq: Math.max(1, Number(product?.moq || 1)),
+        increment: Math.max(1, Number(product?.increment || product?.quantityIncrement || 1)),
+        quantityIncrement: Math.max(1, Number(product?.increment || product?.quantityIncrement || 1)),
       });
 
       design.reset();

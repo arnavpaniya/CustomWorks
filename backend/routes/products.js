@@ -51,7 +51,8 @@ router.get('/public', async (req, res) => {
 router.post('/', authMiddleware, requirePermission('products:write'), async (req, res) => {
   try {
     const {
-      name, price, stock, status, variants, images, moq, increment, description,
+      name, price, stock, status, variants, images, moq, increment, quantityIncrement, quantity_increment,
+      minOrderQuantity, min_order_quantity, description,
       specifications, pricing_rules, upload_requirements, track_stock,
       category, slug, badge, original_price, originalPrice, customizer_type,
       customizerType, price_tiers, priceTiers, options, gst_rate, gstRate
@@ -59,8 +60,10 @@ router.post('/', authMiddleware, requirePermission('products:write'), async (req
     if (!name || price === undefined || stock === undefined) {
       return res.status(400).json({ error: 'Name, price, and stock are required' });
     }
+    const resolvedMoq = moq ?? minOrderQuantity ?? min_order_quantity;
+    const resolvedIncrement = increment ?? quantityIncrement ?? quantity_increment;
     const newProduct = await store.addProduct({
-      name, price, stock, status, variants, images, moq, increment, description,
+      name, price, stock, status, variants, images, moq: resolvedMoq, increment: resolvedIncrement, description,
       specifications, pricing_rules, upload_requirements, track_stock,
       category, slug, badge, original_price: original_price ?? originalPrice,
       customizer_type: customizer_type ?? customizerType,
@@ -80,13 +83,16 @@ router.put('/:id', authMiddleware, requirePermission('products:write'), async (r
   try {
     const productId = decodeURIComponent(req.params.id);
     const {
-      name, price, stock, status, variants, images, moq, increment, description,
+      name, price, stock, status, variants, images, moq, increment, quantityIncrement, quantity_increment,
+      minOrderQuantity, min_order_quantity, description,
       specifications, pricing_rules, upload_requirements, track_stock,
       category, slug, badge, original_price, originalPrice, customizer_type,
       customizerType, price_tiers, priceTiers, options, gst_rate, gstRate
     } = req.body;
+    const resolvedMoq = moq ?? minOrderQuantity ?? min_order_quantity;
+    const resolvedIncrement = increment ?? quantityIncrement ?? quantity_increment;
     const updated = await store.updateProduct(productId, {
-      name, price, stock, status, variants, images, moq, increment, description,
+      name, price, stock, status, variants, images, moq: resolvedMoq, increment: resolvedIncrement, description,
       specifications, pricing_rules, upload_requirements, track_stock,
       category, slug, badge, original_price: original_price ?? originalPrice,
       customizer_type: customizer_type ?? customizerType,

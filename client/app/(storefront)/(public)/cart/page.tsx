@@ -114,8 +114,8 @@ export default function CartPage() {
                         <button
                           type="button"
                           onClick={() => {
-                            const step = item.increment || 1;
-                            const moq = item.moq || 1;
+                            const step = Math.max(1, Number(item.increment || (item as any).quantityIncrement || 1));
+                            const moq = Math.max(1, Number(item.moq || 1));
                             updateQuantity(item.id, Math.max(moq, item.quantity - step));
                           }}
                           disabled={item.quantity <= (item.moq || 1)}
@@ -124,11 +124,34 @@ export default function CartPage() {
                         >
                           <Minus size={14}/>
                         </button>
-                        <span aria-live="polite" className="min-w-9 px-2 text-center text-sm font-bold tabular-nums">{item.quantity}</span>
+                        <input
+                          type="number"
+                          value={item.quantity}
+                          onChange={(e) => {
+                            const val = parseInt(e.target.value, 10);
+                            if (!isNaN(val)) updateQuantity(item.id, val);
+                          }}
+                          onBlur={() => {
+                            const moq = Math.max(1, Number(item.moq || 1));
+                            const step = Math.max(1, Number(item.increment || (item as any).quantityIncrement || 1));
+                            if (item.quantity < moq) {
+                              updateQuantity(item.id, moq);
+                            } else if (step > 1) {
+                              const rem = (item.quantity - moq) % step;
+                              if (rem !== 0) {
+                                const snapped = item.quantity - rem + (rem >= step / 2 ? step : 0);
+                                updateQuantity(item.id, Math.max(moq, snapped));
+                              }
+                            }
+                          }}
+                          min={item.moq || 1}
+                          step={item.increment || (item as any).quantityIncrement || 1}
+                          className="w-16 text-center font-mono text-sm font-bold border-x border-[#DED8CC] focus:outline-none"
+                        />
                         <button
                           type="button"
                           onClick={() => {
-                            const step = item.increment || 1;
+                            const step = Math.max(1, Number(item.increment || (item as any).quantityIncrement || 1));
                             updateQuantity(item.id, item.quantity + step);
                           }}
                           aria-label={`Increase ${item.name} quantity`}
@@ -137,9 +160,9 @@ export default function CartPage() {
                           <Plus size={14}/>
                         </button>
                       </div>
-                      {item.increment && item.increment > 1 ? (
+                      {((item.increment && item.increment > 1) || ((item as any).quantityIncrement && (item as any).quantityIncrement > 1)) ? (
                         <span className="text-[10px] text-[#77736B] font-mono">
-                          (Batch of {item.increment})
+                          (Batch of {item.increment || (item as any).quantityIncrement})
                         </span>
                       ) : null}
                     </div>
@@ -259,22 +282,29 @@ export default function CartPage() {
             {/* Detailed Tax & Charges Breakdown */}
             <div className="space-y-2.5 border-y border-[#DED8CC] py-3.5 text-xs font-dm-sans">
               <div className="flex justify-between gap-3 text-[#625F58]">
-                <span>Base Subtotal</span>
+                <span>{breakdown.pricesIncludeGst ? "Items Subtotal (Incl. GST)" : "Taxable Subtotal"}</span>
                 <span className="font-semibold tabular-nums text-[#171715]">{formatPrice(breakdown.subtotal)}</span>
               </div>
 
-              {/* GST Breakdown (CGST 9% + SGST 9% or IGST 18%) */}
+              {breakdown.pricesIncludeGst && (
+                <div className="flex justify-between gap-3 text-[#77736B] text-[11px]">
+                  <span>Taxable Value (Excl. Tax)</span>
+                  <span className="font-mono">{formatPrice(breakdown.taxableAmount)}</span>
+                </div>
+              )}
+
+              {/* GST Breakdown (CGST + SGST or IGST) */}
               <div className="space-y-1 bg-[#FAF5EA] p-2 rounded-lg border border-[#E8E2D5] text-[11px]">
                 <div className="flex justify-between text-[#77736B]">
-                  <span>CGST ({taxConfig?.intraStateCgstPct || 9}%)</span>
+                  <span>CGST</span>
                   <span className="font-mono">{formatPrice(breakdown.cgst)}</span>
                 </div>
                 <div className="flex justify-between text-[#77736B]">
-                  <span>SGST ({taxConfig?.intraStateSgstPct || 9}%)</span>
+                  <span>SGST</span>
                   <span className="font-mono">{formatPrice(breakdown.sgst)}</span>
                 </div>
                 <div className="flex justify-between text-[#171715] font-bold border-t border-[#E8E2D5] pt-1 mt-1">
-                  <span>Total GST ({breakdown.effectiveGstPct}%)</span>
+                  <span>Total GST ({breakdown.effectiveGstPct}% {breakdown.pricesIncludeGst ? "included" : "added"})</span>
                   <span className="font-mono">{formatPrice(breakdown.gstAmount)}</span>
                 </div>
               </div>

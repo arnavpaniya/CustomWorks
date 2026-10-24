@@ -577,9 +577,32 @@ export function useSiteContent() {
   return { content, loading };
 }
 
+let activeStoreProducts: Product[] = [...PRODUCTS_CATALOG];
+
+export function getStoreProducts(): Product[] {
+  return activeStoreProducts;
+}
+
+export function getStoreProduct(idOrSlug: string): Product | undefined {
+  if (!idOrSlug) return undefined;
+  const norm = String(idOrSlug).toLowerCase().trim();
+  return (
+    activeStoreProducts.find(
+      (p) => String(p.id).toLowerCase() === norm || String(p.slug).toLowerCase() === norm
+    ) ||
+    PRODUCTS_CATALOG.find(
+      (p) => String(p.id).toLowerCase() === norm || String(p.slug).toLowerCase() === norm
+    )
+  );
+}
+
+export function setStoreProducts(products: Product[]) {
+  activeStoreProducts = products;
+}
+
 // Hook for fetching dynamic products with catalog fallback
 export function useDynamicProducts() {
-  const [products, setProducts] = useState<Product[]>(PRODUCTS_CATALOG);
+  const [products, setProducts] = useState<Product[]>(activeStoreProducts);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -590,7 +613,7 @@ export function useDynamicProducts() {
       try {
         setLoading(true);
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 2500);
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
 
         const res = await fetch(`${apiUrl}/products/public`, { signal: controller.signal });
         clearTimeout(timeoutId);
@@ -669,6 +692,14 @@ export function useDynamicProducts() {
               (typeof p.pricing_rules === "string" && p.pricing_rules.startsWith("[") ? JSON.parse(p.pricing_rules) : null) ||
               catalogMatch?.priceTiers;
 
+            const backendInc = Number(p.increment ?? p.quantityIncrement ?? p.quantity_increment);
+            const catalogInc = Number(catalogMatch?.increment ?? (catalogMatch as any)?.quantityIncrement);
+            const resolvedIncrement = (backendInc && backendInc > 1)
+              ? backendInc
+              : (catalogInc && catalogInc > 1 ? catalogInc : (backendInc || 1));
+
+            const resolvedMoq = Number(p.moq ?? p.minOrderQuantity ?? p.min_order_quantity) || catalogMatch?.moq || 1;
+
             return {
               id: String(p.id),
               name: p.name || catalogMatch?.name || "Product",
@@ -677,8 +708,9 @@ export function useDynamicProducts() {
               basePrice: Number(p.price) || catalogMatch?.basePrice || 0,
               images: resolvedImages,
               badge: p.badge || catalogMatch?.badge || (p.status !== "Active" ? p.status : undefined),
-              moq: Number(p.moq) || catalogMatch?.moq || 1,
-              increment: Number(p.increment) || catalogMatch?.increment || 1,
+              moq: resolvedMoq,
+              increment: resolvedIncrement,
+              quantityIncrement: resolvedIncrement,
               description: p.description || catalogMatch?.description || "",
               specifications: p.specifications || (catalogMatch as any)?.specifications,
               careInstructions: p.careInstructions || p.care_instructions || (catalogMatch as any)?.careInstructions,
@@ -698,7 +730,16 @@ export function useDynamicProducts() {
             // Put backend products first, followed by remaining catalog products
             const existingIds = new Set(mapped.map((p) => p.id));
             const remaining = PRODUCTS_CATALOG.filter((cp) => !existingIds.has(cp.id));
-            setProducts([...mapped, ...remaining]);
+            const combined = [...mapped, ...remaining];
+            setStoreProducts(combined);
+            setProducts(combined);
+            // Trigger cart price & rule recalculation if cart store is initialized
+            try {
+              const { useCartStore } = require("@/store/cart.store");
+              if (useCartStore?.getState()?.recalculateCartPrices) {
+                useCartStore.getState().recalculateCartPrices();
+              }
+            } catch {}
           }
         }
       } catch (e) {

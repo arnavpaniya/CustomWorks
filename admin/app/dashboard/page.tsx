@@ -2132,9 +2132,18 @@ export default function AdminDashboard() {
       images: prodForm.images.trim(),
       moq: Math.max(1, Math.round(cleanNum(prodForm.moq, 1))),
       increment: Math.max(1, Math.round(cleanNum(prodForm.increment, 1))),
+      quantityIncrement: Math.max(1, Math.round(cleanNum(prodForm.increment, 1))),
       description: prodForm.description.trim(),
       specifications: prodForm.specifications.trim(),
-      pricing_rules: JSON.stringify(prodForm.priceTiers),
+      pricing_rules: JSON.stringify({
+        version: 1,
+        gstRateBps: Math.round(cleanNum(prodForm.gstRate, 18) * 100),
+        tiers: (prodForm.priceTiers || []).map((t) => ({
+          min: Number(t.min) || 1,
+          max: Number(t.max) || 999999,
+          pricePaisa: Math.round(Number(t.price) * 100)
+        }))
+      }),
       upload_requirements: prodForm.uploadRequirements.trim(),
       customizer_type: prodForm.customizerType || "standard-tiers",
       price_tiers: prodForm.priceTiers,

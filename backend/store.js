@@ -213,8 +213,8 @@ async function initDb() {
 
           if (existing.rows.length === 0) {
             await client.query(
-              `INSERT INTO products (id, name, slug, category, price, original_price, badge, stock, status, variants, images, moq, description, specifications, customizer_type, price_tiers, options, track_stock)
-               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)`,
+              `INSERT INTO products (id, name, slug, category, price, original_price, badge, stock, status, variants, images, moq, increment, description, specifications, customizer_type, price_tiers, options, track_stock)
+               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)`,
               [
                 item.id,
                 item.name,
@@ -228,6 +228,7 @@ async function initDb() {
                 '',
                 imagesStr,
                 Number(item.moq || 1),
+                Number(item.increment || item.quantityIncrement || 1),
                 item.description || '',
                 '',
                 item.customizerType || 'standard-tiers',
@@ -255,6 +256,12 @@ async function initDb() {
               if (item.options && item.options.length > 0) {
                 updates.push(`options = $${pIdx++}::jsonb`); vals.push(optionsJson);
               }
+            }
+            if (item.increment && item.increment > 1 && (!row.increment || row.increment === 1)) {
+              updates.push(`increment = $${pIdx++}`); vals.push(Number(item.increment));
+            }
+            if (item.moq && item.moq > 1 && (!row.moq || row.moq === 1)) {
+              updates.push(`moq = $${pIdx++}`); vals.push(Number(item.moq));
             }
             if (updates.length > 0) {
               vals.push(row.id);
@@ -490,11 +497,20 @@ module.exports = {
       }
       const productIds = [...new Set((orderData.items || []).map(item => item.productId))];
       const productRows = await client.query(
-        'SELECT id, name, price, stock, status, moq, increment, pricing_rules, track_stock FROM products WHERE id = ANY($1::varchar[]) FOR UPDATE',
+        'SELECT id, name, price, stock, status, moq, increment, price_tiers, pricing_rules, track_stock, gst_rate FROM products WHERE id = ANY($1::varchar[]) FOR UPDATE',
         [productIds]
       );
       const products = new Map(productRows.rows.map(product => [product.id, product]));
-      const canonical = calculateOrderPricing({ items: orderData.items, address: orderData.checkoutAddress, products });
+      let taxConfig = { pricesIncludeGst: true };
+      try {
+        const taxRes = await client.query("SELECT value FROM settings WHERE key = 'site_tax_config'");
+        if (taxRes.rows[0]) {
+          taxConfig = typeof taxRes.rows[0].value === 'string' ? JSON.parse(taxRes.rows[0].value) : taxRes.rows[0].value;
+        }
+      } catch (taxErr) {
+        console.warn('Note on loading tax config for order:', taxErr.message);
+      }
+      const canonical = calculateOrderPricing({ items: orderData.items, address: orderData.checkoutAddress, products, taxConfig });
       orderData.items = canonical.items;
       orderData.pricing = canonical.pricing;
       for (const item of orderData.items || []) {
@@ -1087,12 +1103,14 @@ module.exports = {
         images: row.images || '',
         moq: Number(row.moq || 1),
         increment: Number(row.increment || 1),
+        quantityIncrement: Number(row.increment || 1),
         description: row.description || '',
         specifications: row.specifications || '',
         pricing_rules: row.pricing_rules || '',
         upload_requirements: row.upload_requirements || '',
         customizer_type: row.customizer_type || 'standard-tiers',
         price_tiers: parsedTiers,
+        priceTiers: parsedTiers,
         options: parsedOptions,
         track_stock: row.track_stock === true,
         gst_rate: Number(row.gst_rate !== undefined && row.gst_rate !== null ? row.gst_rate : 18)
@@ -1106,15 +1124,27 @@ module.exports = {
     const id = product.id || ("P" + String(nextNum).padStart(3, '0'));
     const priceTiersJson = JSON.stringify(product.price_tiers || product.priceTiers || []);
     const optionsJson = JSON.stringify(product.options || []);
+    const parsedTiers = Array.isArray(product.price_tiers) ? product.price_tiers : (Array.isArray(product.priceTiers) ? product.priceTiers : []);
 
     const numPrice = Number.isFinite(Number(product.price)) ? Number(product.price) : 0;
     const numOrigPrice = Number.isFinite(Number(product.original_price ?? product.originalPrice ?? product.price))
       ? Number(product.original_price ?? product.originalPrice ?? product.price)
       : numPrice;
     const numStock = Number.isFinite(Number(product.stock)) ? Math.round(Number(product.stock)) : 0;
-    const numMoq = Number.isFinite(Number(product.moq)) ? Math.max(1, Math.round(Number(product.moq))) : 1;
-    const numIncrement = Number.isFinite(Number(product.increment)) ? Math.max(1, Math.round(Number(product.increment))) : 1;
+    const rawMoq = product.moq ?? product.minOrderQuantity ?? product.min_order_quantity;
+    const numMoq = Number.isFinite(Number(rawMoq)) ? Math.max(1, Math.round(Number(rawMoq))) : 1;
+    const rawIncrement = product.increment ?? product.quantityIncrement ?? product.quantity_increment;
+    const numIncrement = Number.isFinite(Number(rawIncrement)) ? Math.max(1, Math.round(Number(rawIncrement))) : 1;
     const numGstRate = Number.isFinite(Number(product.gst_rate ?? product.gstRate)) ? Number(product.gst_rate ?? product.gstRate) : 18;
+
+    let pricingRulesJson = product.pricing_rules || '';
+    if (!pricingRulesJson || pricingRulesJson.startsWith('[')) {
+      pricingRulesJson = JSON.stringify({
+        version: 1,
+        gstRateBps: Math.round(numGstRate * 100),
+        tiers: parsedTiers.map(t => ({ min: Number(t.min) || 1, max: Number(t.max) || 999999, pricePaisa: Math.round(Number(t.price) * 100) }))
+      });
+    }
 
     const res = await pool.query(
       `INSERT INTO products (
@@ -1138,7 +1168,7 @@ module.exports = {
         numIncrement,
         product.description || '',
         product.specifications || '',
-        product.pricing_rules || '',
+        product.pricing_rules || pricingRulesJson,
         product.upload_requirements || '',
         product.customizer_type || product.customizerType || 'standard-tiers',
         priceTiersJson,
@@ -1184,8 +1214,10 @@ module.exports = {
       ? Number(updated.original_price ?? updated.originalPrice ?? updated.price)
       : numPrice;
     const numStock = Number.isFinite(Number(updated.stock)) ? Math.round(Number(updated.stock)) : 0;
-    const numMoq = Number.isFinite(Number(updated.moq)) ? Math.max(1, Math.round(Number(updated.moq))) : 1;
-    const numIncrement = updated.increment !== undefined && Number.isFinite(Number(updated.increment)) ? Math.max(1, Math.round(Number(updated.increment))) : null;
+    const rawMoq = updated.moq ?? updated.minOrderQuantity ?? updated.min_order_quantity;
+    const numMoq = Number.isFinite(Number(rawMoq)) ? Math.max(1, Math.round(Number(rawMoq))) : 1;
+    const rawIncrement = updated.increment ?? updated.quantityIncrement ?? updated.quantity_increment;
+    const numIncrement = rawIncrement !== undefined && Number.isFinite(Number(rawIncrement)) ? Math.max(1, Math.round(Number(rawIncrement))) : null;
     const numGstRate = updated.gst_rate !== undefined || updated.gstRate !== undefined
       ? Number(updated.gst_rate ?? updated.gstRate)
       : null;

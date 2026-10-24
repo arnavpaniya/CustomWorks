@@ -153,34 +153,41 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
 
                     <div className="flex items-center justify-between mt-2.5 pt-2 border-t border-[#DED8CC]/50">
                       {/* Quantity Selector */}
-                      <div className="flex items-center border border-[#DED8CC] rounded-lg bg-[#FAF5EA] p-0.5">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const step = item.increment || 1;
-                            const moq = item.moq || 1;
-                            updateQuantity(item.id, Math.max(moq, item.quantity - step));
-                          }}
-                          disabled={item.quantity <= (item.moq || 1)}
-                          className="p-1 rounded text-[#777168] hover:text-[#211B2B] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
-                          aria-label="Decrease quantity"
-                        >
-                          <Minus size={11} />
-                        </button>
-                        <span className="font-mono text-[10px] font-bold text-[#211B2B] px-2 min-w-8 text-center select-none">
-                          {item.quantity}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const step = item.increment || 1;
-                            updateQuantity(item.id, item.quantity + step);
-                          }}
-                          className="p-1 rounded text-[#777168] hover:text-[#211B2B] cursor-pointer"
-                          aria-label="Increase quantity"
-                        >
-                          <Plus size={11} />
-                        </button>
+                      <div className="flex items-center gap-1.5">
+                        <div className="flex items-center border border-[#DED8CC] rounded-lg bg-[#FAF5EA] p-0.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const step = Math.max(1, Number(item.increment || (item as any).quantityIncrement || 1));
+                              const moq = Math.max(1, Number(item.moq || 1));
+                              updateQuantity(item.id, Math.max(moq, item.quantity - step));
+                            }}
+                            disabled={item.quantity <= (item.moq || 1)}
+                            className="p-1 rounded text-[#777168] hover:text-[#211B2B] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                            aria-label="Decrease quantity"
+                          >
+                            <Minus size={11} />
+                          </button>
+                          <span className="font-mono text-[10px] font-bold text-[#211B2B] px-2 min-w-8 text-center select-none">
+                            {item.quantity}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const step = Math.max(1, Number(item.increment || (item as any).quantityIncrement || 1));
+                              updateQuantity(item.id, item.quantity + step);
+                            }}
+                            className="p-1 rounded text-[#777168] hover:text-[#211B2B] cursor-pointer"
+                            aria-label="Increase quantity"
+                          >
+                            <Plus size={11} />
+                          </button>
+                        </div>
+                        {((item.increment && item.increment > 1) || ((item as any).quantityIncrement && (item as any).quantityIncrement > 1)) && (
+                          <span className="text-[9px] font-mono text-[#777168]">
+                            (+{item.increment || (item as any).quantityIncrement})
+                          </span>
+                        )}
                       </div>
 
                       {/* Item Total Price */}

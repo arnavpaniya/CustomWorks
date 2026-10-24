@@ -24,6 +24,7 @@ export interface Product {
   description?: string;
   moq?: number;
   increment?: number;
+  quantityIncrement?: number;
   customizerType?: string;
   priceTiers?: any[];
   options?: any[];
