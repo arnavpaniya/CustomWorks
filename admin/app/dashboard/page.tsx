@@ -3323,7 +3323,7 @@ export default function AdminDashboard() {
                     <div className="flex items-center gap-1.5 p-1 bg-[#FAF8F5] border border-[#E8E4DC] rounded-2xl flex-wrap">
                       {[
                         { id: "categories", label: `Categories (${categoriesList.length})`, icon: Tag },
-                        { id: "tax", label: `Tax & GST (${taxConfigState.defaultGstPct}%)`, icon: ShieldCheck },
+                        { id: "tax", label: "Tax Rules & State GST", icon: ShieldCheck },
                         { id: "shipping", label: `Shipping (${shippingMethodsList.length})`, icon: Truck },
                         { id: "coupons", label: `Coupons (${couponsList.length})`, icon: Sparkles },
                       ].map((st) => {
@@ -3510,10 +3510,10 @@ export default function AdminDashboard() {
                         <div className="clay-card p-6 bg-white space-y-4">
                           <div>
                             <h5 className="text-xs font-black text-[#1C1E23] font-mono uppercase tracking-wide">
-                              GST Compliance &amp; Tax Rules
+                              Tax Rules &amp; State GST Compliance
                             </h5>
                             <p className="text-[11px] text-[#595F6E] font-sans">
-                              Configure standard GST rates and itemized tax breakdowns shown in cart, checkout, and invoices.
+                              Tax is determined per-product variant (e.g. 0%, 5%, 12%, 18%, 28%) in the Product Editor. Configure your business State of Origin and fallback rules below.
                             </p>
                           </div>
 
@@ -3521,7 +3521,7 @@ export default function AdminDashboard() {
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                               <div>
                                 <label className="block text-[10px] font-bold uppercase text-[#595F6E] font-mono mb-1">
-                                  Default Global GST Rate (%) *
+                                  Default Fallback GST Rate (%) *
                                 </label>
                                 <select
                                   value={taxConfigState.defaultGstPct}
@@ -3534,6 +3534,9 @@ export default function AdminDashboard() {
                                   <option value="0">0% (GST Exempt / Nil Rate)</option>
                                   <option value="28">28% (Luxury Goods)</option>
                                 </select>
+                                <p className="text-[9px] text-[#7A7E89] mt-1 font-sans">
+                                  Applies only when a specific product does not specify its own individual GST %.
+                                </p>
                               </div>
 
                               <div>
@@ -7830,7 +7833,7 @@ export default function AdminDashboard() {
                       {/* TAB 2: WHOLESALE TIERS & PRICING */}
                       {prodFormTab === "pricing" && (
                         <div className="space-y-6">
-                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                             <div>
                               <label className="block text-[10px] font-bold uppercase text-[#595F6E] tracking-wider mb-1.5 font-mono">
                                 Base Price (₹) *
@@ -7890,6 +7893,23 @@ export default function AdminDashboard() {
                                 placeholder="150"
                                 className="w-full clay-input px-4 py-2.5 text-xs text-[#1C1E23] font-mono"
                               />
+                            </div>
+
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase text-[#595F6E] tracking-wider mb-1.5 font-mono">
+                                GST Rate (%) *
+                              </label>
+                              <select
+                                value={prodForm.gstRate}
+                                onChange={(e) => setProdForm({ ...prodForm, gstRate: e.target.value })}
+                                className="w-full clay-input px-3 py-2.5 text-xs text-[#1C1E23] font-mono cursor-pointer font-bold"
+                              >
+                                <option value="18">18% (Print/Merch)</option>
+                                <option value="12">12% (Apparel/Wear)</option>
+                                <option value="5">5% (Paper/Books)</option>
+                                <option value="0">0% (Nil / Exempt)</option>
+                                <option value="28">28% (Luxury)</option>
+                              </select>
                             </div>
                           </div>
 
