@@ -2,7 +2,13 @@ const router = require('express').Router();
 const authMiddleware = require('../middleware/auth');
 const store = require('../store');
 const { requirePermission } = require('../security/permissions');
-const { validatePublicSetting, selectPublicSettings } = require('../security/settingsValidation');
+const {
+  validatePublicSetting,
+  selectPublicSettings,
+  validateAdminSetting,
+  selectAdminSettings,
+  DEFAULT_EMAIL_SETTINGS
+} = require('../security/settingsValidation');
 
 // Default website CMS and variable content fallbacks
 const DEFAULT_WEBSITE_CONTENT = {
@@ -172,7 +178,7 @@ router.get('/', authMiddleware, requirePermission('settings:read'), async (req, 
     } catch (e) {
       console.warn("DB settings fetch error:", e.message);
     }
-    res.json({ settings: selectPublicSettings(DEFAULT_WEBSITE_CONTENT, dbSettings) });
+    res.json({ settings: selectAdminSettings(DEFAULT_WEBSITE_CONTENT, DEFAULT_EMAIL_SETTINGS, dbSettings) });
   } catch (err) {
     console.error("Failed to fetch settings:", err);
     res.status(500).json({ error: 'Internal Server Error' });
@@ -184,7 +190,7 @@ router.post('/', authMiddleware, requirePermission('settings:write'), async (req
   try {
     const { key, value } = req.body;
     if (!key) return res.status(400).json({ error: 'Setting key is required.' });
-    const checked = validatePublicSetting(DEFAULT_WEBSITE_CONTENT, key, value);
+    const checked = validateAdminSetting(DEFAULT_WEBSITE_CONTENT, DEFAULT_EMAIL_SETTINGS, key, value);
     if (!checked.valid) return res.status(400).json({ error: 'Setting key or value is not allowed.' });
     const updated = await store.updateSetting(key, checked.value);
     res.json(updated);
@@ -202,8 +208,9 @@ router.post('/bulk', authMiddleware, requirePermission('settings:write'), async 
       return res.status(400).json({ error: 'Settings object is required.' });
     }
     const entries = Object.entries(settings);
-    if (entries.length < 1 || entries.length > Object.keys(DEFAULT_WEBSITE_CONTENT).length) return res.status(400).json({ error: 'Settings object is invalid.' });
-    const checkedEntries = entries.map(([key, value]) => [key, validatePublicSetting(DEFAULT_WEBSITE_CONTENT, key, value)]);
+    const maxKeys = Object.keys(DEFAULT_WEBSITE_CONTENT).length + Object.keys(DEFAULT_EMAIL_SETTINGS).length;
+    if (entries.length < 1 || entries.length > maxKeys) return res.status(400).json({ error: 'Settings object is invalid.' });
+    const checkedEntries = entries.map(([key, value]) => [key, validateAdminSetting(DEFAULT_WEBSITE_CONTENT, DEFAULT_EMAIL_SETTINGS, key, value)]);
     if (checkedEntries.some(([, result]) => !result.valid)) return res.status(400).json({ error: 'Setting key or value is not allowed.' });
     const results = {};
     for (const [key, checked] of checkedEntries) {

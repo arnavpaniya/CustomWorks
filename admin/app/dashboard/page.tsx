@@ -742,7 +742,17 @@ export default function AdminDashboard() {
   const [reportClientSearch, setReportClientSearch] = useState('');
 
   // Email Notification Settings State
-  const [emailSettings, setEmailSettings] = useState<Record<string, string>>({});
+  const [emailSettings, setEmailSettings] = useState<Record<string, string>>({
+    email_notifications_enabled: 'true',
+    email_toggle_payment_verified: 'true',
+    email_toggle_payment_rejected: 'true',
+    email_toggle_design_submitted: 'true',
+    email_toggle_design_approved: 'true',
+    email_toggle_design_revision: 'true',
+    email_toggle_revised_ready: 'true',
+    email_toggle_status_changed: 'true',
+    email_toggle_completed: 'true',
+  });
   const [settingsLoading, setSettingsLoading] = useState(false);
 
   // Storefront CMS State
@@ -930,13 +940,16 @@ export default function AdminDashboard() {
 
       // Fetch email notification and system settings
       try {
+        const token = typeof window !== "undefined" ? localStorage.getItem("adminToken") : null;
+        const sHeaders: Record<string, string> = {};
+        if (token) sHeaders["Authorization"] = `Bearer ${token}`;
         const settingsRes = await fetch(`${API_URL}/settings`, {
-          headers: {},
+          headers: sHeaders,
         });
         if (settingsRes.ok) {
           const settingsData = await settingsRes.json();
           const s = settingsData.settings || {};
-          setEmailSettings(s);
+          setEmailSettings(prev => ({ ...prev, ...s }));
           if (s.site_testimonials) {
             try {
               const parsed = typeof s.site_testimonials === "string" ? JSON.parse(s.site_testimonials) : s.site_testimonials;
@@ -2543,14 +2556,21 @@ export default function AdminDashboard() {
   // --- Reports & Exports: Toggle Email Setting ---
   const toggleEmailSetting = async (key: string) => {
     if (!adminSession) return;
-    const current = emailSettings[key];
+    const current = emailSettings[key] !== undefined ? emailSettings[key] : 'true';
     const newValue = current === 'true' ? 'false' : 'true';
     try {
-      await fetch(`${API_URL}/settings`, {
+      const token = typeof window !== "undefined" ? localStorage.getItem("adminToken") : null;
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
+      const res = await fetch(`${API_URL}/settings`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({ key, value: newValue }),
       });
+      if (!res.ok) {
+        throw new Error('Failed to update setting');
+      }
       setEmailSettings(prev => ({ ...prev, [key]: newValue }));
       toast.success(`${key.replace(/_/g, ' ')} ${newValue === 'true' ? 'enabled' : 'disabled'}`);
     } catch (err) {

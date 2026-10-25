@@ -47,6 +47,18 @@ function validatePublicSetting(defaults, key, input) {
   return { valid: true, value: serialized };
 }
 
+const DEFAULT_EMAIL_SETTINGS = {
+  email_notifications_enabled: 'true',
+  email_toggle_payment_verified: 'true',
+  email_toggle_payment_rejected: 'true',
+  email_toggle_design_submitted: 'true',
+  email_toggle_design_approved: 'true',
+  email_toggle_design_revision: 'true',
+  email_toggle_revised_ready: 'true',
+  email_toggle_status_changed: 'true',
+  email_toggle_completed: 'true'
+};
+
 function selectPublicSettings(defaults, databaseSettings) {
   const result = { ...defaults };
   for (const [key, value] of Object.entries(databaseSettings || {})) {
@@ -55,4 +67,34 @@ function selectPublicSettings(defaults, databaseSettings) {
   return result;
 }
 
-module.exports = { validatePublicSetting, selectPublicSettings };
+function selectAdminSettings(publicDefaults, emailDefaults, databaseSettings) {
+  const effectiveEmailDefaults = emailDefaults || DEFAULT_EMAIL_SETTINGS;
+  const result = { ...publicDefaults, ...effectiveEmailDefaults };
+  for (const [key, value] of Object.entries(databaseSettings || {})) {
+    if (
+      Object.prototype.hasOwnProperty.call(publicDefaults, key) ||
+      Object.prototype.hasOwnProperty.call(effectiveEmailDefaults, key)
+    ) {
+      result[key] = value;
+    }
+  }
+  return result;
+}
+
+function validateAdminSetting(publicDefaults, emailDefaults, key, input) {
+  const effectiveEmailDefaults = emailDefaults || DEFAULT_EMAIL_SETTINGS;
+  if (Object.prototype.hasOwnProperty.call(effectiveEmailDefaults, key)) {
+    if (input === true || input === 'true') return { valid: true, value: 'true' };
+    if (input === false || input === 'false') return { valid: true, value: 'false' };
+    return { valid: false };
+  }
+  return validatePublicSetting(publicDefaults, key, input);
+}
+
+module.exports = {
+  DEFAULT_EMAIL_SETTINGS,
+  validatePublicSetting,
+  selectPublicSettings,
+  validateAdminSetting,
+  selectAdminSettings
+};

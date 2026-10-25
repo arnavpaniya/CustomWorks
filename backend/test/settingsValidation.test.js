@@ -1,6 +1,12 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { validatePublicSetting, selectPublicSettings } = require('../security/settingsValidation');
+const {
+  validatePublicSetting,
+  selectPublicSettings,
+  validateAdminSetting,
+  selectAdminSettings,
+  DEFAULT_EMAIL_SETTINGS
+} = require('../security/settingsValidation');
 
 const defaults = {
   site_announcement: JSON.stringify({ enabled: true, badge: 'SALE', text: 'Welcome', link: '/products' }),
@@ -19,4 +25,50 @@ test('rejects unsafe URLs and public responses omit operational keys', () => {
   assert.deepEqual(selectPublicSettings(defaults, { site_announcement: 'safe-value', JWT_SECRET: 'hidden' }), {
     site_announcement: 'safe-value', site_contact: defaults.site_contact
   });
+});
+
+test('admin setting validation handles email notification settings and public settings', () => {
+  // Valid boolean strings and primitives for email settings
+  assert.deepEqual(validateAdminSetting(defaults, DEFAULT_EMAIL_SETTINGS, 'email_notifications_enabled', 'true'), { valid: true, value: 'true' });
+  assert.deepEqual(validateAdminSetting(defaults, DEFAULT_EMAIL_SETTINGS, 'email_notifications_enabled', 'false'), { valid: true, value: 'false' });
+  assert.deepEqual(validateAdminSetting(defaults, DEFAULT_EMAIL_SETTINGS, 'email_notifications_enabled', true), { valid: true, value: 'true' });
+  assert.deepEqual(validateAdminSetting(defaults, DEFAULT_EMAIL_SETTINGS, 'email_notifications_enabled', false), { valid: true, value: 'false' });
+  assert.deepEqual(validateAdminSetting(defaults, DEFAULT_EMAIL_SETTINGS, 'email_toggle_payment_verified', 'false'), { valid: true, value: 'false' });
+
+  // Invalid email setting values
+  assert.equal(validateAdminSetting(defaults, DEFAULT_EMAIL_SETTINGS, 'email_notifications_enabled', 'maybe').valid, false);
+  assert.equal(validateAdminSetting(defaults, DEFAULT_EMAIL_SETTINGS, 'email_notifications_enabled', 123).valid, false);
+  assert.equal(validateAdminSetting(defaults, DEFAULT_EMAIL_SETTINGS, 'email_unknown_key', 'true').valid, false);
+
+  // Still validates public CMS settings properly
+  assert.equal(validateAdminSetting(defaults, DEFAULT_EMAIL_SETTINGS, 'site_announcement', { enabled: true, badge: 'OK', text: 'Hi', link: '/products' }).valid, true);
+  assert.equal(validateAdminSetting(defaults, DEFAULT_EMAIL_SETTINGS, 'unknown_setting', 'val').valid, false);
+});
+
+test('admin settings select includes email settings, public settings, and overrides from database', () => {
+  const dbSettings = {
+    email_notifications_enabled: 'false',
+    email_toggle_payment_verified: 'false',
+    site_announcement: 'custom-announcement',
+    UNAUTHORIZED_INTERNAL_KEY: 'secret'
+  };
+
+  const selected = selectAdminSettings(defaults, DEFAULT_EMAIL_SETTINGS, dbSettings);
+
+  // Preserves public defaults
+  assert.equal(selected.site_contact, defaults.site_contact);
+  // Uses db override for public setting
+  assert.equal(selected.site_announcement, 'custom-announcement');
+  // Uses db override for email settings
+  assert.equal(selected.email_notifications_enabled, 'false');
+  assert.equal(selected.email_toggle_payment_verified, 'false');
+  // Keeps default for untouched email settings
+  assert.equal(selected.email_toggle_completed, 'true');
+  // Omits unauthorized keys
+  assert.equal(selected.UNAUTHORIZED_INTERNAL_KEY, undefined);
+
+  // Public settings selector STILL omits email settings
+  const publicOnly = selectPublicSettings(defaults, dbSettings);
+  assert.equal(publicOnly.email_notifications_enabled, undefined);
+  assert.equal(publicOnly.email_toggle_payment_verified, undefined);
 });
