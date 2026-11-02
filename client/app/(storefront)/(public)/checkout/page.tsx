@@ -271,7 +271,7 @@ export default function CheckoutPage() {
   };
 
   const [address, setAddress] = useState({
-    name: "", phone: "", line1: "", line2: "", city: "", state: "", pincode: "",
+    name: "", phone: "", line1: "", line2: "", city: "", state: "", pincode: "", companyName: "", gstin: "",
   });
   const [isProcessing, setIsProcessing] = useState(false);
   const [uploadingItemId, setUploadingItemId] = useState<string | null>(null);
@@ -354,6 +354,8 @@ export default function CheckoutPage() {
             city: profile.city || "",
             state: profile.state || "",
             pincode: profile.pincode || "",
+            companyName: profile.companyName || "",
+            gstin: profile.gstin || "",
           });
         } else if (user.displayName) {
           setAddress((a) => ({
@@ -464,6 +466,15 @@ export default function CheckoutPage() {
     if (pincodeDigits.length !== 6) {
       toast.error("Pincode must be exactly 6 digits.");
       return false;
+    }
+
+    const gstinTrimmed = (address.gstin || "").trim().toUpperCase();
+    if (gstinTrimmed) {
+      const gstinRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+      if (gstinTrimmed.length !== 15 || !gstinRegex.test(gstinTrimmed)) {
+        toast.error("Please enter a valid 15-character GSTIN (e.g. 29AAAAA0000A1Z5) or leave it empty.");
+        return false;
+      }
     }
 
     return true;
@@ -638,19 +649,41 @@ export default function CheckoutPage() {
                       { key: "city", label: "City", type: "text", span: false, placeholder: "Bengaluru" },
                       { key: "state", label: "State", type: "text", span: false, placeholder: "Karnataka" },
                       { key: "pincode", label: "Pincode", type: "text", span: false, placeholder: "560001" },
+                      { key: "companyName", label: "Company Name (Optional)", type: "text", span: false, placeholder: "e.g. Acme Media Pvt Ltd" },
+                      { key: "gstin", label: "GSTIN (Optional)", type: "text", span: false, placeholder: "15-digit GSTIN (e.g. 29ABCDE1234F1Z5)" },
                     ].map(({ key, label, type, span, placeholder }) => (
                       <div key={key} className={cn("flex flex-col gap-1.5", span && "sm:col-span-2")}>
-                        <label htmlFor={`addr-${key}`} className="text-sm font-medium text-[#0A0A0A]">{label}</label>
+                        <div className="flex items-center justify-between">
+                          <label htmlFor={`addr-${key}`} className="text-sm font-medium text-[#0A0A0A]">{label}</label>
+                          {key === "gstin" && (
+                            <span className="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">
+                              Input Tax Credit
+                            </span>
+                          )}
+                        </div>
                         <input
                           id={`addr-${key}`}
                           type={type}
                           placeholder={placeholder}
-                          value={address[key as keyof typeof address]}
-                          onChange={(e) => setAddress((a) => ({ ...a, [key]: e.target.value }))}
-                          className="h-10 px-3 rounded-lg border border-[#E5E5E5] text-sm focus:outline-none focus:ring-2 focus:ring-[#0A0A0A]"
+                          value={address[key as keyof typeof address] || ""}
+                          maxLength={key === "gstin" ? 15 : undefined}
+                          onChange={(e) => {
+                            const val = key === "gstin" ? e.target.value.toUpperCase().replace(/\s/g, "") : e.target.value;
+                            setAddress((a) => ({ ...a, [key]: val }));
+                          }}
+                          className={cn(
+                            "h-10 px-3 rounded-lg border border-[#E5E5E5] text-sm focus:outline-none focus:ring-2 focus:ring-[#0A0A0A]",
+                            key === "gstin" && "font-mono uppercase tracking-wider placeholder:normal-case placeholder:tracking-normal placeholder:font-sans"
+                          )}
                         />
                       </div>
                     ))}
+                    {address.gstin && (
+                      <div className="sm:col-span-2 flex items-center gap-2 p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
+                        <span className="font-bold">✦ B2B Tax Invoice:</span>
+                        <span>Your 15-character GSTIN will be itemized on the final tax invoice for full Input Tax Credit (ITC).</span>
+                      </div>
+                    )}
                   </div>
 
                   {/* Shipping Method Section */}
@@ -1014,9 +1047,18 @@ export default function CheckoutPage() {
                   <div className="bg-[#FAFAFA] rounded-xl p-4 mb-6">
                     <p className="text-xs font-semibold text-[#0A0A0A] mb-1">Delivering to</p>
                     <p className="text-sm text-[#6B6B6B]">
+                      {address.companyName ? <span className="font-semibold text-[#0A0A0A]">{address.companyName} · </span> : null}
                       {address.name} · {address.phone}<br />
                       {address.line1}{address.line2 ? `, ${address.line2}` : ""}<br />
                       {address.city}, {address.state} – {address.pincode}
+                      {address.gstin && (
+                        <>
+                          <br />
+                          <span className="inline-flex items-center gap-1.5 mt-1.5 text-xs font-mono font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded">
+                            GSTIN: {address.gstin}
+                          </span>
+                        </>
+                      )}
                     </p>
                     {address.city && address.pincode && (
                       <div className="mt-3 pt-3 border-t border-zinc-200/60">

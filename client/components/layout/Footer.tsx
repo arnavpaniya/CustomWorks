@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Mail, Check, Loader2, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSiteContent } from "@/lib/site-content";
 
@@ -257,6 +257,54 @@ export default function Footer() {
 
   // Mobile touched letter state (null by default)
   const [mobileActiveIndex, setMobileActiveIndex] = useState<number | null>(null);
+
+  // Newsletter subscription states
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [newsletterLoading, setNewsletterLoading] = useState(false);
+  const [newsletterStatus, setNewsletterStatus] = useState<"idle" | "success" | "error">("idle");
+  const [newsletterMessage, setNewsletterMessage] = useState("");
+  const [honeypot, setHoneypot] = useState("");
+
+  const handleNewsletterSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanEmail = newsletterEmail.trim();
+    if (!cleanEmail || !cleanEmail.includes("@") || !cleanEmail.includes(".")) {
+      setNewsletterStatus("error");
+      setNewsletterMessage("Please enter a valid email address.");
+      return;
+    }
+
+    setNewsletterLoading(true);
+    setNewsletterStatus("idle");
+    setNewsletterMessage("");
+
+    try {
+      const apiBase = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+      const res = await fetch(`${apiBase}/newsletter/subscribe`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: cleanEmail,
+          source: "footer",
+          _website: honeypot,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to subscribe. Please try again.");
+      }
+
+      setNewsletterStatus("success");
+      setNewsletterMessage(data.message || "You're in! Check your inbox for your welcome perk.");
+      setNewsletterEmail("");
+    } catch (err: any) {
+      setNewsletterStatus("error");
+      setNewsletterMessage(err.message || "Failed to join. Please try again.");
+    } finally {
+      setNewsletterLoading(false);
+    }
+  };
 
   // Active cycling target (desktop hover or mobile tap)
   const activeCycleIndex = hoveredIndex ?? mobileActiveIndex;
@@ -690,6 +738,110 @@ export default function Footer() {
             })}
           </div>
         </div>
+
+        {/* ─────────────────────────────────────────────────────────────
+            NEWSLETTER SUBSCRIPTION STRIP
+        ────────────────────────────────────────────────────────────── */}
+        <section
+          aria-label="Newsletter Subscription"
+          onMouseEnter={handleLetterLeave}
+          className="relative z-20 w-full my-6 sm:my-8 rounded-2xl sm:rounded-3xl border border-[#DED8CC] bg-[#EFE9DC]/70 backdrop-blur-sm p-5 sm:p-8 lg:p-10 shadow-[0_4px_20px_rgba(23,23,21,0.03)]"
+        >
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 lg:gap-10">
+            {/* Left: Copy & Value Proposition */}
+            <div className="max-w-xl">
+              <div className="inline-flex items-center gap-1.5 font-dm-sans text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#6355EE] mb-2">
+                <Sparkles className="w-3.5 h-3.5 text-[#6355EE]" />
+                <span>The CustomWorks Print Club</span>
+              </div>
+              <h3 className="font-anton uppercase text-2xl sm:text-3xl lg:text-[34px] leading-tight text-[#171715] tracking-tight">
+                Get 10% Off Your First Run + Monthly Print Drops
+              </h3>
+              <p className="font-dm-sans text-xs sm:text-sm text-[#4A4843] mt-2 leading-relaxed">
+                Join founders, creative directors, and merch makers receiving fresh paper guides, custom finishing spotlights, and exclusive studio discounts.
+              </p>
+            </div>
+
+            {/* Right: Subscription Form & Feedback */}
+            <div className="w-full lg:max-w-md shrink-0">
+              {newsletterStatus === "success" ? (
+                <div className="p-4 sm:p-5 rounded-2xl bg-[#EDF7F1] border border-[#C3E8D1] text-[#1C1E23] flex items-start gap-3 animate-in fade-in duration-300">
+                  <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                    <Check className="w-4 h-4 stroke-[3]" />
+                  </div>
+                  <div>
+                    <p className="font-dm-sans font-bold text-sm text-[#14532D]">
+                      {newsletterMessage}
+                    </p>
+                    <p className="font-dm-sans text-xs text-[#166534] mt-1">
+                      Use code <span className="font-mono font-extrabold px-1.5 py-0.5 bg-white rounded border border-[#C3E8D1] text-black">CWFIRST10</span> at checkout for 10% off your next custom print run.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleNewsletterSubmit} className="flex flex-col gap-2.5">
+                  {/* Anti-spam Honeypot (hidden from human visitors) */}
+                  <input
+                    type="text"
+                    name="_website"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={honeypot}
+                    onChange={(e) => setHoneypot(e.target.value)}
+                    className="sr-only"
+                    aria-hidden="true"
+                  />
+
+                  <div className="relative flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-white rounded-full p-1.5 border border-[#DED8CC] shadow-inner focus-within:border-[#171715] transition-colors">
+                    <div className="flex items-center pl-3.5 text-[#767C8C] pointer-events-none">
+                      <Mail className="w-4 h-4" />
+                    </div>
+                    <input
+                      type="email"
+                      required
+                      placeholder="Enter your email for print drops..."
+                      value={newsletterEmail}
+                      onChange={(e) => {
+                        setNewsletterEmail(e.target.value);
+                        if (newsletterStatus === "error") setNewsletterStatus("idle");
+                      }}
+                      disabled={newsletterLoading}
+                      className="w-full bg-transparent px-3 py-2 text-xs sm:text-sm font-dm-sans text-[#171715] placeholder:text-[#8C8A84] focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      disabled={newsletterLoading}
+                      className="inline-flex items-center justify-center gap-2 bg-[#C9FF00] hover:bg-[#d4ff1a] active:scale-95 text-[#171715] font-dm-sans font-bold text-xs sm:text-sm px-5 py-2.5 sm:py-2.5 rounded-full transition-all duration-150 cursor-pointer disabled:opacity-60 shrink-0 shadow-sm"
+                    >
+                      {newsletterLoading ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>Joining...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Subscribe</span>
+                          <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  {newsletterStatus === "error" && (
+                    <p className="text-xs font-dm-sans text-rose-600 font-medium pl-2">
+                      {newsletterMessage}
+                    </p>
+                  )}
+
+                  <div className="flex items-center justify-between px-2 text-[11px] font-dm-sans text-[#767C8C]">
+                    <span>✦ Monthly drops only</span>
+                    <span>1-click unsubscribe anytime</span>
+                  </div>
+                </form>
+              )}
+            </div>
+          </div>
+        </section>
 
         {/* ─────────────────────────────────────────────────────────────
             3. TWO COMPACT BOTTOM ROWS

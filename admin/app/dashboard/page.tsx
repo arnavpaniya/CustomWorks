@@ -599,6 +599,13 @@ export default function AdminDashboard() {
   const [leads, setLeads] = useState<any[]>([]);
   const [whatsappLogs, setWhatsappLogs] = useState<any[]>([]);
   const [selectedCrmContact, setSelectedCrmContact] = useState<string | null>(null);
+
+  // Newsletter Management States
+  const [newsletterSubscribers, setNewsletterSubscribers] = useState<any[]>([]);
+  const [newsletterStats, setNewsletterStats] = useState({ total: 0, active: 0, unsubscribed: 0, today: 0 });
+  const [newsletterSearch, setNewsletterSearch] = useState("");
+  const [newsletterStatusFilter, setNewsletterStatusFilter] = useState("all");
+  const [newsletterActionLoading, setNewsletterActionLoading] = useState<string | null>(null);
   
   // Interactive UI States
   const [loading, setLoading] = useState(true);
@@ -912,16 +919,18 @@ export default function AdminDashboard() {
       const headers: HeadersInit = {};
 
       // Parallel data fetching for instant response
-      const [ordersRes, designsRes, analyticsRes, productsRes, leadsRes, waLogsRes] = await Promise.all([
+      const [ordersRes, designsRes, analyticsRes, productsRes, leadsRes, waLogsRes, nlSubsRes, nlStatsRes] = await Promise.all([
         fetch(`${API_URL}/orders`, { headers }),
         fetch(`${API_URL}/designs/pending`, { headers }),
         fetch(`${API_URL}/analytics/summary`, { headers }),
         fetch(`${API_URL}/products`, { headers }),
         fetch(`${API_URL}/leads`, { headers }),
         fetch(`${API_URL}/orders/notifications`, { headers }),
+        fetch(`${API_URL}/newsletter/subscribers`, { headers }),
+        fetch(`${API_URL}/newsletter/stats`, { headers }),
       ]);
 
-      const [ordersPayload, designsPayload, analyticsPayload, productsPayload, leadsPayload, waLogsPayload] =
+      const [ordersPayload, designsPayload, analyticsPayload, productsPayload, leadsPayload, waLogsPayload, nlSubsPayload, nlStatsPayload] =
         await Promise.all([
           ordersRes.json(),
           designsRes.json(),
@@ -929,6 +938,8 @@ export default function AdminDashboard() {
           productsRes.json(),
           leadsRes.json(),
           waLogsRes.json(),
+          nlSubsRes.json().catch(() => ({ subscribers: [] })),
+          nlStatsRes.json().catch(() => ({ total: 0, active: 0, unsubscribed: 0, today: 0 })),
         ]);
 
       setOrders(ordersPayload.orders || []);
@@ -937,6 +948,8 @@ export default function AdminDashboard() {
       setProducts(productsPayload.products || []);
       setLeads(leadsPayload.leads || []);
       setWhatsappLogs(waLogsPayload.logs || []);
+      setNewsletterSubscribers(nlSubsPayload.subscribers || []);
+      setNewsletterStats(nlStatsPayload || { total: 0, active: 0, unsubscribed: 0, today: 0 });
 
       // Fetch email notification and system settings
       try {
@@ -1750,6 +1763,65 @@ export default function AdminDashboard() {
       toast.error("Failed to delete lead.");
     }
   };
+
+  // Newsletter Desk Handlers
+  const handleToggleSubscriberStatus = async (subscriberId: number | string, currentStatus: string) => {
+    const newStatus = currentStatus === "subscribed" ? "unsubscribed" : "subscribed";
+    setNewsletterActionLoading(String(subscriberId));
+    try {
+      const response = await fetch(`${API_URL}/newsletter/subscribers/${subscriberId}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: newStatus }),
+      });
+      if (!response.ok) throw new Error("Status update failed");
+      toast.success(`Subscriber marked as ${newStatus}`);
+      setNewsletterSubscribers((prev) =>
+        prev.map((s) => (String(s.id) === String(subscriberId) ? { ...s, status: newStatus } : s))
+      );
+      setNewsletterStats((prev) => ({
+        ...prev,
+        active: newStatus === "subscribed" ? prev.active + 1 : Math.max(0, prev.active - 1),
+        unsubscribed: newStatus === "unsubscribed" ? prev.unsubscribed + 1 : Math.max(0, prev.unsubscribed - 1),
+      }));
+    } catch (err: any) {
+      toast.error(err.message || "Failed to update subscriber status");
+    } finally {
+      setNewsletterActionLoading(null);
+    }
+  };
+
+  const handleDeleteSubscriber = async (subscriberId: number | string) => {
+    if (!confirm("Are you sure you want to permanently delete this subscriber?")) return;
+    setNewsletterActionLoading(String(subscriberId));
+    try {
+      const response = await fetch(`${API_URL}/newsletter/subscribers/${subscriberId}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) throw new Error("Failed to delete subscriber");
+      toast.success("Subscriber permanently removed");
+      setNewsletterSubscribers((prev) => prev.filter((s) => String(s.id) !== String(subscriberId)));
+      setNewsletterStats((prev) => ({
+        ...prev,
+        total: Math.max(0, prev.total - 1),
+        active: Math.max(0, prev.active - 1),
+      }));
+    } catch (err: any) {
+      toast.error(err.message || "Failed to delete subscriber");
+    } finally {
+      setNewsletterActionLoading(null);
+    }
+  };
+
+  const handleExportNewsletterCSV = () => {
+    window.open(`${API_URL}/newsletter/export`, "_blank");
+  };
+
+  const filteredNewsletterSubscribers = newsletterSubscribers.filter((s) => {
+    if (newsletterStatusFilter !== "all" && s.status !== newsletterStatusFilter) return false;
+    if (newsletterSearch.trim() && !String(s.email || '').toLowerCase().includes(newsletterSearch.trim().toLowerCase())) return false;
+    return true;
+  });
 
   // Products Registry CRUD handlers with Dynamic Wholesale Tiers & Live Storefront Preview
   const handleOpenProductModal = (product?: Product) => {
@@ -2984,6 +3056,7 @@ export default function AdminDashboard() {
               { id: "orders", label: "Orders Ledger", icon: ShoppingBag, badge: orders.filter((o) => ["ready_to_ship", "dispatched", "delivered"].includes(o.status)).length },
               { id: "leads", label: "Leads Desk", icon: MessageSquare, badge: leads.filter((l) => l.status === "New Lead").length, highlight: true },
               { id: "whatsapp_logs", label: "Communications CRM", icon: MessageCircle, badge: 0 },
+              { id: "newsletter", label: "Newsletter Desk", icon: Mail, badge: newsletterStats.active, highlight: false },
               { id: "payments", label: "Payments Hub", icon: CreditCard, badge: 0 },
               { id: "analytics", label: "Sales Analytics", icon: TrendingUp, badge: 0 },
               { id: "customers", label: "Customer CRM", icon: Users, badge: 0 },
@@ -6411,6 +6484,192 @@ export default function AdminDashboard() {
                 );
               })()}
 
+              {/* Tab: Newsletter Desk */}
+              {activeTab === "newsletter" && (
+                <div className="space-y-6">
+                  {/* Top Header Card */}
+                  <div className="clay-panel p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div className="flex items-center gap-3.5">
+                      <div className="w-11 h-11 rounded-2xl bg-[#6355EE]/10 border border-[#6355EE]/20 flex items-center justify-center text-[#6355EE] shadow-sm">
+                        <Mail className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h4 className="text-base font-extrabold text-[#1C1E23]">
+                          Newsletter &amp; Email Subscribers Desk
+                        </h4>
+                        <p className="text-xs text-[#5A606E] font-medium">
+                          Monitor subscribers, view acquisition sources, and export audiences for campaign broadcasts
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <button
+                        onClick={handleExportNewsletterCSV}
+                        className="clay-btn-secondary inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold text-[#1C1E23] cursor-pointer"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        <span>Export CSV</span>
+                      </button>
+                      <button
+                        onClick={() => fetchData(undefined, false)}
+                        className="clay-btn-secondary inline-flex items-center gap-2 px-3 py-2.5 rounded-2xl text-xs font-bold text-[#1C1E23] cursor-pointer"
+                        title="Refresh subscribers"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* 4 Clay Metric Counters */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="clay-card-lavender p-5">
+                      <p className="text-xs font-bold text-[#6355EE] uppercase tracking-wider font-mono">Total Audience</p>
+                      <p className="text-2xl font-black text-[#1C1E23] mt-1 font-mono">{newsletterStats.total}</p>
+                      <p className="text-[11px] text-[#5A606E] mt-1">Lifetime captured emails</p>
+                    </div>
+                    <div className="clay-card-mint p-5">
+                      <p className="text-xs font-bold text-emerald-700 uppercase tracking-wider font-mono">Active Subscribers</p>
+                      <p className="text-2xl font-black text-emerald-900 mt-1 font-mono">{newsletterStats.active}</p>
+                      <p className="text-[11px] text-emerald-800/80 mt-1">Ready for monthly drops</p>
+                    </div>
+                    <div className="clay-card-sky p-5">
+                      <p className="text-xs font-bold text-sky-700 uppercase tracking-wider font-mono">Joined Today</p>
+                      <p className="text-2xl font-black text-sky-900 mt-1 font-mono">+{newsletterStats.today}</p>
+                      <p className="text-[11px] text-sky-800/80 mt-1">New readers today</p>
+                    </div>
+                    <div className="clay-card-peach p-5">
+                      <p className="text-xs font-bold text-rose-700 uppercase tracking-wider font-mono">Unsubscribed</p>
+                      <p className="text-2xl font-black text-rose-900 mt-1 font-mono">{newsletterStats.unsubscribed}</p>
+                      <p className="text-[11px] text-rose-800/80 mt-1">Opted out from broadcasts</p>
+                    </div>
+                  </div>
+
+                  {/* Filters & Search Toolbar */}
+                  <div className="clay-panel p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                    <div className="relative flex-1 max-w-md">
+                      <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#767C8C]" />
+                      <input
+                        type="text"
+                        placeholder="Search by subscriber email..."
+                        value={newsletterSearch}
+                        onChange={(e) => setNewsletterSearch(e.target.value)}
+                        className="w-full pl-9 pr-4 py-2 bg-white/80 rounded-xl border border-black/5 text-xs text-[#1C1E23] placeholder:text-[#8E94A2] focus:outline-none focus:ring-1 focus:ring-[#6355EE]"
+                      />
+                    </div>
+                    <div className="flex items-center gap-1.5 p-1 bg-white/60 rounded-xl border border-black/5 self-start sm:self-auto">
+                      {(["all", "subscribed", "unsubscribed"] as const).map((filter) => (
+                        <button
+                          key={filter}
+                          onClick={() => setNewsletterStatusFilter(filter)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-bold capitalize transition-all cursor-pointer ${
+                            newsletterStatusFilter === filter
+                              ? "bg-[#6355EE] text-white shadow-xs"
+                              : "text-[#5A606E] hover:text-[#1C1E23]"
+                          }`}
+                        >
+                          {filter}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Subscribers Table */}
+                  <div className="clay-panel overflow-hidden">
+                    {filteredNewsletterSubscribers.length === 0 ? (
+                      <div className="p-12 text-center flex flex-col items-center justify-center gap-3">
+                        <div className="w-12 h-12 rounded-full bg-[#6355EE]/10 flex items-center justify-center text-[#6355EE]">
+                          <Mail className="w-6 h-6" />
+                        </div>
+                        <h4 className="text-sm font-bold text-[#1C1E23]">No Subscribers Found</h4>
+                        <p className="text-xs text-[#5A606E] max-w-sm">
+                          {newsletterSearch
+                            ? "No subscribers match your search filter."
+                            : "Your newsletter audience will populate here as users sign up through the website footer."}
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse">
+                          <thead>
+                            <tr className="border-b border-[#EBE6DC] text-[10px] text-[#767C8C] font-extrabold uppercase tracking-wider bg-[#F9F7F2] font-mono">
+                              <th className="py-3.5 px-6">Subscriber</th>
+                              <th className="py-3.5 px-6">Source</th>
+                              <th className="py-3.5 px-6">Status</th>
+                              <th className="py-3.5 px-6">Subscribed Date</th>
+                              <th className="py-3.5 px-6 text-right">Actions</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#EBE6DC] text-xs font-semibold">
+                            {filteredNewsletterSubscribers.map((s) => {
+                              const isSubscribed = s.status === "subscribed";
+                              const subDate = s.createdAt
+                                ? new Date(s.createdAt).toLocaleDateString("en-IN", {
+                                    day: "2-digit",
+                                    month: "short",
+                                    year: "numeric",
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  })
+                                : "—";
+
+                              return (
+                                <tr key={s.id} className="hover:bg-white/60 transition-colors">
+                                  <td className="py-4 px-6">
+                                    <div className="flex items-center gap-2.5">
+                                      <div className="w-7 h-7 rounded-full bg-[#6355EE]/10 flex items-center justify-center text-[#6355EE] font-bold text-xs uppercase">
+                                        {s.email.charAt(0)}
+                                      </div>
+                                      <div>
+                                        <p className="font-bold text-[#1C1E23]">{s.email}</p>
+                                        <p className="text-[10px] text-[#8E94A2] font-mono">ID: #{s.id}</p>
+                                      </div>
+                                    </div>
+                                  </td>
+                                  <td className="py-4 px-6">
+                                    <span className="clay-badge-slate text-[10px] uppercase font-mono font-bold px-2 py-0.5 rounded-full">
+                                      {s.source || "footer"}
+                                    </span>
+                                  </td>
+                                  <td className="py-4 px-6">
+                                    <span
+                                      className={`text-[10px] font-bold uppercase px-2.5 py-1 rounded-full font-mono tracking-wide ${
+                                        isSubscribed ? "clay-badge-emerald" : "clay-badge-rose"
+                                      }`}
+                                    >
+                                      {s.status}
+                                    </span>
+                                  </td>
+                                  <td className="py-4 px-6 text-[#5A606E] font-mono text-[11px]">{subDate}</td>
+                                  <td className="py-4 px-6 text-right">
+                                    <div className="flex items-center justify-end gap-2">
+                                      <button
+                                        onClick={() => handleToggleSubscriberStatus(s.id, s.status)}
+                                        disabled={newsletterActionLoading === String(s.id)}
+                                        className="px-2.5 py-1 text-[11px] font-bold rounded-lg border border-[#DED8CC] bg-white hover:bg-[#FAF8F5] text-[#1C1E23] transition-colors cursor-pointer disabled:opacity-50"
+                                      >
+                                        {isSubscribed ? "Unsubscribe" : "Re-subscribe"}
+                                      </button>
+                                      <button
+                                        onClick={() => handleDeleteSubscriber(s.id)}
+                                        disabled={newsletterActionLoading === String(s.id)}
+                                        className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                                        title="Delete subscriber"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                    </div>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
               {/* Tab: Reports & Exports */}
               {activeTab === "reports" && (
                 <div className="space-y-6">
@@ -7219,12 +7478,20 @@ export default function AdminDashboard() {
                           Customer Profile
                         </span>
                         <p className="text-sm font-bold text-white">{inspectedOrder.customerSnapshot.name}</p>
+                        {(inspectedOrder.customerSnapshot as any)?.companyName && (
+                          <p className="text-xs text-gray-300 font-medium">{(inspectedOrder.customerSnapshot as any).companyName}</p>
+                        )}
                         <p className="text-xs text-gray-300 mt-1 font-mono">
                           {inspectedOrder.customerSnapshot.email}
                         </p>
                         <p className="text-xs text-gray-400 mt-0.5 font-mono">
                           {inspectedOrder.customerSnapshot.phone}
                         </p>
+                        {((inspectedOrder.customerSnapshot as any)?.gstin || (inspectedOrder.shippingAddress as any)?.gstin) && (
+                          <span className="inline-block mt-2 text-[10px] font-mono font-bold text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 rounded">
+                            GSTIN: {(inspectedOrder.customerSnapshot as any)?.gstin || (inspectedOrder.shippingAddress as any)?.gstin}
+                          </span>
+                        )}
                       </div>
                       <div>
                         <span className="text-[9px] font-bold uppercase text-gray-500 tracking-wider block mb-2 font-mono">

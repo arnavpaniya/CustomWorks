@@ -277,6 +277,62 @@ async function triggerEmailNotification(orderId, eventKey, meta = {}, adminUser 
   }
 }
 
+// Dispatches a subscriber welcome email with brand perks
+async function sendNewsletterWelcomeEmail(recipientEmail, unsubscribeToken) {
+  try {
+    if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
+      console.log(`[Newsletter] SMTP not configured. Skipped sending welcome email to ${recipientEmail}`);
+      return;
+    }
+    const transport = createTransporter();
+    const siteUrl = process.env.PUBLIC_FRONTEND_URL || "https://customworks.in";
+    const unsubscribeUrl = `${siteUrl}/unsubscribe?token=${encodeURIComponent(unsubscribeToken || "")}`;
+    const htmlContent = `
+      <div style="background-color: #F5F0E6; padding: 40px 20px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #171715;">
+        <div style="max-width: 580px; margin: 0 auto; background-color: #ffffff; border-radius: 20px; overflow: hidden; border: 1px solid #E5DFD3; box-shadow: 0 4px 16px rgba(0,0,0,0.06);">
+          <div style="background-color: #171715; padding: 26px 32px; text-align: center;">
+            <h1 style="color: #ffffff; margin: 0; font-size: 22px; letter-spacing: 3px; font-weight: 800; font-family: monospace;">CUSTOMWORKS</h1>
+            <p style="color: #C9FF00; margin: 6px 0 0 0; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 700;">Welcome to the Print Club ✦</p>
+          </div>
+          <div style="padding: 36px 32px;">
+            <h2 style="font-size: 20px; font-weight: 800; margin-top: 0; margin-bottom: 12px; color: #171715;">You&apos;re officially in the loop!</h2>
+            <p style="font-size: 15px; line-height: 1.6; color: #4A4843; margin-bottom: 20px;">
+              Thanks for subscribing to CustomWorks. Each month, we curate fresh product drops, behind-the-scenes print techniques, paper guides, and exclusive subscriber promotions.
+            </p>
+            <div style="background-color: #FDFBF7; border: 2px dashed #DED8CC; border-radius: 12px; padding: 20px; text-align: center; margin: 24px 0;">
+              <span style="font-size: 11px; font-weight: 800; letter-spacing: 1px; color: #767C8C; text-transform: uppercase;">Your Welcome Discount</span>
+              <div style="font-size: 24px; font-weight: 900; letter-spacing: 2px; color: #171715; margin: 8px 0;">CWFIRST10</div>
+              <p style="font-size: 13px; color: #5A606E; margin: 0;">Use at checkout for 10% off your first custom order</p>
+            </div>
+            <div style="text-align: center; margin-top: 28px;">
+              <a href="${siteUrl}/products" style="background-color: #C9FF00; color: #171715; font-weight: 800; text-decoration: none; padding: 14px 28px; border-radius: 9999px; font-size: 14px; display: inline-block; box-shadow: 0 4px 14px rgba(201, 255, 0, 0.4);">
+                Explore Products ↗
+              </a>
+            </div>
+          </div>
+          <div style="background-color: #F9F7F2; padding: 20px 32px; text-align: center; font-size: 11px; color: #8C8A84; border-top: 1px solid #EBE6DC;">
+            <p style="margin: 0 0 6px 0;">CustomWorks &bull; Custom Merch, Apparel &amp; Corporate Identity</p>
+            <p style="margin: 0;">Don't want to receive these emails? <a href="${unsubscribeUrl}" style="color: #6355EE; text-decoration: underline;">Unsubscribe</a></p>
+          </div>
+        </div>
+      </div>
+    `;
+
+    if (hasHeaderNewline(recipientEmail)) throw new Error("Invalid email header value");
+    await transport.sendMail({
+      from: `"CustomWorks" <${MAIL_FROM}>`,
+      replyTo: MAIL_REPLY_TO,
+      to: recipientEmail,
+      subject: "Welcome to CustomWorks! ✦ (Here's your 10% perk)",
+      html: htmlContent,
+    });
+    console.log(`Dispatched newsletter welcome email to ${recipientEmail}`);
+  } catch (err) {
+    console.warn("Could not send newsletter welcome email:", err.message);
+  }
+}
+
 module.exports = {
   triggerEmailNotification,
+  sendNewsletterWelcomeEmail,
 };

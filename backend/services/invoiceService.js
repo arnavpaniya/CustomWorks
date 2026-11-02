@@ -381,7 +381,9 @@ class InvoiceService {
       <div>
         <div class="section-title">Billing To</div>
         <div class="address-box">
-          <div class="address-name">${escapeHtml(order.customerSnapshot?.name || 'Customer')}</div>
+          <div class="address-name">${escapeHtml(order.customerSnapshot?.companyName || order.customerSnapshot?.name || 'Customer')}</div>
+          ${order.customerSnapshot?.companyName && order.customerSnapshot?.name ? `<div style="font-size: 11px; color: #4b5563;">Attn: ${escapeHtml(order.customerSnapshot.name)}</div>` : ''}
+          ${(order.customerSnapshot?.gstin || order.shippingAddress?.gstin) ? `<div style="font-weight: 700; color: #111827; margin: 2px 0;">GSTIN: ${escapeHtml(order.customerSnapshot?.gstin || order.shippingAddress?.gstin)}</div>` : ''}
           <div>Phone: ${escapeHtml(order.customerSnapshot?.phone || 'N/A')}</div>
           <div>Email: ${escapeHtml(order.customerSnapshot?.email || 'N/A')}</div>
         </div>

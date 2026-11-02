@@ -1,18 +1,18 @@
 const READ_PERMISSIONS = Object.freeze([
   'orders:read', 'products:read', 'settings:read', 'invoices:read',
-  'designs:read', 'leads:read', 'analytics:read', 'admins:read'
+  'designs:read', 'leads:read', 'analytics:read', 'admins:read', 'newsletter:read'
 ]);
 
 const OWNER_PERMISSIONS = Object.freeze([
   ...READ_PERMISSIONS, 'orders:write', 'orders:payment', 'orders:refund', 'products:write',
-  'settings:write', 'invoices:write', 'designs:review', 'leads:write', 'admins:manage'
+  'settings:write', 'invoices:write', 'designs:review', 'leads:write', 'admins:manage', 'newsletter:write'
 ]);
 
 const ROLE_PERMISSIONS = Object.freeze({
   owner: new Set(OWNER_PERMISSIONS),
   staff: new Set([
     ...READ_PERMISSIONS, 'orders:write', 'products:write', 'invoices:write',
-    'designs:review', 'leads:write'
+    'designs:review', 'leads:write', 'newsletter:write'
   ]),
   'read-only': new Set(READ_PERMISSIONS)
 });

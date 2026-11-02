@@ -230,6 +230,7 @@ app.use('/api/invoices',  require('./routes/invoices'));
 app.use('/api/products',  require('./routes/products'));
 app.use('/api/leads',     require('./routes/leads'));
 app.use('/api/settings',  require('./routes/settings'));
+app.use('/api/newsletter',require('./routes/newsletter'));
 
 require('./jobs/reconcilePayments').startPaymentReconciliationJob();
 

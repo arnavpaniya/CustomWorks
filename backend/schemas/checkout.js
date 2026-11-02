@@ -15,7 +15,9 @@ const checkoutSchema = z.object({
     line2: z.string().trim().max(250).default(''),
     city: z.string().trim().min(1).max(100),
     state: z.string().trim().min(1).max(100),
-    pincode: z.string().trim().regex(/^\d{6}$/)
+    pincode: z.string().trim().regex(/^\d{6}$/),
+    companyName: z.string().trim().max(150).optional().default(''),
+    gstin: z.string().trim().max(20).optional().default('')
   }).strict(),
   paymentMethod: z.literal('ONLINE').default('ONLINE')
 }).strict();

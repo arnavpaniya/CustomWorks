@@ -430,6 +430,22 @@ async function initDb() {
       ON CONFLICT (key) DO NOTHING
     `);
 
+    // Create newsletter_subscribers table
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS newsletter_subscribers (
+        id SERIAL PRIMARY KEY,
+        email VARCHAR(255) UNIQUE NOT NULL,
+        source VARCHAR(50) DEFAULT 'footer',
+        status VARCHAR(20) DEFAULT 'subscribed',
+        unsubscribe_token VARCHAR(64) UNIQUE NOT NULL,
+        tags TEXT[] DEFAULT ARRAY['all'],
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+        unsubscribed_at TIMESTAMP WITH TIME ZONE
+      )
+    `);
+    await client.query('CREATE INDEX IF NOT EXISTS idx_newsletter_email ON newsletter_subscribers (email);');
+    await client.query('CREATE INDEX IF NOT EXISTS idx_newsletter_status ON newsletter_subscribers (status);');
+
     // Database tables verified. Seeding is disabled.
     console.log('Database tables verified.');
 
@@ -1831,5 +1847,140 @@ module.exports = {
     params.push(limit);
     const res = await pool.query(query, params);
     return res.rows;
+  },
+
+  // Newsletter Subscribers Management
+  subscribeNewsletter: async ({ email, source = 'footer', tags = ['all'] }) => {
+    const crypto = require('crypto');
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    
+    // Check if subscriber exists
+    const existing = await pool.query('SELECT * FROM newsletter_subscribers WHERE email = $1', [cleanEmail]);
+    if (existing.rows.length > 0) {
+      const subscriber = existing.rows[0];
+      if (subscriber.status === 'subscribed') {
+        return { subscriber, alreadySubscribed: true };
+      }
+      // Re-subscribe if previously unsubscribed
+      const updateRes = await pool.query(
+        `UPDATE newsletter_subscribers 
+         SET status = 'subscribed', source = $1, unsubscribed_at = NULL, tags = $2 
+         WHERE id = $3 
+         RETURNING *`,
+        [source || subscriber.source, tags || subscriber.tags, subscriber.id]
+      );
+      return { subscriber: updateRes.rows[0], resubscribed: true };
+    }
+
+    // New subscription
+    const unsubscribeToken = crypto.randomBytes(24).toString('hex');
+    const insertRes = await pool.query(
+      `INSERT INTO newsletter_subscribers (email, source, status, unsubscribe_token, tags) 
+       VALUES ($1, $2, 'subscribed', $3, $4) 
+       RETURNING *`,
+      [cleanEmail, source, unsubscribeToken, tags]
+    );
+    return { subscriber: insertRes.rows[0], isNew: true };
+  },
+
+  unsubscribeNewsletter: async (token) => {
+    if (!token) return null;
+    const res = await pool.query(
+      `UPDATE newsletter_subscribers 
+       SET status = 'unsubscribed', unsubscribed_at = CURRENT_TIMESTAMP 
+       WHERE unsubscribe_token = $1 
+       RETURNING *`,
+      [token]
+    );
+    return res.rows[0] || null;
+  },
+
+  getNewsletterSubscribers: async ({ page = 1, limit = 50, search = '', status = 'all' } = {}) => {
+    const pageNum = Math.max(1, parseInt(page, 10) || 1);
+    const limitNum = Math.min(200, Math.max(1, parseInt(limit, 10) || 50));
+    const offset = (pageNum - 1) * limitNum;
+
+    let whereClauses = [];
+    let params = [];
+
+    if (status && status !== 'all') {
+      params.push(status);
+      whereClauses.push(`status = $${params.length}`);
+    }
+
+    if (search && search.trim()) {
+      params.push(`%${search.trim().toLowerCase()}%`);
+      whereClauses.push(`LOWER(email) LIKE $${params.length}`);
+    }
+
+    const whereSql = whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
+
+    // Total count
+    const countRes = await pool.query(`SELECT COUNT(*) AS total FROM newsletter_subscribers ${whereSql}`, params);
+    const total = parseInt(countRes.rows[0].total, 10);
+
+    // Subscribers data
+    const query = `
+      SELECT id, email, source, status, unsubscribe_token, tags, created_at, unsubscribed_at 
+      FROM newsletter_subscribers 
+      ${whereSql} 
+      ORDER BY created_at DESC 
+      LIMIT $${params.length + 1} OFFSET $${params.length + 2}
+    `;
+    const dataRes = await pool.query(query, [...params, limitNum, offset]);
+
+    return {
+      subscribers: dataRes.rows.map(r => ({
+        id: r.id,
+        email: r.email,
+        source: r.source,
+        status: r.status,
+        unsubscribeToken: r.unsubscribe_token,
+        tags: r.tags || [],
+        createdAt: r.created_at,
+        unsubscribedAt: r.unsubscribed_at
+      })),
+      pagination: {
+        total,
+        page: pageNum,
+        limit: limitNum,
+        totalPages: Math.ceil(total / limitNum) || 1
+      }
+    };
+  },
+
+  getNewsletterStats: async () => {
+    const res = await pool.query(`
+      SELECT 
+        COUNT(*) AS total,
+        COUNT(*) FILTER (WHERE status = 'subscribed') AS active,
+        COUNT(*) FILTER (WHERE status = 'unsubscribed') AS unsubscribed,
+        COUNT(*) FILTER (WHERE created_at >= CURRENT_DATE) AS today
+      FROM newsletter_subscribers
+    `);
+    const row = res.rows[0] || {};
+    return {
+      total: parseInt(row.total || '0', 10),
+      active: parseInt(row.active || '0', 10),
+      unsubscribed: parseInt(row.unsubscribed || '0', 10),
+      today: parseInt(row.today || '0', 10)
+    };
+  },
+
+  updateNewsletterSubscriberStatus: async (id, status) => {
+    const res = await pool.query(
+      `UPDATE newsletter_subscribers 
+       SET status = $1, 
+           unsubscribed_at = CASE WHEN $1 = 'unsubscribed' THEN CURRENT_TIMESTAMP ELSE NULL END 
+       WHERE id = $2 
+       RETURNING *`,
+      [status, id]
+    );
+    return res.rows[0] || null;
+  },
+
+  deleteNewsletterSubscriber: async (id) => {
+    const res = await pool.query('DELETE FROM newsletter_subscribers WHERE id = $1 RETURNING id', [id]);
+    return res.rowCount > 0;
   }
 };

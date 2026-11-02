@@ -43,7 +43,9 @@ router.post('/checkout', customerAuth, async (req, res) => {
         email: req.user.email,
         uid: req.user.uid,
         signInProvider: req.user.signInProvider,
-        profilePic: req.user.picture || ''
+        profilePic: req.user.picture || '',
+        companyName: address.companyName || '',
+        gstin: address.gstin ? address.gstin.trim().toUpperCase() : ''
       },
       customerUid: req.user.uid,
       shippingAddress: {
@@ -53,7 +55,9 @@ router.post('/checkout', customerAuth, async (req, res) => {
         line2: address.line2 || '',
         city: address.city,
         state: address.state,
-        pincode: address.pincode
+        pincode: address.pincode,
+        companyName: address.companyName || '',
+        gstin: address.gstin ? address.gstin.trim().toUpperCase() : ''
       },
       items,
       checkoutAddress: address,
