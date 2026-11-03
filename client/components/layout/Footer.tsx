@@ -792,26 +792,28 @@ export default function Footer() {
                     aria-hidden="true"
                   />
 
-                  <div className="relative flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-white rounded-full p-1.5 border border-[#DED8CC] shadow-inner focus-within:border-[#171715] transition-colors">
-                    <div className="flex items-center pl-3.5 text-[#767C8C] pointer-events-none">
-                      <Mail className="w-4 h-4" />
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-2 sm:bg-white sm:rounded-full sm:p-1.5 sm:border sm:border-[#DED8CC] sm:shadow-inner sm:focus-within:border-[#171715] transition-colors">
+                    <div className="relative flex flex-1 items-center bg-white rounded-2xl sm:rounded-none sm:bg-transparent border border-[#DED8CC] sm:border-0 shadow-xs sm:shadow-none p-1.5 sm:p-0 focus-within:border-[#171715] transition-colors">
+                      <div className="flex items-center pl-3.5 text-[#767C8C] pointer-events-none">
+                        <Mail className="w-4 h-4" />
+                      </div>
+                      <input
+                        type="email"
+                        required
+                        placeholder="Enter your email for print drops..."
+                        value={newsletterEmail}
+                        onChange={(e) => {
+                          setNewsletterEmail(e.target.value);
+                          if (newsletterStatus === "error") setNewsletterStatus("idle");
+                        }}
+                        disabled={newsletterLoading}
+                        className="w-full bg-transparent px-3 py-2.5 sm:py-2 text-xs sm:text-sm font-dm-sans text-[#171715] placeholder:text-[#8C8A84] focus:outline-none"
+                      />
                     </div>
-                    <input
-                      type="email"
-                      required
-                      placeholder="Enter your email for print drops..."
-                      value={newsletterEmail}
-                      onChange={(e) => {
-                        setNewsletterEmail(e.target.value);
-                        if (newsletterStatus === "error") setNewsletterStatus("idle");
-                      }}
-                      disabled={newsletterLoading}
-                      className="w-full bg-transparent px-3 py-2 text-xs sm:text-sm font-dm-sans text-[#171715] placeholder:text-[#8C8A84] focus:outline-none"
-                    />
                     <button
                       type="submit"
                       disabled={newsletterLoading}
-                      className="inline-flex items-center justify-center gap-2 bg-[#C9FF00] hover:bg-[#d4ff1a] active:scale-95 text-[#171715] font-dm-sans font-bold text-xs sm:text-sm px-5 py-2.5 sm:py-2.5 rounded-full transition-all duration-150 cursor-pointer disabled:opacity-60 shrink-0 shadow-sm"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#C9FF00] hover:bg-[#d4ff1a] active:scale-95 text-[#171715] font-dm-sans font-bold text-xs sm:text-sm px-6 py-3 sm:py-2.5 rounded-2xl sm:rounded-full transition-all duration-150 cursor-pointer disabled:opacity-60 shrink-0 shadow-sm"
                     >
                       {newsletterLoading ? (
                         <>

@@ -48,6 +48,7 @@ import {
   Save,
   Image as ImageIcon,
   Sparkles,
+  Menu,
   Send,
   Tag,
   Zap,
@@ -572,9 +573,20 @@ const handleProductImgError = (e: React.SyntheticEvent<HTMLImageElement, Event>)
   if (!target.dataset.retried) {
     target.dataset.retried = "true";
     try {
-      const pathname = new URL(target.src, window.location.origin).pathname;
-      if (pathname.startsWith("/products/")) {
-        target.src = `${API_URL}/products/images/${pathname.replace(/^\/products\//, "")}`;
+      const url = new URL(target.src, window.location.origin);
+      // If it failed loading from Render direct domain, retry via relative proxy path
+      if (url.origin !== window.location.origin && url.pathname.includes("/api/products/images/")) {
+        target.src = url.pathname;
+        return;
+      }
+      // If it failed loading relative, retry via direct API_URL host
+      if (url.origin === window.location.origin && url.pathname.includes("/api/products/images/")) {
+        const cleanRoute = url.pathname;
+        target.src = `${API_URL.replace(/\/api\/?$/, "")}${cleanRoute}`;
+        return;
+      }
+      if (url.pathname.startsWith("/products/")) {
+        target.src = `${API_URL}/products/images/${url.pathname.replace(/^\/products\//, "")}`;
         return;
       }
     } catch {}
@@ -591,6 +603,7 @@ export default function AdminDashboard() {
   const [operatorRole, setOperatorRole] = useState("admin");
   const [operatorProfilePic, setOperatorProfilePic] = useState("");
   const [activeTab, setActiveTab] = useState("overview");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   
   // Core Data States
   const [orders, setOrders] = useState<Order[]>([]);
@@ -3145,6 +3158,24 @@ export default function AdminDashboard() {
     saveStoreSetting("site_coupons", updated, "Coupon deleted!");
   };
 
+  const navigationTabs = [
+    { id: "overview", label: "Overview Console", icon: Activity, badge: 0 },
+    { id: "store_config", label: "Commerce & Tax Config", icon: Settings, badge: 0 },
+    { id: "cms", label: "Storefront CMS", icon: Sparkles, badge: 0 },
+    { id: "invoices", label: "Invoicing Queue", icon: FileText, badge: orders.filter((o) => o.status === "order_received").length, highlight: true },
+    { id: "designs", label: "Design Review", icon: Clock, badge: designs.length, highlight: true },
+    { id: "printing", label: "Printing Queue", icon: Sliders, badge: orders.filter((o) => ["approved_for_printing", "printing_in_progress"].includes(o.status)).length, highlight: true },
+    { id: "orders", label: "Orders Ledger", icon: ShoppingBag, badge: orders.filter((o) => ["ready_to_ship", "dispatched", "delivered"].includes(o.status)).length },
+    { id: "leads", label: "Leads Desk", icon: MessageSquare, badge: leads.filter((l) => l.status === "New Lead").length, highlight: true },
+    { id: "whatsapp_logs", label: "Communications CRM", icon: MessageCircle, badge: 0 },
+    { id: "newsletter", label: "Newsletter Desk", icon: Mail, badge: newsletterStats.active, highlight: false },
+    { id: "payments", label: "Payments Hub", icon: CreditCard, badge: 0 },
+    { id: "analytics", label: "Sales Analytics", icon: TrendingUp, badge: 0 },
+    { id: "customers", label: "Customer CRM", icon: Users, badge: 0 },
+    { id: "products", label: "Products Registry", icon: Package, badge: 0 },
+    { id: "reports", label: "Reports & Exports", icon: Download, badge: 0 },
+  ];
+
   return (
     <div className="clay-dashboard flex h-screen w-screen bg-[#F4F1EA] text-[#1C1E23] font-sans relative overflow-hidden select-none">
       <Toaster position="top-right" theme="light" />
@@ -3153,8 +3184,147 @@ export default function AdminDashboard() {
       <div className="absolute top-[-250px] left-[-250px] w-[600px] h-[600px] bg-[radial-gradient(circle_at_center,rgba(215,200,250,0.35)_0%,rgba(244,241,234,0)_75%)] rounded-full blur-[100px] pointer-events-none z-0"></div>
       <div className="absolute bottom-[-250px] right-[-250px] w-[600px] h-[600px] bg-[radial-gradient(circle_at_center,rgba(210,240,225,0.4)_0%,rgba(244,241,234,0)_75%)] rounded-full blur-[100px] pointer-events-none z-0"></div>
 
-      {/* Sidebar Navigation Panel */}
-      <aside className="w-72 bg-[#FAF8F5] border-r border-[#E8E4DC] shadow-[6px_0_24px_rgba(70,60,50,0.04),inset_-2px_0_4px_rgba(255,255,255,0.9)] flex flex-col justify-between shrink-0 select-none relative z-20 overflow-hidden">
+      {/* Mobile Drawer Navigation (Slide-over) */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden flex">
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setMobileMenuOpen(false)}
+              className="fixed inset-0 bg-black/60 backdrop-blur-xs"
+            />
+
+            {/* Slide-over menu panel */}
+            <motion.aside
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", damping: 26, stiffness: 260 }}
+              className="relative w-72 max-w-[85vw] bg-[#FAF8F5] h-full shadow-2xl flex flex-col justify-between z-10 overflow-hidden"
+            >
+              <div className="flex flex-col pt-5 flex-1 overflow-hidden">
+                {/* Brand Logo & Close */}
+                <div className="px-5 mb-4 flex items-center justify-between gap-3">
+                  <div className="relative w-32 h-8 select-none">
+                    <Image
+                      src="/images/logo-light-v2.png"
+                      alt="CustomWorks Logo"
+                      fill
+                      priority
+                      className="object-contain object-left"
+                    />
+                  </div>
+                  <button
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="p-1.5 rounded-xl hover:bg-neutral-200/60 text-[#5A606E] transition-colors cursor-pointer"
+                    aria-label="Close navigation"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                {/* Active Operator Details */}
+                <div className="px-4 mb-4">
+                  <div className="clay-card p-2.5 flex items-center gap-3 bg-[#FAF8F5] rounded-2xl">
+                    <div className="relative">
+                      <div className="h-9 w-9 rounded-2xl clay-card-lavender text-[#533BE6] font-extrabold flex items-center justify-center text-sm overflow-hidden shrink-0 shadow-sm">
+                        {operatorProfilePic ? (
+                          <img
+                            src={operatorProfilePic}
+                            alt={operatorName}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          operatorName.charAt(0).toUpperCase()
+                        )}
+                      </div>
+                      <div className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 border-2 border-[#FAF8F5]"></div>
+                    </div>
+                    <div className="overflow-hidden">
+                      <p className="text-xs font-bold text-[#1C1E23] leading-tight truncate">{operatorName}</p>
+                      <p className="text-[9px] text-[#6355EE] font-bold uppercase tracking-wider mt-0.5 font-mono truncate">
+                        {operatorRole ? operatorRole.split("_").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ") : "Operator"}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Scrollable Navigation Items */}
+                <nav className="flex-1 px-3 space-y-1 overflow-y-auto custom-scrollbar">
+                  {navigationTabs.map((tab) => {
+                    const Icon = tab.icon;
+                    const isActive = activeTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        onClick={() => {
+                          setActiveTab(tab.id);
+                          setMobileMenuOpen(false);
+                        }}
+                        className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-left transition-all duration-200 group relative cursor-pointer ${
+                          isActive
+                            ? "clay-btn-inset-active text-[#533BE6]"
+                            : "text-[#5A606E] hover:text-[#1C1E23] hover:bg-white/80"
+                        }`}
+                      >
+                        <div className="flex items-center gap-3 z-10">
+                          <Icon
+                            className={`w-4 h-4 transition-colors ${
+                              isActive ? "text-[#533BE6]" : "text-[#767C8C] group-hover:text-[#1C1E23]"
+                            }`}
+                          />
+                          <span className="text-xs font-bold tracking-wide">{tab.label}</span>
+                        </div>
+                        {tab.badge > 0 && (
+                          <span
+                            className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full z-10 font-mono ${
+                              tab.highlight
+                                ? "clay-badge-rose animate-pulse"
+                                : "clay-badge-slate"
+                            }`}
+                          >
+                            {tab.badge}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </nav>
+              </div>
+
+              {/* Sidebar Terminate Session Panel */}
+              <div className="p-4 border-t border-[#E8E4DC] space-y-2 bg-[#FAF8F5]">
+                <button
+                  onClick={() => {
+                    setShowChangePassword(true);
+                    setMobileMenuOpen(false);
+                  }}
+                  className="w-full clay-btn-secondary text-[10px] font-bold uppercase tracking-wider py-2 px-3 rounded-xl flex items-center justify-center gap-2 cursor-pointer font-mono"
+                >
+                  <Lock className="w-3.5 h-3.5 text-[#767C8C]" />
+                  <span>Change Password</span>
+                </button>
+                <button
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    handleSignOut();
+                  }}
+                  className="w-full clay-btn-secondary text-[10px] font-bold uppercase tracking-wider py-2 px-3 rounded-xl flex items-center justify-center gap-2 cursor-pointer font-mono hover:text-rose-600"
+                >
+                  <LogOut className="w-3.5 h-3.5 text-rose-500" />
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Desktop Sidebar Navigation Panel */}
+      <aside className="hidden lg:flex w-72 bg-[#FAF8F5] border-r border-[#E8E4DC] shadow-[6px_0_24px_rgba(70,60,50,0.04),inset_-2px_0_4px_rgba(255,255,255,0.9)] flex-col justify-between shrink-0 select-none relative z-20 overflow-hidden">
         <div className="flex flex-col pt-6 flex-1 overflow-hidden">
           {/* Brand Logo */}
           <div className="px-6 mb-6 flex items-center justify-between gap-3">
@@ -3200,23 +3370,7 @@ export default function AdminDashboard() {
 
           {/* Scrollable Navigation Items */}
           <nav className="flex-1 px-3 space-y-1.5 overflow-y-auto custom-scrollbar">
-            {[
-              { id: "overview", label: "Overview Console", icon: Activity, badge: 0 },
-              { id: "store_config", label: "Commerce & Tax Config", icon: Settings, badge: 0 },
-              { id: "cms", label: "Storefront CMS", icon: Sparkles, badge: 0 },
-              { id: "invoices", label: "Invoicing Queue", icon: FileText, badge: orders.filter((o) => o.status === "order_received").length, highlight: true },
-              { id: "designs", label: "Design Review", icon: Clock, badge: designs.length, highlight: true },
-              { id: "printing", label: "Printing Queue", icon: Sliders, badge: orders.filter((o) => ["approved_for_printing", "printing_in_progress"].includes(o.status)).length, highlight: true },
-              { id: "orders", label: "Orders Ledger", icon: ShoppingBag, badge: orders.filter((o) => ["ready_to_ship", "dispatched", "delivered"].includes(o.status)).length },
-              { id: "leads", label: "Leads Desk", icon: MessageSquare, badge: leads.filter((l) => l.status === "New Lead").length, highlight: true },
-              { id: "whatsapp_logs", label: "Communications CRM", icon: MessageCircle, badge: 0 },
-              { id: "newsletter", label: "Newsletter Desk", icon: Mail, badge: newsletterStats.active, highlight: false },
-              { id: "payments", label: "Payments Hub", icon: CreditCard, badge: 0 },
-              { id: "analytics", label: "Sales Analytics", icon: TrendingUp, badge: 0 },
-              { id: "customers", label: "Customer CRM", icon: Users, badge: 0 },
-              { id: "products", label: "Products Registry", icon: Package, badge: 0 },
-              { id: "reports", label: "Reports & Exports", icon: Download, badge: 0 },
-            ].map((tab) => {
+            {navigationTabs.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
               return (
@@ -3274,15 +3428,22 @@ export default function AdminDashboard() {
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col overflow-hidden relative z-10 bg-[#F4F1EA]">
+      <main className="flex-1 flex flex-col overflow-hidden relative z-10 bg-[#F4F1EA] min-w-0">
         {/* Header Console Topbar */}
-        <header className="h-20 border-b border-[#E8E4DC] px-8 flex items-center justify-between bg-[#FAF8F5]/90 backdrop-blur-md shrink-0 z-30 shadow-[0_4px_16px_rgba(70,60,50,0.03),inset_0_1px_2px_rgba(255,255,255,0.95)]">
-          <div className="flex items-center gap-4">
-            <h2 className="text-xl font-extrabold tracking-tight text-[#1C1E23] capitalize">
+        <header className="h-16 lg:h-20 border-b border-[#E8E4DC] px-4 sm:px-6 lg:px-8 flex items-center justify-between bg-[#FAF8F5]/90 backdrop-blur-md shrink-0 z-30 shadow-[0_4px_16px_rgba(70,60,50,0.03),inset_0_1px_2px_rgba(255,255,255,0.95)]">
+          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+            <button
+              onClick={() => setMobileMenuOpen(true)}
+              className="lg:hidden p-2 rounded-xl clay-btn-secondary flex items-center justify-center text-[#1C1E23] cursor-pointer shrink-0"
+              aria-label="Open navigation menu"
+            >
+              <Menu className="w-5 h-5 text-[#1C1E23]" />
+            </button>
+            <h2 className="text-base sm:text-xl font-extrabold tracking-tight text-[#1C1E23] capitalize truncate">
               {activeTab === "overview" ? "System Overview" : activeTab.replace(/_/g, " ")}
             </h2>
-            <div className="h-4 w-px bg-[#DCD7CD]"></div>
-            <div className="flex items-center gap-2 text-xs text-[#686E7D] font-semibold">
+            <div className="hidden md:block h-4 w-px bg-[#DCD7CD] shrink-0"></div>
+            <div className="hidden md:flex items-center gap-2 text-xs text-[#686E7D] font-semibold shrink-0">
               <Calendar className="w-3.5 h-3.5 text-[#8A8F9E]" />
               <span>
                 {new Date().toLocaleDateString("en-US", {
@@ -3295,11 +3456,11 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
             <button
               onClick={() => fetchData()}
               disabled={loading}
-              className="h-10 w-10 clay-btn-secondary rounded-xl flex items-center justify-center transition-all group disabled:opacity-50 cursor-pointer"
+              className="h-9 w-9 sm:h-10 sm:w-10 clay-btn-secondary rounded-xl flex items-center justify-center transition-all group disabled:opacity-50 cursor-pointer"
               title="Sync Ledger"
             >
               <RefreshCw
@@ -3308,8 +3469,8 @@ export default function AdminDashboard() {
                 }`}
               />
             </button>
-            <div className="h-6 w-px bg-[#DCD7CD]"></div>
-            <span className="clay-badge-emerald px-3 py-1 text-[10px] font-bold uppercase tracking-wider font-mono flex items-center gap-1.5">
+            <div className="h-5 sm:h-6 w-px bg-[#DCD7CD]"></div>
+            <span className="clay-badge-emerald px-2.5 sm:px-3 py-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider font-mono flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
               ONLINE
             </span>
@@ -3317,7 +3478,7 @@ export default function AdminDashboard() {
         </header>
 
         {/* Tab panels switch board */}
-        <div className="flex-1 overflow-y-auto p-8 relative custom-scrollbar">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 relative custom-scrollbar">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeTab}
@@ -5159,7 +5320,7 @@ export default function AdminDashboard() {
                   {(() => {
                     const activeDesigns = designs.filter((d) => {
                       const o = orders.find((ord) => ord.id === d.orderId);
-                      return o && ["order_received", "artwork_review", "designing", "processing"].includes(o.status);
+                      return o && !["delivered", "cancelled", "returned"].includes(o.status);
                     });
 
                     if (activeDesigns.length === 0) {
@@ -5732,6 +5893,14 @@ export default function AdminDashboard() {
                                 const d = new Date(o.date);
                                 const dStr = `${d.getDate()} ${monthsShort[d.getMonth()]} ${d.getFullYear()}`;
                                 const hasInvoice = !!o.invoiceUrl;
+                                const hasCustomDesigns = (o.items || []).some(
+                                  (i: any) =>
+                                    i.designStatus === "pending_approval" ||
+                                    i.designStatus === "change_requested" ||
+                                    i.customization ||
+                                    i.customSummary ||
+                                    i.designPreviewUrl
+                                );
 
                                 return (
                                   <tr
@@ -5739,7 +5908,16 @@ export default function AdminDashboard() {
                                     className="hover:bg-white/[0.01] border-b border-white/5 transition-colors"
                                   >
                                     <td className="py-4 px-6 font-bold font-mono text-gray-200 text-xs">
-                                      {o.id}
+                                      <div>{o.id}</div>
+                                      {hasCustomDesigns ? (
+                                        <span className="text-[8px] font-mono font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 rounded uppercase mt-1 inline-block">
+                                          Custom Artwork
+                                        </span>
+                                      ) : (
+                                        <span className="text-[8px] font-mono font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded uppercase mt-1 inline-block">
+                                          Standard Print
+                                        </span>
+                                      )}
                                     </td>
                                     <td className="py-4 px-6">
                                       <div className="flex items-center gap-3">
@@ -5777,14 +5955,25 @@ export default function AdminDashboard() {
                                       )}
                                     </td>
                                     <td className="py-4 px-6 text-right">
-                                      <button
-                                        onClick={() => handleAdvanceStatus(o.id, "artwork_review")}
-                                        className="glow-button text-[10px] font-bold uppercase tracking-wider py-1.5 px-3 rounded-lg inline-flex items-center gap-1.5 cursor-pointer font-mono mr-2 bg-indigo-600 hover:bg-indigo-700 text-white"
-                                        title="Advance order to Design Review queue"
-                                      >
-                                        <Clock className="w-3 h-3" />
-                                        <span>Send to Design Review ✦</span>
-                                      </button>
+                                      {hasCustomDesigns ? (
+                                        <button
+                                          onClick={() => handleAdvanceStatus(o.id, "artwork_review")}
+                                          className="glow-button text-[10px] font-bold uppercase tracking-wider py-1.5 px-3 rounded-lg inline-flex items-center gap-1.5 cursor-pointer font-mono mr-2 bg-indigo-600 hover:bg-indigo-700 text-white"
+                                          title="Advance order to Design Review queue"
+                                        >
+                                          <Clock className="w-3 h-3" />
+                                          <span>Send to Design Review ✦</span>
+                                        </button>
+                                      ) : (
+                                        <button
+                                          onClick={() => handleAdvanceStatus(o.id, "approved_for_printing")}
+                                          className="glow-button text-[10px] font-bold uppercase tracking-wider py-1.5 px-3 rounded-lg inline-flex items-center gap-1.5 cursor-pointer font-mono mr-2 bg-emerald-600 hover:bg-emerald-700 text-white"
+                                          title="No custom design needed. Advance directly to Printing Queue."
+                                        >
+                                          <Sliders className="w-3 h-3" />
+                                          <span>Send to Printing Queue ✦</span>
+                                        </button>
+                                      )}
                                       <a
                                         href={`/invoice-generator?orderId=${o.id}`}
                                         target="_blank"
@@ -6282,6 +6471,7 @@ export default function AdminDashboard() {
                                           src={primaryImg || PRODUCT_PLACEHOLDER_ICON}
                                           alt={p.name}
                                           className="w-full h-full object-contain p-1"
+                                          crossOrigin="anonymous"
                                           onError={handleProductImgError}
                                         />
                                       </div>
@@ -7043,14 +7233,16 @@ export default function AdminDashboard() {
                             </div>
 
                             <div className="w-full lg:max-w-md shrink-0">
-                              <div className="relative flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-white rounded-full p-1.5 border border-[#DED8CC] shadow-inner pointer-events-none opacity-90">
-                                <div className="flex items-center pl-3.5 text-[#767C8C]">
-                                  <Mail className="w-4 h-4" />
+                              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-2 sm:bg-white sm:rounded-full sm:p-1.5 sm:border sm:border-[#DED8CC] sm:shadow-inner pointer-events-none opacity-90">
+                                <div className="relative flex flex-1 items-center bg-white rounded-2xl sm:rounded-none sm:bg-transparent border border-[#DED8CC] sm:border-0 shadow-xs sm:shadow-none p-1.5 sm:p-0">
+                                  <div className="flex items-center pl-3.5 text-[#767C8C]">
+                                    <Mail className="w-4 h-4" />
+                                  </div>
+                                  <span className="w-full px-3 py-2 text-xs sm:text-sm text-[#8C8A84] font-dm-sans">
+                                    Enter your email for print drops...
+                                  </span>
                                 </div>
-                                <span className="w-full px-3 py-2 text-xs sm:text-sm text-[#8C8A84] font-dm-sans">
-                                  Enter your email for print drops...
-                                </span>
-                                <span className="inline-flex items-center justify-center gap-1.5 bg-[#C9FF00] text-[#171715] font-dm-sans font-bold text-xs px-5 py-2.5 rounded-full shrink-0 shadow-sm">
+                                <span className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 bg-[#C9FF00] text-[#171715] font-dm-sans font-bold text-xs px-5 py-3 sm:py-2.5 rounded-2xl sm:rounded-full shrink-0 shadow-sm text-center">
                                   Subscribe ↗
                                 </span>
                               </div>
@@ -7954,11 +8146,10 @@ export default function AdminDashboard() {
                       {(() => {
                         const workflow = [
                           "order_received",
-                          "processing",
                           "artwork_review",
                           "approved_for_printing",
                           "printing_in_progress",
-                          "packed",
+                          "ready_to_ship",
                           "dispatched",
                           "delivered"
                         ];
@@ -9304,6 +9495,7 @@ export default function AdminDashboard() {
                                           src={resolvedDisplayUrl || PRODUCT_PLACEHOLDER_ICON}
                                           alt={`Product photo ${imgIdx + 1}`}
                                           className="w-full h-full object-contain p-1"
+                                          crossOrigin="anonymous"
                                           onError={handleProductImgError}
                                         />
                                         <div className="absolute top-1 left-1 flex flex-col gap-1">
@@ -9507,6 +9699,7 @@ export default function AdminDashboard() {
                             src={activeImg || PRODUCT_PLACEHOLDER_ICON}
                             alt="Storefront photo preview"
                             className="w-full h-full object-contain"
+                            crossOrigin="anonymous"
                             onError={handleProductImgError}
                           />
                           {prodForm.badge && (
@@ -9534,6 +9727,7 @@ export default function AdminDashboard() {
                                   src={resolveProductImageUrl(img) || PRODUCT_PLACEHOLDER_ICON}
                                   alt={`Thumbnail ${i + 1}`}
                                   className="w-full h-full object-contain"
+                                  crossOrigin="anonymous"
                                   onError={handleProductImgError}
                                 />
                               </button>

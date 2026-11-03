@@ -164,8 +164,12 @@ router.post('/:orderId/:itemId/print-ready', authMiddleware, requirePermission('
       [JSON.stringify(order.items), JSON.stringify(reviewDetails), orderId]
     );
 
-    // Update order status to approved_for_printing
-    const updatedOrder = await store.updateOrderStatus(orderId, 'approved_for_printing', `Marked as Print Ready by ${designerName}.`, designerName);
+    // Update order status to approved_for_printing once all custom items are approved
+    const allItemsApproved = order.items.every(i => i.designStatus === 'approved' || i.designStatus === 'not_required');
+    let updatedOrder = order;
+    if (allItemsApproved) {
+      updatedOrder = await store.updateOrderStatus(orderId, 'approved_for_printing', `Marked as Print Ready by ${designerName}.`, designerName);
+    }
 
     // Trigger Email notification
     try {

@@ -132,6 +132,8 @@ router.get(['/images/:id(*)', '/image/:id(*)'], async (req, res) => {
     res.setHeader('Content-Type', image.mime_type || 'image/webp');
     res.setHeader('Content-Length', image.size_bytes || image.data.length);
     res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    res.setHeader('Access-Control-Allow-Origin', '*');
     return res.send(image.data);
   } catch (err) {
     console.error('Error serving database image:', err);

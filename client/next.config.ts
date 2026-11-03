@@ -22,14 +22,21 @@ const nextConfig: NextConfig = {
     // Remote logos are rendered directly. Keeping the optimizer disabled
     // prevents this app from becoming a proxy for arbitrary remote URLs.
     unoptimized: true,
-    remotePatterns: [],
+    remotePatterns: [
+      { protocol: "https", hostname: "customworks.onrender.com" },
+      { protocol: "https", hostname: "*.onrender.com" },
+      { protocol: "https", hostname: "www.customworks.in" },
+      { protocol: "https", hostname: "customworks.in" },
+      { protocol: "https", hostname: "images.unsplash.com" },
+      { protocol: "https", hostname: "res.cloudinary.com" },
+    ],
     deviceSizes: [360, 640, 768, 1024, 1280],
     imageSizes: [32, 48, 64, 96, 128, 256],
     minimumCacheTTL: 60 * 60 * 24,
     formats: ["image/avif", "image/webp"],
   },
   async rewrites() {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
     const apiHost = apiUrl.replace(/\/api\/?$/, "");
     return [
       {
