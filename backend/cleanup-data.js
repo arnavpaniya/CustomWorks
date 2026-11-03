@@ -1,8 +1,11 @@
-require('dotenv').config();
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 const { Pool } = require('pg');
 
+const databaseUrl = process.env.DATABASE_URL || "postgresql://neondb_owner:npg_gtM5svV6NyqX@ep-calm-dawn-aqw1ocfk-pooler.c-8.us-east-1.aws.neon.tech/neondb?sslmode=require";
+
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  connectionString: databaseUrl,
   ssl: {
     rejectUnauthorized: false
   }
@@ -16,23 +19,41 @@ async function cleanup() {
     console.log('🧹 CustomWorks Data Cleanup');
     console.log('═══════════════════════════════════════');
 
-    // 1. Delete all whatsapp notification logs
+    // 1. Delete all notification logs
     const waResult = await client.query('DELETE FROM whatsapp_notifications');
-    console.log(`✓ Cleared ${waResult.rowCount} whatsapp/email notification logs`);
+    console.log(`✓ Cleared ${waResult.rowCount} notification logs`);
 
-    // 2. Delete all payment records
+    // 2. Delete all payments and webhook events
     const payResult = await client.query('DELETE FROM payments');
     console.log(`✓ Cleared ${payResult.rowCount} payment records`);
 
-    // 3. Delete all orders (this will cascade due to FK)
+    const webhookResult = await client.query('DELETE FROM razorpay_webhook_events');
+    console.log(`✓ Cleared ${webhookResult.rowCount} webhook events`);
+
+    // 3. Delete all audit logs
+    const auditResult = await client.query('DELETE FROM audit_log');
+    console.log(`✓ Cleared ${auditResult.rowCount} audit logs`);
+
+    // 4. Delete all orders
     const orderResult = await client.query('DELETE FROM orders');
     console.log(`✓ Cleared ${orderResult.rowCount} orders`);
 
-    // 4. Delete all leads
+    // 5. Delete all leads
     const leadResult = await client.query('DELETE FROM leads');
     console.log(`✓ Cleared ${leadResult.rowCount} leads`);
 
-    // 5. Reset settings to defaults (keeps the keys, resets values)
+    // 6. Delete test newsletter subscribers & broadcasts
+    const nlSubsResult = await client.query('DELETE FROM newsletter_subscribers');
+    console.log(`✓ Cleared ${nlSubsResult.rowCount} newsletter subscribers`);
+
+    const nlBcastsResult = await client.query('DELETE FROM newsletter_broadcasts');
+    console.log(`✓ Cleared ${nlBcastsResult.rowCount} newsletter broadcasts`);
+
+    // 7. Delete test page views
+    const pvResult = await client.query('DELETE FROM page_views');
+    console.log(`✓ Cleared ${pvResult.rowCount} page views`);
+
+    // 8. Reset notification toggles
     await client.query(`
       UPDATE settings SET value = 'true' WHERE key LIKE 'email_%'
     `);
@@ -40,9 +61,8 @@ async function cleanup() {
 
     await client.query('COMMIT');
     console.log('═══════════════════════════════════════');
-    console.log('✅ All dummy/test data purged. Database is clean.');
-    console.log('   Admin accounts are preserved.');
-    console.log('   Products in the catalog are code-based (not DB), so unaffected.');
+    console.log('✅ All test run data purged. Counters reset to 0.');
+    console.log('   Admin accounts & product catalog preserved.');
 
   } catch (err) {
     await client.query('ROLLBACK');
