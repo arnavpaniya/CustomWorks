@@ -196,10 +196,6 @@ export default function CheckoutPage() {
       }
     : breakdown;
 
-  useEffect(() => {
-    setCheckoutPricing(null);
-  }, [items, address.city, address.pincode, shippingMethod, couponDiscount]);
-
   const handleApplyCoupon = (e: React.FormEvent) => {
     e.preventDefault();
     if (!couponInput.trim()) return;
@@ -292,6 +288,10 @@ export default function CheckoutPage() {
   });
   const [isProcessing, setIsProcessing] = useState(false);
   const [uploadingItemId, setUploadingItemId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setCheckoutPricing(null);
+  }, [items, address.city, address.pincode, shippingMethod, couponDiscount]);
 
   const handleUpdateItemField = (itemId: string, item: any, updates: Partial<Omit<ParsedSummary, "options">>) => {
     const parsed = parseCustomSummary(item.customSummary || item.variant || "Standard");
