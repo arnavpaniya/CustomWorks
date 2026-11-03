@@ -304,7 +304,8 @@ export default function InvoiceGenerator() {
           gst: cgstAmount + sgstAmount,
           shippingCharge: shippingCharge,
           totalAmount: grandTotal
-        }
+        },
+        status: "artwork_review"
       };
 
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";

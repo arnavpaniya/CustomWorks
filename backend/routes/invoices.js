@@ -69,6 +69,7 @@ router.post('/:orderId', authMiddleware, requirePermission('invoices:write'), as
       finalInvoiceUrl = `/uploads/invoices/${orderId}.html`;
       if (!isAllowedStoredUrl(finalInvoiceUrl, { allowInvoicePath: true })) return res.status(400).json({ error: 'Invoice URL is invalid' });
       updatedOrder = await store.updateOrderInvoiceUrl(orderId, finalInvoiceUrl);
+      await store.updateOrderStatus(orderId, 'artwork_review', 'Invoice compiled. Order moved to Design Review.', req.admin ? req.admin.username : 'Admin');
     }
     
     // Trigger Email notification

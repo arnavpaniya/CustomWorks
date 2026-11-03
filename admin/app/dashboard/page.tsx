@@ -3153,28 +3153,6 @@ export default function AdminDashboard() {
       <div className="absolute top-[-250px] left-[-250px] w-[600px] h-[600px] bg-[radial-gradient(circle_at_center,rgba(215,200,250,0.35)_0%,rgba(244,241,234,0)_75%)] rounded-full blur-[100px] pointer-events-none z-0"></div>
       <div className="absolute bottom-[-250px] right-[-250px] w-[600px] h-[600px] bg-[radial-gradient(circle_at_center,rgba(210,240,225,0.4)_0%,rgba(244,241,234,0)_75%)] rounded-full blur-[100px] pointer-events-none z-0"></div>
 
-      {/* Screen Initializing Loader */}
-      <AnimatePresence>
-        {loading && orders.length === 0 && (
-          <motion.div
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="fixed inset-0 bg-[#F4F1EA] z-[100] flex flex-col items-center justify-center gap-5"
-          >
-            <h1 className="text-3xl font-black tracking-tighter uppercase inline-flex items-center gap-2 text-[#1C1E23]">
-              Custom<span className="text-[#6355EE]">Works</span>
-            </h1>
-            <div className="h-2 w-44 bg-[#E5E0D5] shadow-[inset_1px_1px_3px_rgba(0,0,0,0.1),inset_-1px_-1px_3px_rgba(255,255,255,0.9)] rounded-full overflow-hidden relative">
-              <div className="absolute h-full w-2/3 bg-linear-to-r from-[#7058FA] to-[#533BE6] rounded-full animate-[pulse_1.5s_infinite] left-1/3 shadow-[0_2px_6px_rgba(83,59,230,0.3)]"></div>
-            </div>
-            <p className="text-[10px] text-[#6B7280] uppercase tracking-[0.2em] font-bold font-mono">
-              Synchronizing Command Ledger...
-            </p>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* Sidebar Navigation Panel */}
       <aside className="w-72 bg-[#FAF8F5] border-r border-[#E8E4DC] shadow-[6px_0_24px_rgba(70,60,50,0.04),inset_-2px_0_4px_rgba(255,255,255,0.9)] flex flex-col justify-between shrink-0 select-none relative z-20 overflow-hidden">
         <div className="flex flex-col pt-6 flex-1 overflow-hidden">
@@ -5181,7 +5159,7 @@ export default function AdminDashboard() {
                   {(() => {
                     const activeDesigns = designs.filter((d) => {
                       const o = orders.find((ord) => ord.id === d.orderId);
-                      return o && ["designing", "artwork_review"].includes(o.status);
+                      return o && ["order_received", "artwork_review", "designing", "processing"].includes(o.status);
                     });
 
                     if (activeDesigns.length === 0) {
@@ -5799,6 +5777,14 @@ export default function AdminDashboard() {
                                       )}
                                     </td>
                                     <td className="py-4 px-6 text-right">
+                                      <button
+                                        onClick={() => handleAdvanceStatus(o.id, "artwork_review")}
+                                        className="glow-button text-[10px] font-bold uppercase tracking-wider py-1.5 px-3 rounded-lg inline-flex items-center gap-1.5 cursor-pointer font-mono mr-2 bg-indigo-600 hover:bg-indigo-700 text-white"
+                                        title="Advance order to Design Review queue"
+                                      >
+                                        <Clock className="w-3 h-3" />
+                                        <span>Send to Design Review ✦</span>
+                                      </button>
                                       <a
                                         href={`/invoice-generator?orderId=${o.id}`}
                                         target="_blank"

@@ -14,7 +14,6 @@ export default function AdminLoginPage() {
 
   // UI states
   const [loading, setLoading] = useState(false);
-  const [checkingExistingSession, setCheckingExistingSession] = useState(true);
   const [error, setError] = useState("");
 
   // Verify if a legitimate session already exists
@@ -26,7 +25,6 @@ export default function AdminLoginPage() {
       if (token === "dev-bypass-token") {
         localStorage.removeItem("adminToken");
         localStorage.removeItem("adminUser");
-        setCheckingExistingSession(false);
         return;
       }
 
@@ -46,14 +44,9 @@ export default function AdminLoginPage() {
             } else {
               localStorage.removeItem("adminToken");
               localStorage.removeItem("adminUser");
-              setCheckingExistingSession(false);
             }
           })
-          .catch(() => {
-            setCheckingExistingSession(false);
-          });
-      } else {
-        setCheckingExistingSession(false);
+          .catch(() => {});
       }
     }
   }, [router]);
@@ -90,25 +83,6 @@ export default function AdminLoginPage() {
       setLoading(false);
     }
   };
-
-  if (checkingExistingSession) {
-    return (
-      <div className="flex-1 flex items-center justify-center p-6 relative overflow-hidden bg-[#F4F1EA] min-h-screen">
-        <div className="flex flex-col items-center gap-3 animate-pulse">
-          <div className="relative w-48 h-12">
-            <Image
-              src="/images/logo-light-v2.png"
-              alt="CustomWorks Logo"
-              fill
-              priority
-              className="object-contain"
-            />
-          </div>
-          <span className="text-xs font-mono font-semibold text-[#8A8F9E]">Verifying session...</span>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="flex-1 flex items-center justify-center p-6 relative overflow-hidden bg-[#F4F1EA] min-h-screen">

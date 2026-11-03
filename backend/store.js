@@ -1026,13 +1026,13 @@ module.exports = {
     let status = order.status;
     let statusHistory = [...order.statusHistory];
 
-    if (allApproved && order.status === 'designing') {
-      status = 'processing';
+    if (allApproved && ['designing', 'artwork_review', 'order_received', 'processing'].includes(order.status)) {
+      status = 'approved_for_printing';
       statusHistory.push({
-        status: 'processing',
+        status: 'approved_for_printing',
         changedAt: new Date().toISOString(),
         changedBy: user,
-        note: "All custom designs approved. Processing started automatically."
+        note: "All custom designs approved. Order queued for printing."
       });
     }
 
