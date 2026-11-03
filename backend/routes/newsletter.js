@@ -313,6 +313,7 @@ router.post('/broadcast/send', authMiddleware, requirePermission('newsletter:wri
 
     let successCount = 0;
     let failCount = 0;
+    let lastError = null;
 
     // Throttle dispatch in chunks of 5 with 150ms delay
     const chunkSize = 5;
@@ -333,6 +334,7 @@ router.post('/broadcast/send', authMiddleware, requirePermission('newsletter:wri
             successCount++;
           } catch (sendErr) {
             console.error(`Failed to dispatch broadcast to ${sub.email}:`, sendErr.message);
+            lastError = sendErr.message;
             failCount++;
           }
         })
@@ -340,6 +342,12 @@ router.post('/broadcast/send', authMiddleware, requirePermission('newsletter:wri
       if (i + chunkSize < activeSubscribers.length) {
         await new Promise(resolve => setTimeout(resolve, 150));
       }
+    }
+
+    if (successCount === 0 && failCount > 0) {
+      return res.status(500).json({
+        error: `Failed to deliver broadcast: ${lastError || 'Delivery provider failed'}. Please verify your Resend credentials and domain status.`
+      });
     }
 
     // Record the broadcast in history

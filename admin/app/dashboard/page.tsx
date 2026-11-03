@@ -1786,9 +1786,14 @@ export default function AdminDashboard() {
     const newStatus = currentStatus === "subscribed" ? "unsubscribed" : "subscribed";
     setNewsletterActionLoading(String(subscriberId));
     try {
+      const token = typeof window !== "undefined" ? localStorage.getItem("adminToken") : null;
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
       const response = await fetch(`${API_URL}/newsletter/subscribers/${subscriberId}/status`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers,
+        credentials: "include",
         body: JSON.stringify({ status: newStatus }),
       });
       if (!response.ok) throw new Error("Status update failed");
@@ -1812,8 +1817,14 @@ export default function AdminDashboard() {
     if (!confirm("Are you sure you want to permanently delete this subscriber?")) return;
     setNewsletterActionLoading(String(subscriberId));
     try {
+      const token = typeof window !== "undefined" ? localStorage.getItem("adminToken") : null;
+      const headers: Record<string, string> = {};
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
       const response = await fetch(`${API_URL}/newsletter/subscribers/${subscriberId}`, {
         method: "DELETE",
+        headers,
+        credentials: "include",
       });
       if (!response.ok) throw new Error("Failed to delete subscriber");
       toast.success("Subscriber permanently removed");
@@ -1857,20 +1868,36 @@ export default function AdminDashboard() {
     }
 
     setTestEmailSending(true);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 20000); // 20s safety timeout
+
     try {
+      const token = typeof window !== "undefined" ? localStorage.getItem("adminToken") : null;
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
       const res = await fetch(`${API_URL}/newsletter/broadcast/test`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
+        credentials: "include",
         body: JSON.stringify({
           testEmail: targetEmail,
           ...broadcastForm,
         }),
+        signal: controller.signal,
       });
+      clearTimeout(timeoutId);
+
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to send test email");
       toast.success(data.message || `Test email dispatched to ${targetEmail}`);
     } catch (err: any) {
-      toast.error(err.message || "Failed to send test email");
+      clearTimeout(timeoutId);
+      if (err.name === "AbortError") {
+        toast.error("Test email request timed out after 20 seconds. Please check server logs.");
+      } else {
+        toast.error(err.message || "Failed to send test email");
+      }
     } finally {
       setTestEmailSending(false);
     }
@@ -1896,12 +1923,23 @@ export default function AdminDashboard() {
     if (!confirmed) return;
 
     setBroadcastSubmitting(true);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 60000); // 60s safety timeout
+
     try {
+      const token = typeof window !== "undefined" ? localStorage.getItem("adminToken") : null;
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
       const res = await fetch(`${API_URL}/newsletter/broadcast/send`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
+        credentials: "include",
         body: JSON.stringify(broadcastForm),
+        signal: controller.signal,
       });
+      clearTimeout(timeoutId);
+
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to dispatch broadcast");
       toast.success(data.message || "Newsletter broadcast successfully sent!");
@@ -1915,7 +1953,12 @@ export default function AdminDashboard() {
       });
       fetchData(undefined, true);
     } catch (err: any) {
-      toast.error(err.message || "Failed to dispatch broadcast");
+      clearTimeout(timeoutId);
+      if (err.name === "AbortError") {
+        toast.error("Broadcast request timed out after 60 seconds. The server may still be delivering in the background.");
+      } else {
+        toast.error(err.message || "Failed to dispatch broadcast");
+      }
     } finally {
       setBroadcastSubmitting(false);
     }

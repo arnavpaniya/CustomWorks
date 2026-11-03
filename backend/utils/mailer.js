@@ -22,7 +22,74 @@ function createTransporter() {
     port: Number(process.env.SMTP_PORT || 587),
     secure: process.env.SMTP_SECURE === "true",
     auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
-    lookup: (hostname, options, callback) => dns.lookup(hostname, { family: 4 }, callback),
+    connectionTimeout: 10000, // 10s connection timeout - never hang!
+    greetingTimeout: 5000,    // 5s greeting timeout
+    socketTimeout: 15000,     // 15s socket timeout
+  });
+}
+
+/**
+ * Universal email dispatcher:
+ * 1. Checks if a Resend API key is available (either RESEND_API_KEY or SMTP_PASS starting with 're_').
+ *    If so, sends directly via Resend's HTTPS REST API (https://api.resend.com/emails) with an explicit 12s timeout.
+ *    This completely bypasses ISP port 587 blocks, TLS handshake stalls, and hanging sockets.
+ * 2. Falls back to Nodemailer SMTP with strict connection and socket timeouts.
+ */
+async function dispatchEmail({ to, subject, html, text, from = MAIL_FROM, replyTo = MAIL_REPLY_TO }) {
+  if (hasHeaderNewline(subject)) throw new Error("Invalid email subject header");
+  const recipients = Array.isArray(to) ? to : [to];
+  for (const r of recipients) {
+    if (hasHeaderNewline(r)) throw new Error("Invalid recipient email header");
+  }
+
+  const resendApiKey = process.env.RESEND_API_KEY || (
+    process.env.SMTP_PASS && process.env.SMTP_PASS.startsWith('re_') ? process.env.SMTP_PASS : null
+  );
+
+  // Strategy 1: Resend HTTPS REST API (port 443, reliable, fast)
+  if (resendApiKey) {
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 12000);
+
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${resendApiKey}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          from: `"CustomWorks" <${from}>`,
+          to: recipients,
+          subject,
+          html,
+          ...(text ? { text } : {}),
+          reply_to: replyTo
+        }),
+        signal: controller.signal
+      });
+      clearTimeout(timeoutId);
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || `Resend API returned status ${res.status}`);
+      }
+      return { success: true, messageId: data.id, provider: "resend-api" };
+    } catch (apiErr) {
+      console.warn(`[Mailer] Resend REST API failed (${apiErr.message}), falling back to SMTP...`);
+      if (!process.env.SMTP_HOST) throw apiErr;
+    }
+  }
+
+  // Strategy 2: Nodemailer SMTP
+  const transport = createTransporter();
+  return transport.sendMail({
+    from: `"CustomWorks" <${from}>`,
+    replyTo,
+    to: recipients.join(", "),
+    subject,
+    html,
+    ...(text ? { text } : {})
   });
 }
 
@@ -241,11 +308,9 @@ async function triggerEmailNotification(orderId, eventKey, meta = {}, adminUser 
       ctaUrl
     );
 
-    // Send the email message via transporter
-    const transport = createTransporter();
-    if (hasHeaderNewline(recipientEmail) || hasHeaderNewline(subject)) throw new Error("Invalid email header value");
-    await transport.sendMail({
-      from: `"CustomWorks Orders" <${MAIL_FROM}>`,
+    // Send the email message via universal dispatcher
+    await dispatchEmail({
+      from: MAIL_FROM,
       replyTo: MAIL_REPLY_TO,
       to: recipientEmail,
       subject,
@@ -280,11 +345,6 @@ async function triggerEmailNotification(orderId, eventKey, meta = {}, adminUser 
 // Dispatches a subscriber welcome email with brand perks
 async function sendNewsletterWelcomeEmail(recipientEmail, unsubscribeToken) {
   try {
-    if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
-      console.log(`[Newsletter] SMTP not configured. Skipped sending welcome email to ${recipientEmail}`);
-      return;
-    }
-    const transport = createTransporter();
     const siteUrl = process.env.PUBLIC_FRONTEND_URL || "https://customworks.in";
     const unsubscribeUrl = `${siteUrl}/unsubscribe?token=${encodeURIComponent(unsubscribeToken || "")}`;
     const htmlContent = `
@@ -318,10 +378,7 @@ async function sendNewsletterWelcomeEmail(recipientEmail, unsubscribeToken) {
       </div>
     `;
 
-    if (hasHeaderNewline(recipientEmail)) throw new Error("Invalid email header value");
-    await transport.sendMail({
-      from: `"CustomWorks" <${MAIL_FROM}>`,
-      replyTo: MAIL_REPLY_TO,
+    await dispatchEmail({
       to: recipientEmail,
       subject: "Welcome to CustomWorks! ✦ (Here's your 10% perk)",
       html: htmlContent,
@@ -416,10 +473,6 @@ function generateNewsletterHtml({ headline, bodyText, ctaText, ctaUrl, unsubscri
 
 // Dispatches a test email to the admin's personal address
 async function sendNewsletterTestEmail({ testEmail, subject, headline, bodyText, ctaText, ctaUrl }) {
-  if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
-    throw new Error("SMTP is not configured on the server");
-  }
-  const transport = createTransporter();
   const htmlContent = generateNewsletterHtml({
     headline,
     bodyText,
@@ -430,11 +483,8 @@ async function sendNewsletterTestEmail({ testEmail, subject, headline, bodyText,
   });
 
   const testSubject = `[TEST PREVIEW] ${subject}`;
-  if (hasHeaderNewline(testEmail) || hasHeaderNewline(testSubject)) throw new Error("Invalid email header value");
 
-  await transport.sendMail({
-    from: `"CustomWorks" <${MAIL_FROM}>`,
-    replyTo: MAIL_REPLY_TO,
+  return dispatchEmail({
     to: testEmail,
     subject: testSubject,
     html: htmlContent
@@ -443,7 +493,6 @@ async function sendNewsletterTestEmail({ testEmail, subject, headline, bodyText,
 
 // Dispatches a live broadcast email to a subscriber
 async function sendNewsletterBroadcastEmail({ recipientEmail, subject, headline, bodyText, ctaText, ctaUrl, unsubscribeToken }) {
-  const transport = createTransporter();
   const siteUrl = process.env.PUBLIC_FRONTEND_URL || "https://customworks.in";
   const unsubscribeUrl = `${siteUrl}/api/newsletter/unsubscribe?token=${encodeURIComponent(unsubscribeToken || "")}`;
 
@@ -456,11 +505,7 @@ async function sendNewsletterBroadcastEmail({ recipientEmail, subject, headline,
     isTest: false
   });
 
-  if (hasHeaderNewline(recipientEmail) || hasHeaderNewline(subject)) throw new Error("Invalid email header value");
-
-  return transport.sendMail({
-    from: `"CustomWorks" <${MAIL_FROM}>`,
-    replyTo: MAIL_REPLY_TO,
+  return dispatchEmail({
     to: recipientEmail,
     subject,
     html: htmlContent
@@ -473,4 +518,5 @@ module.exports = {
   sendNewsletterTestEmail,
   sendNewsletterBroadcastEmail,
   generateNewsletterHtml,
+  dispatchEmail,
 };
