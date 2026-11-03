@@ -752,13 +752,13 @@ export default function Footer() {
             <div className="max-w-xl">
               <div className="inline-flex items-center gap-1.5 font-dm-sans text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#6355EE] mb-2">
                 <Sparkles className="w-3.5 h-3.5 text-[#6355EE]" />
-                <span>The CustomWorks Print Club</span>
+                <span>{content?.footer?.newsletterBadge || "The CustomWorks Print Club"}</span>
               </div>
               <h3 className="font-anton uppercase text-2xl sm:text-3xl lg:text-[34px] leading-tight text-[#171715] tracking-tight">
-                Get 10% Off Your First Run + Monthly Print Drops
+                {content?.footer?.newsletterHeadline || "Get 10% Off Your First Run + Monthly Print Drops"}
               </h3>
               <p className="font-dm-sans text-xs sm:text-sm text-[#4A4843] mt-2 leading-relaxed">
-                Join founders, creative directors, and merch makers receiving fresh paper guides, custom finishing spotlights, and exclusive studio discounts.
+                {content?.footer?.newsletterSubtitle || "Join founders, creative directors, and merch makers receiving fresh paper guides, custom finishing spotlights, and exclusive studio discounts."}
               </p>
             </div>
 

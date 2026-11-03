@@ -41,8 +41,8 @@ interface ProductCardProps {
 }
 
 export default function ProductCard({ product, className }: ProductCardProps) {
-  const { toggleItem, hasItem } = useWishlistStore();
-  const isFavorite = hasItem(product.id);
+  const { hasItem, addItem, removeItem } = useWishlistStore();
+  const isFavorite = hasItem(product.id) || (product.slug ? hasItem(product.slug) : false);
 
   const primaryImage = product.images?.[0] ?? "/images/placeholder-product.jpg";
   const secondaryImage = product.images?.[1];
@@ -53,11 +53,13 @@ export default function ProductCard({ product, className }: ProductCardProps) {
   const handleToggleWishlist = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    toggleItem(product.id);
-    if (!isFavorite) {
-      toast.success(`Saved ${product.name} to wishlist`);
-    } else {
+    if (isFavorite) {
+      removeItem(product.id);
+      if (product.slug && product.slug !== product.id) removeItem(product.slug);
       toast.success(`Removed ${product.name} from wishlist`);
+    } else {
+      addItem(product.id);
+      toast.success(`Saved ${product.name} to wishlist`);
     }
   };
 

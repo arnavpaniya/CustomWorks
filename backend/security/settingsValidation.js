@@ -15,7 +15,7 @@ function validateShape(template, value, keyPath = '') {
   }
   if (isRecord(template)) {
     if (!isRecord(value)) return false;
-    if (keyPath === 'site_variables' || keyPath === 'site_tax_config' || keyPath === 'site_contact' || keyPath === 'site_links') {
+    if (keyPath === 'site_variables' || keyPath === 'site_tax_config' || keyPath === 'site_contact' || keyPath === 'site_links' || keyPath === 'site_footer') {
       return Object.entries(value).every(([k, v]) => typeof k === 'string' && validateShape(template[k] !== undefined ? template[k] : v, v, k));
     }
     const expected = Object.keys(template).sort();

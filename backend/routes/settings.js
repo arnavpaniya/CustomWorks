@@ -54,7 +54,10 @@ const DEFAULT_WEBSITE_CONTENT = {
   }),
   site_footer: JSON.stringify({
     tagline: "We turn “CAN YOU MAKE THIS?” into “WHERE DID YOU GET THAT?”",
-    copyrightText: "CustomWorks. All rights reserved."
+    copyrightText: "CustomWorks. All rights reserved.",
+    newsletterBadge: "The CustomWorks Print Club",
+    newsletterHeadline: "Get 10% Off Your First Run + Monthly Print Drops",
+    newsletterSubtitle: "Join founders, creative directors, and merch makers receiving fresh paper guides, custom finishing spotlights, and exclusive studio discounts."
   }),
   site_testimonials: JSON.stringify([
     {

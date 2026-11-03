@@ -57,6 +57,9 @@ export interface HeroConfig {
 export interface FooterConfig {
   tagline: string;
   copyrightText: string;
+  newsletterBadge?: string;
+  newsletterHeadline?: string;
+  newsletterSubtitle?: string;
 }
 
 export interface TestimonialItem {
@@ -216,6 +219,9 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
   footer: {
     tagline: "We turn “CAN YOU MAKE THIS?” into “WHERE DID YOU GET THAT?”",
     copyrightText: "CustomWorks. All rights reserved.",
+    newsletterBadge: "The CustomWorks Print Club",
+    newsletterHeadline: "Get 10% Off Your First Run + Monthly Print Drops",
+    newsletterSubtitle: "Join founders, creative directors, and merch makers receiving fresh paper guides, custom finishing spotlights, and exclusive studio discounts.",
   },
   testimonials: [
     {

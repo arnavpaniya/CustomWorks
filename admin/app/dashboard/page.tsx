@@ -607,7 +607,13 @@ export default function AdminDashboard() {
   const [newsletterSearch, setNewsletterSearch] = useState("");
   const [newsletterStatusFilter, setNewsletterStatusFilter] = useState("all");
   const [newsletterActionLoading, setNewsletterActionLoading] = useState<string | null>(null);
-  const [newsletterSubTab, setNewsletterSubTab] = useState<"subscribers" | "history">("subscribers");
+  const [newsletterSubTab, setNewsletterSubTab] = useState<"subscribers" | "history" | "banner">("subscribers");
+  const [newsletterBannerForm, setNewsletterBannerForm] = useState({
+    badge: "The CustomWorks Print Club",
+    headline: "Get 10% Off Your First Run + Monthly Print Drops",
+    subtitle: "Join founders, creative directors, and merch makers receiving fresh paper guides, custom finishing spotlights, and exclusive studio discounts.",
+  });
+  const [savingNewsletterBanner, setSavingNewsletterBanner] = useState(false);
   const [showBroadcastModal, setShowBroadcastModal] = useState(false);
   const [broadcastForm, setBroadcastForm] = useState({
     subject: "",
@@ -1038,6 +1044,18 @@ export default function AdminDashboard() {
             try {
               const parsed = typeof s.site_tax_config === "string" ? JSON.parse(s.site_tax_config) : s.site_tax_config;
               if (parsed && typeof parsed === "object") setTaxConfigState(prev => ({ ...prev, ...parsed }));
+            } catch (e) {}
+          }
+          if (s.site_footer) {
+            try {
+              const parsed = typeof s.site_footer === "string" ? JSON.parse(s.site_footer) : s.site_footer;
+              if (parsed && typeof parsed === "object") {
+                setNewsletterBannerForm({
+                  badge: parsed.newsletterBadge || "The CustomWorks Print Club",
+                  headline: parsed.newsletterHeadline || "Get 10% Off Your First Run + Monthly Print Drops",
+                  subtitle: parsed.newsletterSubtitle || "Join founders, creative directors, and merch makers receiving fresh paper guides, custom finishing spotlights, and exclusive studio discounts.",
+                });
+              }
             } catch (e) {}
           }
         }
@@ -2983,6 +3001,23 @@ export default function AdminDashboard() {
       toast.error(`Save failed: ${e.message}`);
     } finally {
       setStoreConfigSaving(false);
+    }
+  };
+
+  const handleSaveNewsletterBanner = async () => {
+    if (!adminSession) return;
+    try {
+      setSavingNewsletterBanner(true);
+      const payload = {
+        tagline: "We turn “CAN YOU MAKE THIS?” into “WHERE DID YOU GET THAT?”",
+        copyrightText: "CustomWorks. All rights reserved.",
+        newsletterBadge: newsletterBannerForm.badge.trim() || "The CustomWorks Print Club",
+        newsletterHeadline: newsletterBannerForm.headline.trim() || "Get 10% Off Your First Run + Monthly Print Drops",
+        newsletterSubtitle: newsletterBannerForm.subtitle.trim() || "Join founders, creative directors, and merch makers receiving fresh paper guides, custom finishing spotlights, and exclusive studio discounts.",
+      };
+      await saveStoreSetting("site_footer", payload, "Newsletter banner headline & copy updated live!");
+    } finally {
+      setSavingNewsletterBanner(false);
     }
   };
 
@@ -6721,6 +6756,17 @@ export default function AdminDashboard() {
                         </span>
                       )}
                     </button>
+                    <button
+                      onClick={() => setNewsletterSubTab("banner")}
+                      className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
+                        newsletterSubTab === "banner"
+                          ? "clay-btn-inset-active text-[#533BE6]"
+                          : "text-[#5A606E] hover:text-[#1C1E23]"
+                      }`}
+                    >
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>Banner &amp; Headline</span>
+                    </button>
                   </div>
 
                   {/* SUB-TAB 1: Active Subscribers */}
@@ -6926,6 +6972,234 @@ export default function AdminDashboard() {
                           })}
                         </div>
                       )}
+                    </div>
+                  )}
+
+                  {/* SUB-TAB 3: Banner & Headline Customizer */}
+                  {newsletterSubTab === "banner" && (
+                    <div className="space-y-6">
+                      {/* Top Header Card */}
+                      <div className="clay-panel p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="clay-badge-lavender text-[10px] font-bold uppercase font-mono px-2 py-0.5">
+                              Live Storefront Banner
+                            </span>
+                          </div>
+                          <h4 className="text-base font-extrabold text-[#1C1E23]">
+                            Newsletter Bar Headline &amp; Copy Customizer
+                          </h4>
+                          <p className="text-xs text-[#5A606E] font-medium">
+                            Change the headline, badge, and copy that appear in the newsletter subscription bar across all storefront pages.
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setNewsletterBannerForm({
+                                badge: "The CustomWorks Print Club",
+                                headline: "Get 10% Off Your First Run + Monthly Print Drops",
+                                subtitle: "Join founders, creative directors, and merch makers receiving fresh paper guides, custom finishing spotlights, and exclusive studio discounts.",
+                              });
+                              toast.info("Reset to default copy. Click 'Publish Changes Live' to apply.");
+                            }}
+                            className="clay-btn-secondary px-3.5 py-2.5 rounded-2xl text-xs font-bold text-[#1C1E23] cursor-pointer"
+                          >
+                            Reset Defaults
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleSaveNewsletterBanner}
+                            disabled={savingNewsletterBanner}
+                            className="clay-btn-primary px-5 py-2.5 rounded-2xl text-xs font-bold text-white cursor-pointer shadow-md inline-flex items-center gap-2 disabled:opacity-60"
+                          >
+                            {savingNewsletterBanner ? (
+                              <>
+                                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                                <span>Publishing...</span>
+                              </>
+                            ) : (
+                              <>
+                                <Check className="w-3.5 h-3.5" />
+                                <span>Publish Changes Live ✦</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Live Visual Preview matching User's Storefront Screenshot */}
+                      <div className="clay-panel p-6">
+                        <div className="flex items-center justify-between mb-3">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-[#767C8C] font-mono">
+                            Live Storefront Visual Preview
+                          </span>
+                          <span className="text-[11px] text-[#6355EE] font-mono font-bold">
+                            Interactive Preview
+                          </span>
+                        </div>
+                        
+                        {/* Storefront Replica Banner */}
+                        <div className="rounded-3xl border border-[#DED8CC] bg-[#EFE9DC]/80 p-6 sm:p-8 shadow-sm">
+                          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                            <div className="max-w-xl">
+                              <div className="inline-flex items-center gap-1.5 font-dm-sans text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#6355EE] mb-2">
+                                <Sparkles className="w-3.5 h-3.5 text-[#6355EE]" />
+                                <span>{newsletterBannerForm.badge || "THE CUSTOMWORKS PRINT CLUB"}</span>
+                              </div>
+                              <h3 className="font-anton uppercase text-2xl sm:text-3xl leading-tight text-[#171715] tracking-tight">
+                                {newsletterBannerForm.headline || "GET 10% OFF YOUR FIRST RUN + MONTHLY PRINT DROPS"}
+                              </h3>
+                              <p className="font-dm-sans text-xs sm:text-sm text-[#4A4843] mt-2 leading-relaxed">
+                                {newsletterBannerForm.subtitle || "Join founders, creative directors, and merch makers receiving fresh paper guides, custom finishing spotlights, and exclusive studio discounts."}
+                              </p>
+                            </div>
+
+                            <div className="w-full lg:max-w-md shrink-0">
+                              <div className="relative flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-white rounded-full p-1.5 border border-[#DED8CC] shadow-inner pointer-events-none opacity-90">
+                                <div className="flex items-center pl-3.5 text-[#767C8C]">
+                                  <Mail className="w-4 h-4" />
+                                </div>
+                                <span className="w-full px-3 py-2 text-xs sm:text-sm text-[#8C8A84] font-dm-sans">
+                                  Enter your email for print drops...
+                                </span>
+                                <span className="inline-flex items-center justify-center gap-1.5 bg-[#C9FF00] text-[#171715] font-dm-sans font-bold text-xs px-5 py-2.5 rounded-full shrink-0 shadow-sm">
+                                  Subscribe ↗
+                                </span>
+                              </div>
+                              <div className="flex items-center justify-between text-[11px] text-[#767C8C] mt-2 px-2">
+                                <span>✦ Monthly drops only</span>
+                                <span>1-click unsubscribe anytime</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Editing Form */}
+                      <div className="clay-panel p-6 space-y-5">
+                        <h5 className="text-xs font-black text-[#1C1E23] font-mono uppercase tracking-wide">
+                          Banner Copy Settings
+                        </h5>
+
+                        {/* Headline */}
+                        <div>
+                          <div className="flex items-center justify-between mb-1.5">
+                            <label className="text-xs font-bold text-[#1C1E23]">
+                              Newsletter Headline <span className="text-red-500">*</span>
+                            </label>
+                            <span className="text-[11px] text-[#767C8C] font-mono">
+                              {newsletterBannerForm.headline.length} chars
+                            </span>
+                          </div>
+                          <input
+                            type="text"
+                            value={newsletterBannerForm.headline}
+                            onChange={(e) =>
+                              setNewsletterBannerForm((prev) => ({ ...prev, headline: e.target.value }))
+                            }
+                            placeholder="e.g. GET 10% OFF YOUR FIRST RUN + MONTHLY PRINT DROPS"
+                            className="clay-input w-full px-4 py-3 text-sm font-bold text-[#1C1E23] rounded-xl uppercase"
+                          />
+                          <p className="text-[11px] text-[#5A606E] mt-1">
+                            Shown in bold uppercase font on the storefront newsletter bar.
+                          </p>
+
+                          {/* Quick Headline Presets */}
+                          <div className="flex flex-wrap items-center gap-2 mt-2.5">
+                            <span className="text-[10px] font-bold text-[#767C8C] uppercase font-mono">Quick Suggestions:</span>
+                            {[
+                              "GET 10% OFF YOUR FIRST RUN + MONTHLY PRINT DROPS",
+                              "GET 15% OFF YOUR FIRST BULK ORDER + STUDIO PERKS",
+                              "JOIN 5,000+ CREATIVES FOR EXCLUSIVE MONTHLY PRINT DROPS",
+                              "UNLOCK 10% OFF + FRESH PAPER & PACKAGING GUIDES",
+                            ].map((preset) => (
+                              <button
+                                key={preset}
+                                type="button"
+                                onClick={() => setNewsletterBannerForm((prev) => ({ ...prev, headline: preset }))}
+                                className="text-[10px] font-mono font-bold bg-[#FAF8F5] border border-[#E8E4DC] hover:border-[#6355EE] hover:text-[#6355EE] px-2.5 py-1 rounded-lg transition-colors cursor-pointer text-left"
+                              >
+                                {preset}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Badge / Tagline */}
+                        <div>
+                          <label className="block text-xs font-bold text-[#1C1E23] mb-1.5">
+                            Badge / Club Tagline
+                          </label>
+                          <input
+                            type="text"
+                            value={newsletterBannerForm.badge}
+                            onChange={(e) =>
+                              setNewsletterBannerForm((prev) => ({ ...prev, badge: e.target.value }))
+                            }
+                            placeholder="e.g. THE CUSTOMWORKS PRINT CLUB"
+                            className="clay-input w-full px-4 py-2.5 text-xs font-bold text-[#1C1E23] rounded-xl uppercase tracking-wider"
+                          />
+                          <p className="text-[11px] text-[#5A606E] mt-1">
+                            Small purple eyebrow badge displayed right above the main headline.
+                          </p>
+                        </div>
+
+                        {/* Subtitle / Value Proposition */}
+                        <div>
+                          <label className="block text-xs font-bold text-[#1C1E23] mb-1.5">
+                            Subtitle / Description
+                          </label>
+                          <textarea
+                            rows={3}
+                            value={newsletterBannerForm.subtitle}
+                            onChange={(e) =>
+                              setNewsletterBannerForm((prev) => ({ ...prev, subtitle: e.target.value }))
+                            }
+                            placeholder="e.g. Join founders, creative directors, and merch makers receiving fresh paper guides..."
+                            className="clay-input w-full px-4 py-2.5 text-xs text-[#1C1E23] rounded-xl resize-none leading-relaxed"
+                          />
+                          <p className="text-[11px] text-[#5A606E] mt-1">
+                            Secondary text explaining the value proposition of subscribing.
+                          </p>
+                        </div>
+
+                        {/* Action buttons at bottom */}
+                        <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E8E4DC]">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setNewsletterBannerForm({
+                                badge: "The CustomWorks Print Club",
+                                headline: "Get 10% Off Your First Run + Monthly Print Drops",
+                                subtitle: "Join founders, creative directors, and merch makers receiving fresh paper guides, custom finishing spotlights, and exclusive studio discounts.",
+                              });
+                            }}
+                            className="clay-btn-secondary px-4 py-2.5 rounded-xl text-xs font-bold text-[#1C1E23] cursor-pointer"
+                          >
+                            Reset Defaults
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleSaveNewsletterBanner}
+                            disabled={savingNewsletterBanner}
+                            className="clay-btn-primary px-6 py-2.5 rounded-xl text-xs font-bold text-white cursor-pointer shadow-md inline-flex items-center gap-2 disabled:opacity-60"
+                          >
+                            {savingNewsletterBanner ? (
+                              <>
+                                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                                <span>Publishing...</span>
+                              </>
+                            ) : (
+                              <>
+                                <Check className="w-3.5 h-3.5" />
+                                <span>Publish Changes Live ✦</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   )}
                 </div>

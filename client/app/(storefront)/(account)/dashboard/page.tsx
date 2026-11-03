@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { User, Package, Heart, Bookmark, LogOut, ChevronRight, Loader2, Edit2, X, AlertCircle, ShoppingBag, RefreshCw, ArrowUpRight, Truck } from "lucide-react";
+import { User, Package, Heart, Bookmark, LogOut, ChevronRight, Loader2, Edit2, X, AlertCircle, RefreshCw, Truck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { signOut, updateProfile } from "firebase/auth";
@@ -279,17 +279,6 @@ export default function AccountDashboard() {
         <h1 className="mt-2 font-anton text-4xl uppercase leading-none text-[#171715] sm:text-5xl">Welcome back, {displayName.split(" ")[0]}</h1>
         <p className="mt-2 text-sm text-[#66645E]">Your orders, saved ideas and account details in one place.</p>
       </header>
-
-      <nav aria-label="Account shortcuts" className="mb-7 grid grid-cols-3 gap-2 sm:mb-9 sm:gap-3">
-        {[
-          { href: "/wishlist", icon: Heart, label: "Wishlist", note: "Saved products" },
-          { href: "/cart", icon: ShoppingBag, label: "Shopping bag", note: "Ready when you are" },
-          { href: "/dashboard#account-details", icon: User, label: "Account details", note: "Profile & address" },
-        ].map(({ href, icon: Icon, label, note }) => <Link key={href} href={href} className="group flex min-h-24 flex-col justify-between border border-[#DED8CC] bg-[#FBF7EF] p-3 transition-colors hover:border-[#171715] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171715] sm:min-h-28 sm:p-4">
-          <div className="flex items-start justify-between"><Icon size={17} className="text-[#171715]"/><ArrowUpRight size={14} className="text-[#77736B] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"/></div>
-          <div><p className="font-anton text-base uppercase leading-none sm:text-lg">{label}</p><p className="mt-1 hidden text-[11px] text-[#77736B] sm:block">{note}</p></div>
-        </Link>)}
-      </nav>
 
       <div className="grid md:grid-cols-3 gap-8">
         {/* Sidebar */}

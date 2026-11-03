@@ -10,6 +10,21 @@ const nextConfig: NextConfig = {
     imageSizes: [16, 32, 48, 64, 96, 128, 256],
     minimumCacheTTL: 3600,
   },
+  async rewrites() {
+    const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/$/, "");
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+    const apiHost = apiUrl.replace(/\/api\/?$/, "");
+    return [
+      {
+        source: "/products/:path*",
+        destination: `${appUrl}/products/:path*`,
+      },
+      {
+        source: "/api/products/images/:path*",
+        destination: `${apiHost}/api/products/images/:path*`,
+      },
+    ];
+  },
   async headers() {
     return [{
       source: "/:path*",

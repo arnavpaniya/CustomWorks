@@ -15,23 +15,35 @@ export const useWishlistStore = create<WishlistState>()(
     (set, get) => ({
       productIds: [],
       toggleItem: (productId) => {
-        const isPresent = get().productIds.includes(productId);
+        if (!productId) return;
+        const norm = String(productId).toLowerCase().trim();
+        const isPresent = get().productIds.some((id) => String(id).toLowerCase().trim() === norm);
         if (isPresent) {
-          set((s) => ({ productIds: s.productIds.filter((id) => id !== productId) }));
+          set((s) => ({
+            productIds: s.productIds.filter((id) => String(id).toLowerCase().trim() !== norm),
+          }));
         } else {
-          set((s) => ({ productIds: [...s.productIds, productId] }));
+          set((s) => ({ productIds: [...s.productIds, String(productId).trim()] }));
         }
       },
       addItem: (productId) => {
-        if (!get().productIds.includes(productId)) {
-          set((s) => ({ productIds: [...s.productIds, productId] }));
+        if (!productId) return;
+        const norm = String(productId).toLowerCase().trim();
+        if (!get().productIds.some((id) => String(id).toLowerCase().trim() === norm)) {
+          set((s) => ({ productIds: [...s.productIds, String(productId).trim()] }));
         }
       },
       removeItem: (productId) => {
-        set((s) => ({ productIds: s.productIds.filter((id) => id !== productId) }));
+        if (!productId) return;
+        const norm = String(productId).toLowerCase().trim();
+        set((s) => ({
+          productIds: s.productIds.filter((id) => String(id).toLowerCase().trim() !== norm),
+        }));
       },
       hasItem: (productId) => {
-        return get().productIds.includes(productId);
+        if (!productId) return false;
+        const norm = String(productId).toLowerCase().trim();
+        return get().productIds.some((id) => String(id).toLowerCase().trim() === norm);
       },
       clearWishlist: () => set({ productIds: [] }),
     }),

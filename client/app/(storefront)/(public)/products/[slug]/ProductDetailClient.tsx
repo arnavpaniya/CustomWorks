@@ -87,7 +87,7 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
   const [selectedPrintType, setSelectedPrintType] = useState("Front");
 
   // Stores
-  const { toggleItem, hasItem } = useWishlistStore();
+  const { hasItem, addItem, removeItem } = useWishlistStore();
   const cart = useCartStore();
   const setProduct = useDesignStore((s) => s.setProduct);
   const currentStoreProductId = useDesignStore((s) => s.productId);
@@ -190,7 +190,7 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
   }, [catalogProduct, dyn]);
 
   // Wishlist status
-  const isFavorite = hasItem(product?.id || "");
+  const isFavorite = hasItem(product?.id || "") || (product?.slug ? hasItem(product.slug) : false);
 
   // Safe store initialization to prevent re-render loops and synchronize quantity
   useEffect(() => {
@@ -1046,11 +1046,15 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
               <button
                 type="button"
                 onClick={() => {
-                  toggleItem(product.id);
-                  if (!isFavorite) {
-                    toast.success(`Saved ${product.name} to wishlist`);
-                  } else {
-                    toast.success(`Removed from wishlist`);
+                  if (product) {
+                    if (isFavorite) {
+                      removeItem(product.id);
+                      if (product.slug && product.slug !== product.id) removeItem(product.slug);
+                      toast.success(`Removed from wishlist`);
+                    } else {
+                      addItem(product.id);
+                      toast.success(`Saved ${product.name} to wishlist`);
+                    }
                   }
                 }}
                 className={`absolute top-3.5 right-3.5 w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer shadow-sm z-10 ${
@@ -1983,7 +1987,7 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                 {relatedProducts
                   .slice(relatedIndex, relatedIndex + 3)
                   .map((rel) => {
-                    const isRelFav = hasItem(rel.id);
+                    const isRelFav = hasItem(rel.id) || (rel.slug ? hasItem(rel.slug) : false);
                     return (
                       <Link
                         key={rel.id}
@@ -2004,7 +2008,14 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
                             onClick={(e) => {
                               e.preventDefault();
                               e.stopPropagation();
-                              toggleItem(rel.id);
+                              if (isRelFav) {
+                                removeItem(rel.id);
+                                if (rel.slug && rel.slug !== rel.id) removeItem(rel.slug);
+                                toast.success(`Removed from wishlist`);
+                              } else {
+                                addItem(rel.id);
+                                toast.success(`Saved ${rel.name} to wishlist`);
+                              }
                             }}
                             className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-[#FBF7EF]/90 flex items-center justify-center text-[#171715] shadow-xs"
                             aria-label="Toggle wishlist"
