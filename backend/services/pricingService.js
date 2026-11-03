@@ -100,7 +100,7 @@ function shippingPaisa(subtotalPaisa, city, pincode) {
   return Math.min(25000, 4000 + (distance > 3 ? Math.round((distance - 3) * 8) * 100 : 0));
 }
 
-function calculateOrderPricing({ items, address, products, taxConfig = {} }) {
+function calculateOrderPricing({ items, address, products, taxConfig = {}, shippingMethods = [], shippingMethodId }) {
   if (!Array.isArray(items) || items.length < 1 || items.length > 50) throw new Error('Invalid checkout items');
   const canonicalItems = items.map(input => {
     const product = products.get(input.productId);
@@ -191,7 +191,19 @@ function calculateOrderPricing({ items, address, products, taxConfig = {} }) {
   const taxableBasePaisa = canonicalItems.reduce((sum, item) => sum + item.itemTaxablePaisa, 0);
   const gstPaisa = canonicalItems.reduce((sum, item) => sum + item.itemGstPaisa, 0);
   const itemsPayablePaisa = canonicalItems.reduce((sum, item) => sum + item.payableLinePaisa, 0);
-  const shippingChargePaisa = canonicalItems.every(item => item.freeShipping) ? 0 : shippingPaisa(subtotalPaisa, address.city, address.pincode);
+  let shippingChargePaisa = 0;
+  if (!canonicalItems.every(item => item.freeShipping)) {
+    if (shippingMethodId && Array.isArray(shippingMethods) && shippingMethods.length > 0) {
+      const selectedMethod = shippingMethods.find(method => method.id === shippingMethodId && method.active === true);
+      if (!selectedMethod) throw new Error('Selected shipping method is unavailable');
+      const freeAbove = Number(selectedMethod.freeAbove) || 0;
+      shippingChargePaisa = freeAbove > 0 && subtotalPaisa >= toPaisa(freeAbove)
+        ? 0
+        : toPaisa(Number(selectedMethod.price) || 0);
+    } else {
+      shippingChargePaisa = shippingPaisa(subtotalPaisa, address.city, address.pincode);
+    }
+  }
   const totalPaisa = itemsPayablePaisa + shippingChargePaisa;
   const anyInclusive = canonicalItems.some(i => i.pricesIncludeGst);
 

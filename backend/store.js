@@ -538,6 +538,7 @@ module.exports = {
       );
       const products = new Map(productRows.rows.map(product => [product.id, product]));
       let taxConfig = { pricesIncludeGst: true };
+      let shippingMethods = [];
       try {
         const taxRes = await client.query("SELECT value FROM settings WHERE key = 'site_tax_config'");
         if (taxRes.rows[0]) {
@@ -546,7 +547,24 @@ module.exports = {
       } catch (taxErr) {
         console.warn('Note on loading tax config for order:', taxErr.message);
       }
-      const canonical = calculateOrderPricing({ items: orderData.items, address: orderData.checkoutAddress, products, taxConfig });
+      try {
+        const shippingRes = await client.query("SELECT value FROM settings WHERE key = 'site_shipping_methods'");
+        if (shippingRes.rows[0]) {
+          const rawMethods = shippingRes.rows[0].value;
+          shippingMethods = typeof rawMethods === 'string' ? JSON.parse(rawMethods) : rawMethods;
+          if (!Array.isArray(shippingMethods)) shippingMethods = [];
+        }
+      } catch (shippingErr) {
+        console.warn('Note on loading shipping methods for order:', shippingErr.message);
+      }
+      const canonical = calculateOrderPricing({
+        items: orderData.items,
+        address: orderData.checkoutAddress,
+        products,
+        taxConfig,
+        shippingMethods,
+        shippingMethodId: orderData.shippingMethod
+      });
       orderData.items = canonical.items;
       orderData.pricing = canonical.pricing;
       for (const item of orderData.items || []) {

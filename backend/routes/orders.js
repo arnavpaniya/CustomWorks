@@ -30,7 +30,7 @@ router.post('/checkout', customerAuth, async (req, res) => {
   try {
     const parsed = checkoutSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: 'Invalid checkout data', code: 'INVALID_CHECKOUT' });
-    const { items, address, paymentMethod } = parsed.data;
+    const { items, address, paymentMethod, shippingMethod } = parsed.data;
     const headerKey = req.get('Idempotency-Key');
     if (!headerKey || !/^[A-Za-z0-9._:-]{8,200}$/.test(headerKey)) {
       return res.status(400).json({ error: 'A valid Idempotency-Key header is required', code: 'IDEMPOTENCY_KEY_REQUIRED' });
@@ -61,6 +61,7 @@ router.post('/checkout', customerAuth, async (req, res) => {
       },
       items,
       checkoutAddress: address,
+      shippingMethod,
       paymentMethod,
       idempotencyKey
     };

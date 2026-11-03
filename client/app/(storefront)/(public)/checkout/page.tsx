@@ -531,6 +531,7 @@ export default function CheckoutPage() {
           };
         }),
         address,
+        shippingMethod,
         paymentMethod: "ONLINE"
       };
       checkoutKeyRef.current ||= window.crypto.randomUUID();

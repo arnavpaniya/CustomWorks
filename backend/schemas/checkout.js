@@ -19,6 +19,7 @@ const checkoutSchema = z.object({
     companyName: z.string().trim().max(150).optional().default(''),
     gstin: z.string().trim().max(20).optional().default('')
   }).strict(),
+  shippingMethod: z.string().trim().min(1).max(100).optional(),
   paymentMethod: z.literal('ONLINE').default('ONLINE')
 }).strict();
 
