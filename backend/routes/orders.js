@@ -75,6 +75,7 @@ router.post('/checkout', customerAuth, async (req, res) => {
         orderId: newOrder.id,
         razorpayOrderId: newOrder.payment.gatewayId,
         amount: newOrder.pricing.totalPaisa,
+        pricing: newOrder.pricing,
         currency: 'INR',
         keyId: razorpayService.getKeyId(),
         paymentMethod: 'ONLINE'
@@ -89,6 +90,7 @@ router.post('/checkout', customerAuth, async (req, res) => {
       orderId: newOrder.id,
       razorpayOrderId: razorpayOrder.id,
       amount: razorpayOrder.amount,
+      pricing: newOrder.pricing,
       currency: razorpayOrder.currency,
       keyId: razorpayService.getKeyId(),
       paymentMethod: "ONLINE"

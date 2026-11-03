@@ -153,6 +153,7 @@ export default function CheckoutPage() {
   const { user, loading } = useAuth();
   const checkoutKeyRef = useRef<string | null>(null);
   const [step, setStep] = useState(1);
+  const [checkoutPricing, setCheckoutPricing] = useState<any>(null);
   
   const { 
     items, 
@@ -183,6 +184,21 @@ export default function CheckoutPage() {
   const activeShippingMethods = shippingMethods.filter((method) => method.active);
   const taxConfig = useTaxConfig();
   const breakdown = taxBreakdown();
+  const displayBreakdown = checkoutPricing
+    ? {
+        ...breakdown,
+        subtotal: Number(checkoutPricing.subtotal) || 0,
+        taxableAmount: Number(checkoutPricing.taxableAmount) || 0,
+        gstAmount: Number(checkoutPricing.gst) || 0,
+        shipping: Number(checkoutPricing.shippingCharge) || 0,
+        total: Number(checkoutPricing.totalAmount) || Number(checkoutPricing.totalPaisa) / 100 || 0,
+        discount: 0,
+      }
+    : breakdown;
+
+  useEffect(() => {
+    setCheckoutPricing(null);
+  }, [items, address.city, address.pincode, shippingMethod, couponDiscount]);
 
   const handleApplyCoupon = (e: React.FormEvent) => {
     e.preventDefault();
@@ -538,6 +554,14 @@ export default function CheckoutPage() {
         ? "Please verify your email address before checkout. Check your inbox for Firebase's verification email."
         : data.error || "Failed to initiate checkout");
 
+      const serverAmountPaisa = Number(data.amount);
+      const checkoutAmountPaisa = Math.round(displayBreakdown.total * 100);
+      if (Number.isSafeInteger(serverAmountPaisa) && serverAmountPaisa !== checkoutAmountPaisa) {
+        if (data.pricing) setCheckoutPricing(data.pricing);
+        setIsProcessing(false);
+        toast.info("Delivery and tax totals were refreshed from your order details. Review the updated total and continue to payment.");
+        return;
+      }
 
 
       // Load Razorpay Checkout SDK
@@ -1137,14 +1161,14 @@ export default function CheckoutPage() {
             {/* Transparent Tax and Charges Breakdown */}
             <div className="space-y-2 text-xs border-y border-[#E5E5E5] py-3">
               <div className="flex justify-between">
-                <span className="text-[#6B6B6B]">{breakdown.pricesIncludeGst ? "Items Subtotal (Incl. GST)" : "Taxable Subtotal"}</span>
-                <span className="font-mono font-bold">{formatPrice(breakdown.subtotal)}</span>
+                <span className="text-[#6B6B6B]">{displayBreakdown.pricesIncludeGst ? "Items Subtotal (Incl. GST)" : "Taxable Subtotal"}</span>
+                <span className="font-mono font-bold">{formatPrice(displayBreakdown.subtotal)}</span>
               </div>
 
-              {breakdown.pricesIncludeGst && (
+              {displayBreakdown.pricesIncludeGst && (
                 <div className="flex justify-between text-[#6B6B6B] text-[11px]">
                   <span>Taxable Value (Excl. Tax)</span>
-                  <span className="font-mono">{formatPrice(breakdown.taxableAmount)}</span>
+                  <span className="font-mono">{formatPrice(displayBreakdown.taxableAmount)}</span>
                 </div>
               )}
 
@@ -1152,37 +1176,37 @@ export default function CheckoutPage() {
               <div className="space-y-1 bg-zinc-50 p-2.5 rounded-xl border border-zinc-200/60 text-[11px]">
                 <div className="flex justify-between text-[#6B6B6B]">
                   <span>CGST</span>
-                  <span className="font-mono">{formatPrice(breakdown.cgst)}</span>
+                  <span className="font-mono">{formatPrice(displayBreakdown.cgst)}</span>
                 </div>
                 <div className="flex justify-between text-[#6B6B6B]">
                   <span>SGST</span>
-                  <span className="font-mono">{formatPrice(breakdown.sgst)}</span>
+                  <span className="font-mono">{formatPrice(displayBreakdown.sgst)}</span>
                 </div>
                 <div className="flex justify-between text-[#0A0A0A] font-bold border-t border-zinc-200 pt-1 mt-1">
-                  <span>Total GST ({breakdown.effectiveGstPct}% {breakdown.pricesIncludeGst ? "included" : "added"})</span>
-                  <span className="font-mono">{formatPrice(breakdown.gstAmount)}</span>
+                  <span>Total GST ({displayBreakdown.effectiveGstPct}% {displayBreakdown.pricesIncludeGst ? "included" : "added"})</span>
+                  <span className="font-mono">{formatPrice(displayBreakdown.gstAmount)}</span>
                 </div>
               </div>
 
               <div className="flex justify-between">
                 <span className="text-[#6B6B6B]">Shipping &amp; Handling</span>
                 <div className="text-right">
-                  <span className={breakdown.shipping === 0 ? "text-emerald-700 font-bold" : "font-mono font-bold"}>
-                    {breakdown.shipping === 0 ? "FREE" : formatPrice(breakdown.shipping)}
+                  <span className={displayBreakdown.shipping === 0 ? "text-emerald-700 font-bold" : "font-mono font-bold"}>
+                    {displayBreakdown.shipping === 0 ? "FREE" : formatPrice(displayBreakdown.shipping)}
                   </span>
                 </div>
               </div>
 
-              {breakdown.discount > 0 && (
+              {displayBreakdown.discount > 0 && (
                 <div className="flex justify-between text-emerald-800 font-bold">
                   <span>Coupon Discount ({couponCode})</span>
-                  <span className="font-mono">−{formatPrice(breakdown.discount)}</span>
+                  <span className="font-mono">−{formatPrice(displayBreakdown.discount)}</span>
                 </div>
               )}
 
               <div className="border-t border-[#E5E5E5] pt-2 flex justify-between font-bold text-base text-[#0A0A0A]">
                 <span>Total Payable</span>
-                <span className="font-mono font-black">{formatPrice(breakdown.total)}</span>
+                <span className="font-mono font-black">{formatPrice(displayBreakdown.total)}</span>
               </div>
             </div>
 
