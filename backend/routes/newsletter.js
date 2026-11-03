@@ -3,7 +3,11 @@ const authMiddleware = require('../middleware/auth');
 const store = require('../store');
 const { requirePermission } = require('../security/permissions');
 const rateLimit = require('express-rate-limit');
-const { sendNewsletterWelcomeEmail } = require('../utils/mailer');
+const { 
+  sendNewsletterWelcomeEmail, 
+  sendNewsletterTestEmail, 
+  sendNewsletterBroadcastEmail 
+} = require('../utils/mailer');
 
 const isDev = process.env.NODE_ENV !== 'production';
 
@@ -230,6 +234,136 @@ router.get('/export', authMiddleware, requirePermission('newsletter:read'), asyn
   } catch (err) {
     console.error('Newsletter CSV export error:', err);
     res.status(500).json({ error: 'Failed to export subscriber CSV' });
+  }
+});
+
+// ==========================================
+// 3. BROADCAST CAMPAIGN DISPATCH ROUTES
+// ==========================================
+
+// GET /api/newsletter/broadcasts (History of past sent broadcasts)
+router.get('/broadcasts', authMiddleware, requirePermission('newsletter:read'), async (req, res) => {
+  try {
+    const broadcasts = await store.getNewsletterBroadcasts(30);
+    res.json({ broadcasts });
+  } catch (err) {
+    console.error('Fetch broadcasts error:', err);
+    res.status(500).json({ error: 'Failed to retrieve broadcast history' });
+  }
+});
+
+// POST /api/newsletter/broadcast/test (Send a preview to admin's inbox)
+router.post('/broadcast/test', authMiddleware, requirePermission('newsletter:write'), async (req, res) => {
+  try {
+    const { testEmail, subject, headline, bodyText, ctaText, ctaUrl } = req.body;
+
+    const cleanEmail = String(testEmail || '').trim().toLowerCase();
+    if (!cleanEmail || !EMAIL_REGEX.test(cleanEmail)) {
+      return res.status(400).json({ error: 'Please enter a valid test recipient email address.' });
+    }
+    if (!subject || !String(subject).trim()) {
+      return res.status(400).json({ error: 'Subject line is required.' });
+    }
+    if (!bodyText || !String(bodyText).trim()) {
+      return res.status(400).json({ error: 'Email content body is required.' });
+    }
+
+    await sendNewsletterTestEmail({
+      testEmail: cleanEmail,
+      subject: String(subject).trim(),
+      headline: headline ? String(headline).trim() : null,
+      bodyText: String(bodyText).trim(),
+      ctaText: ctaText ? String(ctaText).trim() : null,
+      ctaUrl: ctaUrl ? String(ctaUrl).trim() : null
+    });
+
+    res.json({
+      success: true,
+      message: `Test preview email successfully sent to ${cleanEmail}`
+    });
+  } catch (err) {
+    console.error('Newsletter test broadcast error:', err);
+    res.status(500).json({ error: err.message || 'Failed to dispatch test email preview' });
+  }
+});
+
+// POST /api/newsletter/broadcast/send (Send to all active subscribers)
+router.post('/broadcast/send', authMiddleware, requirePermission('newsletter:write'), async (req, res) => {
+  try {
+    const { subject, headline, bodyText, ctaText, ctaUrl } = req.body;
+
+    if (!subject || !String(subject).trim()) {
+      return res.status(400).json({ error: 'Subject line is required.' });
+    }
+    if (!bodyText || !String(bodyText).trim()) {
+      return res.status(400).json({ error: 'Email body text is required.' });
+    }
+
+    const cleanSubject = String(subject).trim();
+    const cleanHeadline = headline ? String(headline).trim() : cleanSubject;
+    const cleanBodyText = String(bodyText).trim();
+    const cleanCtaText = ctaText ? String(ctaText).trim() : null;
+    const cleanCtaUrl = ctaUrl ? String(ctaUrl).trim() : null;
+
+    // Fetch active subscribers
+    const activeSubscribers = await store.getActiveNewsletterSubscribers();
+    if (!activeSubscribers || activeSubscribers.length === 0) {
+      return res.status(400).json({ error: 'No active subscribers found in your database to send to.' });
+    }
+
+    let successCount = 0;
+    let failCount = 0;
+
+    // Throttle dispatch in chunks of 5 with 150ms delay
+    const chunkSize = 5;
+    for (let i = 0; i < activeSubscribers.length; i += chunkSize) {
+      const chunk = activeSubscribers.slice(i, i + chunkSize);
+      await Promise.all(
+        chunk.map(async (sub) => {
+          try {
+            await sendNewsletterBroadcastEmail({
+              recipientEmail: sub.email,
+              subject: cleanSubject,
+              headline: cleanHeadline,
+              bodyText: cleanBodyText,
+              ctaText: cleanCtaText,
+              ctaUrl: cleanCtaUrl,
+              unsubscribeToken: sub.unsubscribeToken
+            });
+            successCount++;
+          } catch (sendErr) {
+            console.error(`Failed to dispatch broadcast to ${sub.email}:`, sendErr.message);
+            failCount++;
+          }
+        })
+      );
+      if (i + chunkSize < activeSubscribers.length) {
+        await new Promise(resolve => setTimeout(resolve, 150));
+      }
+    }
+
+    // Record the broadcast in history
+    const sentBy = req.user?.username || req.user?.name || req.admin?.username || 'Admin';
+    await store.createNewsletterBroadcast({
+      subject: cleanSubject,
+      headline: cleanHeadline,
+      bodyText: cleanBodyText,
+      ctaText: cleanCtaText,
+      ctaUrl: cleanCtaUrl,
+      recipientCount: successCount,
+      sentBy
+    });
+
+    res.json({
+      success: true,
+      sentCount: successCount,
+      failedCount: failCount,
+      totalSubscribers: activeSubscribers.length,
+      message: `Broadcast complete! Successfully sent to ${successCount} subscriber${successCount === 1 ? '' : 's'}.${failCount > 0 ? ` (${failCount} failed)` : ''}`
+    });
+  } catch (err) {
+    console.error('Newsletter live broadcast error:', err);
+    res.status(500).json({ error: err.message || 'Failed to dispatch broadcast' });
   }
 });
 

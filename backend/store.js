@@ -125,8 +125,9 @@ async function seedProductImagesToDatabase() {
 
 // Database creation and seeding script runs in the background on import
 async function initDb() {
-  const client = await pool.connect();
+  let client;
   try {
+    client = await pool.connect();
     await client.query('BEGIN');
     
     // Create products registry table
@@ -446,6 +447,21 @@ async function initDb() {
     await client.query('CREATE INDEX IF NOT EXISTS idx_newsletter_email ON newsletter_subscribers (email);');
     await client.query('CREATE INDEX IF NOT EXISTS idx_newsletter_status ON newsletter_subscribers (status);');
 
+    // Create newsletter_broadcasts table
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS newsletter_broadcasts (
+        id SERIAL PRIMARY KEY,
+        subject VARCHAR(255) NOT NULL,
+        headline VARCHAR(255),
+        body_text TEXT NOT NULL,
+        cta_text VARCHAR(100),
+        cta_url TEXT,
+        recipient_count INTEGER DEFAULT 0,
+        sent_by VARCHAR(100) DEFAULT 'Admin',
+        sent_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+
     // Database tables verified. Seeding is disabled.
     console.log('Database tables verified.');
 
@@ -457,15 +473,19 @@ async function initDb() {
       seedProductImagesToDatabase().catch((e) => console.warn('Background image seed error:', e.message));
     }, 150);
   } catch (err) {
-    await client.query('ROLLBACK');
-    console.error('Failed to initialize or seed Neon Database:', err);
+    if (client) {
+      try { await client.query('ROLLBACK'); } catch (_) {}
+    }
+    console.error('Failed to initialize or seed Neon Database:', err.message);
   } finally {
-    client.release();
+    if (client) client.release();
   }
 }
 
 // Fire async setup on module inclusion
-if (process.env.NODE_ENV !== 'test') initDb();
+if (process.env.NODE_ENV !== 'test') {
+  initDb().catch((e) => console.error('initDb error:', e.message));
+}
 
 module.exports = {
   pool,
@@ -1982,5 +2002,52 @@ module.exports = {
   deleteNewsletterSubscriber: async (id) => {
     const res = await pool.query('DELETE FROM newsletter_subscribers WHERE id = $1 RETURNING id', [id]);
     return res.rowCount > 0;
+  },
+
+  getActiveNewsletterSubscribers: async () => {
+    const res = await pool.query(
+      "SELECT id, email, unsubscribe_token FROM newsletter_subscribers WHERE status = 'subscribed' ORDER BY created_at ASC"
+    );
+    return res.rows.map(r => ({
+      id: r.id,
+      email: r.email,
+      unsubscribeToken: r.unsubscribe_token
+    }));
+  },
+
+  createNewsletterBroadcast: async (data) => {
+    const res = await pool.query(
+      `INSERT INTO newsletter_broadcasts (subject, headline, body_text, cta_text, cta_url, recipient_count, sent_by)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
+       RETURNING *`,
+      [
+        data.subject,
+        data.headline || null,
+        data.bodyText,
+        data.ctaText || null,
+        data.ctaUrl || null,
+        Number(data.recipientCount) || 0,
+        data.sentBy || 'Admin'
+      ]
+    );
+    return res.rows[0];
+  },
+
+  getNewsletterBroadcasts: async (limit = 20) => {
+    const res = await pool.query(
+      'SELECT * FROM newsletter_broadcasts ORDER BY sent_at DESC LIMIT $1',
+      [limit]
+    );
+    return res.rows.map(r => ({
+      id: r.id,
+      subject: r.subject,
+      headline: r.headline,
+      bodyText: r.body_text,
+      ctaText: r.cta_text,
+      ctaUrl: r.cta_url,
+      recipientCount: r.recipient_count,
+      sentBy: r.sent_by,
+      sentAt: r.sent_at
+    }));
   }
 };

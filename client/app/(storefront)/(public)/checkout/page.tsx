@@ -180,6 +180,7 @@ export default function CheckoutPage() {
 
   const [couponInput, setCouponInput] = useState("");
   const shippingMethods = useShippingMethods();
+  const activeShippingMethods = shippingMethods.filter((method) => method.active);
   const taxConfig = useTaxConfig();
   const breakdown = taxBreakdown();
 
@@ -368,12 +369,14 @@ export default function CheckoutPage() {
   }, [user]);
 
   const { content } = useSiteContent();
-  const freeShippingThreshold = Number(content?.variables?.min_order_free_shipping) || 1000;
-  const standardDeliveryFee = Number(content?.variables?.standard_delivery_fee) || 50;
   const dynamicGstPercent = Number(content?.variables?.gst_percent) || 18;
-  const turnaroundDays = content?.variables?.turnaround_days || "3-5";
 
   const sub = subtotal();
+  useEffect(() => {
+    if (activeShippingMethods.length > 0 && !activeShippingMethods.some((method) => method.id === shippingMethod)) {
+      setShippingMethod(activeShippingMethods[0].id);
+    }
+  }, [activeShippingMethods, setShippingMethod, shippingMethod]);
   // Compute GST dynamically based on item-specific gstRate or global store variable
   const gst = items
     .filter((i) => !i.gstExempt)
@@ -595,8 +598,12 @@ export default function CheckoutPage() {
       rzp.open();
 
     } catch (err: any) {
-      console.error(err);
-      toast.error(err.message || "An error occurred during checkout");
+      console.error("Checkout submission error:", err);
+      const isNetworkError = err?.message === "Failed to fetch" || err?.name === "TypeError";
+      const userMessage = isNetworkError
+        ? "Unable to reach checkout server. Please ensure the backend is running and try again."
+        : err.message || "An error occurred during checkout";
+      toast.error(userMessage);
       setIsProcessing(false);
     }
   };
@@ -689,27 +696,21 @@ export default function CheckoutPage() {
                   {/* Shipping Method Section */}
                   <div className="mt-8 border-t border-[#E5E5E5] pt-6">
                     <h3 className="font-bold text-base text-[#0A0A0A] mb-4">Choose Shipping Method</h3>
-                    <div className="grid gap-3 sm:grid-cols-3">
-                      {[
-                        {
-                          id: "standard",
-                          title: "Standard Shipping",
-                          desc: sub >= freeShippingThreshold ? `FREE (above ₹${freeShippingThreshold.toLocaleString("en-IN")})` : `₹${standardDeliveryFee} (${turnaroundDays} business days)`,
-                          cost: sub >= freeShippingThreshold ? 0 : standardDeliveryFee,
-                        },
-                        {
-                          id: "express",
-                          title: "Express Delivery",
-                          desc: sub >= 5000 ? "FREE (above ₹5,000)" : "₹99 (1-2 business days)",
-                          cost: sub >= 5000 ? 0 : 99,
-                        },
-                        {
-                          id: "founder",
-                          title: "Founder Delivery",
-                          desc: "₹25,000 (Delivered personally by the founders)",
-                          cost: 25000,
-                        },
-                      ].map((method) => (
+                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                      {activeShippingMethods.map((method) => {
+                        const freeAbove = Number(method.freeAbove) || 0;
+                        const isFree = freeAbove > 0 && sub >= freeAbove;
+                        const cost = isFree ? 0 : Number(method.price) || 0;
+                        const description = [
+                          method.description,
+                          isFree
+                            ? `FREE (above ₹${freeAbove.toLocaleString("en-IN")})`
+                            : freeAbove > 0
+                              ? `₹${cost} (free above ₹${freeAbove.toLocaleString("en-IN")})`
+                              : `₹${cost}`,
+                          method.estimatedDays,
+                        ].filter(Boolean).join(" · ");
+                        return (
                         <label
                           key={method.id}
                           className={cn(
@@ -729,15 +730,18 @@ export default function CheckoutPage() {
                               className="mt-1 h-4 w-4 accent-black text-brand-black cursor-pointer"
                             />
                             <div className="min-w-0">
-                              <p className="text-sm font-bold text-[#0A0A0A] truncate">{method.title}</p>
-                              <p className="text-xs text-[#6B6B6B] mt-1 leading-normal">{method.desc}</p>
+                              <p className="text-sm font-bold text-[#0A0A0A] truncate">{method.name}</p>
+                              <p className="text-xs text-[#6B6B6B] mt-1 leading-normal">{description}</p>
                             </div>
                           </div>
                           <p className="text-sm font-black text-[#0A0A0A] mt-3 text-right">
-                            {method.cost === 0 ? "FREE" : formatPrice(method.cost)}
+                            {cost === 0 ? "FREE" : formatPrice(cost)}
                           </p>
                         </label>
-                      ))}
+                      );})}
+                      {activeShippingMethods.length === 0 && (
+                        <p className="text-sm text-[#6B6B6B]">No shipping methods are currently available. Please contact us for delivery options.</p>
+                      )}
                     </div>
                   </div>
 
@@ -1063,11 +1067,7 @@ export default function CheckoutPage() {
                     {address.city && address.pincode && (
                       <div className="mt-3 pt-3 border-t border-zinc-200/60">
                         <span className="inline-flex items-center rounded-md bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-600">
-                          {shippingMethod === "founder" 
-                            ? "Founder Hand-delivery (₹25,000)" 
-                            : shippingMethod === "express" 
-                            ? "Express Delivery" 
-                            : "Standard Shipping"}
+                          {activeShippingMethods.find((method) => method.id === shippingMethod)?.name || "Shipping method"}
                         </span>
                       </div>
                     )}

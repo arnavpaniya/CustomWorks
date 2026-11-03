@@ -332,7 +332,145 @@ async function sendNewsletterWelcomeEmail(recipientEmail, unsubscribeToken) {
   }
 }
 
+// Convert plain text body (with paragraphs or list bullets) into clean styled HTML
+function formatNewsletterBody(bodyText) {
+  if (!bodyText) return "";
+  const lines = String(bodyText).split(/\r?\n/);
+  let html = "";
+  let inList = false;
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed) {
+      if (inList) {
+        html += "</ul>";
+        inList = false;
+      }
+      continue;
+    }
+
+    if (trimmed.startsWith("- ") || trimmed.startsWith("* ") || trimmed.startsWith("• ")) {
+      if (!inList) {
+        html += '<ul style="margin: 0 0 16px 20px; padding: 0; color: #4A4843; font-size: 15px; line-height: 1.65;">';
+        inList = true;
+      }
+      html += `<li style="margin-bottom: 6px;">${escapeHtml(trimmed.slice(2))}</li>`;
+    } else {
+      if (inList) {
+        html += "</ul>";
+        inList = false;
+      }
+      html += `<p style="margin: 0 0 16px 0; font-size: 15px; line-height: 1.65; color: #4A4843;">${escapeHtml(trimmed)}</p>`;
+    }
+  }
+
+  if (inList) html += "</ul>";
+  return html;
+}
+
+// Branded CustomWorks Broadcast Envelope Generator
+function generateNewsletterHtml({ headline, bodyText, ctaText, ctaUrl, unsubscribeUrl, isTest = false }) {
+  const siteUrl = process.env.PUBLIC_FRONTEND_URL || "https://customworks.in";
+  const formattedBody = formatNewsletterBody(bodyText);
+
+  return `
+    <div style="background-color: #F5F0E6; padding: 36px 16px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #171715;">
+      <div style="max-width: 580px; margin: 0 auto; background-color: #ffffff; border-radius: 20px; overflow: hidden; border: 1px solid #E5DFD3; box-shadow: 0 6px 24px rgba(0,0,0,0.06);">
+        <!-- Header -->
+        <div style="background-color: #171715; padding: 26px 32px; text-align: center;">
+          <h1 style="color: #ffffff; margin: 0; font-size: 22px; letter-spacing: 3px; font-weight: 800; font-family: monospace;">CUSTOMWORKS</h1>
+          <p style="color: #C9FF00; margin: 6px 0 0 0; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 700;">PRINT CLUB &bull; DISPATCHES &amp; INSPIRATION ✦</p>
+        </div>
+        <!-- Content Area -->
+        <div style="padding: 36px 32px;">
+          ${headline ? `<h2 style="font-size: 22px; font-weight: 800; color: #171715; margin: 0 0 18px 0; line-height: 1.35; letter-spacing: -0.02em;">${escapeHtml(headline)}</h2>` : ''}
+          <div style="margin-bottom: 24px;">
+            ${formattedBody}
+          </div>
+          ${
+            ctaText && ctaUrl
+              ? `
+            <div style="text-align: center; margin: 32px 0 16px 0;">
+              <a href="${escapeHtml(ctaUrl)}" style="background-color: #C9FF00; color: #171715; font-weight: 800; text-decoration: none; padding: 14px 28px; border-radius: 9999px; font-size: 14px; display: inline-block; box-shadow: 0 4px 14px rgba(201, 255, 0, 0.4);">
+                ${escapeHtml(ctaText)} &rarr;
+              </a>
+            </div>
+          `
+              : ""
+          }
+        </div>
+        <!-- Footer -->
+        <div style="background-color: #F9F7F2; padding: 22px 32px; text-align: center; font-size: 11px; color: #8C8A84; border-top: 1px solid #EBE6DC; line-height: 1.6;">
+          <p style="margin: 0 0 4px 0; font-weight: 700; color: #5A606E;">CustomWorks &bull; Custom Merch, Apparel &amp; Corporate Identity</p>
+          <p style="margin: 0 0 6px 0;">Bengaluru, Karnataka, India &bull; <a href="${siteUrl}" style="color: #6355EE; text-decoration: none;">customworks.in</a></p>
+          ${
+            isTest
+              ? '<p style="color: #E11D48; font-weight: bold; margin: 8px 0 0 0;">[TEST EMAIL PREVIEW - Unsubscribe link is disabled for this test]</p>'
+              : `<p style="margin: 8px 0 0 0;">You received this because you subscribed on our store. <a href="${unsubscribeUrl}" style="color: #6355EE; text-decoration: underline;">Unsubscribe anytime</a></p>`
+          }
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// Dispatches a test email to the admin's personal address
+async function sendNewsletterTestEmail({ testEmail, subject, headline, bodyText, ctaText, ctaUrl }) {
+  if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
+    throw new Error("SMTP is not configured on the server");
+  }
+  const transport = createTransporter();
+  const htmlContent = generateNewsletterHtml({
+    headline,
+    bodyText,
+    ctaText,
+    ctaUrl,
+    unsubscribeUrl: "#",
+    isTest: true
+  });
+
+  const testSubject = `[TEST PREVIEW] ${subject}`;
+  if (hasHeaderNewline(testEmail) || hasHeaderNewline(testSubject)) throw new Error("Invalid email header value");
+
+  await transport.sendMail({
+    from: `"CustomWorks" <${MAIL_FROM}>`,
+    replyTo: MAIL_REPLY_TO,
+    to: testEmail,
+    subject: testSubject,
+    html: htmlContent
+  });
+}
+
+// Dispatches a live broadcast email to a subscriber
+async function sendNewsletterBroadcastEmail({ recipientEmail, subject, headline, bodyText, ctaText, ctaUrl, unsubscribeToken }) {
+  const transport = createTransporter();
+  const siteUrl = process.env.PUBLIC_FRONTEND_URL || "https://customworks.in";
+  const unsubscribeUrl = `${siteUrl}/api/newsletter/unsubscribe?token=${encodeURIComponent(unsubscribeToken || "")}`;
+
+  const htmlContent = generateNewsletterHtml({
+    headline,
+    bodyText,
+    ctaText,
+    ctaUrl,
+    unsubscribeUrl,
+    isTest: false
+  });
+
+  if (hasHeaderNewline(recipientEmail) || hasHeaderNewline(subject)) throw new Error("Invalid email header value");
+
+  return transport.sendMail({
+    from: `"CustomWorks" <${MAIL_FROM}>`,
+    replyTo: MAIL_REPLY_TO,
+    to: recipientEmail,
+    subject,
+    html: htmlContent
+  });
+}
+
 module.exports = {
   triggerEmailNotification,
   sendNewsletterWelcomeEmail,
+  sendNewsletterTestEmail,
+  sendNewsletterBroadcastEmail,
+  generateNewsletterHtml,
 };

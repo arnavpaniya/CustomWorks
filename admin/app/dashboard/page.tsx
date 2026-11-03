@@ -48,6 +48,7 @@ import {
   Save,
   Image as ImageIcon,
   Sparkles,
+  Send,
   Tag,
   Zap,
   ShieldCheck,
@@ -606,6 +607,19 @@ export default function AdminDashboard() {
   const [newsletterSearch, setNewsletterSearch] = useState("");
   const [newsletterStatusFilter, setNewsletterStatusFilter] = useState("all");
   const [newsletterActionLoading, setNewsletterActionLoading] = useState<string | null>(null);
+  const [newsletterSubTab, setNewsletterSubTab] = useState<"subscribers" | "history">("subscribers");
+  const [showBroadcastModal, setShowBroadcastModal] = useState(false);
+  const [broadcastForm, setBroadcastForm] = useState({
+    subject: "",
+    headline: "",
+    bodyText: "",
+    ctaText: "Explore Collection ↗",
+    ctaUrl: "https://customworks.in/products",
+  });
+  const [testEmailInput, setTestEmailInput] = useState("");
+  const [broadcastSubmitting, setBroadcastSubmitting] = useState(false);
+  const [testEmailSending, setTestEmailSending] = useState(false);
+  const [broadcastsHistory, setBroadcastsHistory] = useState<any[]>([]);
   
   // Interactive UI States
   const [loading, setLoading] = useState(true);
@@ -919,7 +933,7 @@ export default function AdminDashboard() {
       const headers: HeadersInit = {};
 
       // Parallel data fetching for instant response
-      const [ordersRes, designsRes, analyticsRes, productsRes, leadsRes, waLogsRes, nlSubsRes, nlStatsRes] = await Promise.all([
+      const [ordersRes, designsRes, analyticsRes, productsRes, leadsRes, waLogsRes, nlSubsRes, nlStatsRes, nlBcastsRes] = await Promise.all([
         fetch(`${API_URL}/orders`, { headers }),
         fetch(`${API_URL}/designs/pending`, { headers }),
         fetch(`${API_URL}/analytics/summary`, { headers }),
@@ -928,9 +942,10 @@ export default function AdminDashboard() {
         fetch(`${API_URL}/orders/notifications`, { headers }),
         fetch(`${API_URL}/newsletter/subscribers`, { headers }),
         fetch(`${API_URL}/newsletter/stats`, { headers }),
+        fetch(`${API_URL}/newsletter/broadcasts`, { headers }),
       ]);
 
-      const [ordersPayload, designsPayload, analyticsPayload, productsPayload, leadsPayload, waLogsPayload, nlSubsPayload, nlStatsPayload] =
+      const [ordersPayload, designsPayload, analyticsPayload, productsPayload, leadsPayload, waLogsPayload, nlSubsPayload, nlStatsPayload, nlBcastsPayload] =
         await Promise.all([
           ordersRes.json(),
           designsRes.json(),
@@ -940,6 +955,7 @@ export default function AdminDashboard() {
           waLogsRes.json(),
           nlSubsRes.json().catch(() => ({ subscribers: [] })),
           nlStatsRes.json().catch(() => ({ total: 0, active: 0, unsubscribed: 0, today: 0 })),
+          nlBcastsRes.json().catch(() => ({ broadcasts: [] })),
         ]);
 
       setOrders(ordersPayload.orders || []);
@@ -950,6 +966,7 @@ export default function AdminDashboard() {
       setWhatsappLogs(waLogsPayload.logs || []);
       setNewsletterSubscribers(nlSubsPayload.subscribers || []);
       setNewsletterStats(nlStatsPayload || { total: 0, active: 0, unsubscribed: 0, today: 0 });
+      setBroadcastsHistory(nlBcastsPayload.broadcasts || []);
 
       // Fetch email notification and system settings
       try {
@@ -1822,6 +1839,87 @@ export default function AdminDashboard() {
     if (newsletterSearch.trim() && !String(s.email || '').toLowerCase().includes(newsletterSearch.trim().toLowerCase())) return false;
     return true;
   });
+
+  // Newsletter Broadcast Handlers
+  const handleSendTestBroadcast = async () => {
+    const targetEmail = testEmailInput.trim();
+    if (!targetEmail || !targetEmail.includes("@")) {
+      toast.error("Please enter a valid email address to receive the test preview.");
+      return;
+    }
+    if (!broadcastForm.subject.trim()) {
+      toast.error("Subject line is required.");
+      return;
+    }
+    if (!broadcastForm.bodyText.trim()) {
+      toast.error("Email body content is required.");
+      return;
+    }
+
+    setTestEmailSending(true);
+    try {
+      const res = await fetch(`${API_URL}/newsletter/broadcast/test`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          testEmail: targetEmail,
+          ...broadcastForm,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to send test email");
+      toast.success(data.message || `Test email dispatched to ${targetEmail}`);
+    } catch (err: any) {
+      toast.error(err.message || "Failed to send test email");
+    } finally {
+      setTestEmailSending(false);
+    }
+  };
+
+  const handleSendLiveBroadcast = async () => {
+    if (!broadcastForm.subject.trim()) {
+      toast.error("Subject line is required.");
+      return;
+    }
+    if (!broadcastForm.bodyText.trim()) {
+      toast.error("Email body content is required.");
+      return;
+    }
+    if (newsletterStats.active === 0) {
+      toast.error("You don't have any active subscribers to send to.");
+      return;
+    }
+
+    const confirmed = confirm(
+      `Are you sure you want to send this newsletter broadcast to all ${newsletterStats.active} active subscribers?`
+    );
+    if (!confirmed) return;
+
+    setBroadcastSubmitting(true);
+    try {
+      const res = await fetch(`${API_URL}/newsletter/broadcast/send`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(broadcastForm),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to dispatch broadcast");
+      toast.success(data.message || "Newsletter broadcast successfully sent!");
+      setShowBroadcastModal(false);
+      setBroadcastForm({
+        subject: "",
+        headline: "",
+        bodyText: "",
+        ctaText: "Explore Collection ↗",
+        ctaUrl: "https://customworks.in/products",
+      });
+      fetchData(undefined, true);
+    } catch (err: any) {
+      toast.error(err.message || "Failed to dispatch broadcast");
+    } finally {
+      setBroadcastSubmitting(false);
+    }
+  };
 
   // Products Registry CRUD handlers with Dynamic Wholesale Tiers & Live Storefront Preview
   const handleOpenProductModal = (product?: Product) => {
@@ -2996,6 +3094,250 @@ export default function AdminDashboard() {
               Synchronizing Command Ledger...
             </p>
           </motion.div>
+        )}
+
+        {/* Newsletter Broadcast Campaign Composer Modal */}
+        {showBroadcastModal && (
+          <div className="fixed inset-0 bg-[#1C1E23]/60 backdrop-blur-sm z-[130] flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 15 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 15 }}
+              className="clay-card w-full max-w-4xl max-h-[92vh] flex flex-col p-5 sm:p-7 shadow-2xl relative overflow-hidden"
+            >
+              {/* Modal Header */}
+              <div className="flex items-center justify-between border-b border-[#E8E4DC] pb-4 shrink-0">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-2xl bg-[#6355EE]/10 border border-[#6355EE]/20 flex items-center justify-center text-[#6355EE]">
+                    <Send className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-base font-extrabold text-[#1C1E23]">
+                        Compose Newsletter Broadcast
+                      </h3>
+                      <span className="clay-badge-mint text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full">
+                        {newsletterStats.active} Active Subscribers
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#595F6E] mt-0.5">
+                      Sends in real-time via Resend SMTP with individual 1-click unsubscribe links attached.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowBroadcastModal(false)}
+                  className="w-8 h-8 rounded-full bg-[#E8E4DC]/50 hover:bg-[#E8E4DC] flex items-center justify-center text-[#595F6E] transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Modal Scrollable Body: Editor + Live Preview */}
+              <div className="flex-1 overflow-y-auto py-5 space-y-6 custom-scrollbar pr-1">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {/* Left Column: Form Fields */}
+                  <div className="space-y-4">
+                    {/* Subject Line */}
+                    <div className="space-y-1.5">
+                      <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                        Email Subject Line *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. ✦ Fresh 400 GSM Card Drops & 15% Weekend Merch Sale"
+                        value={broadcastForm.subject}
+                        onChange={(e) => setBroadcastForm({ ...broadcastForm, subject: e.target.value })}
+                        className="w-full clay-input px-3.5 py-2.5 text-xs text-[#1C1E23] placeholder-[#7A7E89] font-sans"
+                      />
+                    </div>
+
+                    {/* Headline / Title */}
+                    <div className="space-y-1.5">
+                      <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                        Headline Inside Email (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Introducing Premium Matte & Gold Foil Finishes"
+                        value={broadcastForm.headline}
+                        onChange={(e) => setBroadcastForm({ ...broadcastForm, headline: e.target.value })}
+                        className="w-full clay-input px-3.5 py-2.5 text-xs text-[#1C1E23] placeholder-[#7A7E89] font-sans"
+                      />
+                    </div>
+
+                    {/* Content Body */}
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                          Email Body Content *
+                        </label>
+                        <span className="text-[10px] text-[#767C8C]">Supports bullet points (- or *)</span>
+                      </div>
+                      <textarea
+                        rows={7}
+                        required
+                        placeholder="Write your email announcement here...&#10;&#10;Use bullets like:&#10;- Heavyweight 400 GSM Matte Cards&#10;- Same-Day Bengaluru Studio Dispatch&#10;- Free Delivery across India"
+                        value={broadcastForm.bodyText}
+                        onChange={(e) => setBroadcastForm({ ...broadcastForm, bodyText: e.target.value })}
+                        className="w-full clay-input p-3.5 text-xs text-[#1C1E23] placeholder-[#7A7E89] font-sans resize-none leading-relaxed"
+                      />
+                    </div>
+
+                    {/* CTA Button Settings */}
+                    <div className="grid grid-cols-2 gap-3 pt-1">
+                      <div className="space-y-1.5">
+                        <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                          CTA Button Text
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="e.g. Explore Collection ↗"
+                          value={broadcastForm.ctaText}
+                          onChange={(e) => setBroadcastForm({ ...broadcastForm, ctaText: e.target.value })}
+                          className="w-full clay-input px-3 py-2 text-xs text-[#1C1E23] placeholder-[#7A7E89]"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                          CTA Button Link
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="https://customworks.in/products"
+                          value={broadcastForm.ctaUrl}
+                          onChange={(e) => setBroadcastForm({ ...broadcastForm, ctaUrl: e.target.value })}
+                          className="w-full clay-input px-3 py-2 text-xs text-[#1C1E23] placeholder-[#7A7E89]"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Test Email Send Panel */}
+                    <div className="p-3.5 rounded-2xl bg-[#F2EFE8] border border-[#E8E4DC] space-y-2">
+                      <div className="flex items-center gap-1.5">
+                        <Mail className="w-3.5 h-3.5 text-[#6355EE]" />
+                        <span className="text-[11px] font-bold text-[#1C1E23] uppercase tracking-wider font-mono">
+                          Send Test Preview First
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#595F6E]">
+                        Verify how the email renders in your real inbox before blasting to all subscribers.
+                      </p>
+                      <div className="flex gap-2">
+                        <input
+                          type="email"
+                          placeholder="Enter your personal email (e.g. arnav@...)"
+                          value={testEmailInput}
+                          onChange={(e) => setTestEmailInput(e.target.value)}
+                          className="flex-1 clay-input px-3 py-2 text-xs text-[#1C1E23] placeholder-[#7A7E89]"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleSendTestBroadcast}
+                          disabled={testEmailSending || !testEmailInput.trim()}
+                          className="clay-btn-secondary px-3.5 py-2 rounded-xl text-xs font-bold text-[#1C1E23] cursor-pointer disabled:opacity-50 shrink-0 flex items-center gap-1.5"
+                        >
+                          {testEmailSending ? (
+                            <>
+                              <RefreshCw className="w-3 h-3 animate-spin" />
+                              <span>Sending...</span>
+                            </>
+                          ) : (
+                            <>
+                              <Mail className="w-3 h-3" />
+                              <span>Send Test</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right Column: Live Email Preview */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E] flex items-center gap-1.5">
+                        <Eye className="w-3.5 h-3.5 text-[#6355EE]" />
+                        <span>Live Email Preview</span>
+                      </span>
+                      <span className="text-[10px] text-[#767C8C] font-mono">Resend Template</span>
+                    </div>
+
+                    <div className="rounded-2xl border border-[#DED8CC] bg-[#F5F0E6] p-4 text-[#171715] shadow-inner max-h-[520px] overflow-y-auto custom-scrollbar">
+                      <div className="max-w-[460px] mx-auto bg-white rounded-2xl overflow-hidden border border-[#E5DFD3] shadow-md">
+                        {/* Preview Header */}
+                        <div className="bg-[#171715] p-5 text-center">
+                          <h4 className="text-white font-mono font-extrabold tracking-[3px] text-sm m-0">CUSTOMWORKS</h4>
+                          <p className="text-[#C9FF00] text-[9px] tracking-wider uppercase font-bold m-1">PRINT CLUB &bull; DISPATCHES &amp; INSPIRATION ✦</p>
+                        </div>
+
+                        {/* Preview Body */}
+                        <div className="p-6">
+                          <h5 className="text-base font-extrabold text-[#171715] leading-snug mb-3">
+                            {broadcastForm.headline || broadcastForm.subject || "Your Newsletter Headline Appears Here"}
+                          </h5>
+                          <div className="text-xs text-[#4A4843] leading-relaxed whitespace-pre-wrap">
+                            {broadcastForm.bodyText || "Your email body message will preview here in real-time. You can write announcements, product launch details, discount codes, and client print showcases."}
+                          </div>
+                          {broadcastForm.ctaText && (
+                            <div className="text-center my-6">
+                              <span className="inline-block bg-[#C9FF00] text-[#171715] font-bold text-xs px-5 py-2.5 rounded-full shadow-sm">
+                                {broadcastForm.ctaText} &rarr;
+                              </span>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Preview Footer */}
+                        <div className="bg-[#F9F7F2] p-4 text-center text-[10px] text-[#8C8A84] border-t border-[#EBE6DC] leading-relaxed">
+                          <p className="m-0 font-bold text-[#5A606E]">CustomWorks &bull; Custom Merch, Apparel &amp; Corporate Identity</p>
+                          <p className="m-1">Bengaluru, Karnataka, India &bull; customworks.in</p>
+                          <p className="m-1 text-[#6355EE] underline">Unsubscribe (auto-attached per subscriber)</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Modal Footer */}
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-[#E8E4DC] shrink-0">
+                <div className="text-xs text-[#595F6E] flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span>Target: <strong>{newsletterStats.active}</strong> active recipients</span>
+                </div>
+                <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setShowBroadcastModal(false)}
+                    className="clay-btn-secondary px-4 py-2.5 rounded-xl text-xs font-bold font-mono text-[#595F6E] cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSendLiveBroadcast}
+                    disabled={broadcastSubmitting || !broadcastForm.subject.trim() || !broadcastForm.bodyText.trim() || newsletterStats.active === 0}
+                    className="clay-btn-primary px-6 py-2.5 rounded-xl text-xs font-bold font-mono flex items-center gap-2 text-white cursor-pointer disabled:opacity-50 shadow-md"
+                  >
+                    {broadcastSubmitting ? (
+                      <>
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                        <span>Dispatching Broadcast...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-3.5 h-3.5" />
+                        <span>Send to All {newsletterStats.active} Subscribers 🚀</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </div>
         )}
       </AnimatePresence>
 
@@ -6502,10 +6844,17 @@ export default function AdminDashboard() {
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <button
+                        onClick={() => setShowBroadcastModal(true)}
+                        className="clay-btn-primary inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold text-white cursor-pointer shadow-md"
+                      >
+                        <Send className="w-3.5 h-3.5" />
+                        <span>Compose Broadcast ✦</span>
+                      </button>
                       <button
                         onClick={handleExportNewsletterCSV}
-                        className="clay-btn-secondary inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold text-[#1C1E23] cursor-pointer"
+                        className="clay-btn-secondary inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl text-xs font-bold text-[#1C1E23] cursor-pointer"
                       >
                         <Download className="w-3.5 h-3.5" />
                         <span>Export CSV</span>
@@ -6530,7 +6879,7 @@ export default function AdminDashboard() {
                     <div className="clay-card-mint p-5">
                       <p className="text-xs font-bold text-emerald-700 uppercase tracking-wider font-mono">Active Subscribers</p>
                       <p className="text-2xl font-black text-emerald-900 mt-1 font-mono">{newsletterStats.active}</p>
-                      <p className="text-[11px] text-emerald-800/80 mt-1">Ready for monthly drops</p>
+                      <p className="text-[11px] text-emerald-800/80 mt-1">Ready for broadcasts</p>
                     </div>
                     <div className="clay-card-sky p-5">
                       <p className="text-xs font-bold text-sky-700 uppercase tracking-wider font-mono">Joined Today</p>
@@ -6538,135 +6887,248 @@ export default function AdminDashboard() {
                       <p className="text-[11px] text-sky-800/80 mt-1">New readers today</p>
                     </div>
                     <div className="clay-card-peach p-5">
-                      <p className="text-xs font-bold text-rose-700 uppercase tracking-wider font-mono">Unsubscribed</p>
-                      <p className="text-2xl font-black text-rose-900 mt-1 font-mono">{newsletterStats.unsubscribed}</p>
-                      <p className="text-[11px] text-rose-800/80 mt-1">Opted out from broadcasts</p>
+                      <p className="text-xs font-bold text-rose-700 uppercase tracking-wider font-mono">Campaigns Sent</p>
+                      <p className="text-2xl font-black text-rose-900 mt-1 font-mono">{broadcastsHistory.length}</p>
+                      <p className="text-[11px] text-rose-800/80 mt-1">Broadcasts dispatched</p>
                     </div>
                   </div>
 
-                  {/* Filters & Search Toolbar */}
-                  <div className="clay-panel p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-                    <div className="relative flex-1 max-w-md">
-                      <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#767C8C]" />
-                      <input
-                        type="text"
-                        placeholder="Search by subscriber email..."
-                        value={newsletterSearch}
-                        onChange={(e) => setNewsletterSearch(e.target.value)}
-                        className="w-full pl-9 pr-4 py-2 bg-white/80 rounded-xl border border-black/5 text-xs text-[#1C1E23] placeholder:text-[#8E94A2] focus:outline-none focus:ring-1 focus:ring-[#6355EE]"
-                      />
-                    </div>
-                    <div className="flex items-center gap-1.5 p-1 bg-white/60 rounded-xl border border-black/5 self-start sm:self-auto">
-                      {(["all", "subscribed", "unsubscribed"] as const).map((filter) => (
-                        <button
-                          key={filter}
-                          onClick={() => setNewsletterStatusFilter(filter)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-bold capitalize transition-all cursor-pointer ${
-                            newsletterStatusFilter === filter
-                              ? "bg-[#6355EE] text-white shadow-xs"
-                              : "text-[#5A606E] hover:text-[#1C1E23]"
-                          }`}
-                        >
-                          {filter}
-                        </button>
-                      ))}
-                    </div>
+                  {/* Sub-tab Navigation */}
+                  <div className="flex items-center gap-2 border-b border-[#E8E4DC] pb-3">
+                    <button
+                      onClick={() => setNewsletterSubTab("subscribers")}
+                      className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
+                        newsletterSubTab === "subscribers"
+                          ? "clay-btn-inset-active text-[#533BE6]"
+                          : "text-[#5A606E] hover:text-[#1C1E23]"
+                      }`}
+                    >
+                      <Users className="w-3.5 h-3.5" />
+                      <span>Active Audience ({newsletterStats.total})</span>
+                    </button>
+                    <button
+                      onClick={() => setNewsletterSubTab("history")}
+                      className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
+                        newsletterSubTab === "history"
+                          ? "clay-btn-inset-active text-[#533BE6]"
+                          : "text-[#5A606E] hover:text-[#1C1E23]"
+                      }`}
+                    >
+                      <Clock className="w-3.5 h-3.5" />
+                      <span>Sent Campaigns</span>
+                      {broadcastsHistory.length > 0 && (
+                        <span className="clay-badge-lavender text-[10px] font-mono px-2 py-0.5 rounded-full font-bold">
+                          {broadcastsHistory.length}
+                        </span>
+                      )}
+                    </button>
                   </div>
 
-                  {/* Subscribers Table */}
-                  <div className="clay-panel overflow-hidden">
-                    {filteredNewsletterSubscribers.length === 0 ? (
-                      <div className="p-12 text-center flex flex-col items-center justify-center gap-3">
-                        <div className="w-12 h-12 rounded-full bg-[#6355EE]/10 flex items-center justify-center text-[#6355EE]">
-                          <Mail className="w-6 h-6" />
+                  {/* SUB-TAB 1: Active Subscribers */}
+                  {newsletterSubTab === "subscribers" && (
+                    <div className="space-y-4">
+                      {/* Filters & Search Toolbar */}
+                      <div className="clay-panel p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                        <div className="relative flex-1 max-w-md">
+                          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#767C8C]" />
+                          <input
+                            type="text"
+                            placeholder="Search by subscriber email..."
+                            value={newsletterSearch}
+                            onChange={(e) => setNewsletterSearch(e.target.value)}
+                            className="w-full pl-9 pr-4 py-2 bg-white/80 rounded-xl border border-black/5 text-xs text-[#1C1E23] placeholder:text-[#8E94A2] focus:outline-none focus:ring-1 focus:ring-[#6355EE]"
+                          />
                         </div>
-                        <h4 className="text-sm font-bold text-[#1C1E23]">No Subscribers Found</h4>
-                        <p className="text-xs text-[#5A606E] max-w-sm">
-                          {newsletterSearch
-                            ? "No subscribers match your search filter."
-                            : "Your newsletter audience will populate here as users sign up through the website footer."}
-                        </p>
+                        <div className="flex items-center gap-1.5 p-1 bg-white/60 rounded-xl border border-black/5 self-start sm:self-auto">
+                          {(["all", "subscribed", "unsubscribed"] as const).map((filter) => (
+                            <button
+                              key={filter}
+                              onClick={() => setNewsletterStatusFilter(filter)}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-bold capitalize transition-all cursor-pointer ${
+                                newsletterStatusFilter === filter
+                                  ? "bg-[#6355EE] text-white shadow-xs"
+                                  : "text-[#5A606E] hover:text-[#1C1E23]"
+                              }`}
+                            >
+                              {filter}
+                            </button>
+                          ))}
+                        </div>
                       </div>
-                    ) : (
-                      <div className="overflow-x-auto">
-                        <table className="w-full text-left border-collapse">
-                          <thead>
-                            <tr className="border-b border-[#EBE6DC] text-[10px] text-[#767C8C] font-extrabold uppercase tracking-wider bg-[#F9F7F2] font-mono">
-                              <th className="py-3.5 px-6">Subscriber</th>
-                              <th className="py-3.5 px-6">Source</th>
-                              <th className="py-3.5 px-6">Status</th>
-                              <th className="py-3.5 px-6">Subscribed Date</th>
-                              <th className="py-3.5 px-6 text-right">Actions</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-[#EBE6DC] text-xs font-semibold">
-                            {filteredNewsletterSubscribers.map((s) => {
-                              const isSubscribed = s.status === "subscribed";
-                              const subDate = s.createdAt
-                                ? new Date(s.createdAt).toLocaleDateString("en-IN", {
-                                    day: "2-digit",
-                                    month: "short",
-                                    year: "numeric",
-                                    hour: "2-digit",
-                                    minute: "2-digit",
-                                  })
-                                : "—";
 
-                              return (
-                                <tr key={s.id} className="hover:bg-white/60 transition-colors">
-                                  <td className="py-4 px-6">
-                                    <div className="flex items-center gap-2.5">
-                                      <div className="w-7 h-7 rounded-full bg-[#6355EE]/10 flex items-center justify-center text-[#6355EE] font-bold text-xs uppercase">
-                                        {s.email.charAt(0)}
-                                      </div>
-                                      <div>
-                                        <p className="font-bold text-[#1C1E23]">{s.email}</p>
-                                        <p className="text-[10px] text-[#8E94A2] font-mono">ID: #{s.id}</p>
-                                      </div>
-                                    </div>
-                                  </td>
-                                  <td className="py-4 px-6">
-                                    <span className="clay-badge-slate text-[10px] uppercase font-mono font-bold px-2 py-0.5 rounded-full">
-                                      {s.source || "footer"}
-                                    </span>
-                                  </td>
-                                  <td className="py-4 px-6">
-                                    <span
-                                      className={`text-[10px] font-bold uppercase px-2.5 py-1 rounded-full font-mono tracking-wide ${
-                                        isSubscribed ? "clay-badge-emerald" : "clay-badge-rose"
-                                      }`}
-                                    >
-                                      {s.status}
-                                    </span>
-                                  </td>
-                                  <td className="py-4 px-6 text-[#5A606E] font-mono text-[11px]">{subDate}</td>
-                                  <td className="py-4 px-6 text-right">
-                                    <div className="flex items-center justify-end gap-2">
-                                      <button
-                                        onClick={() => handleToggleSubscriberStatus(s.id, s.status)}
-                                        disabled={newsletterActionLoading === String(s.id)}
-                                        className="px-2.5 py-1 text-[11px] font-bold rounded-lg border border-[#DED8CC] bg-white hover:bg-[#FAF8F5] text-[#1C1E23] transition-colors cursor-pointer disabled:opacity-50"
-                                      >
-                                        {isSubscribed ? "Unsubscribe" : "Re-subscribe"}
-                                      </button>
-                                      <button
-                                        onClick={() => handleDeleteSubscriber(s.id)}
-                                        disabled={newsletterActionLoading === String(s.id)}
-                                        className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
-                                        title="Delete subscriber"
-                                      >
-                                        <Trash2 className="w-3.5 h-3.5" />
-                                      </button>
-                                    </div>
-                                  </td>
+                      {/* Subscribers Table */}
+                      <div className="clay-panel overflow-hidden">
+                        {filteredNewsletterSubscribers.length === 0 ? (
+                          <div className="p-12 text-center flex flex-col items-center justify-center gap-3">
+                            <div className="w-12 h-12 rounded-full bg-[#6355EE]/10 flex items-center justify-center text-[#6355EE]">
+                              <Mail className="w-6 h-6" />
+                            </div>
+                            <h4 className="text-sm font-bold text-[#1C1E23]">No Subscribers Found</h4>
+                            <p className="text-xs text-[#5A606E] max-w-sm">
+                              {newsletterSearch
+                                ? "No subscribers match your search filter."
+                                : "Your newsletter audience will populate here as users sign up through the website footer."}
+                            </p>
+                          </div>
+                        ) : (
+                          <div className="overflow-x-auto">
+                            <table className="w-full text-left border-collapse">
+                              <thead>
+                                <tr className="border-b border-[#EBE6DC] text-[10px] text-[#767C8C] font-extrabold uppercase tracking-wider bg-[#F9F7F2] font-mono">
+                                  <th className="py-3.5 px-6">Subscriber</th>
+                                  <th className="py-3.5 px-6">Source</th>
+                                  <th className="py-3.5 px-6">Status</th>
+                                  <th className="py-3.5 px-6">Subscribed Date</th>
+                                  <th className="py-3.5 px-6 text-right">Actions</th>
                                 </tr>
-                              );
-                            })}
-                          </tbody>
-                        </table>
+                              </thead>
+                              <tbody className="divide-y divide-[#EBE6DC] text-xs font-semibold">
+                                {filteredNewsletterSubscribers.map((s) => {
+                                  const isSubscribed = s.status === "subscribed";
+                                  const subDate = s.createdAt
+                                    ? new Date(s.createdAt).toLocaleDateString("en-IN", {
+                                        day: "2-digit",
+                                        month: "short",
+                                        year: "numeric",
+                                        hour: "2-digit",
+                                        minute: "2-digit",
+                                      })
+                                    : "—";
+
+                                  return (
+                                    <tr key={s.id} className="hover:bg-white/60 transition-colors">
+                                      <td className="py-4 px-6">
+                                        <div className="flex items-center gap-2.5">
+                                          <div className="w-7 h-7 rounded-full bg-[#6355EE]/10 flex items-center justify-center text-[#6355EE] font-bold text-xs uppercase">
+                                            {s.email.charAt(0)}
+                                          </div>
+                                          <div>
+                                            <p className="font-bold text-[#1C1E23]">{s.email}</p>
+                                            <p className="text-[10px] text-[#8E94A2] font-mono">ID: #{s.id}</p>
+                                          </div>
+                                        </div>
+                                      </td>
+                                      <td className="py-4 px-6">
+                                        <span className="clay-badge-slate text-[10px] uppercase font-mono font-bold px-2 py-0.5 rounded-full">
+                                          {s.source || "footer"}
+                                        </span>
+                                      </td>
+                                      <td className="py-4 px-6">
+                                        <span
+                                          className={`text-[10px] font-bold uppercase px-2.5 py-1 rounded-full font-mono tracking-wide ${
+                                            isSubscribed ? "clay-badge-emerald" : "clay-badge-rose"
+                                          }`}
+                                        >
+                                          {s.status}
+                                        </span>
+                                      </td>
+                                      <td className="py-4 px-6 text-[#5A606E] font-mono text-[11px]">{subDate}</td>
+                                      <td className="py-4 px-6 text-right">
+                                        <div className="flex items-center justify-end gap-2">
+                                          <button
+                                            onClick={() => handleToggleSubscriberStatus(s.id, s.status)}
+                                            disabled={newsletterActionLoading === String(s.id)}
+                                            className="px-2.5 py-1 text-[11px] font-bold rounded-lg border border-[#DED8CC] bg-white hover:bg-[#FAF8F5] text-[#1C1E23] transition-colors cursor-pointer disabled:opacity-50"
+                                          >
+                                            {isSubscribed ? "Unsubscribe" : "Re-subscribe"}
+                                          </button>
+                                          <button
+                                            onClick={() => handleDeleteSubscriber(s.id)}
+                                            disabled={newsletterActionLoading === String(s.id)}
+                                            className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                                            title="Delete subscriber"
+                                          >
+                                            <Trash2 className="w-3.5 h-3.5" />
+                                          </button>
+                                        </div>
+                                      </td>
+                                    </tr>
+                                  );
+                                })}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
+                    </div>
+                  )}
+
+                  {/* SUB-TAB 2: Broadcast History */}
+                  {newsletterSubTab === "history" && (
+                    <div className="space-y-4">
+                      {broadcastsHistory.length === 0 ? (
+                        <div className="clay-panel p-12 text-center flex flex-col items-center justify-center gap-3">
+                          <div className="w-12 h-12 rounded-full bg-[#6355EE]/10 flex items-center justify-center text-[#6355EE]">
+                            <Send className="w-6 h-6" />
+                          </div>
+                          <h4 className="text-base font-bold text-[#1C1E23]">No Broadcasts Sent Yet</h4>
+                          <p className="text-xs text-[#5A606E] max-w-sm">
+                            Click &ldquo;Compose Broadcast ✦&rdquo; above to create your first newsletter campaign and dispatch it to active subscribers.
+                          </p>
+                          <button
+                            onClick={() => setShowBroadcastModal(true)}
+                            className="clay-btn-primary px-4 py-2 rounded-xl text-xs font-bold text-white mt-2"
+                          >
+                            Compose First Campaign ↗
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="grid gap-4">
+                          {broadcastsHistory.map((b) => {
+                            const bDate = b.sentAt
+                              ? new Date(b.sentAt).toLocaleDateString("en-IN", {
+                                  day: "2-digit",
+                                  month: "short",
+                                  year: "numeric",
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                })
+                              : "—";
+
+                            return (
+                              <div key={b.id} className="clay-card p-5 space-y-3">
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E8E4DC] pb-3">
+                                  <div className="flex items-center gap-2.5">
+                                    <span className="w-7 h-7 rounded-lg bg-[#6355EE]/10 flex items-center justify-center text-[#6355EE]">
+                                      <Send className="w-3.5 h-3.5" />
+                                    </span>
+                                    <div>
+                                      <h5 className="text-sm font-bold text-[#1C1E23]">{b.subject}</h5>
+                                      {b.headline && b.headline !== b.subject && (
+                                        <p className="text-xs text-[#5A606E]">{b.headline}</p>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <div className="flex items-center gap-2 self-start sm:self-auto">
+                                    <span className="clay-badge-emerald text-[10px] font-mono font-bold px-2.5 py-1 rounded-full">
+                                      {b.recipientCount} Recipients
+                                    </span>
+                                    <span className="text-[11px] text-[#767C8C] font-mono">{bDate}</span>
+                                  </div>
+                                </div>
+                                <div className="text-xs text-[#4A4843] whitespace-pre-wrap line-clamp-3 bg-[#FAF8F5] p-3 rounded-xl border border-[#E8E4DC]">
+                                  {b.bodyText}
+                                </div>
+                                {b.ctaText && b.ctaUrl && (
+                                  <div className="flex items-center gap-2 text-xs text-[#6355EE] font-bold">
+                                    <span>CTA Button:</span>
+                                    <a
+                                      href={b.ctaUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="underline hover:text-[#533BE6]"
+                                    >
+                                      {b.ctaText} ({b.ctaUrl})
+                                    </a>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -7746,6 +8208,250 @@ export default function AdminDashboard() {
             </motion.div>
           </>
         )}
+
+        {/* Newsletter Broadcast Campaign Composer Modal */}
+        {showBroadcastModal && (
+          <div className="fixed inset-0 bg-[#1C1E23]/60 backdrop-blur-sm z-[130] flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 15 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 15 }}
+              className="clay-card w-full max-w-4xl max-h-[92vh] flex flex-col p-5 sm:p-7 shadow-2xl relative overflow-hidden"
+            >
+              {/* Modal Header */}
+              <div className="flex items-center justify-between border-b border-[#E8E4DC] pb-4 shrink-0">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-2xl bg-[#6355EE]/10 border border-[#6355EE]/20 flex items-center justify-center text-[#6355EE]">
+                    <Send className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-base font-extrabold text-[#1C1E23]">
+                        Compose Newsletter Broadcast
+                      </h3>
+                      <span className="clay-badge-mint text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full">
+                        {newsletterStats.active} Active Subscribers
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#595F6E] mt-0.5">
+                      Sends in real-time via Resend SMTP with individual 1-click unsubscribe links attached.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowBroadcastModal(false)}
+                  className="w-8 h-8 rounded-full bg-[#E8E4DC]/50 hover:bg-[#E8E4DC] flex items-center justify-center text-[#595F6E] transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Modal Scrollable Body: Editor + Live Preview */}
+              <div className="flex-1 overflow-y-auto py-5 space-y-6 custom-scrollbar pr-1">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {/* Left Column: Form Fields */}
+                  <div className="space-y-4">
+                    {/* Subject Line */}
+                    <div className="space-y-1.5">
+                      <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                        Email Subject Line *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. ✦ Fresh 400 GSM Card Drops & 15% Weekend Merch Sale"
+                        value={broadcastForm.subject}
+                        onChange={(e) => setBroadcastForm({ ...broadcastForm, subject: e.target.value })}
+                        className="w-full clay-input px-3.5 py-2.5 text-xs text-[#1C1E23] placeholder-[#7A7E89] font-sans"
+                      />
+                    </div>
+
+                    {/* Headline / Title */}
+                    <div className="space-y-1.5">
+                      <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                        Headline Inside Email (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Introducing Premium Matte & Gold Foil Finishes"
+                        value={broadcastForm.headline}
+                        onChange={(e) => setBroadcastForm({ ...broadcastForm, headline: e.target.value })}
+                        className="w-full clay-input px-3.5 py-2.5 text-xs text-[#1C1E23] placeholder-[#7A7E89] font-sans"
+                      />
+                    </div>
+
+                    {/* Content Body */}
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                          Email Body Content *
+                        </label>
+                        <span className="text-[10px] text-[#767C8C]">Supports bullet points (- or *)</span>
+                      </div>
+                      <textarea
+                        rows={7}
+                        required
+                        placeholder="Write your email announcement here...&#10;&#10;Use bullets like:&#10;- Heavyweight 400 GSM Matte Cards&#10;- Same-Day Bengaluru Studio Dispatch&#10;- Free Delivery across India"
+                        value={broadcastForm.bodyText}
+                        onChange={(e) => setBroadcastForm({ ...broadcastForm, bodyText: e.target.value })}
+                        className="w-full clay-input p-3.5 text-xs text-[#1C1E23] placeholder-[#7A7E89] font-sans resize-none leading-relaxed"
+                      />
+                    </div>
+
+                    {/* CTA Button Settings */}
+                    <div className="grid grid-cols-2 gap-3 pt-1">
+                      <div className="space-y-1.5">
+                        <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                          CTA Button Text
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="e.g. Explore Collection ↗"
+                          value={broadcastForm.ctaText}
+                          onChange={(e) => setBroadcastForm({ ...broadcastForm, ctaText: e.target.value })}
+                          className="w-full clay-input px-3 py-2 text-xs text-[#1C1E23] placeholder-[#7A7E89]"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                          CTA Button Link
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="https://customworks.in/products"
+                          value={broadcastForm.ctaUrl}
+                          onChange={(e) => setBroadcastForm({ ...broadcastForm, ctaUrl: e.target.value })}
+                          className="w-full clay-input px-3 py-2 text-xs text-[#1C1E23] placeholder-[#7A7E89]"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Test Email Send Panel */}
+                    <div className="p-3.5 rounded-2xl bg-[#F2EFE8] border border-[#E8E4DC] space-y-2">
+                      <div className="flex items-center gap-1.5">
+                        <Mail className="w-3.5 h-3.5 text-[#6355EE]" />
+                        <span className="text-[11px] font-bold text-[#1C1E23] uppercase tracking-wider font-mono">
+                          Send Test Preview First
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#595F6E]">
+                        Verify how the email renders in your real inbox before blasting to all subscribers.
+                      </p>
+                      <div className="flex gap-2">
+                        <input
+                          type="email"
+                          placeholder="Enter your personal email (e.g. arnav@...)"
+                          value={testEmailInput}
+                          onChange={(e) => setTestEmailInput(e.target.value)}
+                          className="flex-1 clay-input px-3 py-2 text-xs text-[#1C1E23] placeholder-[#7A7E89]"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleSendTestBroadcast}
+                          disabled={testEmailSending || !testEmailInput.trim()}
+                          className="clay-btn-secondary px-3.5 py-2 rounded-xl text-xs font-bold text-[#1C1E23] cursor-pointer disabled:opacity-50 shrink-0 flex items-center gap-1.5"
+                        >
+                          {testEmailSending ? (
+                            <>
+                              <RefreshCw className="w-3 h-3 animate-spin" />
+                              <span>Sending...</span>
+                            </>
+                          ) : (
+                            <>
+                              <Mail className="w-3 h-3" />
+                              <span>Send Test</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right Column: Live Email Preview */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E] flex items-center gap-1.5">
+                        <Eye className="w-3.5 h-3.5 text-[#6355EE]" />
+                        <span>Live Email Preview</span>
+                      </span>
+                      <span className="text-[10px] text-[#767C8C] font-mono">Resend Template</span>
+                    </div>
+
+                    <div className="rounded-2xl border border-[#DED8CC] bg-[#F5F0E6] p-4 text-[#171715] shadow-inner max-h-[520px] overflow-y-auto custom-scrollbar">
+                      <div className="max-w-[460px] mx-auto bg-white rounded-2xl overflow-hidden border border-[#E5DFD3] shadow-md">
+                        {/* Preview Header */}
+                        <div className="bg-[#171715] p-5 text-center">
+                          <h4 className="text-white font-mono font-extrabold tracking-[3px] text-sm m-0">CUSTOMWORKS</h4>
+                          <p className="text-[#C9FF00] text-[9px] tracking-wider uppercase font-bold m-1">PRINT CLUB &bull; DISPATCHES &amp; INSPIRATION ✦</p>
+                        </div>
+
+                        {/* Preview Body */}
+                        <div className="p-6">
+                          <h5 className="text-base font-extrabold text-[#171715] leading-snug mb-3">
+                            {broadcastForm.headline || broadcastForm.subject || "Your Newsletter Headline Appears Here"}
+                          </h5>
+                          <div className="text-xs text-[#4A4843] leading-relaxed whitespace-pre-wrap">
+                            {broadcastForm.bodyText || "Your email body message will preview here in real-time. You can write announcements, product launch details, discount codes, and client print showcases."}
+                          </div>
+                          {broadcastForm.ctaText && (
+                            <div className="text-center my-6">
+                              <span className="inline-block bg-[#C9FF00] text-[#171715] font-bold text-xs px-5 py-2.5 rounded-full shadow-sm">
+                                {broadcastForm.ctaText} &rarr;
+                              </span>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Preview Footer */}
+                        <div className="bg-[#F9F7F2] p-4 text-center text-[10px] text-[#8C8A84] border-t border-[#EBE6DC] leading-relaxed">
+                          <p className="m-0 font-bold text-[#5A606E]">CustomWorks &bull; Custom Merch, Apparel &amp; Corporate Identity</p>
+                          <p className="m-1">Bengaluru, Karnataka, India &bull; customworks.in</p>
+                          <p className="m-1 text-[#6355EE] underline">Unsubscribe (auto-attached per subscriber)</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Modal Footer */}
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-[#E8E4DC] shrink-0">
+                <div className="text-xs text-[#595F6E] flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span>Target: <strong>{newsletterStats.active}</strong> active recipients</span>
+                </div>
+                <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setShowBroadcastModal(false)}
+                    className="clay-btn-secondary px-4 py-2.5 rounded-xl text-xs font-bold font-mono text-[#595F6E] cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSendLiveBroadcast}
+                    disabled={broadcastSubmitting || !broadcastForm.subject.trim() || !broadcastForm.bodyText.trim() || newsletterStats.active === 0}
+                    className="clay-btn-primary px-6 py-2.5 rounded-xl text-xs font-bold font-mono flex items-center gap-2 text-white cursor-pointer disabled:opacity-50 shadow-md"
+                  >
+                    {broadcastSubmitting ? (
+                      <>
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                        <span>Dispatching Broadcast...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-3.5 h-3.5" />
+                        <span>Send to All {newsletterStats.active} Subscribers 🚀</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
       </AnimatePresence>
 
       {/* Modal: Design Approval Revision Details */}
@@ -7816,6 +8522,250 @@ export default function AdminDashboard() {
                     className="px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl shadow-lg transition-all duration-300 cursor-pointer font-mono"
                   >
                     Dispatch Request
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+
+        {/* Newsletter Broadcast Campaign Composer Modal */}
+        {showBroadcastModal && (
+          <div className="fixed inset-0 bg-[#1C1E23]/60 backdrop-blur-sm z-[130] flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 15 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 15 }}
+              className="clay-card w-full max-w-4xl max-h-[92vh] flex flex-col p-5 sm:p-7 shadow-2xl relative overflow-hidden"
+            >
+              {/* Modal Header */}
+              <div className="flex items-center justify-between border-b border-[#E8E4DC] pb-4 shrink-0">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-2xl bg-[#6355EE]/10 border border-[#6355EE]/20 flex items-center justify-center text-[#6355EE]">
+                    <Send className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-base font-extrabold text-[#1C1E23]">
+                        Compose Newsletter Broadcast
+                      </h3>
+                      <span className="clay-badge-mint text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full">
+                        {newsletterStats.active} Active Subscribers
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#595F6E] mt-0.5">
+                      Sends in real-time via Resend SMTP with individual 1-click unsubscribe links attached.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowBroadcastModal(false)}
+                  className="w-8 h-8 rounded-full bg-[#E8E4DC]/50 hover:bg-[#E8E4DC] flex items-center justify-center text-[#595F6E] transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Modal Scrollable Body: Editor + Live Preview */}
+              <div className="flex-1 overflow-y-auto py-5 space-y-6 custom-scrollbar pr-1">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {/* Left Column: Form Fields */}
+                  <div className="space-y-4">
+                    {/* Subject Line */}
+                    <div className="space-y-1.5">
+                      <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                        Email Subject Line *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. ✦ Fresh 400 GSM Card Drops & 15% Weekend Merch Sale"
+                        value={broadcastForm.subject}
+                        onChange={(e) => setBroadcastForm({ ...broadcastForm, subject: e.target.value })}
+                        className="w-full clay-input px-3.5 py-2.5 text-xs text-[#1C1E23] placeholder-[#7A7E89] font-sans"
+                      />
+                    </div>
+
+                    {/* Headline / Title */}
+                    <div className="space-y-1.5">
+                      <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                        Headline Inside Email (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Introducing Premium Matte & Gold Foil Finishes"
+                        value={broadcastForm.headline}
+                        onChange={(e) => setBroadcastForm({ ...broadcastForm, headline: e.target.value })}
+                        className="w-full clay-input px-3.5 py-2.5 text-xs text-[#1C1E23] placeholder-[#7A7E89] font-sans"
+                      />
+                    </div>
+
+                    {/* Content Body */}
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                          Email Body Content *
+                        </label>
+                        <span className="text-[10px] text-[#767C8C]">Supports bullet points (- or *)</span>
+                      </div>
+                      <textarea
+                        rows={7}
+                        required
+                        placeholder="Write your email announcement here...&#10;&#10;Use bullets like:&#10;- Heavyweight 400 GSM Matte Cards&#10;- Same-Day Bengaluru Studio Dispatch&#10;- Free Delivery across India"
+                        value={broadcastForm.bodyText}
+                        onChange={(e) => setBroadcastForm({ ...broadcastForm, bodyText: e.target.value })}
+                        className="w-full clay-input p-3.5 text-xs text-[#1C1E23] placeholder-[#7A7E89] font-sans resize-none leading-relaxed"
+                      />
+                    </div>
+
+                    {/* CTA Button Settings */}
+                    <div className="grid grid-cols-2 gap-3 pt-1">
+                      <div className="space-y-1.5">
+                        <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                          CTA Button Text
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="e.g. Explore Collection ↗"
+                          value={broadcastForm.ctaText}
+                          onChange={(e) => setBroadcastForm({ ...broadcastForm, ctaText: e.target.value })}
+                          className="w-full clay-input px-3 py-2 text-xs text-[#1C1E23] placeholder-[#7A7E89]"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                          CTA Button Link
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="https://customworks.in/products"
+                          value={broadcastForm.ctaUrl}
+                          onChange={(e) => setBroadcastForm({ ...broadcastForm, ctaUrl: e.target.value })}
+                          className="w-full clay-input px-3 py-2 text-xs text-[#1C1E23] placeholder-[#7A7E89]"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Test Email Send Panel */}
+                    <div className="p-3.5 rounded-2xl bg-[#F2EFE8] border border-[#E8E4DC] space-y-2">
+                      <div className="flex items-center gap-1.5">
+                        <Mail className="w-3.5 h-3.5 text-[#6355EE]" />
+                        <span className="text-[11px] font-bold text-[#1C1E23] uppercase tracking-wider font-mono">
+                          Send Test Preview First
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#595F6E]">
+                        Verify how the email renders in your real inbox before blasting to all subscribers.
+                      </p>
+                      <div className="flex gap-2">
+                        <input
+                          type="email"
+                          placeholder="Enter your personal email (e.g. arnav@...)"
+                          value={testEmailInput}
+                          onChange={(e) => setTestEmailInput(e.target.value)}
+                          className="flex-1 clay-input px-3 py-2 text-xs text-[#1C1E23] placeholder-[#7A7E89]"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleSendTestBroadcast}
+                          disabled={testEmailSending || !testEmailInput.trim()}
+                          className="clay-btn-secondary px-3.5 py-2 rounded-xl text-xs font-bold text-[#1C1E23] cursor-pointer disabled:opacity-50 shrink-0 flex items-center gap-1.5"
+                        >
+                          {testEmailSending ? (
+                            <>
+                              <RefreshCw className="w-3 h-3 animate-spin" />
+                              <span>Sending...</span>
+                            </>
+                          ) : (
+                            <>
+                              <Mail className="w-3 h-3" />
+                              <span>Send Test</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right Column: Live Email Preview */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E] flex items-center gap-1.5">
+                        <Eye className="w-3.5 h-3.5 text-[#6355EE]" />
+                        <span>Live Email Preview</span>
+                      </span>
+                      <span className="text-[10px] text-[#767C8C] font-mono">Resend Template</span>
+                    </div>
+
+                    <div className="rounded-2xl border border-[#DED8CC] bg-[#F5F0E6] p-4 text-[#171715] shadow-inner max-h-[520px] overflow-y-auto custom-scrollbar">
+                      <div className="max-w-[460px] mx-auto bg-white rounded-2xl overflow-hidden border border-[#E5DFD3] shadow-md">
+                        {/* Preview Header */}
+                        <div className="bg-[#171715] p-5 text-center">
+                          <h4 className="text-white font-mono font-extrabold tracking-[3px] text-sm m-0">CUSTOMWORKS</h4>
+                          <p className="text-[#C9FF00] text-[9px] tracking-wider uppercase font-bold m-1">PRINT CLUB &bull; DISPATCHES &amp; INSPIRATION ✦</p>
+                        </div>
+
+                        {/* Preview Body */}
+                        <div className="p-6">
+                          <h5 className="text-base font-extrabold text-[#171715] leading-snug mb-3">
+                            {broadcastForm.headline || broadcastForm.subject || "Your Newsletter Headline Appears Here"}
+                          </h5>
+                          <div className="text-xs text-[#4A4843] leading-relaxed whitespace-pre-wrap">
+                            {broadcastForm.bodyText || "Your email body message will preview here in real-time. You can write announcements, product launch details, discount codes, and client print showcases."}
+                          </div>
+                          {broadcastForm.ctaText && (
+                            <div className="text-center my-6">
+                              <span className="inline-block bg-[#C9FF00] text-[#171715] font-bold text-xs px-5 py-2.5 rounded-full shadow-sm">
+                                {broadcastForm.ctaText} &rarr;
+                              </span>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Preview Footer */}
+                        <div className="bg-[#F9F7F2] p-4 text-center text-[10px] text-[#8C8A84] border-t border-[#EBE6DC] leading-relaxed">
+                          <p className="m-0 font-bold text-[#5A606E]">CustomWorks &bull; Custom Merch, Apparel &amp; Corporate Identity</p>
+                          <p className="m-1">Bengaluru, Karnataka, India &bull; customworks.in</p>
+                          <p className="m-1 text-[#6355EE] underline">Unsubscribe (auto-attached per subscriber)</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Modal Footer */}
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-[#E8E4DC] shrink-0">
+                <div className="text-xs text-[#595F6E] flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span>Target: <strong>{newsletterStats.active}</strong> active recipients</span>
+                </div>
+                <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setShowBroadcastModal(false)}
+                    className="clay-btn-secondary px-4 py-2.5 rounded-xl text-xs font-bold font-mono text-[#595F6E] cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSendLiveBroadcast}
+                    disabled={broadcastSubmitting || !broadcastForm.subject.trim() || !broadcastForm.bodyText.trim() || newsletterStats.active === 0}
+                    className="clay-btn-primary px-6 py-2.5 rounded-xl text-xs font-bold font-mono flex items-center gap-2 text-white cursor-pointer disabled:opacity-50 shadow-md"
+                  >
+                    {broadcastSubmitting ? (
+                      <>
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                        <span>Dispatching Broadcast...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-3.5 h-3.5" />
+                        <span>Send to All {newsletterStats.active} Subscribers 🚀</span>
+                      </>
+                    )}
                   </button>
                 </div>
               </div>
@@ -9742,6 +10692,250 @@ export default function AdminDashboard() {
                   </button>
                 </div>
               </form>
+            </motion.div>
+          </div>
+        )}
+
+        {/* Newsletter Broadcast Campaign Composer Modal */}
+        {showBroadcastModal && (
+          <div className="fixed inset-0 bg-[#1C1E23]/60 backdrop-blur-sm z-[130] flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 15 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 15 }}
+              className="clay-card w-full max-w-4xl max-h-[92vh] flex flex-col p-5 sm:p-7 shadow-2xl relative overflow-hidden"
+            >
+              {/* Modal Header */}
+              <div className="flex items-center justify-between border-b border-[#E8E4DC] pb-4 shrink-0">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-2xl bg-[#6355EE]/10 border border-[#6355EE]/20 flex items-center justify-center text-[#6355EE]">
+                    <Send className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-base font-extrabold text-[#1C1E23]">
+                        Compose Newsletter Broadcast
+                      </h3>
+                      <span className="clay-badge-mint text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full">
+                        {newsletterStats.active} Active Subscribers
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#595F6E] mt-0.5">
+                      Sends in real-time via Resend SMTP with individual 1-click unsubscribe links attached.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowBroadcastModal(false)}
+                  className="w-8 h-8 rounded-full bg-[#E8E4DC]/50 hover:bg-[#E8E4DC] flex items-center justify-center text-[#595F6E] transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Modal Scrollable Body: Editor + Live Preview */}
+              <div className="flex-1 overflow-y-auto py-5 space-y-6 custom-scrollbar pr-1">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {/* Left Column: Form Fields */}
+                  <div className="space-y-4">
+                    {/* Subject Line */}
+                    <div className="space-y-1.5">
+                      <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                        Email Subject Line *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. ✦ Fresh 400 GSM Card Drops & 15% Weekend Merch Sale"
+                        value={broadcastForm.subject}
+                        onChange={(e) => setBroadcastForm({ ...broadcastForm, subject: e.target.value })}
+                        className="w-full clay-input px-3.5 py-2.5 text-xs text-[#1C1E23] placeholder-[#7A7E89] font-sans"
+                      />
+                    </div>
+
+                    {/* Headline / Title */}
+                    <div className="space-y-1.5">
+                      <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                        Headline Inside Email (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Introducing Premium Matte & Gold Foil Finishes"
+                        value={broadcastForm.headline}
+                        onChange={(e) => setBroadcastForm({ ...broadcastForm, headline: e.target.value })}
+                        className="w-full clay-input px-3.5 py-2.5 text-xs text-[#1C1E23] placeholder-[#7A7E89] font-sans"
+                      />
+                    </div>
+
+                    {/* Content Body */}
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                          Email Body Content *
+                        </label>
+                        <span className="text-[10px] text-[#767C8C]">Supports bullet points (- or *)</span>
+                      </div>
+                      <textarea
+                        rows={7}
+                        required
+                        placeholder="Write your email announcement here...&#10;&#10;Use bullets like:&#10;- Heavyweight 400 GSM Matte Cards&#10;- Same-Day Bengaluru Studio Dispatch&#10;- Free Delivery across India"
+                        value={broadcastForm.bodyText}
+                        onChange={(e) => setBroadcastForm({ ...broadcastForm, bodyText: e.target.value })}
+                        className="w-full clay-input p-3.5 text-xs text-[#1C1E23] placeholder-[#7A7E89] font-sans resize-none leading-relaxed"
+                      />
+                    </div>
+
+                    {/* CTA Button Settings */}
+                    <div className="grid grid-cols-2 gap-3 pt-1">
+                      <div className="space-y-1.5">
+                        <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                          CTA Button Text
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="e.g. Explore Collection ↗"
+                          value={broadcastForm.ctaText}
+                          onChange={(e) => setBroadcastForm({ ...broadcastForm, ctaText: e.target.value })}
+                          className="w-full clay-input px-3 py-2 text-xs text-[#1C1E23] placeholder-[#7A7E89]"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="block text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E]">
+                          CTA Button Link
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="https://customworks.in/products"
+                          value={broadcastForm.ctaUrl}
+                          onChange={(e) => setBroadcastForm({ ...broadcastForm, ctaUrl: e.target.value })}
+                          className="w-full clay-input px-3 py-2 text-xs text-[#1C1E23] placeholder-[#7A7E89]"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Test Email Send Panel */}
+                    <div className="p-3.5 rounded-2xl bg-[#F2EFE8] border border-[#E8E4DC] space-y-2">
+                      <div className="flex items-center gap-1.5">
+                        <Mail className="w-3.5 h-3.5 text-[#6355EE]" />
+                        <span className="text-[11px] font-bold text-[#1C1E23] uppercase tracking-wider font-mono">
+                          Send Test Preview First
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#595F6E]">
+                        Verify how the email renders in your real inbox before blasting to all subscribers.
+                      </p>
+                      <div className="flex gap-2">
+                        <input
+                          type="email"
+                          placeholder="Enter your personal email (e.g. arnav@...)"
+                          value={testEmailInput}
+                          onChange={(e) => setTestEmailInput(e.target.value)}
+                          className="flex-1 clay-input px-3 py-2 text-xs text-[#1C1E23] placeholder-[#7A7E89]"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleSendTestBroadcast}
+                          disabled={testEmailSending || !testEmailInput.trim()}
+                          className="clay-btn-secondary px-3.5 py-2 rounded-xl text-xs font-bold text-[#1C1E23] cursor-pointer disabled:opacity-50 shrink-0 flex items-center gap-1.5"
+                        >
+                          {testEmailSending ? (
+                            <>
+                              <RefreshCw className="w-3 h-3 animate-spin" />
+                              <span>Sending...</span>
+                            </>
+                          ) : (
+                            <>
+                              <Mail className="w-3 h-3" />
+                              <span>Send Test</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right Column: Live Email Preview */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-bold font-mono uppercase tracking-wider text-[#595F6E] flex items-center gap-1.5">
+                        <Eye className="w-3.5 h-3.5 text-[#6355EE]" />
+                        <span>Live Email Preview</span>
+                      </span>
+                      <span className="text-[10px] text-[#767C8C] font-mono">Resend Template</span>
+                    </div>
+
+                    <div className="rounded-2xl border border-[#DED8CC] bg-[#F5F0E6] p-4 text-[#171715] shadow-inner max-h-[520px] overflow-y-auto custom-scrollbar">
+                      <div className="max-w-[460px] mx-auto bg-white rounded-2xl overflow-hidden border border-[#E5DFD3] shadow-md">
+                        {/* Preview Header */}
+                        <div className="bg-[#171715] p-5 text-center">
+                          <h4 className="text-white font-mono font-extrabold tracking-[3px] text-sm m-0">CUSTOMWORKS</h4>
+                          <p className="text-[#C9FF00] text-[9px] tracking-wider uppercase font-bold m-1">PRINT CLUB &bull; DISPATCHES &amp; INSPIRATION ✦</p>
+                        </div>
+
+                        {/* Preview Body */}
+                        <div className="p-6">
+                          <h5 className="text-base font-extrabold text-[#171715] leading-snug mb-3">
+                            {broadcastForm.headline || broadcastForm.subject || "Your Newsletter Headline Appears Here"}
+                          </h5>
+                          <div className="text-xs text-[#4A4843] leading-relaxed whitespace-pre-wrap">
+                            {broadcastForm.bodyText || "Your email body message will preview here in real-time. You can write announcements, product launch details, discount codes, and client print showcases."}
+                          </div>
+                          {broadcastForm.ctaText && (
+                            <div className="text-center my-6">
+                              <span className="inline-block bg-[#C9FF00] text-[#171715] font-bold text-xs px-5 py-2.5 rounded-full shadow-sm">
+                                {broadcastForm.ctaText} &rarr;
+                              </span>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Preview Footer */}
+                        <div className="bg-[#F9F7F2] p-4 text-center text-[10px] text-[#8C8A84] border-t border-[#EBE6DC] leading-relaxed">
+                          <p className="m-0 font-bold text-[#5A606E]">CustomWorks &bull; Custom Merch, Apparel &amp; Corporate Identity</p>
+                          <p className="m-1">Bengaluru, Karnataka, India &bull; customworks.in</p>
+                          <p className="m-1 text-[#6355EE] underline">Unsubscribe (auto-attached per subscriber)</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Modal Footer */}
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-[#E8E4DC] shrink-0">
+                <div className="text-xs text-[#595F6E] flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span>Target: <strong>{newsletterStats.active}</strong> active recipients</span>
+                </div>
+                <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setShowBroadcastModal(false)}
+                    className="clay-btn-secondary px-4 py-2.5 rounded-xl text-xs font-bold font-mono text-[#595F6E] cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSendLiveBroadcast}
+                    disabled={broadcastSubmitting || !broadcastForm.subject.trim() || !broadcastForm.bodyText.trim() || newsletterStats.active === 0}
+                    className="clay-btn-primary px-6 py-2.5 rounded-xl text-xs font-bold font-mono flex items-center gap-2 text-white cursor-pointer disabled:opacity-50 shadow-md"
+                  >
+                    {broadcastSubmitting ? (
+                      <>
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                        <span>Dispatching Broadcast...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-3.5 h-3.5" />
+                        <span>Send to All {newsletterStats.active} Subscribers 🚀</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
             </motion.div>
           </div>
         )}

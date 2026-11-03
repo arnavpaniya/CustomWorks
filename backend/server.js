@@ -81,11 +81,16 @@ app.use((req, res, next) => {
 // CORS Configuration with strict whitelist (No Wildcards when credentials are true)
 const whitelist = [
   'https://customworks.in',
-  'https://admin.customworks.in'
+  'https://www.customworks.in',
+  'https://admin.customworks.in',
+  'https://customworks.onrender.com'
 ];
 
 if (process.env.NODE_ENV !== 'production') {
-  whitelist.push('http://localhost:3000', 'http://localhost:3001', 'http://localhost:3002');
+  whitelist.push(
+    'http://localhost:3000', 'http://localhost:3001', 'http://localhost:3002',
+    'http://127.0.0.1:3000', 'http://127.0.0.1:3001', 'http://127.0.0.1:3002'
+  );
 }
 
 if (process.env.ALLOWED_ORIGINS) {
@@ -102,7 +107,10 @@ app.use(cors((req, callback) => {
     corsOptions = {
       origin: true,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization', 'Cookie', 'X-CSRF-Token'],
+      allowedHeaders: [
+        'Content-Type', 'Authorization', 'Cookie', 'X-CSRF-Token',
+        'Idempotency-Key', 'idempotency-key'
+      ],
       credentials: true
     };
     callback(null, corsOptions);

@@ -284,17 +284,12 @@ let hasSeenPreloaderInMemory = false;
 export default function StudioPreloader() {
   const pathname = usePathname();
 
-  // Skip on account, authentication, or checkout transactions
-  const isExcludedRoute =
-    pathname?.startsWith("/login") ||
-    pathname?.startsWith("/register") ||
-    pathname?.startsWith("/checkout") ||
-    pathname?.startsWith("/orders") ||
-    pathname?.startsWith("/dashboard");
+  // Preloader only applies to the homepage Hero section
+  const isHeroRoute = pathname === "/";
 
   const [scene, setScene] = useState<PreloaderScene>("s01_not_ordinary");
-  // Initialize to true for non-excluded routes so SSR outputs the preloader immediately in initial HTML, preventing any flash of the homepage
-  const [shouldRender, setShouldRender] = useState(() => !isExcludedRoute && !hasSeenPreloaderInMemory);
+  // Initialize to true strictly for the homepage Hero route, preventing any flash
+  const [shouldRender, setShouldRender] = useState(() => isHeroRoute && !hasSeenPreloaderInMemory);
 
   // Determine Lifecycle & Timeline Orchestration
   useEffect(() => {
@@ -315,7 +310,7 @@ export default function StudioPreloader() {
       }
     };
 
-    if (isExcludedRoute && !forceReplay) {
+    if (!isHeroRoute && !forceReplay) {
       notifyPreloaderExit();
       setShouldRender(false);
       return;
@@ -403,7 +398,7 @@ export default function StudioPreloader() {
     }
   }, [scene]);
 
-  if (!shouldRender || scene === "complete") {
+  if (!shouldRender || scene === "complete" || !isHeroRoute) {
     return null;
   }
 
