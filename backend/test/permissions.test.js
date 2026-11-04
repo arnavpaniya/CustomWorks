@@ -14,14 +14,17 @@ test('owner has every permission, staff lacks sensitive controls, read-only has 
   for (const permission of permissions.filter(permission => permission.endsWith(':read'))) assert.equal(hasPermission('read-only', permission), true, permission);
 });
 
-test('unknown roles and permissions are denied and legacy role aliases map to owner', () => {
+test('unknown roles and permissions are denied and legacy role aliases map to least privilege', () => {
   assert.equal(hasPermission('unknown', 'orders:read'), false);
   assert.equal(hasPermission('owner', 'not-a-permission'), false);
-  assert.equal(getCanonicalRole('admin'), 'owner');
+  assert.equal(getCanonicalRole('admin'), 'staff');
   assert.equal(getCanonicalRole('superadmin'), 'owner');
-  assert.equal(getCanonicalRole('website handler'), 'owner');
-  assert.equal(getCanonicalRole('website_handler'), 'owner');
+  assert.equal(getCanonicalRole('website handler'), 'staff');
+  assert.equal(getCanonicalRole('website_handler'), 'staff');
+  assert.equal(getCanonicalRole('manager'), 'staff');
+  assert.equal(getCanonicalRole('developer'), 'read-only');
   assert.equal(hasPermission('website handler', 'admins:read'), true);
+  assert.equal(hasPermission('website handler', 'orders:refund'), false);
 });
 
 test('every protected route declares a permission or is a documented public/session route', () => {
@@ -35,7 +38,7 @@ test('every protected route declares a permission or is a documented public/sess
     ['invoices', require('../routes/invoices'), new Set(['GET /:orderId'])],
     ['leads', require('../routes/leads'), new Set(['POST /'])],
     ['auth', require('../routes/auth'), new Set([
-      'POST /admin-login', 'POST /admin-refresh-token', 'POST /admin-logout', 'POST /admin-change-password'
+      'GET /admin-csrf', 'POST /admin-login', 'POST /admin-refresh-token', 'POST /admin-logout', 'POST /admin-change-password'
     ])]
   ];
   const seen = new Set();

@@ -17,25 +17,25 @@ const ROLE_PERMISSIONS = Object.freeze({
   'read-only': new Set(READ_PERMISSIONS)
 });
 
-const DEPRECATED_ROLES = new Set([
-  'admin',
-  'superadmin',
-  'website handler',
-  'website_handler',
-  'website-handler',
-  'manager',
-  'developer'
-]);
+const LEGACY_ROLE_MIGRATIONS = Object.freeze({
+  admin: 'staff',
+  superadmin: 'owner',
+  'website handler': 'staff',
+  website_handler: 'staff',
+  'website-handler': 'staff',
+  manager: 'staff',
+  developer: 'read-only'
+});
 const warnedLegacyRoles = new Set();
 
 function getCanonicalRole(role) {
   const normalized = String(role || '').trim().toLowerCase();
-  if (DEPRECATED_ROLES.has(normalized)) {
+  if (Object.hasOwn(LEGACY_ROLE_MIGRATIONS, normalized)) {
     if (!warnedLegacyRoles.has(normalized)) {
       warnedLegacyRoles.add(normalized);
-      console.warn(`Deprecated admin role '${normalized}' is temporarily mapped to owner permissions.`);
+      console.warn(`Deprecated admin role '${normalized}' is mapped to '${LEGACY_ROLE_MIGRATIONS[normalized]}' permissions; update the account role.`);
     }
-    return 'owner';
+    return LEGACY_ROLE_MIGRATIONS[normalized];
   }
   return normalized;
 }

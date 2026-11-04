@@ -321,12 +321,15 @@ router.post('/upload-temp', uploadLimiter, uploadTemp.single('designFile'), vali
     if (!req.file) {
       return res.status(400).json({ error: 'No file uploaded.' });
     }
-    let fileUrl = `/uploads/temp_designs/${req.file.filename}`;
-    const cloudUrl = await storageService.uploadToCloud(req.file.path, 'temp_designs');
-    if (cloudUrl) {
-      fileUrl = cloudUrl;
+    let cloudUrl = null;
+    try {
+      cloudUrl = await storageService.uploadToCloud(req.file.path, 'temp_designs');
+    } finally {
+      // Guest uploads must never accumulate in the backend's local filesystem.
+      await fs.promises.unlink(req.file.path).catch(() => {});
     }
-    res.json({ fileUrl });
+    if (!cloudUrl) return res.status(503).json({ error: 'Artwork upload is temporarily unavailable.' });
+    res.json({ fileUrl: cloudUrl });
   } catch (err) {
     console.error('Temp file upload error:', err);
     res.status(500).json({ error: err.message || 'Internal Server Error' });

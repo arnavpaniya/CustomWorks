@@ -7,7 +7,7 @@ function parseCookies(header = '') {
 function hasValidAdminBearer(header, secret) {
   const match = (header || '').match(/^Bearer\s+([^\s]+)$/);
   if (!match) return false;
-  if (process.env.DEV_BYPASS_AUTH === 'true' || (process.env.NODE_ENV !== 'production' && !process.env.STRICT_CSRF_TEST)) {
+  if (process.env.NODE_ENV !== 'production' && process.env.DEV_BYPASS_AUTH === 'true') {
     if (match[1] === 'dev-bypass-token') return true;
   }
   if (!secret) return false;

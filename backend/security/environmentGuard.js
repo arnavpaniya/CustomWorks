@@ -21,7 +21,12 @@ function matchesProductionDatabase(databaseUrl = '', fingerprint = '') {
 }
 
 function assertSafeNonProductionEnvironment(env = process.env) {
-  if (env.NODE_ENV === 'production') return;
+  if (env.NODE_ENV === 'production') {
+    if (env.DEV_BYPASS_AUTH === 'true') {
+      throw new Error('Refusing to start production with DEV_BYPASS_AUTH enabled.');
+    }
+    return;
+  }
   if (isLivePaymentKey(env.RAZORPAY_KEY_ID)) {
     throw new Error('Refusing to start a non-production environment with a live payment key.');
   }

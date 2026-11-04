@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { AlertCircle, ArrowRight, Lock, User, ShieldCheck } from "lucide-react";
+import { createAdminFetch, setAdminCsrfToken } from "@/lib/adminFetch";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -19,35 +20,21 @@ export default function AdminLoginPage() {
   // Verify if a legitimate session already exists
   useEffect(() => {
     if (typeof window !== "undefined") {
-      const token = localStorage.getItem("adminToken");
-
-      // Clear any legacy dev bypass tokens
-      if (token === "dev-bypass-token") {
-        localStorage.removeItem("adminToken");
-        localStorage.removeItem("adminUser");
-        return;
-      }
-
-      if (token) {
-        const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
-        fetch(`${apiUrl}/auth/admin-me`, {
+      const apiUrl = "/api";
+      const adminFetch = createAdminFetch(apiUrl, window.fetch.bind(window));
+      adminFetch(`${apiUrl}/auth/admin-me`, {
           method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
+          headers: { "Content-Type": "application/json" },
           credentials: "include",
         })
           .then((res) => {
             if (res.ok) {
               router.push("/dashboard");
             } else {
-              localStorage.removeItem("adminToken");
-              localStorage.removeItem("adminUser");
+              setAdminCsrfToken("");
             }
           })
           .catch(() => {});
-      }
     }
   }, [router]);
 
@@ -57,7 +44,7 @@ export default function AdminLoginPage() {
     setLoading(true);
 
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+      const apiUrl = "/api";
       const response = await fetch(`${apiUrl}/auth/admin-login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -71,10 +58,7 @@ export default function AdminLoginPage() {
         throw new Error(data.error || "Invalid username or password");
       }
 
-      if (data.token) {
-        localStorage.setItem("adminToken", data.token);
-      }
-      localStorage.setItem("adminUser", data.username);
+      setAdminCsrfToken(data.csrfToken);
 
       router.push("/dashboard");
     } catch (err: unknown) {

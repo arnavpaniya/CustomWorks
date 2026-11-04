@@ -7,6 +7,16 @@ const store = require('../store');
 const { requirePermission } = require('../security/permissions');
 const authMiddleware = require('../middleware/auth');
 const DUMMY_PASSWORD_HASH = '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy';
+const REFRESH_TOKEN_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
+function createRefreshToken() {
+  return `${Date.now().toString(36)}.${crypto.randomBytes(32).toString('hex')}`;
+}
+
+function isFreshRefreshToken(token) {
+  const issuedAt = Number.parseInt(String(token || '').split('.')[0], 36);
+  return Number.isSafeInteger(issuedAt) && issuedAt <= Date.now() + 60_000 && Date.now() - issuedAt <= REFRESH_TOKEN_MAX_AGE_MS;
+}
 
 // Force IPv4-first globally in this module context if possible
 if (typeof dns.setDefaultResultOrder === "function") {
@@ -39,15 +49,16 @@ function setAuthCookies(res, token, refreshToken, req) {
       secure,
       sameSite,
       path: '/',
-      maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+      maxAge: REFRESH_TOKEN_MAX_AGE_MS
     });
   }
 }
 
 function setCsrfCookie(res, req, value) {
   const { secure } = cookieConfig(req);
+  const sameSite = process.env.COOKIE_SAME_SITE || (secure ? 'none' : 'lax');
   res.cookie(secure ? '__Host-adminCsrf' : 'adminCsrf', value, {
-    httpOnly: false, secure, sameSite: 'lax', path: '/', maxAge: 7 * 24 * 60 * 60 * 1000
+    httpOnly: false, secure, sameSite, path: '/', maxAge: 7 * 24 * 60 * 60 * 1000
   });
 }
 
@@ -82,11 +93,24 @@ function clearCsrfCookie(res, req) {
 
 // GET /api/auth/admin-me (Return user info from active session)
 router.get('/admin-me', authMiddleware, requirePermission('admins:read'), (req, res) => {
+  const cookieName = cookieConfig(req).secure ? '__Host-adminCsrf' : 'adminCsrf';
+  const csrfToken = (req.headers.cookie || '').split(';').map(part => part.trim()).find(part => part.startsWith(`${cookieName}=`))?.slice(cookieName.length + 1) || '';
   res.json({ 
     username: req.admin.username,
     role: req.admin.role,
-    profilePic: req.admin.profilePic
+    profilePic: req.admin.profilePic,
+    csrfToken
   });
+});
+
+// The CSRF token is intentionally readable by the admin app. It is not an
+// authentication credential; it must match the same-origin cookie on writes.
+router.get('/admin-csrf', (req, res) => {
+  const cookieName = cookieConfig(req).secure ? '__Host-adminCsrf' : 'adminCsrf';
+  const csrfToken = (req.headers.cookie || '').split(';').map(part => part.trim()).find(part => part.startsWith(`${cookieName}=`))?.slice(cookieName.length + 1) || '';
+  if (!csrfToken) return res.status(401).json({ error: 'No active admin session' });
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ csrfToken });
 });
 
 // POST /api/auth/admin-login
@@ -123,11 +147,11 @@ router.post('/admin-login', async (req, res) => {
         profilePic: admin.profile_pic || ''
       },
       secret,
-      { expiresIn: '7d' } // Extended admin access token for dashboard stability
+      { expiresIn: '15m' }
     );
 
     // Generate secure cryptographically random refresh token
-    const refreshToken = crypto.randomBytes(32).toString('hex');
+    const refreshToken = createRefreshToken();
     const hashedRefreshToken = await bcrypt.hash(refreshToken, 10);
 
     // Store hashed refresh token in database
@@ -135,9 +159,10 @@ router.post('/admin-login', async (req, res) => {
 
     // Set secure HTTP-only cookies
     setAuthCookies(res, token, refreshToken, req);
-    setCsrfCookie(res, req, crypto.randomBytes(32).toString('hex'));
+    const csrfToken = crypto.randomBytes(32).toString('hex');
+    setCsrfCookie(res, req, csrfToken);
 
-    res.json({ success: true, username: admin.username, token });
+    res.json({ success: true, username: admin.username, csrfToken });
   } catch (err) {
     console.error('Login error:', err);
     res.status(500).json({ error: 'Internal Server Error' });
@@ -162,6 +187,11 @@ router.post('/admin-refresh-token', async (req, res) => {
     if (!refreshToken) {
       return res.status(401).json({ error: 'Session expired. Please log in again.' });
     }
+    if (!isFreshRefreshToken(refreshToken)) {
+      clearAuthCookies(res, req);
+      clearCsrfCookie(res, req);
+      return res.status(401).json({ error: 'Session expired. Please log in again.' });
+    }
 
     // Retrieve admin associated with this refresh token
     // Since refresh token is hashed in DB, we look it up or retrieve active sessions.
@@ -184,6 +214,12 @@ router.post('/admin-refresh-token', async (req, res) => {
       clearCsrfCookie(res, req);
       return res.status(401).json({ error: 'Session invalid. Please log in again.' });
     }
+    if (!matchedAdmin.is_verified || matchedAdmin.is_active === false) {
+      await store.pool.query('UPDATE admins SET refresh_token = NULL WHERE id = $1', [matchedAdmin.id]);
+      clearAuthCookies(res, req);
+      clearCsrfCookie(res, req);
+      return res.status(401).json({ error: 'This administrator account is disabled.' });
+    }
 
     // Rotate tokens
     const secret = process.env.JWT_SECRET;
@@ -195,10 +231,10 @@ router.post('/admin-refresh-token', async (req, res) => {
         profilePic: matchedAdmin.profile_pic || ''
       },
       secret,
-      { expiresIn: '7d' }
+      { expiresIn: '15m' }
     );
 
-    const newRefreshToken = crypto.randomBytes(32).toString('hex');
+    const newRefreshToken = createRefreshToken();
     const hashedNewRefreshToken = await bcrypt.hash(newRefreshToken, 10);
 
     // Save rotated refresh token
@@ -209,7 +245,7 @@ router.post('/admin-refresh-token', async (req, res) => {
     const csrfToken = cookies['__Host-adminCsrf'] || cookies.adminCsrf;
     if (csrfToken) setCsrfCookie(res, req, csrfToken);
 
-    res.json({ success: true, token: newAccessToken });
+    res.json({ success: true, csrfToken: csrfToken || '' });
   } catch (err) {
     console.error('Refresh token error:', err);
     res.status(500).json({ error: 'Internal Server Error' });
@@ -246,6 +282,18 @@ router.post('/admin-logout', async (req, res) => {
 
     if (username) {
       await store.pool.query('UPDATE admins SET refresh_token = NULL WHERE username = $1', [username]);
+    } else if (req.headers.cookie) {
+      const cookies = Object.fromEntries(req.headers.cookie.split(';').map(part => part.trim().split(/=(.*)/s).slice(0, 2)));
+      const refreshToken = cookies['__Host-adminRefreshToken'] || cookies.adminRefreshToken;
+      if (refreshToken) {
+        const admins = await store.pool.query('SELECT id, refresh_token FROM admins WHERE refresh_token IS NOT NULL');
+        for (const admin of admins.rows) {
+          if (await bcrypt.compare(refreshToken, admin.refresh_token)) {
+            await store.pool.query('UPDATE admins SET refresh_token = NULL WHERE id = $1', [admin.id]);
+            break;
+          }
+        }
+      }
     }
 
     // Always clear cookies

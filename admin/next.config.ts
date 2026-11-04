@@ -27,8 +27,8 @@ const nextConfig: NextConfig = {
         destination: `${appUrl}/products/:path*`,
       },
       {
-        source: "/api/products/images/:path*",
-        destination: `${apiHost}/api/products/images/:path*`,
+        source: "/api/:path*",
+        destination: `${apiHost}/api/:path*`,
       },
     ];
   },

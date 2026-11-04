@@ -153,12 +153,13 @@ app.use((req, res, next) => {
 });
 
 // Enforce Rate Limiters (Sliding Window / Token Bucket equivalent via express-rate-limit)
-const isDev = process.env.NODE_ENV !== 'production';
+// Unknown and test-like deployment environments must keep production limits.
+const isDev = process.env.NODE_ENV === 'development';
 
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: isDev ? 50000 : 1000,
-  skip: (req) => isDev || req.ip === '127.0.0.1' || req.ip === '::1',
+  skip: () => isDev,
   handler: (req, res) => {
     logEvent('warn', 'rate_limit_triggered_api', { ip: req.ip, path: req.path });
     res.status(429).json({ error: 'Too many requests. Please try again later.' });

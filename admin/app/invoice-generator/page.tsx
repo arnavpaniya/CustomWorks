@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Printer, Plus, Trash2, FileText, Save } from "lucide-react";
 import { toast, Toaster } from "sonner";
 import * as QRCode from "qrcode";
+import { createAdminFetch, setAdminCsrfToken } from "@/lib/adminFetch";
 
 interface LineItem {
   id: string;
@@ -129,28 +130,13 @@ export default function InvoiceGenerator() {
   // Session Check & Global Fetch credentials wrap
   useEffect(() => {
     const originalFetch = window.fetch;
-    window.fetch = function (input: RequestInfo | URL, init?: RequestInit) {
-      const headers = new Headers(init?.headers);
-      const token = localStorage.getItem("adminToken");
-      if (token && !headers.has("Authorization")) {
-        headers.set("Authorization", `Bearer ${token}`);
-      }
-      const csrfCookie = document.cookie.split("; ").find((part) => part.startsWith("__Host-adminCsrf=") || part.startsWith("adminCsrf="));
-      if (csrfCookie) headers.set("X-CSRF-Token", decodeURIComponent(csrfCookie.split("=").slice(1).join("=")));
-      const updatedInit = {
-        ...init,
-        headers,
-        credentials: "include" as const,
-      };
-      return originalFetch(input, updatedInit);
-    };
+    const apiUrl = "/api";
+    window.fetch = createAdminFetch(apiUrl, originalFetch.bind(window));
 
     const checkSession = async () => {
       try {
-        const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
-        const token = localStorage.getItem("adminToken");
+        const apiUrl = "/api";
         const headers: Record<string, string> = { "Content-Type": "application/json" };
-        if (token) headers["Authorization"] = `Bearer ${token}`;
 
         const response = await fetch(`${apiUrl}/auth/admin-me`, {
           method: "GET",
@@ -158,12 +144,13 @@ export default function InvoiceGenerator() {
           credentials: "include"
         });
         if (response.ok) {
+          const session = await response.json();
+          setAdminCsrfToken(session.csrfToken);
           setAdminSession(true);
         } else {
           const errData = await response.json().catch(() => ({}));
           const errMsg = errData.error || "Admin session missing or expired";
           toast.error(`Access Denied: ${errMsg}`);
-          localStorage.removeItem("adminToken");
           router.push("/");
         }
       } catch (err) {
@@ -190,7 +177,7 @@ export default function InvoiceGenerator() {
 
     const fetchOrder = async () => {
       try {
-        const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+        const apiUrl = "/api";
         const response = await fetch(`${apiUrl}/orders/${oId}`);
         if (!response.ok) throw new Error("Failed to fetch order");
         const order = await response.json();
@@ -308,7 +295,7 @@ export default function InvoiceGenerator() {
         status: "artwork_review"
       };
 
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+      const apiUrl = "/api";
       const response = await fetch(`${apiUrl}/orders/${orderId}`, {
         method: "PUT",
         headers: {

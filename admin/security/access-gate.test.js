@@ -19,8 +19,9 @@ function token(claims = {}, key = privateKey) {
 
 test('gate is optional for local development and fail-closed when enabled without config', () => {
   const request = { headers: new Headers() };
-  assert.equal(accessGatePassed(request, { REQUIRE_ACCESS_GATE: 'false' }), true);
+  assert.equal(accessGatePassed(request, { NODE_ENV: 'development', REQUIRE_ACCESS_GATE: 'false' }), true);
   assert.equal(accessGatePassed(request, { REQUIRE_ACCESS_GATE: 'true' }), false);
+  assert.equal(accessGatePassed(request, { NODE_ENV: 'production', REQUIRE_ACCESS_GATE: 'false' }), false);
 });
 
 test('accepts only a valid, current Cloudflare Access JWT for configured issuer and audience', () => {

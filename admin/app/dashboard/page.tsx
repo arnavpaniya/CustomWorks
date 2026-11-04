@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { createAdminFetch, setAdminCsrfToken } from "@/lib/adminFetch";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Activity,
@@ -550,7 +551,7 @@ interface AnalyticsData {
   periodComparisons?: Record<string, { currentRevenue: number; previousRevenue: number; revenueGrowth: number; currentOrders: number; previousOrders: number; ordersGrowth: number; }>;
 }
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+const API_URL = "/api";
 const monthsShort = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 const PRODUCT_PLACEHOLDER_ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2' ry='2'%3E%3C/rect%3E%3Ccircle cx='8.5' cy='8.5' r='1.5'%3E%3C/circle%3E%3Cpolyline points='21 15 16 10 5 21'%3E%3C/polyline%3E%3C/svg%3E";
@@ -828,24 +829,10 @@ export default function AdminDashboard() {
     active: true,
   });
 
-  // Globally wrap window.fetch to include credentials and authorization token
+  // Attach session cookies and CSRF protection only to the configured API.
   useEffect(() => {
     const originalFetch = window.fetch;
-    window.fetch = function (input: RequestInfo | URL, init?: RequestInit) {
-      const headers = new Headers(init?.headers);
-      const token = localStorage.getItem("adminToken");
-      if (token && !headers.has("Authorization")) {
-        headers.set("Authorization", `Bearer ${token}`);
-      }
-      const csrfCookie = document.cookie.split("; ").find((part) => part.startsWith("__Host-adminCsrf=") || part.startsWith("adminCsrf="));
-      if (csrfCookie) headers.set("X-CSRF-Token", decodeURIComponent(csrfCookie.split("=").slice(1).join("=")));
-      const updatedInit: RequestInit = {
-        ...init,
-        headers,
-        ...(init?.credentials ? { credentials: init.credentials } : {}),
-      };
-      return originalFetch(input, updatedInit);
-    };
+    window.fetch = createAdminFetch(API_URL, originalFetch.bind(window));
     return () => {
       window.fetch = originalFetch;
     };
@@ -854,40 +841,23 @@ export default function AdminDashboard() {
   // Authenticate Admin and Poll Data
   useEffect(() => {
     if (typeof window !== "undefined") {
-      const user = localStorage.getItem("adminUser");
-      const token = localStorage.getItem("adminToken");
-
-      // Reject unauthenticated or legacy bypass sessions
-      if (!token || token === "dev-bypass-token") {
-        localStorage.removeItem("adminToken");
-        localStorage.removeItem("adminUser");
-        router.push("/");
-        return;
-      }
-
       const checkSession = async () => {
         try {
-          const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
-          const headers: Record<string, string> = {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          };
-
+          const apiUrl = "/api";
           const response = await fetch(`${apiUrl}/auth/admin-me`, {
             method: "GET",
-            headers,
+            headers: { "Content-Type": "application/json" },
             credentials: "include",
           });
 
           if (response.ok) {
             const data = await response.json();
+            setAdminCsrfToken(data.csrfToken);
             setAdminSession(true);
-            setOperatorName(data.username || user || "Admin");
+            setOperatorName(data.username || "Admin");
             setOperatorRole(data.role || "admin");
             setOperatorProfilePic(data.profilePic || "");
           } else {
-            localStorage.removeItem("adminToken");
-            localStorage.removeItem("adminUser");
             router.push("/");
           }
         } catch (err) {
@@ -915,7 +885,7 @@ export default function AdminDashboard() {
 
     setChangePasswordLoading(true);
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+      const apiUrl = "/api";
       const response = await fetch(`${apiUrl}/auth/admin-change-password`, {
         method: "POST",
         headers: {
@@ -990,9 +960,7 @@ export default function AdminDashboard() {
 
       // Fetch email notification and system settings
       try {
-        const token = typeof window !== "undefined" ? localStorage.getItem("adminToken") : null;
         const sHeaders: Record<string, string> = {};
-        if (token) sHeaders["Authorization"] = `Bearer ${token}`;
         const settingsRes = await fetch(`${API_URL}/settings`, {
           headers: sHeaders,
         });
@@ -1397,10 +1365,8 @@ export default function AdminDashboard() {
   const handleSignOut = async () => {
     if (typeof window !== "undefined") {
       try {
-        const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
-        const token = localStorage.getItem("adminToken");
+        const apiUrl = "/api";
         const headers: Record<string, string> = { "Content-Type": "application/json" };
-        if (token) headers["Authorization"] = `Bearer ${token}`;
 
         await fetch(`${apiUrl}/auth/admin-logout`, {
           method: "POST",
@@ -1410,8 +1376,6 @@ export default function AdminDashboard() {
       } catch (err) {
         console.error("Logout request failed:", err);
       }
-      localStorage.removeItem("adminUser");
-      localStorage.removeItem("adminToken");
       setAdminSession(false);
       toast.success("Administrator session securely terminated");
       router.push("/");
@@ -1818,9 +1782,7 @@ export default function AdminDashboard() {
     const newStatus = currentStatus === "subscribed" ? "unsubscribed" : "subscribed";
     setNewsletterActionLoading(String(subscriberId));
     try {
-      const token = typeof window !== "undefined" ? localStorage.getItem("adminToken") : null;
       const headers: Record<string, string> = { "Content-Type": "application/json" };
-      if (token) headers["Authorization"] = `Bearer ${token}`;
 
       const response = await fetch(`${API_URL}/newsletter/subscribers/${subscriberId}/status`, {
         method: "PATCH",
@@ -1849,9 +1811,7 @@ export default function AdminDashboard() {
     if (!confirm("Are you sure you want to permanently delete this subscriber?")) return;
     setNewsletterActionLoading(String(subscriberId));
     try {
-      const token = typeof window !== "undefined" ? localStorage.getItem("adminToken") : null;
       const headers: Record<string, string> = {};
-      if (token) headers["Authorization"] = `Bearer ${token}`;
 
       const response = await fetch(`${API_URL}/newsletter/subscribers/${subscriberId}`, {
         method: "DELETE",
@@ -1904,9 +1864,7 @@ export default function AdminDashboard() {
     const timeoutId = setTimeout(() => controller.abort(), 20000); // 20s safety timeout
 
     try {
-      const token = typeof window !== "undefined" ? localStorage.getItem("adminToken") : null;
       const headers: Record<string, string> = { "Content-Type": "application/json" };
-      if (token) headers["Authorization"] = `Bearer ${token}`;
 
       const res = await fetch(`${API_URL}/newsletter/broadcast/test`, {
         method: "POST",
@@ -1959,9 +1917,7 @@ export default function AdminDashboard() {
     const timeoutId = setTimeout(() => controller.abort(), 60000); // 60s safety timeout
 
     try {
-      const token = typeof window !== "undefined" ? localStorage.getItem("adminToken") : null;
       const headers: Record<string, string> = { "Content-Type": "application/json" };
-      if (token) headers["Authorization"] = `Bearer ${token}`;
 
       const res = await fetch(`${API_URL}/newsletter/broadcast/send`, {
         method: "POST",
@@ -2416,7 +2372,6 @@ export default function AdminDashboard() {
 
     try {
       setProdSaving(true);
-      const token = typeof window !== "undefined" ? localStorage.getItem("adminToken") : null;
       const csrfCookie = typeof document !== "undefined"
         ? document.cookie.split("; ").find((part) => part.startsWith("__Host-adminCsrf=") || part.startsWith("adminCsrf="))
         : null;
@@ -2425,7 +2380,6 @@ export default function AdminDashboard() {
       const headers: Record<string, string> = {
         "Content-Type": "application/json",
       };
-      if (token) headers["Authorization"] = `Bearer ${token}`;
       if (csrfToken) headers["X-CSRF-Token"] = csrfToken;
 
       const response = await fetch(url, {
@@ -2456,14 +2410,12 @@ export default function AdminDashboard() {
     if (!confirm(`Are you absolutely sure you want to remove product ${prodId} from the customizer catalogue?`)) return;
 
     try {
-      const token = typeof window !== "undefined" ? localStorage.getItem("adminToken") : null;
       const csrfCookie = typeof document !== "undefined"
         ? document.cookie.split("; ").find((part) => part.startsWith("__Host-adminCsrf=") || part.startsWith("adminCsrf="))
         : null;
       const csrfToken = csrfCookie ? decodeURIComponent(csrfCookie.split("=").slice(1).join("=")) : "";
 
       const headers: Record<string, string> = {};
-      if (token) headers["Authorization"] = `Bearer ${token}`;
       if (csrfToken) headers["X-CSRF-Token"] = csrfToken;
 
       const response = await fetch(`${API_URL}/products/${encodeURIComponent(prodId)}`, {
@@ -2804,9 +2756,7 @@ export default function AdminDashboard() {
     const current = emailSettings[key] !== undefined ? emailSettings[key] : 'true';
     const newValue = current === 'true' ? 'false' : 'true';
     try {
-      const token = typeof window !== "undefined" ? localStorage.getItem("adminToken") : null;
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      if (token) headers["Authorization"] = `Bearer ${token}`;
 
       const res = await fetch(`${API_URL}/settings`, {
         method: 'POST',
@@ -2833,9 +2783,7 @@ export default function AdminDashboard() {
     }
     try {
       setTestimonialLogoUploading(true);
-      const token = typeof window !== "undefined" ? localStorage.getItem("adminToken") : null;
       const headers: Record<string, string> = {};
-      if (token) headers["Authorization"] = `Bearer ${token}`;
 
       const formData = new FormData();
       formData.append("image", file);
@@ -2887,9 +2835,7 @@ export default function AdminDashboard() {
     if (!adminSession) return;
     try {
       setCmsSaving(true);
-      const token = typeof window !== "undefined" ? localStorage.getItem("adminToken") : null;
       const headers: Record<string, string> = { "Content-Type": "application/json" };
-      if (token) headers["Authorization"] = `Bearer ${token}`;
 
       const res = await fetch(`${API_URL}/settings`, {
         method: "POST",
@@ -2918,9 +2864,7 @@ export default function AdminDashboard() {
     if (!adminSession) return;
     try {
       setCmsSaving(true);
-      const token = typeof window !== "undefined" ? localStorage.getItem("adminToken") : null;
       const headers: Record<string, string> = { "Content-Type": "application/json" };
-      if (token) headers["Authorization"] = `Bearer ${token}`;
 
       let cleanMapUrl = (contactForm.mapUrl || "").trim();
       if (cleanMapUrl && !cleanMapUrl.startsWith("http://") && !cleanMapUrl.startsWith("https://") && !cleanMapUrl.startsWith("/")) {
@@ -2990,14 +2934,12 @@ export default function AdminDashboard() {
   const saveStoreSetting = async (key: string, value: any, successMsg: string) => {
     try {
       setStoreConfigSaving(true);
-      const token = typeof window !== "undefined" ? localStorage.getItem("adminToken") : null;
       const csrfCookie = typeof document !== "undefined"
         ? document.cookie.split("; ").find((part) => part.startsWith("__Host-adminCsrf=") || part.startsWith("adminCsrf="))
         : null;
       const csrfToken = csrfCookie ? decodeURIComponent(csrfCookie.split("=").slice(1).join("=")) : "";
 
       const headers: Record<string, string> = { "Content-Type": "application/json" };
-      if (token) headers["Authorization"] = `Bearer ${token}`;
       if (csrfToken) headers["X-CSRF-Token"] = csrfToken;
 
       const res = await fetch(`${API_URL}/settings`, {

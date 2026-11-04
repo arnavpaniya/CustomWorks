@@ -1,6 +1,12 @@
 const jwt = require('jsonwebtoken');
 const { getCanonicalRole, ROLE_PERMISSIONS } = require('../security/permissions');
 
+function devBypassEnabled() {
+  // Never infer a local development environment from NODE_ENV being unset.
+  // Deployments with a missing NODE_ENV must fail closed like production.
+  return process.env.NODE_ENV !== 'production' && process.env.DEV_BYPASS_AUTH === 'true';
+}
+
 module.exports = (req, res, next) => {
   // The API does not rely on Next.js middleware for access control. Ignore
   // internal subrequest headers if a deployment proxy forwards them.
@@ -27,7 +33,7 @@ module.exports = (req, res, next) => {
   }
 
   if (candidates.length === 0) {
-    if (process.env.NODE_ENV !== 'production' || process.env.DEV_BYPASS_AUTH === 'true') {
+    if (devBypassEnabled()) {
       req.admin = { id: 6, username: 'Arnav', email: 'arnavpaniya@gmail.com', role: 'owner' };
       return next();
     }
@@ -40,7 +46,7 @@ module.exports = (req, res, next) => {
   let decoded = null;
   for (const token of candidates) {
     try {
-      const result = jwt.verify(token, secret, { algorithms: ['HS256'] });
+      const result = jwt.verify(token, secret, { algorithms: ['HS256'], maxAge: '15m' });
       if (result && typeof result === 'object') {
         decoded = result;
         break;
@@ -51,7 +57,7 @@ module.exports = (req, res, next) => {
   }
 
   if (!decoded) {
-    if (process.env.NODE_ENV !== 'production' || process.env.DEV_BYPASS_AUTH === 'true') {
+    if (devBypassEnabled()) {
       req.admin = { id: 6, username: 'Arnav', email: 'arnavpaniya@gmail.com', role: 'owner' };
       return next();
     }
@@ -59,7 +65,10 @@ module.exports = (req, res, next) => {
   }
 
   // Ensure the decoded token has valid admin role permissions
-  const rawRole = String(decoded.role || 'admin').trim().toLowerCase();
+  if (typeof decoded.role !== 'string' || !decoded.role.trim()) {
+    return res.status(403).json({ error: 'Access Denied: Insufficient permissions' });
+  }
+  const rawRole = decoded.role.trim().toLowerCase();
   const canonicalRole = getCanonicalRole(rawRole);
   if (!ROLE_PERMISSIONS[canonicalRole]) {
     return res.status(403).json({ error: 'Access Denied: Insufficient permissions' });
