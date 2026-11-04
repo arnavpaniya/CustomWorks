@@ -240,6 +240,7 @@ app.use('/api/products',  require('./routes/products'));
 app.use('/api/leads',     require('./routes/leads'));
 app.use('/api/settings',  require('./routes/settings'));
 app.use('/api/newsletter',require('./routes/newsletter'));
+app.use('/api/pincode',   require('./routes/pincode'));
 
 require('./jobs/reconcilePayments').startPaymentReconciliationJob();
 

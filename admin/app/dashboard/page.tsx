@@ -62,6 +62,7 @@ import { Chart, registerables } from "chart.js";
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { toast, Toaster } from "sonner";
+import { INDIA_STATES, INDIA_CITIES_BY_STATE } from "@/lib/india-locations";
 
 Chart.register(...registerables);
 
@@ -7706,40 +7707,88 @@ export default function AdminDashboard() {
                         </div>
                         <div className="grid grid-cols-3 gap-2">
                           <div>
-                            <label className="text-[9px] text-gray-500 font-mono block mb-1">CITY</label>
+                            <label className="text-[9px] text-gray-500 font-mono block mb-1">PINCODE</label>
                             <input
                               type="text"
-                              value={editFormOrder.shippingAddress.city}
-                              onChange={(e) => setEditFormOrder({
-                                ...editFormOrder,
-                                shippingAddress: { ...editFormOrder.shippingAddress, city: e.target.value }
-                              })}
-                              className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white placeholder:text-gray-650 focus:outline-none focus:border-indigo-500 font-medium"
+                              maxLength={6}
+                              placeholder="560001"
+                              value={editFormOrder.shippingAddress.pincode}
+                              onChange={async (e) => {
+                                const cleanPin = e.target.value.replace(/\D/g, "").slice(0, 6);
+                                setEditFormOrder((prev) => prev ? ({
+                                  ...prev,
+                                  shippingAddress: { ...prev.shippingAddress, pincode: cleanPin }
+                                }) : null);
+
+                                if (cleanPin.length === 6) {
+                                  try {
+                                    const res = await fetch(`${API_URL}/pincode/${cleanPin}`);
+                                    if (res.ok) {
+                                      const data = await res.json();
+                                      if (data.success && data.state) {
+                                        setEditFormOrder((prev) => prev ? ({
+                                          ...prev,
+                                          shippingAddress: {
+                                            ...prev.shippingAddress,
+                                            pincode: cleanPin,
+                                            state: data.state,
+                                            city: data.city || prev.shippingAddress.city,
+                                          }
+                                        }) : null);
+                                        toast.success(`Auto-filled: ${data.city ? `${data.city}, ` : ""}${data.state}`);
+                                      }
+                                    }
+                                  } catch {}
+                                }
+                              }}
+                              className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white placeholder:text-gray-650 focus:outline-none focus:border-indigo-500 font-medium font-mono tracking-wider"
                             />
                           </div>
                           <div>
                             <label className="text-[9px] text-gray-500 font-mono block mb-1">STATE</label>
-                            <input
-                              type="text"
+                            <select
                               value={editFormOrder.shippingAddress.state}
-                              onChange={(e) => setEditFormOrder({
-                                ...editFormOrder,
-                                shippingAddress: { ...editFormOrder.shippingAddress, state: e.target.value }
-                              })}
-                              className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white placeholder:text-gray-650 focus:outline-none focus:border-indigo-500 font-medium"
-                            />
+                              onChange={(e) => {
+                                const newState = e.target.value;
+                                const citiesInState = INDIA_CITIES_BY_STATE[newState] || [];
+                                const newCity = citiesInState.includes(editFormOrder.shippingAddress.city)
+                                  ? editFormOrder.shippingAddress.city
+                                  : (citiesInState[0] || "");
+                                setEditFormOrder((prev) => prev ? ({
+                                  ...prev,
+                                  shippingAddress: { ...prev.shippingAddress, state: newState, city: newCity }
+                                }) : null);
+                              }}
+                              className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white focus:outline-none focus:border-indigo-500 font-medium cursor-pointer"
+                            >
+                              <option value="" disabled>Select State</option>
+                              {INDIA_STATES.map((s) => (
+                                <option key={s} value={s}>{s}</option>
+                              ))}
+                            </select>
                           </div>
                           <div>
-                            <label className="text-[9px] text-gray-500 font-mono block mb-1">PINCODE</label>
-                            <input
-                              type="text"
-                              value={editFormOrder.shippingAddress.pincode}
-                              onChange={(e) => setEditFormOrder({
-                                ...editFormOrder,
-                                shippingAddress: { ...editFormOrder.shippingAddress, pincode: e.target.value }
-                              })}
-                              className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white placeholder:text-gray-650 focus:outline-none focus:border-indigo-500 font-medium"
-                            />
+                            <label className="text-[9px] text-gray-500 font-mono block mb-1">CITY</label>
+                            <select
+                              value={editFormOrder.shippingAddress.city}
+                              onChange={(e) => setEditFormOrder((prev) => prev ? ({
+                                ...prev,
+                                shippingAddress: { ...prev.shippingAddress, city: e.target.value }
+                              }) : null)}
+                              className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white focus:outline-none focus:border-indigo-500 font-medium cursor-pointer"
+                            >
+                              <option value="" disabled>Select City</option>
+                              {(() => {
+                                const st = editFormOrder.shippingAddress.state;
+                                const list = st && INDIA_CITIES_BY_STATE[st] ? [...INDIA_CITIES_BY_STATE[st]] : [];
+                                if (editFormOrder.shippingAddress.city && !list.includes(editFormOrder.shippingAddress.city)) {
+                                  list.unshift(editFormOrder.shippingAddress.city);
+                                }
+                                return list.map((c) => (
+                                  <option key={c} value={c}>{c}</option>
+                                ));
+                              })()}
+                            </select>
                           </div>
                         </div>
                       </div>

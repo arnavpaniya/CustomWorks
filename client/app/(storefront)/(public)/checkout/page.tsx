@@ -16,6 +16,7 @@ import { useRouter } from "next/navigation";
 import { PRODUCTS_CATALOG } from "@/lib/products-catalog";
 import { calculatePricing } from "@/lib/pricing-engine";
 import { useSiteContent, useShippingMethods, useTaxConfig, getStoreProduct } from "@/lib/site-content";
+import IndiaLocationFields from "@/components/common/IndiaLocationFields";
 
 const STEPS = [
   { id: 1, label: "Address", icon: MapPin },
@@ -462,7 +463,7 @@ export default function CheckoutPage() {
       toast.error("City is required.");
       return false;
     }
-    if (cityTrimmed.length < 2 || !/^[a-zA-Z\s]+$/.test(cityTrimmed)) {
+    if (cityTrimmed.length < 2 || !/^[a-zA-Z\s\-().,]+$/.test(cityTrimmed)) {
       toast.error("Please enter a valid city name.");
       return false;
     }
@@ -673,43 +674,95 @@ export default function CheckoutPage() {
                 <div className="bg-white rounded-2xl border border-[#E5E5E5] p-4 sm:p-6">
                   <h2 className="font-bold text-lg text-[#0A0A0A] mb-5">Shipping Address</h2>
                   <div className="grid sm:grid-cols-2 gap-4">
-                    {[
-                      { key: "name", label: "Full Name", type: "text", span: false, placeholder: "John Doe" },
-                      { key: "phone", label: "Phone Number", type: "tel", span: false, placeholder: "9876543210" },
-                      { key: "line1", label: "Address Line 1", type: "text", span: true, placeholder: "Flat/House No., Building, Street" },
-                      { key: "line2", label: "Address Line 2 (Optional)", type: "text", span: true, placeholder: "Landmark, Area, Colony" },
-                      { key: "city", label: "City", type: "text", span: false, placeholder: "Bengaluru" },
-                      { key: "state", label: "State", type: "text", span: false, placeholder: "Karnataka" },
-                      { key: "pincode", label: "Pincode", type: "text", span: false, placeholder: "560001" },
-                      { key: "companyName", label: "Company Name (Optional)", type: "text", span: false, placeholder: "e.g. Acme Media Pvt Ltd" },
-                      { key: "gstin", label: "GSTIN (Optional)", type: "text", span: false, placeholder: "15-digit GSTIN (e.g. 29ABCDE1234F1Z5)" },
-                    ].map(({ key, label, type, span, placeholder }) => (
-                      <div key={key} className={cn("flex flex-col gap-1.5", span && "sm:col-span-2")}>
-                        <div className="flex items-center justify-between">
-                          <label htmlFor={`addr-${key}`} className="text-sm font-medium text-[#0A0A0A]">{label}</label>
-                          {key === "gstin" && (
-                            <span className="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">
-                              Input Tax Credit
-                            </span>
-                          )}
-                        </div>
-                        <input
-                          id={`addr-${key}`}
-                          type={type}
-                          placeholder={placeholder}
-                          value={address[key as keyof typeof address] || ""}
-                          maxLength={key === "gstin" ? 15 : undefined}
-                          onChange={(e) => {
-                            const val = key === "gstin" ? e.target.value.toUpperCase().replace(/\s/g, "") : e.target.value;
-                            setAddress((a) => ({ ...a, [key]: val }));
-                          }}
-                          className={cn(
-                            "h-10 px-3 rounded-lg border border-[#E5E5E5] text-sm focus:outline-none focus:ring-2 focus:ring-[#0A0A0A]",
-                            key === "gstin" && "font-mono uppercase tracking-wider placeholder:normal-case placeholder:tracking-normal placeholder:font-sans"
-                          )}
-                        />
+                    {/* Full Name & Phone */}
+                    <div className="flex flex-col gap-1.5 sm:col-span-1">
+                      <label htmlFor="addr-name" className="text-sm font-medium text-[#0A0A0A]">Full Name</label>
+                      <input
+                        id="addr-name"
+                        type="text"
+                        placeholder="John Doe"
+                        value={address.name || ""}
+                        onChange={(e) => setAddress((a) => ({ ...a, name: e.target.value }))}
+                        className="h-10 px-3 rounded-lg border border-[#E5E5E5] text-sm focus:outline-none focus:ring-2 focus:ring-[#0A0A0A]"
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1.5 sm:col-span-1">
+                      <label htmlFor="addr-phone" className="text-sm font-medium text-[#0A0A0A]">Phone Number</label>
+                      <input
+                        id="addr-phone"
+                        type="tel"
+                        placeholder="9876543210"
+                        value={address.phone || ""}
+                        onChange={(e) => setAddress((a) => ({ ...a, phone: e.target.value }))}
+                        className="h-10 px-3 rounded-lg border border-[#E5E5E5] text-sm focus:outline-none focus:ring-2 focus:ring-[#0A0A0A]"
+                      />
+                    </div>
+
+                    {/* Address Line 1 */}
+                    <div className="flex flex-col gap-1.5 sm:col-span-2">
+                      <label htmlFor="addr-line1" className="text-sm font-medium text-[#0A0A0A]">Address Line 1</label>
+                      <input
+                        id="addr-line1"
+                        type="text"
+                        placeholder="Flat/House No., Building, Street"
+                        value={address.line1 || ""}
+                        onChange={(e) => setAddress((a) => ({ ...a, line1: e.target.value }))}
+                        className="h-10 px-3 rounded-lg border border-[#E5E5E5] text-sm focus:outline-none focus:ring-2 focus:ring-[#0A0A0A]"
+                      />
+                    </div>
+
+                    {/* Address Line 2 */}
+                    <div className="flex flex-col gap-1.5 sm:col-span-2">
+                      <label htmlFor="addr-line2" className="text-sm font-medium text-[#0A0A0A]">Address Line 2 (Optional)</label>
+                      <input
+                        id="addr-line2"
+                        type="text"
+                        placeholder="Landmark, Area, Colony"
+                        value={address.line2 || ""}
+                        onChange={(e) => setAddress((a) => ({ ...a, line2: e.target.value }))}
+                        className="h-10 px-3 rounded-lg border border-[#E5E5E5] text-sm focus:outline-none focus:ring-2 focus:ring-[#0A0A0A]"
+                      />
+                    </div>
+
+                    {/* Pincode with Auto-fill, State dropdown, City dropdown */}
+                    <IndiaLocationFields
+                      pincode={address.pincode}
+                      state={address.state}
+                      city={address.city}
+                      onChange={(updates) => setAddress((a) => ({ ...a, ...updates }))}
+                    />
+
+                    {/* Company Name (Optional) */}
+                    <div className="flex flex-col gap-1.5 sm:col-span-1">
+                      <label htmlFor="addr-companyName" className="text-sm font-medium text-[#0A0A0A]">Company Name (Optional)</label>
+                      <input
+                        id="addr-companyName"
+                        type="text"
+                        placeholder="e.g. Acme Media Pvt Ltd"
+                        value={address.companyName || ""}
+                        onChange={(e) => setAddress((a) => ({ ...a, companyName: e.target.value }))}
+                        className="h-10 px-3 rounded-lg border border-[#E5E5E5] text-sm focus:outline-none focus:ring-2 focus:ring-[#0A0A0A]"
+                      />
+                    </div>
+
+                    {/* GSTIN (Optional) */}
+                    <div className="flex flex-col gap-1.5 sm:col-span-1">
+                      <div className="flex items-center justify-between">
+                        <label htmlFor="addr-gstin" className="text-sm font-medium text-[#0A0A0A]">GSTIN (Optional)</label>
+                        <span className="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">
+                          Input Tax Credit
+                        </span>
                       </div>
-                    ))}
+                      <input
+                        id="addr-gstin"
+                        type="text"
+                        placeholder="15-digit GSTIN (e.g. 29ABCDE1234F1Z5)"
+                        value={address.gstin || ""}
+                        maxLength={15}
+                        onChange={(e) => setAddress((a) => ({ ...a, gstin: e.target.value.toUpperCase().replace(/\s/g, "") }))}
+                        className="h-10 px-3 rounded-lg border border-[#E5E5E5] text-sm focus:outline-none focus:ring-2 focus:ring-[#0A0A0A] font-mono uppercase tracking-wider placeholder:normal-case placeholder:tracking-normal placeholder:font-sans"
+                      />
+                    </div>
                     {address.gstin && (
                       <div className="sm:col-span-2 flex items-center gap-2 p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
                         <span className="font-bold">✦ B2B Tax Invoice:</span>

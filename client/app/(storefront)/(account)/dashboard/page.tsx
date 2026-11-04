@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { formatPrice } from "@/lib/utils";
 import Image from "next/image";
 import { PRODUCTS_CATALOG } from "@/lib/products-catalog";
+import IndiaLocationFields from "@/components/common/IndiaLocationFields";
 
 const statusConfig = {
   pending_payment: { label: "Pending Payment", variant: "warning" as const },
@@ -188,7 +189,7 @@ export default function AccountDashboard() {
 
     if (formData.city) {
       const cityTrimmed = formData.city.trim();
-      if (cityTrimmed.length < 2 || !/^[a-zA-Z\s]+$/.test(cityTrimmed)) {
+      if (cityTrimmed.length < 2 || !/^[a-zA-Z\s\-().,]+$/.test(cityTrimmed)) {
         toast.error("Please enter a valid city name.");
         return;
       }
@@ -405,38 +406,14 @@ export default function AccountDashboard() {
                       className="h-10 px-3 rounded-lg border border-brand-border text-sm focus:outline-none focus:ring-2 focus:ring-brand-black/20"
                     />
                   </div>
-                  <div className="flex flex-col gap-1">
-                    <label className="text-xs font-semibold text-brand-black">City</label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="Bengaluru"
-                      value={editForm.city || ""}
-                      onChange={(e) => setEditForm({ ...editForm, city: e.target.value })}
-                      className="h-10 px-3 rounded-lg border border-brand-border text-sm focus:outline-none focus:ring-2 focus:ring-brand-black/20"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <label className="text-xs font-semibold text-brand-black">State</label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="Karnataka"
-                      value={editForm.state || ""}
-                      onChange={(e) => setEditForm({ ...editForm, state: e.target.value })}
-                      className="h-10 px-3 rounded-lg border border-brand-border text-sm focus:outline-none focus:ring-2 focus:ring-brand-black/20"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <label className="text-xs font-semibold text-brand-black">Pincode</label>
-                    <input
-                      type="text"
-                      required
-                      value={editForm.pincode || ""}
-                      onChange={(e) => setEditForm({ ...editForm, pincode: e.target.value })}
-                      className="h-10 px-3 rounded-lg border border-brand-border text-sm focus:outline-none focus:ring-2 focus:ring-brand-black/20"
-                    />
-                  </div>
+                  <IndiaLocationFields
+                    pincode={editForm.pincode || ""}
+                    state={editForm.state || ""}
+                    city={editForm.city || ""}
+                    onChange={(updates) => setEditForm((prev) => ({ ...prev, ...updates }))}
+                    labelClassName="text-xs font-semibold text-brand-black"
+                    inputClassName="border-brand-border focus:ring-brand-black/20"
+                  />
                   <div className="flex flex-col gap-1">
                     <label className="text-xs font-semibold text-brand-black">Company Name (Optional)</label>
                     <input
@@ -640,39 +617,14 @@ export default function AccountDashboard() {
                     className="h-10 px-3 rounded-lg border border-brand-border text-sm focus:outline-none focus:ring-2 focus:ring-brand-black/20"
                   />
                 </div>
-                <div className="flex flex-col gap-1">
-                  <label className="text-xs font-semibold text-brand-black">City</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Bengaluru"
-                    value={editForm.city || ""}
-                    onChange={(e) => setEditForm({ ...editForm, city: e.target.value })}
-                    className="h-10 px-3 rounded-lg border border-brand-border text-sm focus:outline-none focus:ring-2 focus:ring-brand-black/20"
-                  />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <label className="text-xs font-semibold text-brand-black">State</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Karnataka"
-                    value={editForm.state || ""}
-                    onChange={(e) => setEditForm({ ...editForm, state: e.target.value })}
-                    className="h-10 px-3 rounded-lg border border-brand-border text-sm focus:outline-none focus:ring-2 focus:ring-brand-black/20"
-                  />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <label className="text-xs font-semibold text-brand-black">Pincode</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="560001"
-                    value={editForm.pincode || ""}
-                    onChange={(e) => setEditForm({ ...editForm, pincode: e.target.value })}
-                    className="h-10 px-3 rounded-lg border border-brand-border text-sm focus:outline-none focus:ring-2 focus:ring-brand-black/20"
-                  />
-                </div>
+                <IndiaLocationFields
+                  pincode={editForm.pincode || ""}
+                  state={editForm.state || ""}
+                  city={editForm.city || ""}
+                  onChange={(updates) => setEditForm((prev) => ({ ...prev, ...updates }))}
+                  labelClassName="text-xs font-semibold text-brand-black"
+                  inputClassName="border-brand-border focus:ring-brand-black/20"
+                />
                 <div className="flex flex-col gap-1">
                   <label className="text-xs font-semibold text-brand-black">Company Name (Optional)</label>
                   <input
