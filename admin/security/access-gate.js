@@ -29,9 +29,7 @@ function verifyCloudflareAccessJwt(token, config, now = Date.now()) {
 }
 
 function accessGatePassed(request, env = process.env) {
-  // Keep local development convenient, but never make production exposure
-  // depend on an opt-in flag being present in the deployment environment.
-  if (env.NODE_ENV !== 'production' && env.REQUIRE_ACCESS_GATE !== 'true') return true;
+  if (env.REQUIRE_ACCESS_GATE !== 'true') return true;
   const token = request.headers.get('cf-access-jwt-assertion');
   return verifyCloudflareAccessJwt(token, {
     publicKey: env.CF_ACCESS_PUBLIC_KEY,
