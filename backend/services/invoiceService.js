@@ -16,17 +16,35 @@ class InvoiceService {
     try {
       const orderId = String(order.id ?? '');
       if (!/^[A-Za-z0-9_-]{1,80}$/.test(orderId)) throw new Error('Invalid invoice order ID');
-      // Create uploads/invoices directory if it doesn't exist
+
+      const htmlContent = this.generateHtml(order);
+
+      // Save to uploads/invoices directory if accessible
       const uploadsDir = path.join(__dirname, '../uploads/invoices');
       if (!fs.existsSync(uploadsDir)) {
         fs.mkdirSync(uploadsDir, { recursive: true });
       }
+      const filePath = path.join(uploadsDir, `${orderId}.html`);
+      fs.writeFileSync(filePath, htmlContent, 'utf8');
 
-      const formattedDate = new Date(order.date).toLocaleDateString('en-IN', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric'
-      });
+      return {
+        invoiceId: `CW-INV-${orderId}`,
+        invoiceUrl: `/uploads/invoices/${orderId}.html`,
+        html: htmlContent
+      };
+    } catch (error) {
+      console.error('Failed to create local invoice:', error.message);
+      return null;
+    }
+  }
+
+  generateHtml(order) {
+    const orderId = String(order.id ?? '');
+    const formattedDate = new Date(order.date || Date.now()).toLocaleDateString('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric'
+    });
 
       // Format items table rows
       const itemsHtml = order.items.map(item => {
@@ -489,17 +507,7 @@ class InvoiceService {
 </body>
 </html>`;
 
-      const filePath = path.join(uploadsDir, `${orderId}.html`);
-      fs.writeFileSync(filePath, htmlContent, 'utf8');
-
-      return {
-        invoiceId: `CW-INV-${orderId}`,
-        invoiceUrl: `/uploads/invoices/${orderId}.html`
-      };
-    } catch (error) {
-      console.error('Failed to create local invoice:', error.message);
-      return null;
-    }
+    return htmlContent;
   }
 }
 

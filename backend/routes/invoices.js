@@ -1,4 +1,5 @@
 const router = require('express').Router();
+const jwt = require('jsonwebtoken');
 const authMiddleware = require('../middleware/auth');
 const customerAuth = require('../middleware/customerAuth');
 const store = require('../store');
@@ -7,7 +8,7 @@ const multer = require('multer');
 const fs = require('fs');
 const path = require('path');
 const storageService = require('../services/storageService');
-const { requirePermission } = require('../security/permissions');
+const { requirePermission, getCanonicalRole, ROLE_PERMISSIONS } = require('../security/permissions');
 const { validateUploadedFile } = require('../utils/uploadValidation');
 const { isAllowedStoredUrl } = require('../security/storedUrl');
 const uploadLimiter = require('express-rate-limit')({ windowMs: 10 * 60 * 1000, limit: 5, standardHeaders: 'draft-8', legacyHeaders: false, message: { error: 'Too many uploads. Please try again later.' } });
@@ -40,6 +41,51 @@ const upload = multer({
   }
 });
 
+// Middleware to authenticate either admin or customer
+function authenticateCustomerOrAdmin(req, res, next) {
+  const secret = process.env.JWT_SECRET;
+  const candidates = [];
+  if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
+    const bearer = req.headers.authorization.slice('Bearer '.length).trim();
+    if (bearer) candidates.push(bearer);
+  }
+  if (req.headers.cookie) {
+    const cookies = {};
+    req.headers.cookie.split(';').forEach(c => {
+      const parts = c.split('=');
+      if (parts.length >= 2) {
+        cookies[parts[0].trim()] = parts.slice(1).join('=').trim();
+      }
+    });
+    if (cookies['__Host-adminToken']) candidates.push(cookies['__Host-adminToken']);
+    if (cookies.adminToken) candidates.push(cookies.adminToken);
+  }
+
+  if (secret && candidates.length > 0) {
+    for (const token of candidates) {
+      try {
+        const decoded = jwt.verify(token, secret, { algorithms: ['HS256'], maxAge: '15m' });
+        if (decoded && typeof decoded.role === 'string' && decoded.role.trim()) {
+          const canonicalRole = getCanonicalRole(decoded.role.trim().toLowerCase());
+          if (ROLE_PERMISSIONS[canonicalRole]) {
+            req.admin = { ...decoded, role: decoded.role || canonicalRole, canonicalRole };
+            return next();
+          }
+        }
+      } catch {
+        // Not a valid admin token, keep checking
+      }
+    }
+  }
+
+  if (process.env.NODE_ENV !== 'production' && process.env.DEV_BYPASS_AUTH === 'true') {
+    req.admin = { id: 6, username: 'Arnav', email: 'arnavpaniya@gmail.com', role: 'owner' };
+    return next();
+  }
+
+  customerAuth(req, res, next);
+}
+
 // POST /api/invoices/:orderId (Compile/Auto-generate local invoice)
 router.post('/:orderId', authMiddleware, requirePermission('invoices:write'), async (req, res) => {
   try {
@@ -47,7 +93,7 @@ router.post('/:orderId', authMiddleware, requirePermission('invoices:write'), as
     
     // Fetch the order data first
     const order = await store.getOrderById(orderId);
-    if (!order || order.payment.status === 'pending') return res.status(404).json({ error: 'Order not found' });
+    if (!order) return res.status(404).json({ error: 'Order not found' });
 
     // Generate Custom Local invoice
     const invoiceResult = await invoiceService.createInvoice(order);
@@ -103,7 +149,7 @@ router.post('/upload/:orderId', authMiddleware, requirePermission('invoices:writ
     }
 
     const order = await store.getOrderById(orderId);
-    if (!order || order.payment.status === 'pending') return res.status(404).json({ error: 'Order not found' });
+    if (!order) return res.status(404).json({ error: 'Order not found' });
 
     let invoiceUrl = `/uploads/invoices/${req.file.filename}`;
     const cloudUrl = await storageService.uploadToCloud(req.file.path, 'invoices');
@@ -131,24 +177,68 @@ router.post('/upload/:orderId', authMiddleware, requirePermission('invoices:writ
   }
 });
 
-// GET /api/invoices/:orderId (Public download/view redirect)
-router.get('/:orderId', customerAuth, async (req, res) => {
+// GET /api/invoices/:orderId (Download/view invoice for Customer or Admin)
+router.get('/:orderId', authenticateCustomerOrAdmin, async (req, res) => {
   try {
-    await store.claimLegacyOrdersByVerifiedEmail(req.user.uid, req.user.email);
-    const order = await store.getOrderById(req.params.orderId);
-    if (!order || order.customerUid !== req.user.uid) {
+    const { orderId } = req.params;
+    if (!orderId || !/^[A-Za-z0-9_-]{1,80}$/.test(orderId)) {
       return res.status(404).send('Invoice not found.');
     }
-    const targetUrl = order ? (order.invoiceUrl || order.swipeInvoiceUrl) : null;
-    if (!order || !targetUrl) {
-      return res.status(404).send('Invoice not found for this order.');
+
+    const order = await store.getOrderById(orderId);
+    if (!order) {
+      return res.status(404).send('Invoice not found.');
     }
-    if (!isAllowedStoredUrl(targetUrl, { allowInvoicePath: true })) return res.status(404).send('Invoice not found.');
-    // Redirect to the actual invoice URL
+
+    // Customer authorization check (Admins are always authorized)
+    if (!req.admin) {
+      if (req.user) {
+        await store.claimLegacyOrdersByVerifiedEmail(req.user.uid, req.user.email);
+        const orderEmail = (order.customerSnapshot?.email || order.shippingAddress?.email || '').toLowerCase();
+        const userEmail = (req.user.email || '').toLowerCase();
+        const isOwner = order.customerUid === req.user.uid || (orderEmail && orderEmail === userEmail);
+        if (!isOwner) {
+          return res.status(404).send('Invoice not found.');
+        }
+      } else {
+        return res.status(401).send('Authentication required.');
+      }
+    }
+
+    const targetUrl = order.invoiceUrl || order.swipeInvoiceUrl || null;
+
+    // External Cloudinary or CDN URL
+    if (targetUrl && /^https?:\/\//i.test(targetUrl)) {
+      if (!isAllowedStoredUrl(targetUrl, { allowInvoicePath: true })) {
+        return res.status(404).send('Invoice not found.');
+      }
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      return res.redirect(targetUrl);
+    }
+
+    // Local file path on disk (if uploaded PDF or saved HTML exists)
+    if (targetUrl && /^\/?uploads\/invoices\//i.test(targetUrl)) {
+      const filename = path.basename(targetUrl);
+      const filePath = path.join(__dirname, '../uploads/invoices', filename);
+      if (fs.existsSync(filePath)) {
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        if (filename.toLowerCase().endsWith('.pdf')) {
+          res.setHeader('Content-Type', 'application/pdf');
+          res.setHeader('Content-Disposition', `inline; filename="invoice-${orderId}.pdf"`);
+          return res.sendFile(filePath);
+        }
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        return res.sendFile(filePath);
+      }
+    }
+
+    // Dynamic generation fallback: generate clean printable HTML directly
+    const html = invoiceService.generateHtml(order);
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.redirect(targetUrl);
+    return res.send(html);
   } catch (err) {
-    console.error(err);
+    console.error('Invoice retrieval error:', err);
     res.status(500).json({ error: 'Internal Server Error' });
   }
 });

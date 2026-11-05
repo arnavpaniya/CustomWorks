@@ -30,7 +30,12 @@ export function createAdminFetch(apiBaseUrl: string, fetchImpl: typeof fetch) {
     const send = () => {
       const headers = new Headers(requestTemplate?.headers);
       new Headers(init?.headers).forEach((value, key) => headers.set(key, value));
-      if (mutating && csrfToken) headers.set("X-CSRF-Token", csrfToken);
+      let activeCsrf = csrfToken;
+      if (!activeCsrf && typeof document !== "undefined") {
+        const cookie = document.cookie.split("; ").find((part) => part.startsWith("__Host-adminCsrf=") || part.startsWith("adminCsrf="));
+        if (cookie) activeCsrf = decodeURIComponent(cookie.split("=").slice(1).join("="));
+      }
+      if (mutating && activeCsrf) headers.set("X-CSRF-Token", activeCsrf);
       const options: RequestInit = { ...init, method, headers, credentials: "include" };
       const request = requestTemplate ? new Request(requestTemplate.clone(), options) : input;
       return requestTemplate ? fetchImpl(request) : fetchImpl(request, options);
@@ -38,7 +43,7 @@ export function createAdminFetch(apiBaseUrl: string, fetchImpl: typeof fetch) {
 
     const response = await send();
     if (
-      response.status !== 401 ||
+      (response.status !== 401 && response.status !== 403) ||
       target.pathname.endsWith("/auth/admin-login") ||
       target.pathname.endsWith("/auth/admin-csrf") ||
       target.pathname.endsWith("/auth/admin-refresh-token")

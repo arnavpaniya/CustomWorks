@@ -1498,19 +1498,29 @@ export default function AdminDashboard() {
   const handleCompileInvoice = async (orderId: string) => {
     if (!adminSession) return;
     try {
+      const csrfCookie = typeof document !== "undefined"
+        ? document.cookie.split("; ").find((part) => part.startsWith("__Host-adminCsrf=") || part.startsWith("adminCsrf="))
+        : null;
+      const csrfToken = csrfCookie ? decodeURIComponent(csrfCookie.split("=").slice(1).join("=")) : "";
+
       const response = await fetch(`${API_URL}/invoices/${orderId}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
         },
+        credentials: "include",
       });
 
-      if (!response.ok) throw new Error("Bill generation failed");
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || "Bill generation failed");
+      }
       toast.success("Bill generated and saved!");
       fetchData();
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
-      toast.error("Invoice compilation failure.");
+      toast.error(err.message || "Invoice compilation failure.");
     }
   };
 
@@ -1521,15 +1531,22 @@ export default function AdminDashboard() {
     formData.append("invoice", file);
 
     try {
+      const csrfCookie = typeof document !== "undefined"
+        ? document.cookie.split("; ").find((part) => part.startsWith("__Host-adminCsrf=") || part.startsWith("adminCsrf="))
+        : null;
+      const csrfToken = csrfCookie ? decodeURIComponent(csrfCookie.split("=").slice(1).join("=")) : "";
+
       const response = await fetch(`${API_URL}/invoices/upload/${orderId}`, {
         method: "POST",
         headers: {
+          ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
         },
+        credentials: "include",
         body: formData,
       });
 
       if (!response.ok) {
-        const errorData = await response.json();
+        const errorData = await response.json().catch(() => ({}));
         throw new Error(errorData.error || "Invoice upload failed");
       }
 
