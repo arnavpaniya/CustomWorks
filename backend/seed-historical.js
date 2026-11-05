@@ -68,7 +68,7 @@ async function seed() {
 
     // We will generate orders spread over the last 365 days
     for (let i = 1; i <= numOrders; i++) {
-      const orderNum = String(i).padStart(6, '0');
+      const orderNum = String(i).padStart(5, '0');
       const orderId = `CW-${orderNum}`;
 
       // Choose a date

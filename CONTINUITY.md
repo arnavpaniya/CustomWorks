@@ -1,7 +1,7 @@
 # Project Continuity Snapshot
 
-**Last Updated**: 2026-11-06T03:51:00+05:30  
-**Last Task**: Purged test orders, payments, notifications, page views, and reset order ID sequence to 1. Preserved admin accounts & product catalog.
+**Last Updated**: 2026-11-06T03:53:00+05:30  
+**Last Task**: Changed order sequence formatting to 5 digits (`CW-00001`) starting from next order.
 
 ## Architecture & Subsystems
 - `client/` — Next.js 16 (App Router, Tailwind v4, Zustand, Port 3000)

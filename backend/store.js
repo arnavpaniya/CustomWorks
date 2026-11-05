@@ -585,7 +585,7 @@ module.exports = {
       }
     const seqRes = await client.query("SELECT nextval('order_id_seq')");
     const nextVal = seqRes.rows[0].nextval;
-    const formattedNum = String(nextVal).padStart(6, '0');
+    const formattedNum = String(nextVal).padStart(5, '0');
     const id = `CW-${formattedNum}`;
     const paymentMethod = "razorpay";
     const status = "pending_payment";
