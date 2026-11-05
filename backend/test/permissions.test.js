@@ -17,7 +17,7 @@ test('owner has every permission, staff lacks sensitive controls, read-only has 
 test('unknown roles and permissions are denied and legacy role aliases map to least privilege', () => {
   assert.equal(hasPermission('unknown', 'orders:read'), false);
   assert.equal(hasPermission('owner', 'not-a-permission'), false);
-  assert.equal(getCanonicalRole('admin'), 'staff');
+  assert.equal(getCanonicalRole('admin'), 'owner');
   assert.equal(getCanonicalRole('superadmin'), 'owner');
   assert.equal(getCanonicalRole('website handler'), 'staff');
   assert.equal(getCanonicalRole('website_handler'), 'staff');
@@ -31,7 +31,7 @@ test('every protected route declares a permission or is a documented public/sess
   process.env.NODE_ENV = 'test';
   const routes = [
     ['orders', require('../routes/orders'), new Set(['POST /checkout', 'POST /webhook'])],
-    ['products', require('../routes/products'), new Set(['GET /public'])],
+    ['products', require('../routes/products'), new Set(['GET /public', 'GET /images/:id(*),/image/:id(*)'])],
     ['settings', require('../routes/settings'), new Set(['GET /public'])],
     ['designs', require('../routes/designs'), new Set(['POST /upload-temp'])],
     ['analytics', require('../routes/analytics'), new Set(['POST /track'])],

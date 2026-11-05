@@ -74,6 +74,6 @@ module.exports = (req, res, next) => {
     return res.status(403).json({ error: 'Access Denied: Insufficient permissions' });
   }
 
-  req.admin = { ...decoded, role: canonicalRole };
+  req.admin = { ...decoded, role: decoded.role || canonicalRole, canonicalRole };
   next();
 };
