@@ -204,11 +204,84 @@ router.get('/public/:id', verifyCustomerOrAdmin, requirePermissionIfAdmin('order
 // GET /api/orders/notifications (Admin only)
 router.get('/notifications', authMiddleware, requirePermission('orders:read'), async (req, res) => {
   try {
-    const logs = await store.getWhatsappNotifications();
+    const { status } = req.query;
+    const logs = await store.getWhatsappNotifications(status ? { status } : {});
     res.json({ logs });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+// POST /api/orders/notifications/:id/send (Admin: Send pending email)
+router.post('/notifications/:id/send', authMiddleware, requirePermission('orders:write'), async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { subject, message, recipientEmail } = req.body || {};
+    const { sendQueuedEmail } = require('../utils/mailer');
+    const updated = await sendQueuedEmail(id, { subject, message, recipientEmail }, req.admin?.username || 'Admin');
+    res.json({ success: true, notification: updated });
+  } catch (err) {
+    console.error('Failed to send pending email:', err);
+    res.status(500).json({ error: err.message || 'Failed to dispatch email' });
+  }
+});
+
+// POST /api/orders/notifications/:id/discard (Admin: Do not send / Discard pending email)
+router.post('/notifications/:id/discard', authMiddleware, requirePermission('orders:write'), async (req, res) => {
+  try {
+    const { id } = req.params;
+    const updated = await store.updateWhatsappNotification(id, {
+      status: 'discarded',
+      adminUser: req.admin?.username || 'Admin'
+    });
+    if (!updated) return res.status(404).json({ error: 'Notification not found' });
+    res.json({ success: true, notification: updated });
+  } catch (err) {
+    console.error('Failed to discard notification:', err);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+// PUT /api/orders/notifications/:id (Admin: Edit draft without sending)
+router.put('/notifications/:id', authMiddleware, requirePermission('orders:write'), async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { subject, message, recipientEmail } = req.body || {};
+    const updated = await store.updateWhatsappNotification(id, {
+      subject,
+      message,
+      recipientEmail,
+      adminUser: req.admin?.username || 'Admin'
+    });
+    if (!updated) return res.status(404).json({ error: 'Notification not found' });
+    res.json({ success: true, notification: updated });
+  } catch (err) {
+    console.error('Failed to update notification:', err);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+// POST /api/orders/notifications/compose (Admin: Compose direct email)
+router.post('/notifications/compose', authMiddleware, requirePermission('orders:write'), async (req, res) => {
+  try {
+    const { to, subject, message, orderId, phone } = req.body || {};
+    if (!to || !subject || !message) {
+      return res.status(400).json({ error: 'Recipient email, subject, and message are required.' });
+    }
+    const { composeAndSendEmail } = require('../utils/mailer');
+    const created = await composeAndSendEmail({
+      to,
+      subject,
+      message,
+      orderId: orderId || null,
+      phone: phone || 'Customer',
+      adminUser: req.admin?.username || 'Admin'
+    });
+    res.json({ success: true, notification: created });
+  } catch (err) {
+    console.error('Failed to compose and send email:', err);
+    res.status(500).json({ error: err.message || 'Failed to dispatch email' });
   }
 });
 

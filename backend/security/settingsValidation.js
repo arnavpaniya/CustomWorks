@@ -49,6 +49,7 @@ function validatePublicSetting(defaults, key, input) {
 
 const DEFAULT_EMAIL_SETTINGS = {
   email_notifications_enabled: 'true',
+  email_dispatch_mode: 'manual',
   email_toggle_payment_verified: 'true',
   email_toggle_payment_rejected: 'true',
   email_toggle_design_submitted: 'true',
@@ -84,6 +85,10 @@ function selectAdminSettings(publicDefaults, emailDefaults, databaseSettings) {
 function validateAdminSetting(publicDefaults, emailDefaults, key, input) {
   const effectiveEmailDefaults = emailDefaults || DEFAULT_EMAIL_SETTINGS;
   if (Object.prototype.hasOwnProperty.call(effectiveEmailDefaults, key)) {
+    if (key === 'email_dispatch_mode') {
+      if (input === 'manual' || input === 'auto') return { valid: true, value: input };
+      return { valid: false };
+    }
     if (input === true || input === 'true') return { valid: true, value: 'true' };
     if (input === false || input === 'false') return { valid: true, value: 'false' };
     return { valid: false };

@@ -34,6 +34,9 @@ test('admin setting validation handles email notification settings and public se
   assert.deepEqual(validateAdminSetting(defaults, DEFAULT_EMAIL_SETTINGS, 'email_notifications_enabled', true), { valid: true, value: 'true' });
   assert.deepEqual(validateAdminSetting(defaults, DEFAULT_EMAIL_SETTINGS, 'email_notifications_enabled', false), { valid: true, value: 'false' });
   assert.deepEqual(validateAdminSetting(defaults, DEFAULT_EMAIL_SETTINGS, 'email_toggle_payment_verified', 'false'), { valid: true, value: 'false' });
+  assert.deepEqual(validateAdminSetting(defaults, DEFAULT_EMAIL_SETTINGS, 'email_dispatch_mode', 'manual'), { valid: true, value: 'manual' });
+  assert.deepEqual(validateAdminSetting(defaults, DEFAULT_EMAIL_SETTINGS, 'email_dispatch_mode', 'auto'), { valid: true, value: 'auto' });
+  assert.equal(validateAdminSetting(defaults, DEFAULT_EMAIL_SETTINGS, 'email_dispatch_mode', 'invalid').valid, false);
 
   // Invalid email setting values
   assert.equal(validateAdminSetting(defaults, DEFAULT_EMAIL_SETTINGS, 'email_notifications_enabled', 'maybe').valid, false);

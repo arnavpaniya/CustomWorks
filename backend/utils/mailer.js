@@ -308,6 +308,30 @@ async function triggerEmailNotification(orderId, eventKey, meta = {}, adminUser 
       ctaUrl
     );
 
+    const plainTextBody = `Subject: ${subject}\n\n${body.replace(/<[^>]*>/g, "")}`;
+
+    // Check if email dispatch mode is manual (queue as draft) or auto (send immediately)
+    let dispatchMode = 'manual';
+    try {
+      const modeRes = await pool.query("SELECT value FROM settings WHERE key = 'email_dispatch_mode'");
+      if (modeRes.rows.length > 0 && modeRes.rows[0].value) {
+        dispatchMode = modeRes.rows[0].value;
+      }
+    } catch (modeErr) {
+      console.warn("Could not query email_dispatch_mode setting:", modeErr.message);
+    }
+
+    if (dispatchMode === 'manual') {
+      // Queue as pending draft in Communications CRM for admin review & approval!
+      await pool.query(
+        `INSERT INTO whatsapp_notifications (order_id, phone, event, message, admin_user, status, recipient_email, subject, html_content, created_at)
+         VALUES ($1, $2, $3, $4, $5, 'pending', $6, $7, $8, CURRENT_TIMESTAMP)`,
+        [orderId, phone, `Email: ${eventKey.toUpperCase()}`, plainTextBody, adminUser, recipientEmail, subject, htmlContent]
+      );
+      console.log(`[Mailer] Queued pending email for order ${orderId} (${eventKey}) in Communications CRM for admin review.`);
+      return;
+    }
+
     // Send the email message via universal dispatcher
     await dispatchEmail({
       from: MAIL_FROM,
@@ -315,16 +339,16 @@ async function triggerEmailNotification(orderId, eventKey, meta = {}, adminUser 
       to: recipientEmail,
       subject,
       html: htmlContent,
+      text: plainTextBody,
     });
 
     console.log(`Successfully dispatched transactional email to ${recipientEmail} for order ${orderId}`);
 
     // Log this dispatch in whatsapp_notifications so it displays in unified customer chat CRM
-    const plainTextBody = `Subject: ${subject}\n\n${body.replace(/<[^>]*>/g, "")}`;
     await pool.query(
-      `INSERT INTO whatsapp_notifications (order_id, phone, event, message, admin_user)
-       VALUES ($1, $2, $3, $4, $5)`,
-      [orderId, phone, `Email: ${eventKey.toUpperCase()}`, plainTextBody, adminUser]
+      `INSERT INTO whatsapp_notifications (order_id, phone, event, message, admin_user, status, recipient_email, subject, html_content, sent_at)
+       VALUES ($1, $2, $3, $4, $5, 'sent', $6, $7, $8, CURRENT_TIMESTAMP)`,
+      [orderId, phone, `Email: ${eventKey.toUpperCase()}`, plainTextBody, adminUser, recipientEmail, subject, htmlContent]
     );
 
   } catch (err) {
@@ -332,14 +356,97 @@ async function triggerEmailNotification(orderId, eventKey, meta = {}, adminUser 
     // Log the error in DB to maintain integrity
     try {
       await pool.query(
-        `INSERT INTO whatsapp_notifications (order_id, phone, event, message, admin_user)
-         VALUES ($1, $2, $3, $4, $5)`,
-        [orderId, "Failed", `Email Error: ${eventKey.toUpperCase()}`, `SMTP Error: ${err.message}`, adminUser]
+        `INSERT INTO whatsapp_notifications (order_id, phone, event, message, admin_user, status, recipient_email, subject, created_at)
+         VALUES ($1, $2, $3, $4, $5, 'failed', $6, $7, CURRENT_TIMESTAMP)`,
+        [orderId, "Failed", `Email Error: ${eventKey.toUpperCase()}`, `SMTP Error: ${err.message}`, adminUser, "", `Error: ${eventKey}`]
       );
     } catch (dbErr) {
       console.error("Could not write mail error log to db:", dbErr);
     }
   }
+}
+
+/**
+ * Sends a previously queued pending email with optional admin edits
+ */
+async function sendQueuedEmail(notificationId, overrides = {}, adminUser = 'Admin') {
+  const { pool } = require("../store");
+  const notificationRes = await pool.query('SELECT * FROM whatsapp_notifications WHERE id = $1', [notificationId]);
+  if (notificationRes.rows.length === 0) throw new Error("Queued email notification not found");
+  const n = notificationRes.rows[0];
+
+  const recipientEmail = overrides.recipientEmail || n.recipient_email;
+  const subject = overrides.subject || n.subject;
+  const textMessage = overrides.message || n.message;
+  let html = overrides.htmlContent || n.html_content;
+
+  if (!recipientEmail) throw new Error("Recipient email address is required");
+  if (!subject) throw new Error("Email subject is required");
+
+  // If user edited text message, generate updated branded template
+  if (overrides.message && (!overrides.htmlContent || overrides.htmlContent === n.html_content)) {
+    const cleanBodyHtml = textMessage.replace(/\n/g, '<br>');
+    html = getBrandedTemplate(
+      recipientEmail.split('@')[0],
+      n.order_id || '',
+      subject,
+      cleanBodyHtml
+    );
+  }
+
+  await dispatchEmail({
+    from: MAIL_FROM,
+    replyTo: MAIL_REPLY_TO,
+    to: recipientEmail,
+    subject,
+    html: html || `<p>${textMessage.replace(/\n/g, '<br>')}</p>`,
+    text: textMessage
+  });
+
+  const updateRes = await pool.query(
+    `UPDATE whatsapp_notifications
+     SET status = 'sent', sent_at = CURRENT_TIMESTAMP, admin_user = $1, message = $2, subject = $3, recipient_email = $4, html_content = $5
+     WHERE id = $6 RETURNING *`,
+    [adminUser, textMessage, subject, recipientEmail, html, notificationId]
+  );
+
+  return updateRes.rows[0];
+}
+
+/**
+ * Dispatches a direct custom email composed by an admin from Communications CRM
+ */
+async function composeAndSendEmail({ to, subject, message, orderId = null, phone = 'Customer', adminUser = 'Admin' }) {
+  const { pool } = require("../store");
+  if (!to) throw new Error("Recipient email is required");
+  if (!subject) throw new Error("Subject is required");
+  if (!message) throw new Error("Message body is required");
+
+  const htmlContent = getBrandedTemplate(
+    to.split('@')[0],
+    orderId || 'CustomWorks',
+    subject,
+    message.replace(/\n/g, '<br>')
+  );
+
+  await dispatchEmail({
+    from: MAIL_FROM,
+    replyTo: MAIL_REPLY_TO,
+    to,
+    subject,
+    html: htmlContent,
+    text: message
+  });
+
+  const plainTextBody = `Subject: ${subject}\n\n${message}`;
+  const res = await pool.query(
+    `INSERT INTO whatsapp_notifications (order_id, phone, event, message, admin_user, status, recipient_email, subject, html_content, sent_at)
+     VALUES ($1, $2, $3, $4, $5, 'sent', $6, $7, $8, CURRENT_TIMESTAMP)
+     RETURNING *`,
+    [orderId, phone, 'Email: DIRECT_MESSAGE', plainTextBody, adminUser, to, subject, htmlContent]
+  );
+
+  return res.rows[0];
 }
 
 // Dispatches a subscriber welcome email with brand perks
@@ -514,9 +621,12 @@ async function sendNewsletterBroadcastEmail({ recipientEmail, subject, headline,
 
 module.exports = {
   triggerEmailNotification,
+  sendQueuedEmail,
+  composeAndSendEmail,
   sendNewsletterWelcomeEmail,
   sendNewsletterTestEmail,
   sendNewsletterBroadcastEmail,
   generateNewsletterHtml,
   dispatchEmail,
+  getBrandedTemplate,
 };

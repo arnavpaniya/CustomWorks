@@ -407,6 +407,11 @@ async function initDb() {
     // Migrate: add admin_user column if missing
     await client.query("ALTER TABLE whatsapp_notifications ADD COLUMN IF NOT EXISTS admin_user VARCHAR(100) DEFAULT 'System';");
     await client.query("ALTER TABLE whatsapp_notifications ALTER COLUMN order_id DROP NOT NULL;");
+    await client.query("ALTER TABLE whatsapp_notifications ADD COLUMN IF NOT EXISTS status VARCHAR(20) DEFAULT 'sent';");
+    await client.query("ALTER TABLE whatsapp_notifications ADD COLUMN IF NOT EXISTS recipient_email VARCHAR(255);");
+    await client.query("ALTER TABLE whatsapp_notifications ADD COLUMN IF NOT EXISTS subject VARCHAR(500);");
+    await client.query("ALTER TABLE whatsapp_notifications ADD COLUMN IF NOT EXISTS html_content TEXT;");
+    await client.query("ALTER TABLE whatsapp_notifications ADD COLUMN IF NOT EXISTS created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP;");
 
     // Create settings table
     await client.query(`
@@ -1782,8 +1787,15 @@ module.exports = {
     return res.rowCount > 0;
   },
 
-  getWhatsappNotifications: async () => {
-    const res = await pool.query('SELECT * FROM whatsapp_notifications ORDER BY sent_at DESC');
+  getWhatsappNotifications: async (filter = {}) => {
+    let query = 'SELECT * FROM whatsapp_notifications';
+    const params = [];
+    if (filter.status) {
+      params.push(filter.status);
+      query += ` WHERE status = $${params.length}`;
+    }
+    query += ' ORDER BY created_at DESC, sent_at DESC, id DESC';
+    const res = await pool.query(query, params);
     return res.rows.map(row => ({
       id: row.id,
       orderId: row.order_id,
@@ -1791,13 +1803,96 @@ module.exports = {
       event: row.event,
       message: row.message,
       adminUser: row.admin_user || 'System',
-      sentAt: row.sent_at
+      sentAt: row.sent_at,
+      status: row.status || 'sent',
+      recipientEmail: row.recipient_email || '',
+      subject: row.subject || '',
+      htmlContent: row.html_content || '',
+      createdAt: row.created_at || row.sent_at
     }));
+  },
+
+  getWhatsappNotificationById: async (id) => {
+    const res = await pool.query('SELECT * FROM whatsapp_notifications WHERE id = $1', [id]);
+    if (res.rows.length === 0) return null;
+    const row = res.rows[0];
+    return {
+      id: row.id,
+      orderId: row.order_id,
+      phone: row.phone,
+      event: row.event,
+      message: row.message,
+      adminUser: row.admin_user || 'System',
+      sentAt: row.sent_at,
+      status: row.status || 'sent',
+      recipientEmail: row.recipient_email || '',
+      subject: row.subject || '',
+      htmlContent: row.html_content || '',
+      createdAt: row.created_at || row.sent_at
+    };
+  },
+
+  updateWhatsappNotification: async (id, updates = {}) => {
+    const fields = [];
+    const values = [];
+    if (updates.message !== undefined) {
+      values.push(updates.message);
+      fields.push(`message = $${values.length}`);
+    }
+    if (updates.subject !== undefined) {
+      values.push(updates.subject);
+      fields.push(`subject = $${values.length}`);
+    }
+    if (updates.recipientEmail !== undefined) {
+      values.push(updates.recipientEmail);
+      fields.push(`recipient_email = $${values.length}`);
+    }
+    if (updates.htmlContent !== undefined) {
+      values.push(updates.htmlContent);
+      fields.push(`html_content = $${values.length}`);
+    }
+    if (updates.status !== undefined) {
+      values.push(updates.status);
+      fields.push(`status = $${values.length}`);
+    }
+    if (updates.adminUser !== undefined) {
+      values.push(updates.adminUser);
+      fields.push(`admin_user = $${values.length}`);
+    }
+    if (updates.sentAt !== undefined) {
+      values.push(updates.sentAt);
+      fields.push(`sent_at = $${values.length}`);
+    }
+    if (fields.length === 0) return null;
+    values.push(id);
+    const query = `UPDATE whatsapp_notifications SET ${fields.join(', ')} WHERE id = $${values.length} RETURNING *`;
+    const res = await pool.query(query, values);
+    if (res.rows.length === 0) return null;
+    const row = res.rows[0];
+    return {
+      id: row.id,
+      orderId: row.order_id,
+      phone: row.phone,
+      event: row.event,
+      message: row.message,
+      adminUser: row.admin_user || 'System',
+      sentAt: row.sent_at,
+      status: row.status || 'sent',
+      recipientEmail: row.recipient_email || '',
+      subject: row.subject || '',
+      htmlContent: row.html_content || '',
+      createdAt: row.created_at || row.sent_at
+    };
+  },
+
+  deleteWhatsappNotification: async (id) => {
+    const res = await pool.query('DELETE FROM whatsapp_notifications WHERE id = $1 RETURNING id', [id]);
+    return res.rowCount > 0;
   },
 
   logWhatsappNotification: async (orderId, phone, event, message, adminUser = 'System') => {
     const res = await pool.query(
-      'INSERT INTO whatsapp_notifications (order_id, phone, event, message, admin_user) VALUES ($1, $2, $3, $4, $5) RETURNING *',
+      'INSERT INTO whatsapp_notifications (order_id, phone, event, message, admin_user, status, sent_at) VALUES ($1, $2, $3, $4, $5, \'sent\', CURRENT_TIMESTAMP) RETURNING *',
       [orderId, phone, event, message, adminUser]
     );
     const row = res.rows[0];
@@ -1808,7 +1903,12 @@ module.exports = {
       event: row.event,
       message: row.message,
       adminUser: row.admin_user || 'System',
-      sentAt: row.sent_at
+      sentAt: row.sent_at,
+      status: row.status || 'sent',
+      recipientEmail: row.recipient_email || '',
+      subject: row.subject || '',
+      htmlContent: row.html_content || '',
+      createdAt: row.created_at || row.sent_at
     } : null;
   },
 

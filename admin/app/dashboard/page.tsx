@@ -616,6 +616,28 @@ export default function AdminDashboard() {
   const [whatsappLogs, setWhatsappLogs] = useState<any[]>([]);
   const [selectedCrmContact, setSelectedCrmContact] = useState<string | null>(null);
 
+  // Communications CRM Email Review & Control States
+  const [selectedEmailDraft, setSelectedEmailDraft] = useState<any | null>(null);
+  const [showEmailReviewModal, setShowEmailReviewModal] = useState(false);
+  const [showComposeEmailModal, setShowComposeEmailModal] = useState(false);
+  const [crmViewFilter, setCrmViewFilter] = useState<"all" | "pending" | "sent">("all");
+  const [crmSendingId, setCrmSendingId] = useState<string | null>(null);
+  const [crmDiscardingId, setCrmDiscardingId] = useState<string | null>(null);
+  const [editDraftForm, setEditDraftForm] = useState({
+    recipientEmail: "",
+    subject: "",
+    message: "",
+  });
+  const [composeEmailForm, setComposeEmailForm] = useState({
+    to: "",
+    subject: "",
+    message: "",
+    orderId: "",
+    phone: "",
+  });
+  const [crmThreadMessage, setCrmThreadMessage] = useState("");
+  const [crmThreadSubject, setCrmThreadSubject] = useState("");
+
   // Newsletter Management States
   const [newsletterSubscribers, setNewsletterSubscribers] = useState<any[]>([]);
   const [newsletterStats, setNewsletterStats] = useState({ total: 0, active: 0, unsubscribed: 0, today: 0 });
@@ -786,6 +808,7 @@ export default function AdminDashboard() {
   // Email Notification Settings State
   const [emailSettings, setEmailSettings] = useState<Record<string, string>>({
     email_notifications_enabled: 'true',
+    email_dispatch_mode: 'manual',
     email_toggle_payment_verified: 'true',
     email_toggle_payment_rejected: 'true',
     email_toggle_design_submitted: 'true',
@@ -1573,6 +1596,205 @@ export default function AdminDashboard() {
       }
     };
     input.click();
+  };
+
+  // Communications CRM: Open Email Draft for Review & Editing
+  const handleOpenEmailReview = (log: any) => {
+    let cleanMessage = log.message || "";
+    let extractedSubject = log.subject || "";
+    if (!extractedSubject && cleanMessage.startsWith("Subject: ")) {
+      const parts = cleanMessage.split("\n\n");
+      extractedSubject = parts[0].replace(/^Subject:\s*/, "");
+      cleanMessage = parts.slice(1).join("\n\n");
+    } else if (cleanMessage.startsWith("Subject: ")) {
+      cleanMessage = cleanMessage.replace(/^Subject:[\s\S]*?\n\n/, "");
+    }
+
+    setSelectedEmailDraft(log);
+    setEditDraftForm({
+      recipientEmail: log.recipientEmail || log.recipient_email || "",
+      subject: extractedSubject,
+      message: cleanMessage,
+    });
+    setShowEmailReviewModal(true);
+  };
+
+  // Communications CRM: Send Pending Email
+  const handleSendPendingEmail = async (id: number | string, customData?: { subject?: string; message?: string; recipientEmail?: string }) => {
+    if (!adminSession) return;
+    setCrmSendingId(String(id));
+    try {
+      const csrfCookie = typeof document !== "undefined"
+        ? document.cookie.split("; ").find((part) => part.startsWith("__Host-adminCsrf=") || part.startsWith("adminCsrf="))
+        : null;
+      const csrfToken = csrfCookie ? decodeURIComponent(csrfCookie.split("=").slice(1).join("=")) : "";
+
+      const res = await fetch(`${API_URL}/orders/notifications/${id}/send`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
+        },
+        credentials: "include",
+        body: JSON.stringify(customData || {}),
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || "Failed to dispatch email");
+      }
+
+      toast.success("Email sent to client successfully!");
+      setShowEmailReviewModal(false);
+      setSelectedEmailDraft(null);
+      fetchData(undefined, true);
+    } catch (err: any) {
+      console.error(err);
+      toast.error(err.message || "Failed to send email");
+    } finally {
+      setCrmSendingId(null);
+    }
+  };
+
+  // Communications CRM: Discard (Do Not Send) Pending Email
+  const handleDiscardPendingEmail = async (id: number | string) => {
+    if (!adminSession) return;
+    if (!confirm("Are you sure you do not want to send this email? The draft will be cancelled.")) return;
+    setCrmDiscardingId(String(id));
+    try {
+      const csrfCookie = typeof document !== "undefined"
+        ? document.cookie.split("; ").find((part) => part.startsWith("__Host-adminCsrf=") || part.startsWith("adminCsrf="))
+        : null;
+      const csrfToken = csrfCookie ? decodeURIComponent(csrfCookie.split("=").slice(1).join("=")) : "";
+
+      const res = await fetch(`${API_URL}/orders/notifications/${id}/discard`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
+        },
+        credentials: "include",
+      });
+
+      if (!res.ok) throw new Error("Failed to discard draft");
+
+      toast.success("Email draft discarded. No email was sent.");
+      setShowEmailReviewModal(false);
+      setSelectedEmailDraft(null);
+      fetchData(undefined, true);
+    } catch (err: any) {
+      console.error(err);
+      toast.error(err.message || "Failed to discard draft");
+    } finally {
+      setCrmDiscardingId(null);
+    }
+  };
+
+  // Communications CRM: Save Edited Draft without sending
+  const handleSaveDraftEmail = async (id: number | string, data: { subject: string; message: string; recipientEmail: string }) => {
+    if (!adminSession) return;
+    try {
+      const csrfCookie = typeof document !== "undefined"
+        ? document.cookie.split("; ").find((part) => part.startsWith("__Host-adminCsrf=") || part.startsWith("adminCsrf="))
+        : null;
+      const csrfToken = csrfCookie ? decodeURIComponent(csrfCookie.split("=").slice(1).join("=")) : "";
+
+      const fullMessage = `Subject: ${data.subject}\n\n${data.message}`;
+      const res = await fetch(`${API_URL}/orders/notifications/${id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          subject: data.subject,
+          message: fullMessage,
+          recipientEmail: data.recipientEmail,
+        }),
+      });
+
+      if (!res.ok) throw new Error("Failed to update draft");
+
+      toast.success("Draft saved successfully!");
+      setShowEmailReviewModal(false);
+      fetchData(undefined, true);
+    } catch (err: any) {
+      console.error(err);
+      toast.error(err.message || "Failed to update draft");
+    }
+  };
+
+  // Communications CRM: Compose & Send Direct Email
+  const handleComposeDirectEmail = async (data: { to: string; subject: string; message: string; orderId?: string; phone?: string }) => {
+    if (!adminSession) return;
+    if (!data.to.trim() || !data.subject.trim() || !data.message.trim()) {
+      toast.error("Please fill in recipient email, subject, and message.");
+      return;
+    }
+    try {
+      const csrfCookie = typeof document !== "undefined"
+        ? document.cookie.split("; ").find((part) => part.startsWith("__Host-adminCsrf=") || part.startsWith("adminCsrf="))
+        : null;
+      const csrfToken = csrfCookie ? decodeURIComponent(csrfCookie.split("=").slice(1).join("=")) : "";
+
+      const res = await fetch(`${API_URL}/orders/notifications/compose`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
+        },
+        credentials: "include",
+        body: JSON.stringify(data),
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || "Failed to dispatch email");
+      }
+
+      toast.success("Email sent to client!");
+      setShowComposeEmailModal(false);
+      setComposeEmailForm({ to: "", subject: "", message: "", orderId: "", phone: "" });
+      fetchData(undefined, true);
+    } catch (err: any) {
+      console.error(err);
+      toast.error(err.message || "Failed to send email");
+    }
+  };
+
+  // Communications CRM: Toggle Step Email Dispatch Mode (Manual vs Auto)
+  const handleToggleDispatchMode = async (currentMode: string) => {
+    if (!adminSession) return;
+    const newMode = currentMode === "manual" ? "auto" : "manual";
+    try {
+      const csrfCookie = typeof document !== "undefined"
+        ? document.cookie.split("; ").find((part) => part.startsWith("__Host-adminCsrf=") || part.startsWith("adminCsrf="))
+        : null;
+      const csrfToken = csrfCookie ? decodeURIComponent(csrfCookie.split("=").slice(1).join("=")) : "";
+
+      const res = await fetch(`${API_URL}/settings`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
+        },
+        credentials: "include",
+        body: JSON.stringify({ key: "email_dispatch_mode", value: newMode }),
+      });
+
+      if (!res.ok) throw new Error("Failed to update dispatch mode");
+
+      setEmailSettings((prev: any) => ({ ...prev, email_dispatch_mode: newMode }));
+      toast.success(
+        newMode === "manual"
+          ? "Mode: Manual Review (Drafts) — step emails will wait for your approval in CRM."
+          : "Mode: Instant Auto-Send — step emails will be sent directly to clients."
+      );
+    } catch (err: any) {
+      console.error(err);
+      toast.error(err.message || "Failed to update setting");
+    }
   };
 
   // CRM Note Submission handler
@@ -3127,7 +3349,7 @@ export default function AdminDashboard() {
     { id: "printing", label: "Printing Queue", icon: Sliders, badge: orders.filter((o) => ["approved_for_printing", "printing_in_progress"].includes(o.status)).length, highlight: true },
     { id: "orders", label: "Orders Ledger", icon: ShoppingBag, badge: orders.filter((o) => ["ready_to_ship", "dispatched", "delivered"].includes(o.status)).length },
     { id: "leads", label: "Leads Desk", icon: MessageSquare, badge: leads.filter((l) => l.status === "New Lead").length, highlight: true },
-    { id: "whatsapp_logs", label: "Communications CRM", icon: MessageCircle, badge: 0 },
+    { id: "whatsapp_logs", label: "Communications CRM", icon: MessageCircle, badge: whatsappLogs.filter((l) => l.status === "pending").length, highlight: whatsappLogs.some((l) => l.status === "pending") },
     { id: "newsletter", label: "Newsletter Desk", icon: Mail, badge: newsletterStats.active, highlight: false },
     { id: "payments", label: "Payments Hub", icon: CreditCard, badge: 0 },
     { id: "analytics", label: "Sales Analytics", icon: TrendingUp, badge: 0 },
@@ -6614,16 +6836,28 @@ export default function AdminDashboard() {
 
               {/* Tab: Communications CRM */}
               {activeTab === "whatsapp_logs" && (() => {
-                // Build contact list grouped by phone
-                const contactMap = new Map<string, { phone: string; orderIds: Set<string>; count: number; lastTimestamp: string; lastMessage: string }>();
-                whatsappLogs.forEach((log) => {
-                  const phone = log.phone || "Unknown";
-                  const ts = log.sent_at || log.sentAt || "";
+                const pendingLogs = whatsappLogs.filter((l) => l.status === "pending");
+                const currentDispatchMode = emailSettings["email_dispatch_mode"] || "manual";
+
+                // Filter logs based on active view filter
+                const filteredAllLogs = whatsappLogs.filter((log) => {
+                  if (crmViewFilter === "pending") return log.status === "pending";
+                  if (crmViewFilter === "sent") return log.status !== "pending";
+                  return true;
+                });
+
+                // Build contact list grouped by phone/email
+                const contactMap = new Map<string, { phone: string; email: string; orderIds: Set<string>; count: number; pendingCount: number; lastTimestamp: string; lastMessage: string }>();
+                filteredAllLogs.forEach((log) => {
+                  const phone = log.phone || log.recipientEmail || "Unknown";
+                  const email = log.recipientEmail || "";
+                  const ts = log.sent_at || log.sentAt || log.createdAt || log.created_at || "";
                   if (!contactMap.has(phone)) {
-                    contactMap.set(phone, { phone, orderIds: new Set(), count: 0, lastTimestamp: ts, lastMessage: log.message || "" });
+                    contactMap.set(phone, { phone, email, orderIds: new Set(), count: 0, pendingCount: 0, lastTimestamp: ts, lastMessage: log.message || "" });
                   }
                   const entry = contactMap.get(phone)!;
                   entry.count++;
+                  if (log.status === "pending") entry.pendingCount++;
                   const oid = log.order_id || log.orderId;
                   if (oid) entry.orderIds.add(String(oid));
                   if (ts && (!entry.lastTimestamp || new Date(ts) > new Date(entry.lastTimestamp))) {
@@ -6632,52 +6866,211 @@ export default function AdminDashboard() {
                   }
                 });
                 const contacts = Array.from(contactMap.values()).sort((a, b) => {
+                  if (b.pendingCount !== a.pendingCount) return b.pendingCount - a.pendingCount;
                   if (!a.lastTimestamp) return 1;
                   if (!b.lastTimestamp) return -1;
                   return new Date(b.lastTimestamp).getTime() - new Date(a.lastTimestamp).getTime();
                 });
-                const filteredLogs = selectedCrmContact
-                  ? whatsappLogs.filter((l) => (l.phone || "Unknown") === selectedCrmContact).sort((a, b) => {
-                      const ta = new Date(a.sent_at || a.sentAt || 0).getTime();
-                      const tb = new Date(b.sent_at || b.sentAt || 0).getTime();
+
+                const threadLogs = selectedCrmContact
+                  ? filteredAllLogs.filter((l) => (l.phone || l.recipientEmail || "Unknown") === selectedCrmContact).sort((a, b) => {
+                      const ta = new Date(a.sent_at || a.sentAt || a.created_at || a.createdAt || 0).getTime();
+                      const tb = new Date(b.sent_at || b.sentAt || b.created_at || b.createdAt || 0).getTime();
                       return ta - tb;
                     })
                   : [];
 
                 return (
                 <div className="space-y-4">
-                  {/* Header */}
-                  <div className="glass-panel rounded-2xl p-5 flex justify-between items-center">
+                  {/* Top Header Card */}
+                  <div className="glass-panel rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
-                      <h4 className="text-sm font-bold text-white">Communications CRM · Chat Hub</h4>
-                      <p className="text-[10px] text-gray-400 font-medium">
-                        Unified view of all WhatsApp &amp; Email dispatches per client
+                      <div className="flex items-center gap-2.5">
+                        <h4 className="text-sm font-bold text-gray-900">Communications CRM · Client Email &amp; Chat Hub</h4>
+                        {pendingLogs.length > 0 && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 border border-amber-500/30 animate-pulse font-mono">
+                            <Clock className="w-3 h-3" /> {pendingLogs.length} Pending Review
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[10px] text-gray-500 font-medium mt-0.5">
+                        Control step emails before they send: edit drafts, send on your schedule, or discard.
                       </p>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <span className="inline-flex items-center gap-1.5 text-[9px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full">
-                        <MessageCircle className="w-3 h-3" /> WhatsApp
-                      </span>
-                      <span className="inline-flex items-center gap-1.5 text-[9px] font-bold text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-1 rounded-full">
-                        <Mail className="w-3 h-3" /> Email
-                      </span>
+
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      {/* Email Dispatch Control Switcher */}
+                      <button
+                        onClick={() => handleToggleDispatchMode(currentDispatchMode)}
+                        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold font-mono transition-all border cursor-pointer ${
+                          currentDispatchMode === "manual"
+                            ? "bg-amber-500/10 text-amber-800 border-amber-500/30 hover:bg-amber-500/20 shadow-xs"
+                            : "bg-emerald-500/10 text-emerald-800 border-emerald-500/30 hover:bg-emerald-500/20 shadow-xs"
+                        }`}
+                        title="Click to toggle between Manual Review Mode (Drafts) and Instant Auto-Send"
+                      >
+                        {currentDispatchMode === "manual" ? (
+                          <>
+                            <ShieldCheck className="w-3.5 h-3.5 text-amber-600" />
+                            <span>Mode: Review &amp; Edit Drafts</span>
+                          </>
+                        ) : (
+                          <>
+                            <Zap className="w-3.5 h-3.5 text-emerald-600" />
+                            <span>Mode: Instant Auto-Send</span>
+                          </>
+                        )}
+                      </button>
+
+                      {/* View Filters */}
+                      <div className="inline-flex p-0.5 rounded-xl bg-black/5 border border-black/5">
+                        <button
+                          onClick={() => setCrmViewFilter("all")}
+                          className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all ${
+                            crmViewFilter === "all" ? "bg-white text-gray-900 shadow-xs" : "text-gray-500 hover:text-gray-800"
+                          }`}
+                        >
+                          All ({whatsappLogs.length})
+                        </button>
+                        <button
+                          onClick={() => setCrmViewFilter("pending")}
+                          className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all flex items-center gap-1 ${
+                            crmViewFilter === "pending"
+                              ? "bg-amber-500 text-white shadow-xs"
+                              : "text-amber-700 hover:text-amber-900"
+                          }`}
+                        >
+                          <span>Pending</span>
+                          <span className="text-[9px] px-1 py-0.2 rounded-full bg-amber-600/30">{pendingLogs.length}</span>
+                        </button>
+                        <button
+                          onClick={() => setCrmViewFilter("sent")}
+                          className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all ${
+                            crmViewFilter === "sent" ? "bg-white text-gray-900 shadow-xs" : "text-gray-500 hover:text-gray-800"
+                          }`}
+                        >
+                          Sent
+                        </button>
+                      </div>
+
+                      {/* Compose Direct Email */}
+                      <button
+                        onClick={() => {
+                          const contactEmail = selectedCrmContact?.includes("@") ? selectedCrmContact : "";
+                          setComposeEmailForm({ to: contactEmail, subject: "", message: "", orderId: "", phone: selectedCrmContact || "" });
+                          setShowComposeEmailModal(true);
+                        }}
+                        className="clay-btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-white shadow-sm cursor-pointer"
+                      >
+                        <Mail className="w-3.5 h-3.5" />
+                        <span>Compose Email</span>
+                      </button>
                     </div>
                   </div>
 
-                  {/* Split Pane */}
+                  {/* Pending Step Emails Approval Queue (Horizontal Carousel / Cards) */}
+                  {pendingLogs.length > 0 && (
+                    <div className="rounded-2xl p-4 bg-amber-50/80 border border-amber-300 shadow-sm space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <div className="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-800 flex items-center justify-center font-bold">
+                            <Clock className="w-4 h-4 text-amber-700 animate-pulse" />
+                          </div>
+                          <div>
+                            <h5 className="text-xs font-bold text-amber-950 uppercase tracking-wider">
+                              Emails Awaiting Your Approval ({pendingLogs.length})
+                            </h5>
+                            <p className="text-[10px] text-amber-800">
+                              Generated upon step completion. Review and customize the content before sending, or discard if not needed.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Cards Grid */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        {pendingLogs.map((pLog) => {
+                          const oid = pLog.orderId || pLog.order_id || "Order";
+                          const isSending = crmSendingId === String(pLog.id);
+                          const isDiscarding = crmDiscardingId === String(pLog.id);
+                          const cleanSubject = pLog.subject || pLog.message?.split("\n\n")[0]?.replace(/^Subject:\s*/, "") || "Order Notification";
+                          const snippet = pLog.message?.replace(/^Subject:[\s\S]*?\n\n/, "").slice(0, 100) || "";
+                          const targetRecipient = pLog.recipientEmail || pLog.phone || "Customer";
+
+                          return (
+                            <div key={pLog.id} className="bg-white rounded-xl p-3.5 border border-amber-200 shadow-xs flex flex-col justify-between space-y-2.5">
+                              <div>
+                                <div className="flex items-center justify-between gap-1 mb-1.5">
+                                  <span className="text-[10px] font-extrabold font-mono text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200">
+                                    #{oid}
+                                  </span>
+                                  <span className="text-[9px] font-bold font-mono uppercase px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-200 truncate max-w-[130px]">
+                                    {pLog.event?.replace(/^Email:\s*/i, "")}
+                                  </span>
+                                </div>
+                                <div className="text-[11px] font-bold text-gray-900 font-mono truncate" title={cleanSubject}>
+                                  {cleanSubject}
+                                </div>
+                                <div className="text-[10px] text-gray-500 font-mono truncate mt-0.5">
+                                  To: <strong>{targetRecipient}</strong>
+                                </div>
+                                <p className="text-[10px] text-gray-600 line-clamp-2 mt-1 leading-relaxed">
+                                  {snippet}
+                                </p>
+                              </div>
+
+                              <div className="flex items-center gap-1.5 pt-2 border-t border-gray-100">
+                                <button
+                                  onClick={() => handleOpenEmailReview(pLog)}
+                                  className="flex-1 py-1 px-2 rounded-lg text-[10px] font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 inline-flex items-center justify-center gap-1 transition-all cursor-pointer"
+                                >
+                                  <Edit2 className="w-3 h-3" />
+                                  <span>Review &amp; Edit</span>
+                                </button>
+                                <button
+                                  onClick={() => handleSendPendingEmail(pLog.id)}
+                                  disabled={isSending || isDiscarding}
+                                  className="py-1 px-2.5 rounded-lg text-[10px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white inline-flex items-center justify-center gap-1 transition-all shadow-xs disabled:opacity-50 cursor-pointer"
+                                >
+                                  {isSending ? (
+                                    <RefreshCw className="w-3 h-3 animate-spin" />
+                                  ) : (
+                                    <Send className="w-3 h-3" />
+                                  )}
+                                  <span>Send</span>
+                                </button>
+                                <button
+                                  onClick={() => handleDiscardPendingEmail(pLog.id)}
+                                  disabled={isSending || isDiscarding}
+                                  className="py-1 px-2 rounded-lg text-[10px] font-bold text-red-600 hover:bg-red-50 border border-red-200 inline-flex items-center justify-center gap-1 transition-all disabled:opacity-50 cursor-pointer"
+                                  title="Discard email draft (do not send)"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Split Pane: Channels + Conversation Thread */}
                   <div className="flex gap-4 h-[calc(100vh-280px)]">
                     {/* Left Pane – Contact List */}
                     <div className="w-[35%] glass-panel rounded-2xl flex flex-col overflow-hidden">
-                      <div className="px-4 py-3 border-b border-white/5">
-                        <h5 className="text-xs font-bold text-gray-300 uppercase tracking-wider">Client Channels</h5>
-                        <p className="text-[9px] text-gray-500 mt-0.5">{contacts.length} contacts</p>
+                      <div className="px-4 py-3 border-b border-black/5 bg-black/[0.01] flex items-center justify-between">
+                        <div>
+                          <h5 className="text-xs font-bold text-gray-800 uppercase tracking-wider">Client Channels</h5>
+                          <p className="text-[9px] text-gray-500 mt-0.5">{contacts.length} conversation threads</p>
+                        </div>
                       </div>
                       <div className="flex-1 overflow-y-auto custom-scrollbar">
                         {contacts.length === 0 ? (
                           <div className="p-10 text-center flex flex-col items-center justify-center gap-3">
                             <MessageCircle className="w-9 h-9 text-indigo-400 bg-indigo-500/10 p-2 rounded-full border border-indigo-500/20" />
-                            <h4 className="text-xs font-bold text-white">No Contacts Yet</h4>
-                            <p className="text-[10px] text-gray-500">Communication logs will appear here.</p>
+                            <h4 className="text-xs font-bold text-gray-800">No Messages Found</h4>
+                            <p className="text-[10px] text-gray-500">Communication logs matching your filter will appear here.</p>
                           </div>
                         ) : (
                           contacts.map((c) => {
@@ -6687,20 +7080,29 @@ export default function AdminDashboard() {
                               <button
                                 key={c.phone}
                                 onClick={() => setSelectedCrmContact(c.phone)}
-                                className={`w-full text-left px-4 py-3.5 border-b border-white/5 transition-all duration-150 hover:bg-white/[0.03] ${
-                                  isActive ? "bg-indigo-500/10 border-l-2 border-l-indigo-500" : ""
+                                className={`w-full text-left px-4 py-3.5 border-b border-black/5 transition-all duration-150 hover:bg-black/[0.02] ${
+                                  isActive ? "bg-indigo-50/80 border-l-3 border-l-indigo-600" : ""
                                 }`}
                               >
                                 <div className="flex items-center justify-between">
-                                  <span className={`text-xs font-bold font-mono ${isActive ? "text-indigo-300" : "text-gray-200"}`}>{c.phone}</span>
+                                  <span className={`text-xs font-bold font-mono ${isActive ? "text-indigo-800" : "text-gray-900"}`}>{c.phone}</span>
                                   <span className="text-[9px] text-gray-500 font-mono">{lastTs}</span>
                                 </div>
-                                <div className="flex items-center gap-2 mt-1.5">
-                                  <span className="text-[9px] text-gray-500 font-medium">Orders: {Array.from(c.orderIds).map((id) => `#${id}`).join(", ") || "—"}</span>
+                                <div className="flex items-center gap-2 mt-1">
+                                  <span className="text-[9px] text-gray-500 font-medium truncate">
+                                    Orders: {Array.from(c.orderIds).map((id) => `#${id}`).join(", ") || "—"}
+                                  </span>
                                 </div>
                                 <div className="flex items-center justify-between mt-1">
                                   <p className="text-[10px] text-gray-500 truncate max-w-[70%]">{c.lastMessage}</p>
-                                  <span className="glow-badge-purple text-[8px] font-bold px-1.5 py-0.5 rounded-full">{c.count}</span>
+                                  <div className="flex items-center gap-1">
+                                    {c.pendingCount > 0 && (
+                                      <span className="bg-amber-100 text-amber-800 border border-amber-300 text-[8px] font-bold px-1.5 py-0.5 rounded-full font-mono animate-pulse">
+                                        {c.pendingCount} pending
+                                      </span>
+                                    )}
+                                    <span className="glow-badge-purple text-[8px] font-bold px-1.5 py-0.5 rounded-full">{c.count}</span>
+                                  </div>
                                 </div>
                               </button>
                             );
@@ -6714,79 +7116,232 @@ export default function AdminDashboard() {
                       {!selectedCrmContact ? (
                         <div className="flex-1 flex flex-col items-center justify-center gap-3 p-10">
                           <div className="w-14 h-14 rounded-full bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center">
-                            <MessageCircle className="w-7 h-7 text-indigo-400" />
+                            <MessageCircle className="w-7 h-7 text-indigo-500" />
                           </div>
-                          <h4 className="text-sm font-bold text-white">Select a Contact</h4>
+                          <h4 className="text-sm font-bold text-gray-800">Select a Client Channel</h4>
                           <p className="text-[10px] text-gray-500 text-center max-w-xs">
-                            Choose a client from the left panel to view the full communication thread.
+                            Choose a client channel from the left panel to review message threads, send queued step emails, or compose direct communications.
                           </p>
                         </div>
                       ) : (
                         <>
                           {/* Thread Header */}
-                          <div className="px-5 py-3.5 border-b border-white/5 flex items-center justify-between">
+                          <div className="px-5 py-3.5 border-b border-black/5 bg-black/[0.01] flex items-center justify-between">
                             <div>
-                              <h5 className="text-xs font-bold text-white font-mono">{selectedCrmContact}</h5>
-                              <p className="text-[9px] text-gray-500 mt-0.5">{filteredLogs.length} messages</p>
+                              <div className="flex items-center gap-2">
+                                <h5 className="text-xs font-bold text-gray-900 font-mono">{selectedCrmContact}</h5>
+                                {threadLogs.some((l) => l.status === "pending") && (
+                                  <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 font-mono animate-pulse">
+                                    Has Pending Approval
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-[9px] text-gray-500 mt-0.5">{threadLogs.length} messages in history</p>
                             </div>
-                            <button
-                              onClick={() => setSelectedCrmContact(null)}
-                              className="text-gray-500 hover:text-gray-300 transition-colors"
-                            >
-                              <X className="w-4 h-4" />
-                            </button>
+                            <div className="flex items-center gap-2">
+                              <button
+                                onClick={() => {
+                                  const contactEmail = selectedCrmContact.includes("@") ? selectedCrmContact : "";
+                                  setComposeEmailForm({ to: contactEmail, subject: "", message: "", orderId: "", phone: selectedCrmContact });
+                                  setShowComposeEmailModal(true);
+                                }}
+                                className="clay-btn-secondary px-2.5 py-1 rounded-lg text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <Mail className="w-3 h-3 text-indigo-600" />
+                                <span>Email Client</span>
+                              </button>
+                              <button
+                                onClick={() => setSelectedCrmContact(null)}
+                                className="text-gray-400 hover:text-gray-600 p-1 transition-colors"
+                              >
+                                <X className="w-4 h-4" />
+                              </button>
+                            </div>
                           </div>
-                          {/* Messages */}
+
+                          {/* Messages Scroll Area */}
                           <div
-                            className="flex-1 overflow-y-auto custom-scrollbar px-5 py-4 space-y-3"
+                            className="flex-1 overflow-y-auto custom-scrollbar px-5 py-4 space-y-3.5"
                             ref={(el) => { if (el) el.scrollTop = el.scrollHeight; }}
                           >
-                            {filteredLogs.map((log) => {
+                            {threadLogs.map((log) => {
                               const isEmail = (log.event || "").startsWith("Email:");
-                              const ts = log.sent_at || log.sentAt ? new Date(log.sent_at || log.sentAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
+                              const isPending = log.status === "pending";
+                              const isDiscarded = log.status === "discarded";
+                              const ts = log.sent_at || log.sentAt || log.createdAt || log.created_at
+                                ? new Date(log.sent_at || log.sentAt || log.createdAt || log.created_at).toLocaleDateString("en-IN", {
+                                    day: "2-digit",
+                                    month: "short",
+                                    year: "numeric",
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  })
+                                : "—";
+                              const isSending = crmSendingId === String(log.id);
+
+                              if (isPending) {
+                                return (
+                                  <div key={log.id} className="rounded-2xl p-4 border-2 border-dashed border-amber-400 bg-amber-50/90 shadow-xs space-y-2">
+                                    <div className="flex items-center justify-between">
+                                      <div className="flex items-center gap-2">
+                                        <span className="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-500 text-white font-mono flex items-center gap-1">
+                                          <Clock className="w-2.5 h-2.5 animate-spin" /> Draft · Awaiting Your Approval
+                                        </span>
+                                        <span className="text-[10px] font-bold text-amber-900 font-mono">
+                                          {log.event}
+                                        </span>
+                                      </div>
+                                      {(log.order_id || log.orderId) && (
+                                        <span className="text-[10px] font-bold font-mono text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-md">
+                                          #{log.order_id || log.orderId}
+                                        </span>
+                                      )}
+                                    </div>
+
+                                    {log.recipientEmail && (
+                                      <div className="text-[10px] text-gray-600 font-mono">
+                                        Recipient: <strong>{log.recipientEmail}</strong>
+                                      </div>
+                                    )}
+
+                                    <div className="bg-white/80 rounded-xl p-3 border border-amber-200">
+                                      <p className="text-[11px] text-gray-800 font-mono whitespace-pre-wrap leading-relaxed">
+                                        {log.message}
+                                      </p>
+                                    </div>
+
+                                    <div className="flex items-center justify-between pt-1">
+                                      <span className="text-[9px] text-amber-800 font-mono">
+                                        Generated by {log.adminUser || log.admin_user || "System"} on {ts}
+                                      </span>
+                                      <div className="flex items-center gap-2">
+                                        <button
+                                          onClick={() => handleOpenEmailReview(log)}
+                                          className="clay-btn-secondary px-3 py-1 rounded-lg text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                                        >
+                                          <Edit2 className="w-3 h-3 text-indigo-600" />
+                                          <span>Edit Draft</span>
+                                        </button>
+                                        <button
+                                          onClick={() => handleSendPendingEmail(log.id)}
+                                          disabled={isSending}
+                                          className="clay-btn-primary px-3 py-1 rounded-lg text-[10px] font-bold text-white inline-flex items-center gap-1 shadow-xs cursor-pointer disabled:opacity-50"
+                                        >
+                                          {isSending ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Send className="w-3 h-3" />}
+                                          <span>Send Email</span>
+                                        </button>
+                                        <button
+                                          onClick={() => handleDiscardPendingEmail(log.id)}
+                                          className="text-red-600 hover:bg-red-50 p-1.5 rounded-lg text-[10px] font-bold inline-flex items-center gap-1 border border-red-200 cursor-pointer"
+                                          title="Discard this draft (do not send)"
+                                        >
+                                          <Trash2 className="w-3 h-3" />
+                                        </button>
+                                      </div>
+                                    </div>
+                                  </div>
+                                );
+                              }
+
                               return (
                                 <div key={log.id} className="flex flex-col gap-1">
                                   {/* Bubble */}
                                   <div
                                     className={`max-w-[85%] rounded-2xl px-4 py-3 border ${
-                                      isEmail
-                                        ? "bg-indigo-500/10 border-indigo-500/20"
-                                        : "bg-emerald-500/10 border-emerald-500/20"
+                                      isDiscarded
+                                        ? "bg-gray-100 border-gray-300 opacity-60"
+                                        : isEmail
+                                        ? "bg-indigo-50/80 border-indigo-200"
+                                        : "bg-emerald-50/80 border-emerald-200"
                                     }`}
                                   >
                                     <div className="flex items-center gap-2 mb-1.5">
                                       {isEmail ? (
-                                        <Mail className="w-3 h-3 text-indigo-400 flex-shrink-0" />
+                                        <Mail className="w-3 h-3 text-indigo-600 flex-shrink-0" />
                                       ) : (
-                                        <MessageCircle className="w-3 h-3 text-emerald-400 flex-shrink-0" />
+                                        <MessageCircle className="w-3 h-3 text-emerald-600 flex-shrink-0" />
                                       )}
                                       <span
                                         className={`text-[9px] font-bold font-mono uppercase tracking-wider ${
-                                          isEmail ? "text-indigo-400" : "text-emerald-400"
+                                          isDiscarded ? "text-gray-500" : isEmail ? "text-indigo-700" : "text-emerald-700"
                                         }`}
                                       >
                                         {log.event}
                                       </span>
+                                      {isDiscarded && (
+                                        <span className="text-[8px] font-bold font-mono uppercase px-1.5 py-0.2 rounded bg-gray-200 text-gray-700">
+                                          DISCARDED
+                                        </span>
+                                      )}
                                       {(log.order_id || log.orderId) && (
-                                        <span className="text-[9px] font-bold text-indigo-400 font-mono ml-auto">
+                                        <span className="text-[9px] font-bold text-indigo-700 font-mono ml-auto">
                                           #{log.order_id || log.orderId}
                                         </span>
                                       )}
                                     </div>
-                                    <p className="text-[11px] text-gray-300 font-mono whitespace-pre-wrap leading-relaxed">
+                                    <p className="text-[11px] text-gray-800 font-mono whitespace-pre-wrap leading-relaxed">
                                       {log.message}
                                     </p>
                                   </div>
                                   {/* Timestamp + Admin */}
                                   <div className="flex items-center gap-2 ml-2">
-                                    <span className="text-[9px] text-gray-600 font-mono">{ts}</span>
-                                    {(log.adminUser || log.admin_user) && (log.adminUser || log.admin_user) !== 'System' && (
-                                      <span className="text-[8px] text-amber-500/70 font-mono">· by {log.adminUser || log.admin_user}</span>
+                                    <span className="text-[9px] text-gray-500 font-mono">{ts}</span>
+                                    {(log.adminUser || log.admin_user) && (log.adminUser || log.admin_user) !== "System" && (
+                                      <span className="text-[8px] text-amber-700 font-mono">· by {log.adminUser || log.admin_user}</span>
                                     )}
                                   </div>
                                 </div>
                               );
                             })}
+                          </div>
+
+                          {/* Quick Compose / Reply Footer */}
+                          <div className="p-3 border-t border-black/5 bg-black/[0.01] space-y-2">
+                            <div className="flex items-center gap-2">
+                              <input
+                                type="text"
+                                placeholder="Subject: e.g. Update regarding your order..."
+                                value={crmThreadSubject}
+                                onChange={(e) => setCrmThreadSubject(e.target.value)}
+                                className="clay-input flex-1 px-3 py-1.5 rounded-xl text-xs font-mono"
+                              />
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <textarea
+                                rows={2}
+                                placeholder="Type a message or notification to this client..."
+                                value={crmThreadMessage}
+                                onChange={(e) => setCrmThreadMessage(e.target.value)}
+                                className="clay-input flex-1 px-3 py-1.5 rounded-xl text-xs font-mono resize-none"
+                              />
+                              <button
+                                onClick={async () => {
+                                  if (!crmThreadSubject.trim() || !crmThreadMessage.trim()) {
+                                    toast.error("Please enter both a subject and a message.");
+                                    return;
+                                  }
+                                  const targetEmail = selectedCrmContact.includes("@")
+                                    ? selectedCrmContact
+                                    : threadLogs.find((l) => l.recipientEmail)?.recipientEmail || "";
+                                  if (!targetEmail) {
+                                    toast.error("No recipient email found for this contact. Use 'Compose Email' to specify an email address.");
+                                    return;
+                                  }
+                                  await handleComposeDirectEmail({
+                                    to: targetEmail,
+                                    subject: crmThreadSubject,
+                                    message: crmThreadMessage,
+                                    phone: selectedCrmContact,
+                                  });
+                                  setCrmThreadSubject("");
+                                  setCrmThreadMessage("");
+                                }}
+                                className="clay-btn-primary px-3 py-2 rounded-xl text-xs font-bold text-white flex items-center gap-1 shadow-sm cursor-pointer self-end"
+                              >
+                                <Send className="w-3.5 h-3.5" />
+                                <span>Send</span>
+                              </button>
+                            </div>
                           </div>
                         </>
                       )}
@@ -7468,6 +8023,36 @@ export default function AdminDashboard() {
                         ) : (
                           <ToggleLeft className="w-6 h-6 text-gray-600" />
                         )}
+                      </button>
+
+                      {/* Dispatch Control Mode */}
+                      <button
+                        onClick={() => handleToggleDispatchMode(emailSettings['email_dispatch_mode'] || 'manual')}
+                        disabled={emailSettings['email_notifications_enabled'] !== 'true'}
+                        className={`w-full flex items-center justify-between px-4 py-3 bg-white/[0.02] border border-white/5 rounded-xl transition-all group ${
+                          emailSettings['email_notifications_enabled'] !== 'true'
+                            ? 'opacity-40 cursor-not-allowed'
+                            : 'hover:bg-white/[0.04] cursor-pointer'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <ShieldCheck className="w-4 h-4 text-amber-400" />
+                          <div className="text-left">
+                            <span className="text-xs font-bold text-white">Email Dispatch Control Mode</span>
+                            <p className="text-[9px] text-gray-500 mt-0.5">
+                              {(emailSettings['email_dispatch_mode'] || 'manual') === 'manual'
+                                ? 'Manual Review (Drafts) — step completion queues email drafts for approval in CRM'
+                                : 'Instant Auto-Send — emails send directly upon step completion'}
+                            </p>
+                          </div>
+                        </div>
+                        <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full border ${
+                          (emailSettings['email_dispatch_mode'] || 'manual') === 'manual'
+                            ? 'bg-amber-500/10 text-amber-400 border-amber-500/20'
+                            : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                        }`}>
+                          {(emailSettings['email_dispatch_mode'] || 'manual') === 'manual' ? 'Drafts / Review' : 'Auto-Send'}
+                        </span>
                       </button>
 
                       <div className="border-t border-white/5 my-3"></div>
@@ -10708,6 +11293,270 @@ export default function AdminDashboard() {
                     )}
                   </button>
                 </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+
+        {/* Communications CRM: Review & Edit Email Draft Modal */}
+        {showEmailReviewModal && selectedEmailDraft && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 10 }}
+              className="clay-panel w-full max-w-2xl bg-[#FAF8F5] rounded-3xl shadow-2xl border border-white flex flex-col max-h-[90vh] overflow-hidden"
+            >
+              {/* Header */}
+              <div className="px-6 py-4.5 border-b border-black/5 flex items-center justify-between bg-black/[0.01]">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600 shadow-xs">
+                    <Edit2 className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h4 className="text-sm font-bold text-gray-900">Review &amp; Edit Email Draft</h4>
+                      {(selectedEmailDraft.orderId || selectedEmailDraft.order_id) && (
+                        <span className="text-[10px] font-extrabold font-mono text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-md">
+                          #{selectedEmailDraft.orderId || selectedEmailDraft.order_id}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[10px] text-gray-500 font-mono mt-0.5">
+                      Event: {selectedEmailDraft.event}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowEmailReviewModal(false)}
+                  className="w-8 h-8 rounded-full bg-black/5 hover:bg-black/10 flex items-center justify-center text-gray-500 hover:text-gray-800 transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Scrollable Form Body */}
+              <div className="p-6 space-y-4 overflow-y-auto custom-scrollbar flex-1">
+                <div>
+                  <label className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1.5 font-mono">
+                    Recipient Email Address
+                  </label>
+                  <input
+                    type="email"
+                    value={editDraftForm.recipientEmail}
+                    onChange={(e) => setEditDraftForm({ ...editDraftForm, recipientEmail: e.target.value })}
+                    placeholder="customer@example.com"
+                    className="clay-input w-full px-3.5 py-2.5 rounded-xl text-xs font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1.5 font-mono">
+                    Email Subject
+                  </label>
+                  <input
+                    type="text"
+                    value={editDraftForm.subject}
+                    onChange={(e) => setEditDraftForm({ ...editDraftForm, subject: e.target.value })}
+                    placeholder="Email subject..."
+                    className="clay-input w-full px-3.5 py-2.5 rounded-xl text-xs font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1.5 font-mono">
+                    Email Message Content
+                  </label>
+                  <textarea
+                    rows={7}
+                    value={editDraftForm.message}
+                    onChange={(e) => setEditDraftForm({ ...editDraftForm, message: e.target.value })}
+                    placeholder="Enter message body..."
+                    className="clay-input w-full p-3.5 rounded-xl text-xs font-mono leading-relaxed"
+                  />
+                </div>
+
+                {/* Branded Envelope Preview */}
+                <div>
+                  <label className="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1.5 font-mono">
+                    Client Inbox Preview (CustomWorks Branded Template)
+                  </label>
+                  <div className="rounded-2xl border border-gray-200 bg-gray-50/80 p-4 space-y-2">
+                    <div className="bg-[#0A0A0A] rounded-xl py-2 px-3 text-center border-b-2 border-indigo-500">
+                      <span className="text-white text-[10px] tracking-widest font-mono font-bold">CUSTOMWORKS</span>
+                    </div>
+                    <div className="bg-white rounded-xl p-3 border border-gray-200 space-y-1.5">
+                      <div className="text-[11px] font-bold text-gray-900">
+                        {editDraftForm.subject || "Subject"}
+                      </div>
+                      <div className="text-[11px] text-gray-600 whitespace-pre-wrap font-sans leading-relaxed">
+                        {editDraftForm.message || "Message content..."}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Footer Buttons */}
+              <div className="px-6 py-4 border-t border-black/5 bg-black/[0.01] flex flex-wrap items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => handleDiscardPendingEmail(selectedEmailDraft.id)}
+                  disabled={crmDiscardingId === String(selectedEmailDraft.id)}
+                  className="px-3.5 py-2 rounded-xl text-xs font-bold text-red-600 hover:bg-red-50 border border-red-200 flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Discard (Do Not Send)</span>
+                </button>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleSaveDraftEmail(selectedEmailDraft.id, editDraftForm)}
+                    className="clay-btn-secondary px-4 py-2 rounded-xl text-xs font-bold font-mono text-gray-700 cursor-pointer"
+                  >
+                    Save Draft
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSendPendingEmail(selectedEmailDraft.id, editDraftForm)}
+                    disabled={crmSendingId === String(selectedEmailDraft.id)}
+                    className="clay-btn-primary px-5 py-2 rounded-xl text-xs font-bold font-mono flex items-center gap-2 text-white shadow-md cursor-pointer disabled:opacity-50"
+                  >
+                    {crmSendingId === String(selectedEmailDraft.id) ? (
+                      <>
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                        <span>Sending Email...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-3.5 h-3.5" />
+                        <span>Send Email Now ✦</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+
+        {/* Communications CRM: Compose Direct Email Modal */}
+        {showComposeEmailModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 10 }}
+              className="clay-panel w-full max-w-xl bg-[#FAF8F5] rounded-3xl shadow-2xl border border-white flex flex-col max-h-[90vh] overflow-hidden"
+            >
+              {/* Header */}
+              <div className="px-6 py-4.5 border-b border-black/5 flex items-center justify-between bg-black/[0.01]">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600 shadow-xs">
+                    <Mail className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-gray-900">Compose Direct Email</h4>
+                    <p className="text-[10px] text-gray-500 font-mono mt-0.5">Send a branded notification directly to a client</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowComposeEmailModal(false)}
+                  className="w-8 h-8 rounded-full bg-black/5 hover:bg-black/10 flex items-center justify-center text-gray-500 hover:text-gray-800 transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Form Body */}
+              <div className="p-6 space-y-4 overflow-y-auto custom-scrollbar flex-1">
+                <div>
+                  <label className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1.5 font-mono">
+                    Recipient Email *
+                  </label>
+                  <input
+                    type="email"
+                    value={composeEmailForm.to}
+                    onChange={(e) => setComposeEmailForm({ ...composeEmailForm, to: e.target.value })}
+                    placeholder="client@example.com"
+                    className="clay-input w-full px-3.5 py-2.5 rounded-xl text-xs font-mono"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1.5 font-mono">
+                      Order Reference (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={composeEmailForm.orderId}
+                      onChange={(e) => setComposeEmailForm({ ...composeEmailForm, orderId: e.target.value })}
+                      placeholder="e.g. CW-000080"
+                      className="clay-input w-full px-3.5 py-2.5 rounded-xl text-xs font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1.5 font-mono">
+                      Client Phone (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={composeEmailForm.phone}
+                      onChange={(e) => setComposeEmailForm({ ...composeEmailForm, phone: e.target.value })}
+                      placeholder="+91 96320..."
+                      className="clay-input w-full px-3.5 py-2.5 rounded-xl text-xs font-mono"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1.5 font-mono">
+                    Subject *
+                  </label>
+                  <input
+                    type="text"
+                    value={composeEmailForm.subject}
+                    onChange={(e) => setComposeEmailForm({ ...composeEmailForm, subject: e.target.value })}
+                    placeholder="e.g. Design update for your recent order"
+                    className="clay-input w-full px-3.5 py-2.5 rounded-xl text-xs font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1.5 font-mono">
+                    Message Body *
+                  </label>
+                  <textarea
+                    rows={6}
+                    value={composeEmailForm.message}
+                    onChange={(e) => setComposeEmailForm({ ...composeEmailForm, message: e.target.value })}
+                    placeholder="Write your email message..."
+                    className="clay-input w-full p-3.5 rounded-xl text-xs font-mono leading-relaxed"
+                  />
+                </div>
+              </div>
+
+              {/* Footer */}
+              <div className="px-6 py-4 border-t border-black/5 bg-black/[0.01] flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setShowComposeEmailModal(false)}
+                  className="clay-btn-secondary px-4 py-2 rounded-xl text-xs font-bold font-mono text-gray-600 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleComposeDirectEmail(composeEmailForm)}
+                  className="clay-btn-primary px-5 py-2 rounded-xl text-xs font-bold font-mono text-white flex items-center gap-2 shadow-md cursor-pointer"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>Dispatch Email ✦</span>
+                </button>
               </div>
             </motion.div>
           </div>
