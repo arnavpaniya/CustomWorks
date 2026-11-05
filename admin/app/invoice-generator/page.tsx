@@ -14,6 +14,9 @@ interface LineItem {
   rate: number;
   qty: number;
   unit: string; // e.g. "SQF" or "Unit"
+  designStatus?: string;
+  productId?: string;
+  variant?: string;
 }
 
 // Indian Rupees to Words Converter
@@ -115,6 +118,10 @@ export default function InvoiceGenerator() {
     "-Goods once sold will not be taken back or exchanged.\n-All disputes are subject to Bangalore jurisdiction only.\n-Transportation charges are extra.\n-50% advance is required to confirm the order. Full payment must be made before delivery.\n-Prices may change without prior notice due to material or market fluctuations.\n-The company is not responsible for delays caused by external factors (supplier issues, power failures, client-side delays, incorrect files, etc.).\n-The company is not liable for loss, damage, or delay caused during third-party transport or courier delivery.\n-Clients must verify all artwork, spellings, sizes, and specifications before approval. The company is not responsible for any errors—whether existing in the client-provided files or overlooked by the client—after approval.\n-Invoices must be cleared within the specified time. Late payments may attract additional charges.\n-Once production has started, advance payments are non-refundable."
   );
 
+  // Order and Items Raw States for preserving metadata
+  const [orderStatus, setOrderStatus] = useState<string>("order_received");
+  const [rawOrderItems, setRawOrderItems] = useState<any[]>([]);
+
   // Line Items States
   const [lineItems, setLineItems] = useState<LineItem[]>([
     {
@@ -184,6 +191,8 @@ export default function InvoiceGenerator() {
 
         // Populate fields
         setInvoiceNumber(`INV-${order.id}`);
+        setOrderStatus(order.status || "order_received");
+        setRawOrderItems(order.items || []);
 
         if (order.date) {
           const dateOnly = new Date(order.date).toISOString().split('T')[0];
@@ -229,7 +238,7 @@ export default function InvoiceGenerator() {
             id: item.id || idx.toString(),
             name: item.name + (item.variant ? ` (${item.variant})` : ""),
             hsn: item.hsn || "491110",
-            rate: Number(item.price || 0),
+            rate: Number(item.price ?? item.unitPrice ?? (item.totalPrice && item.quantity ? item.totalPrice / item.quantity : 0)),
             qty: Number(item.quantity || 1),
             unit: item.unit || "Pcs"
           }));
@@ -277,22 +286,31 @@ export default function InvoiceGenerator() {
           state: placeOfSupply.replace(/^\d+[-_]*/, ""), // Strip code prefix
           pincode
         },
-        items: lineItems.map((item, idx) => ({
-          id: item.id || idx.toString(),
-          name: item.name.replace(/\s*\(.*\)$/, ""), // Strip variant parenthesis
-          variant: item.name.match(/\((.*)\)$/)?.[1] || "",
-          price: item.rate,
-          quantity: item.qty,
-          unit: item.unit,
-          hsn: item.hsn
-        })),
+        items: lineItems.map((item, idx) => {
+          const raw = rawOrderItems[idx] || {};
+          return {
+            ...raw,
+            id: item.id || idx.toString(),
+            productId: raw.productId || null,
+            name: item.name.replace(/\s*\(.*\)$/, ""), // Strip variant parenthesis
+            variant: item.name.match(/\((.*)\)$/)?.[1] || raw.variant || "",
+            price: item.rate,
+            unitPrice: item.rate,
+            totalPrice: item.rate * item.qty,
+            quantity: item.qty,
+            unit: item.unit,
+            hsn: item.hsn,
+            designStatus: raw.designStatus || item.designStatus || (orderStatus === 'artwork_review' ? 'pending_approval' : 'not_required')
+          };
+        }),
         pricing: {
           subtotal: taxableTotal,
+          taxableAmount: taxableTotal,
           gst: cgstAmount + sgstAmount,
           shippingCharge: shippingCharge,
           totalAmount: grandTotal
         },
-        status: "artwork_review"
+        status: orderStatus || "order_received"
       };
 
       const apiUrl = "/api";

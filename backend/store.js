@@ -761,6 +761,21 @@ module.exports = {
       note: note || `Status updated to ${status.toUpperCase()}.`
     });
 
+    // Ensure items are marked for design review when moving into artwork_review
+    if (status === 'artwork_review') {
+      let itemsUpdated = false;
+      order.items = (order.items || []).map(item => {
+        if (!item.designStatus || item.designStatus === 'not_required') {
+          itemsUpdated = true;
+          return { ...item, designStatus: 'pending_approval' };
+        }
+        return item;
+      });
+      if (itemsUpdated) {
+        await pool.query('UPDATE orders SET items = $1 WHERE id = $2', [JSON.stringify(order.items), id]);
+      }
+    }
+
     const res = await pool.query(
       'UPDATE orders SET status = $1, status_history = $2 WHERE id = $3 RETURNING *',
       [order.status, JSON.stringify(order.statusHistory), id]
@@ -1023,7 +1038,11 @@ module.exports = {
     const order = await module.exports.getOrderById(orderId);
     if (!order) return null;
 
-    const item = order.items.find(i => i.id === itemId);
+    const item = (order.items || []).find((i, idx) => 
+      String(i.id) === String(itemId) || 
+      String(i.productId) === String(itemId) || 
+      String(idx) === String(itemId)
+    );
     if (!item) return null;
     item.designStatus = 'approved';
 
@@ -1061,15 +1080,20 @@ module.exports = {
     const order = await module.exports.getOrderById(orderId);
     if (!order) return null;
 
-    const item = order.items.find(i => i.id === itemId);
+    const item = (order.items || []).find((i, idx) => 
+      String(i.id) === String(itemId) || 
+      String(i.productId) === String(itemId) || 
+      String(idx) === String(itemId)
+    );
     if (!item) return null;
     item.designStatus = 'change_requested';
 
+    const productName = item.productName || item.name || 'custom product';
     order.statusHistory.push({
       status: order.status,
       changedAt: new Date().toISOString(),
       changedBy: user,
-      note: `Design revision requested for ${item.productName}. Reason: "${reason}"`
+      note: `Design revision requested for ${productName}. Reason: "${reason}"`
     });
 
     const res = await pool.query(
@@ -1092,20 +1116,23 @@ module.exports = {
     const orders = await module.exports.getOrders();
     const list = [];
     orders.forEach(o => {
-      o.items.forEach(item => {
-        if (item.designStatus === 'pending_approval' || item.designStatus === 'change_requested') {
+      (o.items || []).forEach((item, index) => {
+        const isPending = item.designStatus === 'pending_approval' || 
+                          item.designStatus === 'change_requested' || 
+                          (o.status === 'artwork_review' && item.designStatus !== 'approved');
+        if (isPending) {
           list.push({
             orderId: o.id,
             date: o.date,
-            customerName: o.customerSnapshot.name,
-            customerPhone: o.customerSnapshot.phone,
-            customerProfilePic: o.customerSnapshot.profilePic || '',
-            itemId: item.id,
-            productName: item.productName,
-            variant: item.variant,
-            quantity: item.quantity,
+            customerName: o.customerSnapshot?.name || 'Customer',
+            customerPhone: o.customerSnapshot?.phone || '',
+            customerProfilePic: o.customerSnapshot?.profilePic || '',
+            itemId: item.id !== undefined && item.id !== null ? String(item.id) : String(index),
+            productName: item.productName || item.name || 'Custom Product',
+            variant: item.variant || '',
+            quantity: item.quantity || 1,
             customization: item.customization,
-            designStatus: item.designStatus,
+            designStatus: item.designStatus || 'pending_approval',
             customSummary: item.customSummary || "",
             artworkReview: o.artworkReview || []
           });
