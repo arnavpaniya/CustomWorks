@@ -34,9 +34,12 @@ async function cleanup() {
     const auditResult = await client.query('DELETE FROM audit_log');
     console.log(`✓ Cleared ${auditResult.rowCount} audit logs`);
 
-    // 4. Delete all orders
+    // 4. Delete all orders and reset order ID sequence
     const orderResult = await client.query('DELETE FROM orders');
     console.log(`✓ Cleared ${orderResult.rowCount} orders`);
+
+    await client.query('ALTER SEQUENCE IF EXISTS order_id_seq RESTART WITH 1');
+    console.log('✓ Reset order ID sequence to 1');
 
     // 5. Delete all leads
     const leadResult = await client.query('DELETE FROM leads');

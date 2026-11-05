@@ -1,40 +1,38 @@
 # Project Continuity Snapshot
 
-**Last Updated**: 2026-11-04T19:17:00+05:30  
-**Last Task**: Added State & City dropdowns with automatic Pincode lookup.
+**Last Updated**: 2026-11-06T03:51:00+05:30  
+**Last Task**: Purged test orders, payments, notifications, page views, and reset order ID sequence to 1. Preserved admin accounts & product catalog.
 
 ## Architecture & Subsystems
 - `client/` — Next.js 16 (App Router, Tailwind v4, Zustand, Port 3000)
-- `backend/` — Express API (Neon PostgreSQL `store.js`, Nodemon, Port 4000)
+- `backend/` — Express API (Neon Serverless PostgreSQL `store.js`, Port 4000)
 - `admin/` — Next.js 16 Admin Dashboard (Claymorphic UI, Port 3002)
 - **Database**: Live Neon PostgreSQL project `customworks`
 
 ## Dev Run Commands
-- Client: `cd client && npm run dev`
-- Backend: `cd backend && npm run dev`
-- Admin: `cd admin && npm run dev`
-- Data Reset: `node backend/cleanup-data.js`
+- Client: `npm run dev --prefix client`
+- Backend: `npm run dev --prefix backend`
+- Admin: `npm run dev --prefix admin`
+- Test: `npm --prefix backend test` (44/44 passing)
+- Builds: `npm --prefix client run build` | `npm --prefix admin run build`
+
+## Key Architectural Quirks & Gotchas
+- **Invoices**: Express backend blocks static `/uploads` serving for security. HTML invoices must inline assets as base64 (`data:image/png;base64,...`) or SVG so client PDF download and print view never drop images.
+- **Invoice Builder**: Saving edits in `admin/app/invoice-generator/page.tsx` must preserve existing order status and line item prices (`item.unitPrice`), never forcing `artwork_review` or setting rate 0.
+- **Design Approvals**: `getPendingDesigns` scans orders in `artwork_review` and items marked `pending_approval`/`change_requested`. Items must preserve `customSummary`, `options`, `designPreviewUrl`.
 
 ## Recent Changes & Touchpoints
-- **Pincode Auto-Lookup & Location Dropdowns**:
-  - `client/lib/india-locations.ts` & `admin/lib/india-locations.ts`:
-    - Full list of all 36 Indian States and Union Territories (`INDIA_STATES`).
-    - Comprehensive directory of major cities and districts mapped per state (`INDIA_CITIES_BY_STATE`).
-    - Smart pincode prefix routing map + resolver.
-  - `client/app/api/pincode/[pincode]/route.ts` & `backend/routes/pincode.js`:
-    - Fast server-side lookup endpoint querying Postal Pincode API with timeout and static prefix fallback.
-    - Caches responses for 7 days (`Cache-Control: public, s-maxage=604800`).
-  - `client/components/common/IndiaLocationFields.tsx`:
-    - Reusable interactive location selector component.
-    - Enters 6-digit Pincode -> auto-detects and auto-populates City & State.
-    - State dropdown dynamically cascades the available cities for that state.
-    - City dropdown includes all state cities, preserves auto-detected city, and includes "+ Other / Enter City Manually" fallback.
-  - `client/app/(storefront)/(public)/checkout/page.tsx`:
-    - Integrated `IndiaLocationFields` into shipping address step.
-    - Relaxed city validation regex (`/^[a-zA-Z\s\-().,]+$/`) to support hyphenated and parenthesized city/district names.
-  - `client/app/(storefront)/(account)/dashboard/page.tsx`:
-    - Replaced manual city/state/pincode inputs with `IndiaLocationFields` in profile edit and onboarding modals.
-  - `admin/app/dashboard/page.tsx`:
-    - Upgraded order inspector address edit form with auto-filling pincode input and cascading State & City dropdowns.
-- `CONTINUITY.md`:
-  - Updated snapshot.
+- `backend/services/invoiceService.js`:
+  - Inlined base64 logo (`client/public/images/logo-light-v2.png`) and cursive verified signature.
+  - Dynamically generated UPI payment QR code via `qrcode.toDataURL`.
+- `client/app/(storefront)/(public)/checkout/page.tsx`:
+  - Passes `customSummary` and `designPreviewUrl` in `items` payload during checkout.
+- `backend/schemas/checkout.js` & `backend/services/pricingService.js` & `backend/store.js`:
+  - Allowed and forwarded `customSummary`, `designPreviewUrl`, `options` through checkout validation and `calculateOrderPricing`.
+  - Added `price: unitPaisa / 100` alongside `unitPrice`.
+- `admin/app/dashboard/page.tsx`:
+  - Restyled Design Review cards to native Clay Theme (`clay-card` white, `#FAF8F5` details box, `#1C1E23` text contrast).
+  - Added catalog product image fallback and multi-file download pills.
+- `admin/app/invoice-generator/page.tsx`:
+  - Fixed line item rate extraction fallback (`item.price ?? item.unitPrice`).
+  - Preserved existing `orderStatus` and item design metadata when saving.
