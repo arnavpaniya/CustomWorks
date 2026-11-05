@@ -11,6 +11,9 @@ const OWNER_PERMISSIONS = Object.freeze([
 const ROLE_PERMISSIONS = Object.freeze({
   owner: new Set(OWNER_PERMISSIONS),
   admin: new Set(OWNER_PERMISSIONS),
+  'website handler': new Set(OWNER_PERMISSIONS),
+  website_handler: new Set(OWNER_PERMISSIONS),
+  manager: new Set(OWNER_PERMISSIONS),
   staff: new Set([
     ...READ_PERMISSIONS, 'orders:write', 'products:write', 'invoices:write',
     'designs:review', 'leads:write', 'newsletter:write'
@@ -21,10 +24,10 @@ const ROLE_PERMISSIONS = Object.freeze({
 const LEGACY_ROLE_MIGRATIONS = Object.freeze({
   admin: 'owner',
   superadmin: 'owner',
-  'website handler': 'staff',
-  website_handler: 'staff',
-  'website-handler': 'staff',
-  manager: 'staff',
+  'website handler': 'owner',
+  website_handler: 'owner',
+  'website-handler': 'owner',
+  manager: 'owner',
   developer: 'read-only'
 });
 const warnedLegacyRoles = new Set();

@@ -14,17 +14,18 @@ test('owner has every permission, staff lacks sensitive controls, read-only has 
   for (const permission of permissions.filter(permission => permission.endsWith(':read'))) assert.equal(hasPermission('read-only', permission), true, permission);
 });
 
-test('unknown roles and permissions are denied and legacy role aliases map to least privilege', () => {
+test('unknown roles and permissions are denied and legacy role aliases map to owner', () => {
   assert.equal(hasPermission('unknown', 'orders:read'), false);
   assert.equal(hasPermission('owner', 'not-a-permission'), false);
   assert.equal(getCanonicalRole('admin'), 'owner');
   assert.equal(getCanonicalRole('superadmin'), 'owner');
-  assert.equal(getCanonicalRole('website handler'), 'staff');
-  assert.equal(getCanonicalRole('website_handler'), 'staff');
-  assert.equal(getCanonicalRole('manager'), 'staff');
+  assert.equal(getCanonicalRole('website handler'), 'owner');
+  assert.equal(getCanonicalRole('website_handler'), 'owner');
+  assert.equal(getCanonicalRole('manager'), 'owner');
   assert.equal(getCanonicalRole('developer'), 'read-only');
   assert.equal(hasPermission('website handler', 'admins:read'), true);
-  assert.equal(hasPermission('website handler', 'orders:refund'), false);
+  assert.equal(hasPermission('website handler', 'settings:write'), true);
+  assert.equal(hasPermission('website handler', 'orders:refund'), true);
 });
 
 test('every protected route declares a permission or is a documented public/session route', () => {

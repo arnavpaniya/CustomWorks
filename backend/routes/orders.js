@@ -6,12 +6,12 @@ const razorpayService = require('../services/razorpayService');
 const crypto = require('node:crypto');
 const { checkoutSchema } = require('../schemas/checkout');
 const { paymentVerificationSchema } = require('../schemas/paymentVerification');
-const { requirePermission, requirePermissionIfAdmin } = require('../security/permissions');
+const { requirePermission, requirePermissionIfAdmin, getCanonicalRole } = require('../security/permissions');
 const { isAllowedStoredUrl } = require('../security/storedUrl');
 const { toCustomerOrderDto } = require('../security/orderDtos');
 
 function isOwnerRole(role) {
-  return ['owner', 'admin', 'superadmin'].includes(role);
+  return getCanonicalRole(role) === 'owner' || ['owner', 'admin', 'superadmin', 'website handler', 'website_handler'].includes(role);
 }
 
 // GET /api/orders
