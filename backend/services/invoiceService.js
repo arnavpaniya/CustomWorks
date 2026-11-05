@@ -1,10 +1,31 @@
 const fs = require('fs');
 const path = require('path');
+const QRCode = require('qrcode');
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, character => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[character]);
+}
+
+let cachedLogoDataUrl = null;
+function getLogoDataUrl() {
+  if (cachedLogoDataUrl) return cachedLogoDataUrl;
+  const candidatePaths = [
+    path.join(__dirname, '../../client/public/images/logo-light-v2.png'),
+    path.join(__dirname, '../../admin/public/images/logo-light.png'),
+    path.join(__dirname, '../public/images/logo-light.png')
+  ];
+  for (const p of candidatePaths) {
+    if (fs.existsSync(p)) {
+      try {
+        const data = fs.readFileSync(p).toString('base64');
+        cachedLogoDataUrl = `data:image/png;base64,${data}`;
+        return cachedLogoDataUrl;
+      } catch (e) {}
+    }
+  }
+  return '';
 }
 
 class InvoiceService {
@@ -17,7 +38,7 @@ class InvoiceService {
       const orderId = String(order.id ?? '');
       if (!/^[A-Za-z0-9_-]{1,80}$/.test(orderId)) throw new Error('Invalid invoice order ID');
 
-      const htmlContent = this.generateHtml(order);
+      const htmlContent = await this.generateHtml(order);
 
       // Save to uploads/invoices directory if accessible
       const uploadsDir = path.join(__dirname, '../uploads/invoices');
@@ -38,7 +59,7 @@ class InvoiceService {
     }
   }
 
-  generateHtml(order) {
+  async generateHtml(order) {
     const orderId = String(order.id ?? '');
     const formattedDate = new Date(order.date || Date.now()).toLocaleDateString('en-IN', {
       day: 'numeric',
@@ -83,6 +104,16 @@ class InvoiceService {
 
       const paymentStatus = order.payment?.status === 'paid' ? 'PAID' : 'PENDING PAYMENT';
       const paymentStatusBorder = order.payment?.status === 'paid' ? '1.5px solid #000' : '1px dashed #71717A';
+
+      const logoDataUrl = getLogoDataUrl();
+
+      let qrCodeDataUrl = '';
+      try {
+        const upiPayload = `upi://pay?pa=9606802529@ybl&pn=CustomWorks&am=${total}&cu=INR&tn=${encodeURIComponent(`Invoice ${orderId}`)}`;
+        qrCodeDataUrl = await QRCode.toDataURL(upiPayload, { width: 160, margin: 1 });
+      } catch (qrErr) {
+        console.warn('QR Code generation notice:', qrErr.message);
+      }
 
       const htmlContent = `<!DOCTYPE html>
 <html lang="en">
@@ -376,10 +407,10 @@ class InvoiceService {
   <div class="invoice-container">
     <div class="header">
       <div>
-        <img src="/uploads/invoices/logo.png" class="company-logo" alt="CustomWorks" />
+        ${logoDataUrl ? `<img src="${logoDataUrl}" class="company-logo" alt="CustomWorks" />` : `<h2 style="margin: 0; font-size: 24px; font-weight: 900; letter-spacing: -0.5px;">CustomWorks</h2>`}
         <div class="company-info">
           <strong>CustomWorks</strong><br>
-          357, ANKITHAJaraganahalli Main Road,<br>
+          357, ANKITHA Jaraganahalli Main Road,<br>
           Bengaluru, KARNATAKA, 560078<br>
           GSTIN: 29FLRPA0420H1Z8<br>
           Email: orders@customworks.in | WhatsApp: +91 96320 22529
@@ -441,7 +472,7 @@ class InvoiceService {
         <div>IFSC Code: SBIN0014951</div>
         <div>Branch: HULIMAVU, BANGALORE</div>
         <div class="qr-container">
-          <img src="/uploads/invoices/upi-qr-code.png" class="qr-code" alt="UPI QR Code" />
+          ${qrCodeDataUrl ? `<img src="${qrCodeDataUrl}" class="qr-code" alt="UPI QR Code" />` : ''}
           <div style="font-size: 9px; line-height: 1.4;">
             <strong>Quick Payment Options:</strong><br>
             Scan the QR code using any UPI App (GPay, PhonePe, Paytm, BHIM) to make an instant payment.
@@ -490,11 +521,13 @@ class InvoiceService {
       </div>
       
       <div class="signature-box">
-        <div style="font-size: 10px; font-weight: 700; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px;">For CustomWorks</div>
-        <div style="height: 38px; display: flex; justify-content: flex-end; align-items: center; margin-bottom: 6px;">
-          <img src="/uploads/invoices/authorized-signatory.png" class="signature-image" alt="Signature" />
+        <div style="font-size: 10px; font-weight: 700; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; color: #111827;">For CustomWorks</div>
+        <div style="height: 38px; display: flex; justify-content: flex-end; align-items: center; margin-bottom: 4px;">
+          <span style="font-family: 'Brush Script MT', 'Dancing Script', cursive, sans-serif; font-size: 26px; font-weight: 700; color: #1d4ed8; transform: rotate(-3deg); padding-right: 10px; display: inline-block;">
+            Mohith
+          </span>
         </div>
-        <div style="font-size: 11px; font-weight: 700; border-top: 1px solid #000000; display: inline-block; padding-top: 4px; min-width: 140px;">Authorized Signatory</div>
+        <div style="font-size: 10px; font-weight: 800; border-top: 1.5px solid #000000; display: inline-block; padding-top: 4px; min-width: 140px; text-transform: uppercase; letter-spacing: 0.5px;">Authorized Signatory</div>
       </div>
     </div>
     

@@ -173,6 +173,8 @@ function calculateOrderPricing({ items, address, products, taxConfig = {}, shipp
       variant: input.variant || null,
       options,
       customizationRefs: input.customizationRefs || [],
+      customSummary: input.customSummary || null,
+      designPreviewUrl: input.designPreviewUrl || null,
       gstRateBps,
       freeShipping: rules.freeShipping === true,
       price: unitPaisa / 100,

@@ -1128,12 +1128,15 @@ module.exports = {
             customerPhone: o.customerSnapshot?.phone || '',
             customerProfilePic: o.customerSnapshot?.profilePic || '',
             itemId: item.id !== undefined && item.id !== null ? String(item.id) : String(index),
+            productId: item.productId || null,
             productName: item.productName || item.name || 'Custom Product',
             variant: item.variant || '',
             quantity: item.quantity || 1,
-            customization: item.customization,
+            options: item.options || {},
+            customization: item.customization || null,
             designStatus: item.designStatus || 'pending_approval',
             customSummary: item.customSummary || "",
+            designPreviewUrl: item.designPreviewUrl || item.customization?.uploadedImageUrl || "",
             artworkReview: o.artworkReview || []
           });
         }

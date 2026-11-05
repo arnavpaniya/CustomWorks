@@ -6,7 +6,9 @@ const checkoutSchema = z.object({
     variant: z.string().min(1).max(100).optional(),
     options: z.record(z.string(), z.unknown()).default({}),
     quantity: z.number().int().positive().max(100000),
-    customizationRefs: z.array(z.string().uuid()).max(20).default([])
+    customizationRefs: z.array(z.string().uuid()).max(20).default([]),
+    customSummary: z.string().max(5000).optional(),
+    designPreviewUrl: z.string().max(1000).optional()
   }).strict()).min(1).max(50),
   address: z.object({
     name: z.string().trim().min(1).max(120),

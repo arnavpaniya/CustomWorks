@@ -233,7 +233,7 @@ router.get('/:orderId', authenticateCustomerOrAdmin, async (req, res) => {
     }
 
     // Dynamic generation fallback: generate clean printable HTML directly
-    const html = invoiceService.generateHtml(order);
+    const html = await invoiceService.generateHtml(order);
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     return res.send(html);

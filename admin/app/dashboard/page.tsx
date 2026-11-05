@@ -485,14 +485,17 @@ const DEFAULT_LINKS_DETAILS: LinksConfig = {
 interface PendingDesign {
   orderId: string;
   itemId: string;
+  productId?: string;
   productName: string;
   customerName: string;
   customerPhone?: string;
   customerProfilePic?: string;
   quantity: number;
+  options?: Record<string, any>;
   customization?: Customization;
   designStatus: string;
   customSummary?: string;
+  designPreviewUrl?: string;
   variant?: any;
   artworkReview?: any[];
 }
@@ -2768,6 +2771,22 @@ export default function AdminDashboard() {
       }
     }
 
+    if (item.options && typeof item.options === "object" && Object.keys(item.options).length > 0) {
+      const optionParts = Object.entries(item.options)
+        .filter(([k, v]) => v !== undefined && v !== null && v !== "" && k !== "customSummary")
+        .map(([k, v]) => `${k.charAt(0).toUpperCase() + k.slice(1)}: ${typeof v === "object" ? JSON.stringify(v) : v}`);
+      if (optionParts.length > 0) {
+        type = type === "Standard" ? optionParts.join(" | ") : `${type} | ${optionParts.join(" | ")}`;
+      }
+    }
+
+    if (item.designPreviewUrl) {
+      designFileUrl = item.designPreviewUrl;
+      if (designFileUploaded === "No file chosen") {
+        designFileUploaded = item.designPreviewUrl.split("/").pop() || "preview.png";
+      }
+    }
+
     if (item.customization) {
       if (item.customization.text) {
         type += ` (Text: "${item.customization.text}")`;
@@ -2818,6 +2837,8 @@ export default function AdminDashboard() {
           }
         } else if (part.toLowerCase().startsWith("specs:")) {
           designDescription = part.replace(/specs:/i, "").trim();
+        } else if (part.toLowerCase().startsWith("notes:")) {
+          designDescription = part.replace(/notes:/i, "").trim();
         } else if (part.toLowerCase().includes("needs design help")) {
           type += " [Needs Design Help]";
         }
@@ -5522,7 +5543,9 @@ export default function AdminDashboard() {
                         {activeDesigns.map((d, index) => {
                           const parsed = parseCustomOptions(d);
                           const firstUrl = parsed.designFileUrl ? parsed.designFileUrl.split(",")[0].trim() : "";
-                          const mockImage = resolveImageUrl(firstUrl) || "/uploads/designs/design-tee-front.jpg";
+                          const matchedProd = products.find(p => p.id === d.productId || p.name?.toLowerCase() === d.productName?.toLowerCase());
+                          const prodImg = matchedProd?.images ? matchedProd.images.split(",")[0].trim() : "";
+                          const mockImage = resolveImageUrl(firstUrl) || resolveImageUrl(prodImg) || "";
                           const hasRevisedDesign = d.designStatus === "change_requested";
                           
                           // Look for revised design URL
@@ -5532,31 +5555,37 @@ export default function AdminDashboard() {
                           return (
                             <div
                               key={index}
-                              className="glass-card rounded-2xl p-6 relative overflow-hidden flex flex-col justify-between hover:border-indigo-500/20 transition-all duration-300"
+                              className="clay-card rounded-2xl p-6 relative overflow-hidden flex flex-col justify-between border border-[#E8E4DC] bg-white shadow-sm hover:shadow-md transition-all duration-300"
                             >
-                              <div className="absolute top-0 left-0 w-full h-[3px] bg-amber-500/50"></div>
+                              <div className={`absolute top-0 left-0 w-full h-[3px] ${hasRevisedDesign ? 'bg-[#533BE6]' : 'bg-amber-500'}`}></div>
 
-                              <div className="flex flex-col md:flex-row gap-6 mb-6">
+                              <div className="flex flex-col md:flex-row gap-5 mb-5">
                                 {/* Layout Canvas preview */}
-                                <div className="w-full md:w-36 h-36 bg-[#030712] border border-white/5 rounded-xl overflow-hidden shrink-0 flex items-center justify-center relative group shadow-inner">
-                                  <img
-                                    src={mockImage}
-                                    alt="Custom design preview"
-                                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                                    onError={(e) => {
-                                      (e.target as HTMLImageElement).src =
-                                        "/uploads/designs/design-tee-front.jpg";
-                                    }}
-                                  />
+                                <div className="w-full md:w-36 h-36 bg-[#FAF8F5] border border-[#E8E4DC] rounded-xl overflow-hidden shrink-0 flex items-center justify-center relative group shadow-inner">
+                                  {mockImage ? (
+                                    <img
+                                      src={mockImage}
+                                      alt="Custom design preview"
+                                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                      onError={(e) => {
+                                        (e.target as HTMLImageElement).style.display = "none";
+                                      }}
+                                    />
+                                  ) : (
+                                    <div className="flex flex-col items-center justify-center gap-1.5 text-[#595F6E]">
+                                      <Package className="w-8 h-8 text-[#7E8494]" />
+                                      <span className="text-[9px] font-mono font-bold uppercase text-[#7E8494]">Custom Print</span>
+                                    </div>
+                                  )}
                                   {firstUrl && (
                                     <a
                                       href={resolveImageUrl(firstUrl)}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                                      className="absolute inset-0 bg-[#1C1E23]/60 backdrop-blur-[2px] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
                                     >
-                                      <span className="text-[9px] font-bold uppercase text-white bg-black/60 px-2 py-1 rounded font-mono">
-                                        View File
+                                      <span className="text-[10px] font-bold uppercase text-white bg-[#533BE6] px-2.5 py-1.5 rounded-lg font-mono flex items-center gap-1 shadow-sm">
+                                        <Eye size={12} /> View File
                                       </span>
                                     </a>
                                   )}
@@ -5566,17 +5595,17 @@ export default function AdminDashboard() {
                                 <div className="flex-1 space-y-3">
                                   <div>
                                     <div className="flex items-center gap-2 mb-1">
-                                      <span className="text-[10px] font-mono font-bold text-indigo-400 uppercase">
+                                      <span className="text-[11px] font-mono font-black text-[#533BE6] uppercase tracking-wide">
                                         {d.orderId}
                                       </span>
-                                      <div className={`h-1.5 w-1.5 rounded-full animate-pulse ${hasRevisedDesign ? 'bg-indigo-500' : 'bg-amber-500'}`}></div>
-                                      <span className={`text-[9px] font-bold uppercase tracking-wider font-mono ${hasRevisedDesign ? 'text-indigo-400' : 'text-amber-400'}`}>
+                                      <span className="text-gray-300">•</span>
+                                      <span className={`text-[10px] font-bold uppercase tracking-wider font-mono px-2 py-0.5 rounded-full ${hasRevisedDesign ? 'clay-badge-lavender text-[#533BE6]' : 'clay-badge-amber text-amber-700'}`}>
                                         {hasRevisedDesign ? 'Revision Prepared' : 'Awaiting Review'}
                                       </span>
                                     </div>
-                                    <h4 className="text-sm font-bold text-white">{d.productName}</h4>
-                                    <div className="flex items-center gap-2 mt-1.5 bg-[#111827]/40 border border-white/5 p-2 rounded-xl">
-                                      <div className="h-7 w-7 rounded-full bg-indigo-500/15 text-indigo-400 border border-indigo-500/25 font-bold flex items-center justify-center text-[10px] overflow-hidden shrink-0">
+                                    <h4 className="text-base font-extrabold text-[#1C1E23] leading-snug">{d.productName}</h4>
+                                    <div className="flex items-center gap-2.5 mt-2 bg-[#FAF8F5] border border-[#E8E4DC] p-2.5 rounded-xl">
+                                      <div className="h-8 w-8 rounded-full bg-[#533BE6]/10 text-[#533BE6] border border-[#533BE6]/20 font-black flex items-center justify-center text-xs overflow-hidden shrink-0">
                                         {d.customerProfilePic ? (
                                           <img
                                             src={d.customerProfilePic}
@@ -5589,23 +5618,30 @@ export default function AdminDashboard() {
                                             : "?"
                                         )}
                                       </div>
-                                      <p className="text-[10px] text-gray-300 font-bold">
-                                        Client: {d.customerName}
-                                      </p>
+                                      <div>
+                                        <p className="text-xs font-bold text-[#1C1E23]">
+                                          Client: {d.customerName}
+                                        </p>
+                                        {d.customerPhone && (
+                                          <p className="text-[10px] text-[#595F6E] font-mono font-medium">
+                                            {d.customerPhone}
+                                          </p>
+                                        )}
+                                      </div>
                                     </div>
                                   </div>
 
-                                  <div className="grid grid-cols-1 gap-2 text-[10px] bg-black/40 p-2.5 rounded-xl border border-white/5 font-mono">
-                                    <div className="flex justify-between items-center border-b border-white/5 pb-1">
-                                      <span className="text-gray-500">QUANTITY:</span>
-                                      <span className="text-gray-200 font-bold">{parsed.quantity} pcs</span>
+                                  <div className="grid grid-cols-1 gap-2 text-xs bg-[#FAF8F5] p-3 rounded-xl border border-[#E8E4DC] font-mono">
+                                    <div className="flex justify-between items-center border-b border-[#E8E4DC] pb-1.5">
+                                      <span className="text-[#595F6E] font-bold text-[10px] uppercase">QUANTITY:</span>
+                                      <span className="text-[#1C1E23] font-black">{parsed.quantity} pcs</span>
                                     </div>
-                                    <div className="flex justify-between items-start border-b border-white/5 pb-1">
-                                      <span className="text-gray-500 shrink-0">TYPE:</span>
-                                      <span className="text-gray-200 font-semibold text-right max-w-[70%] break-words">{parsed.type}</span>
+                                    <div className="flex justify-between items-start border-b border-[#E8E4DC] pb-1.5">
+                                      <span className="text-[#595F6E] font-bold text-[10px] uppercase shrink-0">TYPE:</span>
+                                      <span className="text-[#1C1E23] font-bold text-right max-w-[70%] break-words">{parsed.type}</span>
                                     </div>
-                                    <div className="flex flex-col items-start gap-2">
-                                      <span className="text-gray-500 shrink-0">ORIGINAL FILES:</span>
+                                    <div className="flex flex-col items-start gap-1.5 pt-0.5">
+                                      <span className="text-[#595F6E] font-bold text-[10px] uppercase shrink-0">ORIGINAL FILES:</span>
                                       {parsed.designFileUrl ? (
                                         <div className="flex flex-col gap-1.5 w-full">
                                           {(() => {
@@ -5618,9 +5654,9 @@ export default function AdminDashboard() {
                                                   key={idx}
                                                   type="button"
                                                   onClick={() => downloadFile(url, filename)}
-                                                  className="flex items-center gap-2 text-indigo-400 font-bold hover:text-indigo-300 hover:bg-indigo-500/10 px-2 py-1.5 rounded-lg transition-colors break-all text-left w-full"
+                                                  className="flex items-center gap-2 text-[#533BE6] font-bold hover:bg-[#533BE6]/10 px-2.5 py-1.5 rounded-lg border border-[#533BE6]/20 bg-white transition-all text-xs w-full text-left cursor-pointer"
                                                 >
-                                                  <FileDown size={12} className="shrink-0" />
+                                                  <FileDown size={14} className="shrink-0 text-[#533BE6]" />
                                                   <span className="break-all">{filename}</span>
                                                 </button>
                                               );
@@ -5628,7 +5664,7 @@ export default function AdminDashboard() {
                                           })()}
                                         </div>
                                       ) : (
-                                        <span className="text-gray-400 font-semibold break-all">{parsed.designFileUploaded}</span>
+                                        <span className="text-[#7E8494] font-medium italic text-xs">{parsed.designFileUploaded}</span>
                                       )}
                                     </div>
                                   </div>
@@ -5636,99 +5672,99 @@ export default function AdminDashboard() {
                               </div>
 
                               {/* Revision Decision triggers */}
-                              <div className="space-y-4 pt-4 border-t border-white/5">
+                              <div className="space-y-4 pt-4 border-t border-[#E8E4DC]">
                                 <div>
-                                  <span className="text-[9px] font-bold uppercase text-gray-500 block mb-1 font-mono">
+                                  <span className="text-[10px] font-bold uppercase text-[#595F6E] block mb-1 font-mono">
                                     Design Description:
                                   </span>
-                                  <p className="text-xs text-gray-400 bg-black/20 p-3 rounded-xl border border-white/5 italic">
+                                  <p className="text-xs text-[#2A2E37] bg-[#FAF8F5] p-3 rounded-xl border border-[#E8E4DC] italic font-medium leading-relaxed">
                                     "{parsed.designDescription}"
                                   </p>
                                 </div>
 
                                 {revisedUrl && (
-                                  <div className="bg-[#111827]/40 border border-white/5 p-3 rounded-xl space-y-2">
-                                    <p className="text-[10px] text-indigo-400 font-bold uppercase tracking-wider font-mono">
-                                      Uploaded Approval/Final Design:
+                                  <div className="bg-[#FAF8F5] border border-[#533BE6]/20 p-3 rounded-xl space-y-2">
+                                    <p className="text-[10px] text-[#533BE6] font-bold uppercase tracking-wider font-mono">
+                                      Uploaded Approval / Final Design:
                                     </p>
                                     <div className="flex items-center justify-between">
                                       <a
                                         href={resolveImageUrl(revisedUrl)}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="text-xs text-indigo-300 font-bold hover:underline flex items-center gap-1.5 break-all"
+                                        className="text-xs text-[#533BE6] font-bold hover:underline flex items-center gap-1.5 break-all"
                                       >
-                                        <FileDown size={12} className="shrink-0 text-indigo-400" />
+                                        <FileDown size={14} className="shrink-0 text-[#533BE6]" />
                                         <span className="break-all">{revisedUrl.split('/').pop()}</span>
                                       </a>
                                     </div>
                                     {revisionEntry?.notes && (
-                                      <p className="text-[10px] text-gray-400 italic font-medium">
+                                      <p className="text-[11px] text-[#595F6E] italic font-medium">
                                         Notes: "{revisionEntry.notes}"
                                       </p>
                                     )}
                                   </div>
                                 )}
 
-                                 {/* Designer Review Workflow Controls */}
-                                 <div className="space-y-3 pt-2">
-                                   {/* Option A: Direct mark ready */}
-                                   <button
-                                     type="button"
-                                     onClick={() => handleMarkPrintReady(d.orderId, d.itemId)}
-                                     className="w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-xs font-bold transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer text-white"
-                                   >
-                                     <Check className="w-3.5 h-3.5" />
-                                     <span>Option A: Print Ready</span>
-                                   </button>
+                                {/* Designer Review Workflow Controls */}
+                                <div className="space-y-3 pt-2">
+                                  {/* Option A: Direct mark ready */}
+                                  <button
+                                    type="button"
+                                    onClick={() => handleMarkPrintReady(d.orderId, d.itemId)}
+                                    className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer text-white shadow-sm"
+                                  >
+                                    <Check className="w-4 h-4" />
+                                    <span>Option A: Print Ready</span>
+                                  </button>
 
-                                   {/* WhatsApp Design Approval Gateway */}
-                                   {d.customerPhone && (() => {
-                                     const cleanPhone = d.customerPhone.replace(/[^0-9]/g, "");
-                                     const phoneWithCountry = cleanPhone.length === 10 ? "91" + cleanPhone : cleanPhone;
-                                     const messageText = `Hi *${d.customerName}*,\n\nYour custom design mockup for Order *#${d.orderId}* (*${d.productName}*) is ready for your review!\n\nPlease check the layout and approve it here:\nhttps://www.customworks.in/orders/${d.orderId}\n\nThanks,\nCustomWorks`;
-                                     const whatsappUrl = `https://wa.me/${phoneWithCountry}?text=${encodeURIComponent(messageText)}`;
-                                     return (
-                                       <a
-                                         href={whatsappUrl}
-                                         target="_blank"
-                                         rel="noopener noreferrer"
-                                         className="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer text-center"
-                                       >
-                                         <MessageCircle className="w-3.5 h-3.5" />
-                                         <span>Send Design Approval (WhatsApp)</span>
-                                       </a>
-                                     );
-                                   })()}
+                                  {/* WhatsApp Design Approval Gateway */}
+                                  {d.customerPhone && (() => {
+                                    const cleanPhone = d.customerPhone.replace(/[^0-9]/g, "");
+                                    const phoneWithCountry = cleanPhone.length === 10 ? "91" + cleanPhone : cleanPhone;
+                                    const messageText = `Hi *${d.customerName}*,\n\nYour custom design mockup for Order *#${d.orderId}* (*${d.productName}*) is ready for your review!\n\nPlease check the layout and approve it here:\nhttps://www.customworks.in/orders/${d.orderId}\n\nThanks,\nCustomWorks`;
+                                    const whatsappUrl = `https://wa.me/${phoneWithCountry}?text=${encodeURIComponent(messageText)}`;
+                                    return (
+                                      <a
+                                        href={whatsappUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="w-full py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-xs font-bold text-white transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer text-center shadow-sm"
+                                      >
+                                        <MessageCircle className="w-4 h-4" />
+                                        <span>Send Design Approval (WhatsApp)</span>
+                                      </a>
+                                    );
+                                  })()}
 
-                                   {/* Option B: Requires Changes Workflow */}
-                                   <div className="border border-white/5 bg-white/[0.01] rounded-xl p-4 space-y-3">
-                                     <p className="text-[10px] text-indigo-400 font-bold uppercase tracking-wider font-mono">
-                                       Option B: Requires Changes
-                                     </p>
-                                     
-                                     {/* WhatsApp Link */}
-                                     {d.customerPhone && (() => {
-                                       const cleanPhone = d.customerPhone.replace(/[^0-9]/g, "");
-                                       const phoneWithCountry = cleanPhone.length === 10 ? "91" + cleanPhone : cleanPhone;
-                                       const messageText = `Hi *${d.customerName}*,\n\nYour custom design mockup for Order *#${d.orderId}* (*${d.productName}*) is ready for your review!\n\nPlease check the layout and approve it here:\nhttps://www.customworks.in/orders/${d.orderId}\n\nThanks,\nCustomWorks`;
-                                       const whatsappUrl = `https://wa.me/${phoneWithCountry}?text=${encodeURIComponent(messageText)}`;
-                                       return (
-                                         <a
-                                           href={whatsappUrl}
-                                           target="_blank"
-                                           rel="noopener noreferrer"
-                                           className="w-full py-2 rounded-xl bg-emerald-600/10 hover:bg-emerald-600/20 text-xs font-bold text-emerald-400 hover:text-emerald-300 border border-emerald-500/20 transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer text-center"
-                                         >
-                                           <MessageCircle className="w-3.5 h-3.5" />
-                                           <span>Send Design Approval (WhatsApp)</span>
-                                         </a>
-                                       );
-                                     })()}
+                                  {/* Option B: Requires Changes Workflow */}
+                                  <div className="border border-[#E8E4DC] bg-[#FAF8F5] rounded-xl p-4 space-y-3">
+                                    <p className="text-[11px] text-[#533BE6] font-bold uppercase tracking-wider font-mono">
+                                      Option B: Requires Changes
+                                    </p>
+                                    
+                                    {/* WhatsApp Link */}
+                                    {d.customerPhone && (() => {
+                                      const cleanPhone = d.customerPhone.replace(/[^0-9]/g, "");
+                                      const phoneWithCountry = cleanPhone.length === 10 ? "91" + cleanPhone : cleanPhone;
+                                      const messageText = `Hi *${d.customerName}*,\n\nYour custom design mockup for Order *#${d.orderId}* (*${d.productName}*) is ready for your review!\n\nPlease check the layout and approve it here:\nhttps://www.customworks.in/orders/${d.orderId}\n\nThanks,\nCustomWorks`;
+                                      const whatsappUrl = `https://wa.me/${phoneWithCountry}?text=${encodeURIComponent(messageText)}`;
+                                      return (
+                                        <a
+                                          href={whatsappUrl}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="w-full py-2 rounded-xl bg-white hover:bg-emerald-50 text-xs font-bold text-emerald-700 border border-emerald-300 transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer text-center"
+                                        >
+                                          <MessageCircle className="w-3.5 h-3.5" />
+                                          <span>Send Revision Details (WhatsApp)</span>
+                                        </a>
+                                      );
+                                    })()}
 
                                     <div className="space-y-1.5 pt-1">
-                                      <label className="text-[9px] font-mono font-bold text-gray-500 block">
-                                        UPLOAD APPROVAL/FINAL DESIGN
+                                      <label className="text-[9px] font-mono font-bold text-[#595F6E] block uppercase">
+                                        UPLOAD APPROVAL / FINAL DESIGN
                                       </label>
                                       <input
                                         type="file"
@@ -5739,32 +5775,33 @@ export default function AdminDashboard() {
                                             setRevisedFiles(prev => ({ ...prev, [d.itemId]: file }));
                                           }
                                         }}
-                                        className="w-full text-xs text-gray-400 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-indigo-500/10 file:text-indigo-400 hover:file:bg-indigo-500/20"
+                                        className="w-full text-xs text-[#595F6E] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border file:border-[#533BE6]/20 file:text-[10px] file:font-bold file:bg-[#533BE6]/10 file:text-[#533BE6] hover:file:bg-[#533BE6]/20"
                                       />
                                     </div>
                                     <div className="space-y-1.5">
                                       <textarea
                                         value={revisionNotes[d.itemId] || ""}
                                         onChange={(e) => setRevisionNotes(prev => ({ ...prev, [d.itemId]: e.target.value }))}
-                                        rows={1}
+                                        rows={2}
                                         placeholder="Approval details / revision notes..."
-                                        className="w-full bg-[#030712] border border-white/5 rounded-lg p-2 text-xs text-white placeholder:text-gray-600 focus:outline-none focus:border-indigo-500 font-medium"
+                                        className="w-full p-2.5 text-xs rounded-xl bg-white border border-[#E8E4DC] text-[#1C1E23] placeholder-[#7E8494] focus:outline-none focus:border-[#533BE6]"
                                       />
                                     </div>
                                     <button
                                       type="button"
                                       onClick={() => handleUploadRevisedArtwork(d.orderId, d.itemId)}
                                       disabled={!revisedFiles[d.itemId]}
-                                      className="w-full py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 text-[10px] text-white font-bold transition-all cursor-pointer inline-flex items-center justify-center gap-1"
+                                      className="glow-button w-full py-2.5 rounded-xl bg-[#533BE6] hover:bg-[#4732c8] disabled:opacity-50 text-white text-xs font-bold font-mono inline-flex items-center justify-center gap-2 cursor-pointer shadow-sm"
                                     >
-                                      <Upload className="w-3.5 h-3.5" /> Upload Approval/Final Design
+                                      <Upload className="w-3.5 h-3.5" />
+                                      <span>Upload Approval/Final Design</span>
                                     </button>
 
                                     {hasRevisedDesign && (
                                       <button
                                         type="button"
                                         onClick={() => handleMarkPrintReady(d.orderId, d.itemId)}
-                                        className="w-full py-2.5 mt-2 rounded-xl bg-indigo-600 hover:bg-indigo-750 text-xs font-bold text-white transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer border border-indigo-500/30 shadow-lg shadow-indigo-500/10"
+                                        className="w-full py-2.5 mt-2 rounded-xl bg-[#533BE6] hover:bg-[#4732c8] text-xs font-bold text-white transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
                                       >
                                         <ArrowRight className="w-3.5 h-3.5" />
                                         <span>Continue to Printing Queue</span>

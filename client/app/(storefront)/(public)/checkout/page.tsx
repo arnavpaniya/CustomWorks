@@ -522,13 +522,15 @@ export default function CheckoutPage() {
       const payload = {
         items: items.map((item) => {
           const product = PRODUCTS_CATALOG.find((entry) => entry.id === item.productId);
-          const summary = parseCustomSummary(item.variant || "Standard");
+          const summary = parseCustomSummary(item.customSummary || item.variant || "Standard");
           return {
             productId: item.productId,
             ...(item.variantId ? { variant: item.variantId } : {}),
             options: parseOptionsFromString(summary.options, product),
             quantity: item.quantity,
-            customizationRefs: []
+            customizationRefs: [],
+            customSummary: item.customSummary || item.variant || "",
+            designPreviewUrl: item.designPreviewUrl || ""
           };
         }),
         address,
