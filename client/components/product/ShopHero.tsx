@@ -10,14 +10,14 @@ function ShopHeroComponent() {
       className="relative w-full bg-[#F5F0E6] select-none overflow-hidden"
       aria-label="CustomWorks Shop Banner"
     >
-      <div className="relative w-full aspect-[1024/409] sm:aspect-[1024/380] md:aspect-[1024/340] lg:aspect-[1024/230] xl:aspect-[1024/200] max-h-[250px] sm:max-h-[290px] lg:max-h-[260px] xl:max-h-[290px] overflow-hidden bg-[#F5F0E6]">
+      <div className="relative w-full max-w-[880px] lg:max-w-[960px] xl:max-w-[1024px] mx-auto aspect-[1024/409] overflow-hidden bg-[#F5F0E6]">
         <Image
           src="/images/shop-hero-banner.png"
           alt="CustomWorks Shop — Everyday essentials, custom made for expressions, teams and brands. More than merch."
           fill
           priority
-          sizes="100vw"
-          className="object-cover object-[center_45%] w-full h-full select-none pointer-events-none"
+          sizes="(max-width: 1024px) 100vw, 1024px"
+          className="object-contain w-full h-full select-none pointer-events-none"
         />
       </div>
     </section>
