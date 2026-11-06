@@ -1,7 +1,7 @@
 # Project Continuity Snapshot
 
-**Last Updated**: 2026-11-06T15:23:00+05:30  
-**Last Task**: Fixed "Item not found in order" on revision/approval upload (added array index fallback `String(idx) === String(itemId)`) and fixed Vercel 404 on viewing uploads by adding `/uploads/:path*` reverse proxy in `admin/next.config.ts` & `client/next.config.ts`.
+**Last Updated**: 2026-11-06T15:50:00+05:30  
+**Last Task**: Executed database cleanup: purged orders, payments, uploaded files, and reset order sequence to 1 (`CW-00001`).
 
 ## Architecture & Subsystems
 - `client/` — Next.js 16 (App Router, Tailwind v4, Zustand, Port 3000)
