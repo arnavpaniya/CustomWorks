@@ -16,6 +16,7 @@ function SuccessContent() {
   const [status, setStatus] = useState<"verifying" | "success" | "failed">("verifying");
   const [errorMessage, setErrorMessage] = useState("");
   const retryCountRef = useRef(0);
+  const conversionFiredRef = useRef(false);
 
   const verifyPayment = async () => {
     if (!orderId) {
@@ -43,6 +44,20 @@ function SuccessContent() {
         setStatus("success");
         // Clear cart since payment succeeded
         useCartStore.getState().clearCart();
+
+        // Google Ads purchase conversion tracking
+        if (!conversionFiredRef.current) {
+          conversionFiredRef.current = true;
+          const orderValue = Number(data.amount || statusData?.amount || 1.0);
+          if (typeof window !== "undefined" && typeof (window as any).gtag === "function") {
+            (window as any).gtag('event', 'conversion', {
+              'send_to': 'AW-18534905847/5JddCMHw7rIdEPfvkIZF',
+              'value': orderValue,
+              'currency': 'INR',
+              'transaction_id': orderId
+            });
+          }
+        }
       } else {
         // Retry logic: try 15 times, every 4 seconds (60 seconds total)
         if (retryCountRef.current < 15) {

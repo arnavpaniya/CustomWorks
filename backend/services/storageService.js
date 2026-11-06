@@ -22,18 +22,27 @@ if (process.env.CLOUDINARY_URL) {
  * @returns {Promise<string|null>} The secure URL of the uploaded file, or null if Cloudinary is not configured or upload fails.
  */
 async function uploadToCloud(localFilePath, folder, resourceType = 'auto') {
+  const ext = path.extname(localFilePath);
+  const basename = path.basename(localFilePath, ext);
+  const randomHash = crypto.randomBytes(16).toString('hex');
+  const securePublicId = `${basename}-${randomHash}`;
+
   if (!process.env.CLOUDINARY_URL) {
-    return null;
+    try {
+      const targetDir = path.join(__dirname, '../uploads', folder);
+      if (!fs.existsSync(targetDir)) {
+        fs.mkdirSync(targetDir, { recursive: true });
+      }
+      const targetFile = path.join(targetDir, `${securePublicId}${ext}`);
+      fs.copyFileSync(localFilePath, targetFile);
+      return `/uploads/${folder}/${securePublicId}${ext}`;
+    } catch (localErr) {
+      console.error('Local disk fallback upload failed:', localErr);
+      return null;
+    }
   }
 
   try {
-    const ext = path.extname(localFilePath);
-    const basename = path.basename(localFilePath, ext);
-    // Generate a 16-character random hex string to append to the filename.
-    // This creates an unguessable "token" URL (Capability URL) to prevent sequential file scraping/guessing.
-    const randomHash = crypto.randomBytes(16).toString('hex');
-    const securePublicId = `${basename}-${randomHash}`;
-
     const result = await cloudinary.uploader.upload(localFilePath, {
       folder: folder,
       public_id: securePublicId,

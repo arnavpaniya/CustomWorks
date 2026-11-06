@@ -51,7 +51,7 @@ const parseCustomSummary = (summary?: string): ParsedSummary => {
     return { options: "", artworks: [], needsHelp: false, specs: "" };
   }
 
-  const parts = summary.split(" | ");
+  const parts = summary.split("|").map(p => p.trim()).filter(Boolean);
   const optionsParts: string[] = [];
   let artworkNames: string[] = [];
   let artworkUrls: string[] = [];
@@ -59,17 +59,18 @@ const parseCustomSummary = (summary?: string): ParsedSummary => {
   let specs = "";
 
   for (const part of parts) {
-    const trimmed = part.trim();
-    if (trimmed.startsWith("Artwork:")) {
-      const val = trimmed.substring("Artwork:".length).trim();
+    if (part.toLowerCase().startsWith("artwork:")) {
+      const val = part.substring("artwork:".length).trim();
       artworkNames = val ? val.split(",").map(s => s.trim()).filter(Boolean) : [];
-    } else if (trimmed.startsWith("ArtworkUrl:")) {
-      const val = trimmed.substring("ArtworkUrl:".length).trim();
+    } else if (part.toLowerCase().startsWith("artworkurl:")) {
+      const val = part.substring("artworkurl:".length).trim();
       artworkUrls = val ? val.split(",").map(s => s.trim()).filter(Boolean) : [];
-    } else if (trimmed === "Needs Design Help") {
+    } else if (part.toLowerCase().includes("needs design help") || part.toLowerCase().includes("need help")) {
       needsHelp = true;
-    } else if (trimmed.startsWith("Specs:")) {
-      specs = trimmed.substring("Specs:".length).trim();
+    } else if (part.toLowerCase().startsWith("specs:")) {
+      specs = part.substring("specs:".length).trim();
+    } else if (part.toLowerCase().startsWith("notes:")) {
+      specs = part.substring("notes:".length).trim();
     } else {
       optionsParts.push(part);
     }
@@ -79,7 +80,7 @@ const parseCustomSummary = (summary?: string): ParsedSummary => {
   const maxLen = Math.max(artworkNames.length, artworkUrls.length);
   for (let i = 0; i < maxLen; i++) {
     artworks.push({
-      name: artworkNames[i] || `File-${i + 1}`,
+      name: artworkNames[i] || (artworkUrls[i] ? artworkUrls[i].split("/").pop() || `File-${i + 1}` : `File-${i + 1}`),
       url: artworkUrls[i] || ""
     });
   }
@@ -523,14 +524,16 @@ export default function CheckoutPage() {
         items: items.map((item) => {
           const product = PRODUCTS_CATALOG.find((entry) => entry.id === item.productId);
           const summary = parseCustomSummary(item.customSummary || item.variant || "Standard");
+          const finalCustomSummary = serializeCustomSummary(summary) || item.customSummary || item.variant || "";
+          const previewUrl = item.designPreviewUrl || (summary.artworks[0]?.url) || "";
           return {
             productId: item.productId,
             ...(item.variantId ? { variant: item.variantId } : {}),
             options: parseOptionsFromString(summary.options, product),
             quantity: item.quantity,
             customizationRefs: [],
-            customSummary: item.customSummary || item.variant || "",
-            designPreviewUrl: item.designPreviewUrl || ""
+            customSummary: finalCustomSummary,
+            designPreviewUrl: previewUrl
           };
         }),
         address,

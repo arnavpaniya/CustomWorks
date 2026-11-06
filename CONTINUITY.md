@@ -1,7 +1,7 @@
 # Project Continuity Snapshot
 
-**Last Updated**: 2026-11-06T03:53:00+05:30  
-**Last Task**: Changed order sequence formatting to 5 digits (`CW-00001`) starting from next order.
+**Last Updated**: 2026-11-06T09:47:00+05:30  
+**Last Task**: Fixed design review metadata/file rendering, clay visual styling for printing queue & order inspector drawer, operator logs persistence, and Google Ads purchase conversion tag.
 
 ## Architecture & Subsystems
 - `client/` — Next.js 16 (App Router, Tailwind v4, Zustand, Port 3000)
@@ -19,20 +19,23 @@
 ## Key Architectural Quirks & Gotchas
 - **Invoices**: Express backend blocks static `/uploads` serving for security. HTML invoices must inline assets as base64 (`data:image/png;base64,...`) or SVG so client PDF download and print view never drop images.
 - **Invoice Builder**: Saving edits in `admin/app/invoice-generator/page.tsx` must preserve existing order status and line item prices (`item.unitPrice`), never forcing `artwork_review` or setting rate 0.
-- **Design Approvals**: `getPendingDesigns` scans orders in `artwork_review` and items marked `pending_approval`/`change_requested`. Items must preserve `customSummary`, `options`, `designPreviewUrl`.
+- **Design Approvals**: `getPendingDesigns` scans orders in `artwork_review` and items marked `pending_approval`/`change_requested`. Items preserve `customSummary`, `options`, `designPreviewUrl`.
+- **Custom Summary & Design Help**: Checkout serializes `customSummary` with `Artwork:`, `ArtworkUrl:`, `Needs Design Help`, and `Specs:`. Admin dashboard `parseCustomOptions` extracts `needsDesignHelp`, file lists, and specifications with fallback to `customization` and `options`.
 
 ## Recent Changes & Touchpoints
-- `backend/services/invoiceService.js`:
-  - Inlined base64 logo (`client/public/images/logo-light-v2.png`) and cursive verified signature.
-  - Dynamically generated UPI payment QR code via `qrcode.toDataURL`.
+- `client/app/(storefront)/(public)/order-success/page.tsx`:
+  - Added Google Ads purchase conversion event tracking (`AW-18534905847/5JddCMHw7rIdEPfvkIZF`) with dynamic order value and transaction ID, guarded to fire once per confirmation.
 - `client/app/(storefront)/(public)/checkout/page.tsx`:
-  - Passes `customSummary` and `designPreviewUrl` in `items` payload during checkout.
-- `backend/schemas/checkout.js` & `backend/services/pricingService.js` & `backend/store.js`:
-  - Allowed and forwarded `customSummary`, `designPreviewUrl`, `options` through checkout validation and `calculateOrderPricing`.
-  - Added `price: unitPaisa / 100` alongside `unitPrice`.
+  - Robust `parseCustomSummary` supporting whitespace-agnostic delimiter and `serializeCustomSummary` ensuring `needsHelp`, `specs`, and artwork files are always forwarded in checkout payload.
 - `admin/app/dashboard/page.tsx`:
-  - Restyled Design Review cards to native Clay Theme (`clay-card` white, `#FAF8F5` details box, `#1C1E23` text contrast).
-  - Added catalog product image fallback and multi-file download pills.
-- `admin/app/invoice-generator/page.tsx`:
-  - Fixed line item rate extraction fallback (`item.price ?? item.unitPrice`).
-  - Preserved existing `orderStatus` and item design metadata when saving.
+  - Restyled Printing Queue cards to native clay theme (`bg-white`, border `#E8E4DC`, text `#1C1E23`, detail container `#FAF8F5`).
+  - Restyled Order Inspector slide-in drawer from dark legacy classes (`bg-[#070b13]`, `bg-[#111827]`) to full clay theme (`bg-[#FAF8F5]`, header `bg-white`, cards `bg-white` border `#E8E4DC`).
+  - Replaced stock Unsplash photo placeholder with actual product thumbnail or clean package icon.
+  - Enhanced `parseCustomOptions` to return `needsDesignHelp` and extract multi-file URLs/names and design specifications from all sources.
+  - Added prominent "Design Help Needed" amber badge and alert box in Design Review cards and Order Inspector.
+  - Added `credentials: "include"` and `changedBy: operatorName` to `handleAdvanceStatus` and `handleAddNote` so operator logs persist accurately.
+- `backend/routes/orders.js` & `backend/store.js`:
+  - Enforced recording operator identity (`(req.admin && req.admin.username) || changedBy || operatorName || 'Admin'`) in status history and operator notes.
+  - Added `amount` to `GET /:id/status` and `POST /:id/verify-payment` responses for accurate analytics tracking.
+- `backend/services/storageService.js`:
+  - Added local disk fallback in `uploadToCloud` when `CLOUDINARY_URL` is absent.

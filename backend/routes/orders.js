@@ -300,7 +300,7 @@ router.get('/:id', authMiddleware, requirePermission('orders:read'), async (req,
 // PATCH /api/orders/:id/status
 router.patch('/:id/status', authMiddleware, requirePermission('orders:write'), async (req, res) => {
   try {
-    const { status, note, trackingNumber, trackingUrl } = req.body;
+    const { status, note, trackingNumber, trackingUrl, changedBy, operatorName } = req.body;
     if (trackingUrl !== undefined && !isAllowedStoredUrl(trackingUrl)) return res.status(400).json({ error: 'Tracking URL must use an approved HTTPS host' });
     
     const existingOrder = await store.getOrderById(req.params.id);
@@ -316,7 +316,9 @@ router.patch('/:id/status', authMiddleware, requirePermission('orders:write'), a
       );
     }
 
-    const order = await store.updateOrderStatus(req.params.id, status, note, req.admin ? req.admin.username : undefined);
+    const operator = (req.admin && req.admin.username) || changedBy || operatorName || 'Admin';
+    const finalNote = note || `Status updated to ${status.toUpperCase()} by ${operator}.`;
+    const order = await store.updateOrderStatus(req.params.id, status, finalNote, operator);
     if (!order) return res.status(404).json({ error: 'Order not found or invalid transition' });
 
     // Note: Email notification for status advancement is handled automatically by store.updateOrderStatus()
@@ -331,7 +333,7 @@ router.patch('/:id/status', authMiddleware, requirePermission('orders:write'), a
 // POST /api/orders/:id/notes
 router.post('/:id/notes', authMiddleware, requirePermission('orders:write'), async (req, res) => {
   try {
-    const { note } = req.body;
+    const { note, addedBy, operatorName } = req.body;
     if (!note || !note.trim()) return res.status(400).json({ error: 'Note text is required' });
 
     const existingOrder = await store.getOrderById(req.params.id);
@@ -339,7 +341,8 @@ router.post('/:id/notes', authMiddleware, requirePermission('orders:write'), asy
       return res.status(404).json({ error: 'Order not found' });
     }
 
-    const order = await store.addOrderNote(req.params.id, note.trim(), req.admin ? req.admin.username : undefined);
+    const operator = (req.admin && req.admin.username) || addedBy || operatorName || 'Admin';
+    const order = await store.addOrderNote(req.params.id, note.trim(), operator);
     if (!order) return res.status(404).json({ error: 'Order not found' });
     res.json(order);
   } catch (err) {
@@ -406,7 +409,11 @@ router.get('/:id/status', verifyCustomerOrAdmin, requirePermissionIfAdmin('order
       const owns = order.customerUid === req.user.uid || (!order.customerUid && String(order.customerSnapshot?.email || '').toLowerCase() === req.user.email.toLowerCase());
       if (!owns) return res.status(404).json({ error: 'Order not found' });
     }
-    return res.json({ paymentStatus: order.payment?.status || 'unknown', orderStatus: order.status });
+    return res.json({ 
+      paymentStatus: order.payment?.status || 'unknown', 
+      orderStatus: order.status,
+      amount: Number(order.pricing?.totalAmount || order.payment?.amountPaid || 1.0)
+    });
   } catch {
     return res.status(500).json({ error: 'Unable to retrieve payment status' });
   }
@@ -507,7 +514,12 @@ router.post('/:id/verify-payment', verifyCustomerOrAdmin, requirePermissionIfAdm
     if (paymentDetails && paymentDetails.payment_status === 'PAID') {
       // Mark order as paid in DB
       const updatedOrder = await store.completeOrderPayment(orderId, paymentDetails);
-      return res.json({ success: true, status: 'PAID', order: updatedOrder });
+      return res.json({ 
+        success: true, 
+        status: 'PAID', 
+        amount: Number(updatedOrder?.pricing?.totalAmount || updatedOrder?.payment?.amountPaid || 1.0),
+        order: updatedOrder 
+      });
     }
 
     res.json({

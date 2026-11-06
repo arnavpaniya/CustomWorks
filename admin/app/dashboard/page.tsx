@@ -27,6 +27,7 @@ import {
   Plus,
   Trash2,
   AlertCircle,
+  HelpCircle,
   Filter,
   ArrowUpRight,
   ArrowDownRight,
@@ -1409,7 +1410,7 @@ export default function AdminDashboard() {
   };
 
   // Status progression workflow trigger
-  const handleAdvanceStatus = async (orderId: string, nextStatus: string) => {
+  const handleAdvanceStatus = async (orderId: string, nextStatus: string, customNote?: string) => {
     if (!adminSession) return;
 
     let trackingNumber = "";
@@ -1434,10 +1435,14 @@ export default function AdminDashboard() {
         headers: {
           "Content-Type": "application/json",
         },
+        credentials: "include",
         body: JSON.stringify({ 
           status: nextStatus,
           trackingNumber,
-          trackingUrl
+          trackingUrl,
+          changedBy: operatorName,
+          operatorName,
+          note: customNote || `Order advanced to ${nextStatus.replace(/_/g, " ").toUpperCase()} by ${operatorName}.`
         }),
       });
 
@@ -1809,7 +1814,8 @@ export default function AdminDashboard() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ note: newNote }),
+        credentials: "include",
+        body: JSON.stringify({ note: newNote, addedBy: operatorName, operatorName }),
       });
 
       if (!response.ok) throw new Error("Note logging failure");
@@ -1835,6 +1841,7 @@ export default function AdminDashboard() {
         headers: {
           "Content-Type": "application/json",
         },
+        credentials: "include",
       });
 
       if (!response.ok) throw new Error("Approval processing failure");
@@ -1854,7 +1861,8 @@ export default function AdminDashboard() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ reason: revisionReason }),
+        credentials: "include",
+        body: JSON.stringify({ reason: revisionReason, designerName: operatorName }),
       });
 
       if (!response.ok) throw new Error("Revision parameters save failure");
@@ -1876,6 +1884,7 @@ export default function AdminDashboard() {
         headers: {
           "Content-Type": "application/json",
         },
+        credentials: "include",
         body: JSON.stringify({ designerName: operatorName }),
       });
 
@@ -1909,8 +1918,7 @@ export default function AdminDashboard() {
     try {
       const response = await fetch(`${API_URL}/designs/${orderId}/${itemId}/submit-revision`, {
         method: "POST",
-        headers: {
-        },
+        credentials: "include",
         body: formData,
       });
 
@@ -1955,8 +1963,7 @@ export default function AdminDashboard() {
     try {
       const response = await fetch(`${API_URL}/designs/${orderId}/${itemId}/submit-whatsapp-approval`, {
         method: "POST",
-        headers: {
-        },
+        credentials: "include",
         body: formData,
       });
 
@@ -2755,10 +2762,11 @@ export default function AdminDashboard() {
 
   const parseCustomOptions = (item: any) => {
     const quantity = item.quantity || 1;
-    let designDescription = "No special requirements logged.";
+    let designDescription = "";
     let designFileUploaded = "No file chosen";
     let designFileUrl = "";
     let type = "Standard";
+    let needsDesignHelp = false;
 
     if (item.variant) {
       if (typeof item.variant === "string") {
@@ -2806,18 +2814,18 @@ export default function AdminDashboard() {
       }
     }
 
+    if (item.options?.notes || item.options?.specs || item.options?.description) {
+      designDescription = item.options.notes || item.options.specs || item.options.description;
+    }
+
     if (item.customSummary && typeof item.customSummary === "string") {
-      const parts = item.customSummary.split("|").map((p: string) => p.trim());
-      
-      if (parts[0] && parts[0] !== "Standard") {
-        type = parts[0];
-      }
+      const parts = item.customSummary.split("|").map((p: string) => p.trim()).filter(Boolean);
+      const cleanTypeParts: string[] = [];
 
       parts.forEach((part: string) => {
         if (part.toLowerCase().startsWith("artworkurl:")) {
           const url = part.replace(/artworkurl:/i, "").trim();
           designFileUrl = url;
-          // If the uploaded file name is just a path, extract filename
           if (designFileUploaded === "No file chosen" && url) {
             designFileUploaded = url.split(",").map(u => u.trim().split("/").pop() || u.trim()).join(", ");
           }
@@ -2839,10 +2847,24 @@ export default function AdminDashboard() {
           designDescription = part.replace(/specs:/i, "").trim();
         } else if (part.toLowerCase().startsWith("notes:")) {
           designDescription = part.replace(/notes:/i, "").trim();
-        } else if (part.toLowerCase().includes("needs design help")) {
-          type += " [Needs Design Help]";
+        } else if (part.toLowerCase().startsWith("description:")) {
+          designDescription = part.replace(/description:/i, "").trim();
+        } else if (part.toLowerCase().includes("needs design help") || part.toLowerCase().includes("need help")) {
+          needsDesignHelp = true;
+        } else {
+          if (part !== "Standard" && part !== "Standard Studio Run") {
+            cleanTypeParts.push(part);
+          }
         }
       });
+
+      if (cleanTypeParts.length > 0) {
+        type = cleanTypeParts.join(" | ");
+      }
+    }
+
+    if (!designDescription) {
+      designDescription = "No special requirements logged.";
     }
 
     return {
@@ -2850,7 +2872,8 @@ export default function AdminDashboard() {
       designDescription,
       designFileUploaded,
       designFileUrl,
-      type
+      type,
+      needsDesignHelp
     };
   };
 
@@ -5594,7 +5617,7 @@ export default function AdminDashboard() {
                                 {/* Product Specifications */}
                                 <div className="flex-1 space-y-3">
                                   <div>
-                                    <div className="flex items-center gap-2 mb-1">
+                                    <div className="flex items-center gap-2 mb-1 flex-wrap">
                                       <span className="text-[11px] font-mono font-black text-[#533BE6] uppercase tracking-wide">
                                         {d.orderId}
                                       </span>
@@ -5602,6 +5625,12 @@ export default function AdminDashboard() {
                                       <span className={`text-[10px] font-bold uppercase tracking-wider font-mono px-2 py-0.5 rounded-full ${hasRevisedDesign ? 'clay-badge-lavender text-[#533BE6]' : 'clay-badge-amber text-amber-700'}`}>
                                         {hasRevisedDesign ? 'Revision Prepared' : 'Awaiting Review'}
                                       </span>
+                                      {parsed.needsDesignHelp && (
+                                        <span className="clay-badge-amber text-amber-900 font-black px-2.5 py-0.5 rounded-full text-[10px] uppercase font-mono flex items-center gap-1 border border-amber-300 shadow-3xs">
+                                          <HelpCircle size={11} className="text-amber-700" />
+                                          <span>Design Help Needed</span>
+                                        </span>
+                                      )}
                                     </div>
                                     <h4 className="text-base font-extrabold text-[#1C1E23] leading-snug">{d.productName}</h4>
                                     <div className="flex items-center gap-2.5 mt-2 bg-[#FAF8F5] border border-[#E8E4DC] p-2.5 rounded-xl">
@@ -5632,6 +5661,12 @@ export default function AdminDashboard() {
                                   </div>
 
                                   <div className="grid grid-cols-1 gap-2 text-xs bg-[#FAF8F5] p-3 rounded-xl border border-[#E8E4DC] font-mono">
+                                    {parsed.needsDesignHelp && (
+                                      <div className="bg-amber-50 border border-amber-300/80 rounded-xl p-2.5 flex items-center gap-2 text-amber-950 font-bold text-xs font-sans">
+                                        <HelpCircle size={15} className="text-amber-600 shrink-0" />
+                                        <span>Client requested design team assistance / formatting help.</span>
+                                      </div>
+                                    )}
                                     <div className="flex justify-between items-center border-b border-[#E8E4DC] pb-1.5">
                                       <span className="text-[#595F6E] font-bold text-[10px] uppercase">QUANTITY:</span>
                                       <span className="text-[#1C1E23] font-black">{parsed.quantity} pcs</span>
@@ -5847,51 +5882,51 @@ export default function AdminDashboard() {
                           return (
                             <div
                               key={o.id}
-                              className="glass-card rounded-2xl p-6 relative overflow-hidden flex flex-col justify-between hover:border-indigo-500/20 transition-all duration-300"
+                              className="clay-card rounded-2xl p-6 relative overflow-hidden flex flex-col justify-between border border-[#E8E4DC] hover:border-[#533BE6]/30 transition-all duration-300 bg-white"
                             >
-                              <div className="absolute top-0 left-0 w-full h-[3px] bg-purple-500/50"></div>
+                              <div className="absolute top-0 left-0 w-full h-[3px] bg-[#533BE6]"></div>
 
                               <div className="space-y-4">
                                 <div className="flex items-center justify-between">
                                   <div className="flex items-center gap-2">
-                                    <span className="text-[10px] font-mono font-bold text-indigo-400 uppercase">
+                                    <span className="text-[10px] font-mono font-bold text-[#533BE6] uppercase">
                                       {o.id}
                                     </span>
-                                    <span className="text-[10px] text-gray-500 font-mono">{dStr}</span>
+                                    <span className="text-[10px] text-[#595F6E] font-mono">{dStr}</span>
                                   </div>
                                   <span
-                                    className={`text-[9px] font-bold uppercase px-2.5 py-0.5 rounded-full tracking-wider font-mono ${
+                                    className={`text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full tracking-wider font-mono ${
                                       o.status === "printing_in_progress"
-                                        ? "bg-purple-500/10 text-purple-400 border border-purple-500/25 animate-pulse"
-                                        : "bg-indigo-500/10 text-indigo-400 border border-indigo-500/25"
+                                        ? "clay-badge-lavender text-[#533BE6] animate-pulse"
+                                        : "clay-badge-amber text-amber-700"
                                     }`}
                                   >
                                     {o.status === "printing_in_progress" ? "Printing" : "Awaiting Print"}
                                   </span>
                                 </div>
 
-                                  <div className="bg-[#111827]/25 border border-white/5 p-4 rounded-xl flex items-center gap-3">
-                                   <div className="h-8 w-8 rounded-full bg-indigo-500/15 text-indigo-400 border border-indigo-500/25 font-bold flex items-center justify-center text-[10px] overflow-hidden shrink-0">
-                                     {o.customerSnapshot.profilePic ? (
-                                       <img
-                                         src={o.customerSnapshot.profilePic}
-                                         alt={o.customerSnapshot.name}
-                                         className="w-full h-full object-cover"
-                                       />
-                                     ) : (
-                                       o.customerSnapshot.name
-                                         ? o.customerSnapshot.name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()
-                                         : "?"
-                                     )}
-                                   </div>
-                                   <div className="space-y-0.5">
-                                     <p className="text-xs font-bold text-white">Client: {o.customerSnapshot.name}</p>
-                                     <p className="text-[10px] text-gray-400 font-mono">{o.customerSnapshot.phone}</p>
-                                   </div>
+                                <div className="bg-[#FAF8F5] border border-[#E8E4DC] p-4 rounded-xl flex items-center gap-3">
+                                  <div className="h-8 w-8 rounded-full bg-[#533BE6]/10 text-[#533BE6] border border-[#533BE6]/20 font-bold flex items-center justify-center text-[10px] overflow-hidden shrink-0">
+                                    {o.customerSnapshot.profilePic ? (
+                                      <img
+                                        src={o.customerSnapshot.profilePic}
+                                        alt={o.customerSnapshot.name}
+                                        className="w-full h-full object-cover"
+                                      />
+                                    ) : (
+                                      o.customerSnapshot.name
+                                        ? o.customerSnapshot.name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()
+                                        : "?"
+                                    )}
                                   </div>
+                                  <div className="space-y-0.5">
+                                    <p className="text-xs font-bold text-[#1C1E23]">Client: {o.customerSnapshot.name}</p>
+                                    <p className="text-[10px] text-[#595F6E] font-mono">{o.customerSnapshot.phone}</p>
+                                  </div>
+                                </div>
 
                                 <div className="space-y-3">
-                                  <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider font-mono">
+                                  <p className="text-[10px] font-bold text-[#595F6E] uppercase tracking-wider font-mono">
                                     Items to Print
                                   </p>
                                   {o.items.map((item: any, idx: number) => {
@@ -5912,12 +5947,12 @@ export default function AdminDashboard() {
                                     return (
                                       <div
                                         key={idx}
-                                        className="bg-black/25 border border-white/5 rounded-xl p-3.5 space-y-2.5"
+                                        className="bg-[#FAF8F5] border border-[#E8E4DC] rounded-xl p-3.5 space-y-2.5"
                                       >
                                         <div className="flex justify-between items-start">
                                           <div>
-                                            <h5 className="text-xs font-bold text-white">{item.productName}</h5>
-                                            <p className="text-[10px] text-gray-400 font-mono mt-0.5">
+                                            <h5 className="text-xs font-bold text-[#1C1E23]">{item.productName}</h5>
+                                            <p className="text-[10px] text-[#595F6E] font-mono mt-0.5">
                                               Qty: {item.quantity} | Type: {parsed.type}
                                             </p>
                                           </div>
@@ -5927,13 +5962,13 @@ export default function AdminDashboard() {
                                           <button
                                             type="button"
                                             onClick={() => downloadFile(finalArtworkUrl, designFilename)}
-                                            className="w-full py-2 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-xs font-bold text-indigo-400 hover:text-indigo-300 border border-indigo-500/25 transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer font-mono"
+                                            className="w-full py-2 rounded-lg bg-[#533BE6]/10 hover:bg-[#533BE6]/15 text-xs font-bold text-[#533BE6] border border-[#533BE6]/25 transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer font-mono"
                                           >
                                             <FileDown size={14} />
                                             <span>Download Final Approved Design</span>
                                           </button>
                                         ) : (
-                                          <p className="text-[10px] text-gray-500 italic">No artwork files attached.</p>
+                                          <p className="text-[10px] text-[#7E8494] italic font-medium">No artwork files attached.</p>
                                         )}
                                       </div>
                                     );
@@ -5941,11 +5976,11 @@ export default function AdminDashboard() {
                                 </div>
                               </div>
 
-                              <div className="pt-4 border-t border-white/5 mt-4 flex gap-2">
+                              <div className="pt-4 border-t border-[#E8E4DC] mt-4 flex gap-2">
                                 {o.status === "approved_for_printing" && (
                                   <button
                                     onClick={() => handleAdvanceStatus(o.id, "printing_in_progress")}
-                                    className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-bold text-white transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer border border-indigo-500/20"
+                                    className="flex-1 py-2.5 rounded-xl bg-[#533BE6] hover:bg-[#432ec7] text-xs font-bold text-white transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
                                   >
                                     <Sliders className="w-3.5 h-3.5" />
                                     <span>Start Printing</span>
@@ -5953,7 +5988,7 @@ export default function AdminDashboard() {
                                 )}
                                 <button
                                   onClick={() => handleAdvanceStatus(o.id, "ready_to_ship")}
-                                  className="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-xs font-bold text-white transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer border border-emerald-500/20"
+                                  className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
                                 >
                                   <Check className="w-3.5 h-3.5" />
                                   <span>Printing Done</span>
@@ -8155,13 +8190,13 @@ export default function AdminDashboard() {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "spring", damping: 26, stiffness: 210 }}
-              className="fixed top-0 right-0 bottom-0 w-full max-w-[550px] bg-[#070b13]/90 backdrop-blur-xl border-l border-white/5 shadow-2xl z-50 flex flex-col justify-between overflow-hidden"
+              className="fixed top-0 right-0 bottom-0 w-full max-w-[550px] bg-[#FAF8F5] border-l border-[#E8E4DC] shadow-2xl z-50 flex flex-col justify-between overflow-hidden"
             >
               {/* Drawer Top Header */}
-              <div className="h-20 px-6 border-b border-white/5 flex items-center justify-between bg-black/20 relative">
-                <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-indigo-500 to-transparent"></div>
-                <h3 className="text-xs font-bold uppercase text-white tracking-widest inline-flex items-center gap-2 font-mono">
-                  <Sliders className="w-4 h-4 text-indigo-400" />
+              <div className="h-20 px-6 border-b border-[#E8E4DC] flex items-center justify-between bg-white relative">
+                <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-[#533BE6] to-transparent"></div>
+                <h3 className="text-xs font-bold uppercase text-[#1C1E23] tracking-widest inline-flex items-center gap-2 font-mono">
+                  <Sliders className="w-4 h-4 text-[#533BE6]" />
                   <span>Order: #{inspectedOrderId}</span>
                 </h3>
                 <div className="flex items-center gap-2">
@@ -8172,14 +8207,14 @@ export default function AdminDashboard() {
                         setIsEditingOrder(true);
                         setEditFormOrder(JSON.parse(JSON.stringify(inspectedOrder)));
                       }}
-                      className="h-8 px-3 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/20 text-[10px] font-bold uppercase text-indigo-400 cursor-pointer transition-all font-mono"
+                      className="h-8 px-3 rounded-lg bg-[#533BE6]/10 hover:bg-[#533BE6]/20 border border-[#533BE6]/20 text-[10px] font-bold uppercase text-[#533BE6] cursor-pointer transition-all font-mono"
                     >
                       Edit Order
                     </button>
                   )}
                   <button
                     onClick={() => setInspectedOrderId(null)}
-                    className="h-8 w-8 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] border border-white/5 flex items-center justify-center transition-colors cursor-pointer text-gray-300 hover:text-white"
+                    className="h-8 w-8 rounded-lg bg-[#FAF8F5] hover:bg-[#E8E4DC] border border-[#E8E4DC] flex items-center justify-center transition-colors cursor-pointer text-[#595F6E] hover:text-[#1C1E23]"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -8187,7 +8222,7 @@ export default function AdminDashboard() {
               </div>
 
               {/* Drawer Scrollable Content */}
-              <div className="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar bg-black/10">
+              <div className="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar bg-[#FAF8F5]">
                 {drawerLoading ? (
                   <div className="flex flex-col items-center justify-center py-24 gap-3 text-gray-500">
                     <RefreshCw className="w-8 h-8 animate-spin text-[#6366f1]" />
@@ -8772,7 +8807,7 @@ export default function AdminDashboard() {
                 ) : inspectedOrder ? (
                   <>
                     {/* Status Advance Action bar */}
-                    <div className="flex gap-3 bg-[#111827]/40 p-4 border border-white/5 rounded-2xl">
+                    <div className="flex gap-3 bg-white p-4 border border-[#E8E4DC] rounded-2xl shadow-sm">
                       {(() => {
                         const workflow = [
                           "order_received",
@@ -8789,13 +8824,13 @@ export default function AdminDashboard() {
                         return canAdvance ? (
                           <button
                             onClick={() => handleAdvanceStatus(inspectedOrder.id, workflow[curIdx + 1])}
-                            className="flex-1 glow-button text-white font-bold text-xs uppercase tracking-wider py-3.5 px-4 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer font-mono"
+                            className="flex-1 bg-[#533BE6] hover:bg-[#432ec7] text-white font-bold text-xs uppercase tracking-wider py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 cursor-pointer font-mono shadow-sm transition-all"
                           >
                             <Truck className="w-4 h-4" />
                             <span>Advance: {workflow[curIdx + 1].toUpperCase().replace(/_/g, " ")}</span>
                           </button>
                         ) : (
-                          <div className="flex-1 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-bold text-xs uppercase tracking-wider py-3 px-4 rounded-xl flex items-center justify-center gap-1.5 select-none font-mono">
+                          <div className="flex-1 bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 font-bold text-xs uppercase tracking-wider py-3 px-4 rounded-xl flex items-center justify-center gap-1.5 select-none font-mono">
                             <Check className="w-4 h-4" />
                             <span>Fulfillment Completed</span>
                           </div>
@@ -8805,42 +8840,42 @@ export default function AdminDashboard() {
                       {inspectedOrder.payment.status !== "paid" && (
                         <button
                           onClick={() => handleRecordSettlement(inspectedOrder.id)}
-                          className="flex-1 glow-button-secondary text-gray-300 hover:text-white font-bold text-xs uppercase tracking-wider py-3.5 px-4 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer font-mono"
+                          className="flex-1 bg-white hover:bg-[#FAF8F5] border border-[#E8E4DC] text-[#1C1E23] font-bold text-xs uppercase tracking-wider py-3.5 px-4 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer font-mono shadow-sm transition-all"
                         >
-                          <CreditCard className="w-4 h-4 text-indigo-400" />
+                          <CreditCard className="w-4 h-4 text-[#533BE6]" />
                           <span>Reconcile balance</span>
                         </button>
                       )}
                     </div>
 
                     {/* Profile and Destination details */}
-                    <div className="grid grid-cols-2 gap-6 bg-[#111827]/20 border border-white/5 p-5 rounded-2xl">
+                    <div className="grid grid-cols-2 gap-6 bg-white border border-[#E8E4DC] p-5 rounded-2xl shadow-sm">
                       <div>
-                        <span className="text-[9px] font-bold uppercase text-gray-500 tracking-wider block mb-2 font-mono">
+                        <span className="text-[9px] font-bold uppercase text-[#595F6E] tracking-wider block mb-2 font-mono">
                           Customer Profile
                         </span>
-                        <p className="text-sm font-bold text-white">{inspectedOrder.customerSnapshot.name}</p>
+                        <p className="text-sm font-bold text-[#1C1E23]">{inspectedOrder.customerSnapshot.name}</p>
                         {(inspectedOrder.customerSnapshot as any)?.companyName && (
-                          <p className="text-xs text-gray-300 font-medium">{(inspectedOrder.customerSnapshot as any).companyName}</p>
+                          <p className="text-xs text-[#595F6E] font-medium">{(inspectedOrder.customerSnapshot as any).companyName}</p>
                         )}
-                        <p className="text-xs text-gray-300 mt-1 font-mono">
+                        <p className="text-xs text-[#595F6E] mt-1 font-mono">
                           {inspectedOrder.customerSnapshot.email}
                         </p>
-                        <p className="text-xs text-gray-400 mt-0.5 font-mono">
+                        <p className="text-xs text-[#7E8494] mt-0.5 font-mono">
                           {inspectedOrder.customerSnapshot.phone}
                         </p>
                         {((inspectedOrder.customerSnapshot as any)?.gstin || (inspectedOrder.shippingAddress as any)?.gstin) && (
-                          <span className="inline-block mt-2 text-[10px] font-mono font-bold text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 rounded">
+                          <span className="inline-block mt-2 text-[10px] font-mono font-bold text-[#533BE6] bg-[#533BE6]/10 border border-[#533BE6]/20 px-2 py-0.5 rounded">
                             GSTIN: {(inspectedOrder.customerSnapshot as any)?.gstin || (inspectedOrder.shippingAddress as any)?.gstin}
                           </span>
                         )}
                       </div>
                       <div>
-                        <span className="text-[9px] font-bold uppercase text-gray-500 tracking-wider block mb-2 font-mono">
+                        <span className="text-[9px] font-bold uppercase text-[#595F6E] tracking-wider block mb-2 font-mono">
                           Shipping Destination
                         </span>
-                        <p className="text-xs font-bold text-white">{inspectedOrder.shippingAddress.name}</p>
-                        <p className="text-xs text-gray-400 leading-relaxed mt-1">
+                        <p className="text-xs font-bold text-[#1C1E23]">{inspectedOrder.shippingAddress.name}</p>
+                        <p className="text-xs text-[#595F6E] leading-relaxed mt-1">
                           {inspectedOrder.shippingAddress.line1}
                           <br />
                           {inspectedOrder.shippingAddress.line2 && (
@@ -8850,53 +8885,65 @@ export default function AdminDashboard() {
                             </>
                           )}
                           {inspectedOrder.shippingAddress.city}, {inspectedOrder.shippingAddress.state} —{" "}
-                          <span className="font-mono text-gray-300">{inspectedOrder.shippingAddress.pincode}</span>
+                          <span className="font-mono text-[#1C1E23] font-bold">{inspectedOrder.shippingAddress.pincode}</span>
                         </p>
                       </div>
                     </div>
 
                     {/* Customized product list */}
                     <div className="space-y-3">
-                      <span className="text-[9px] font-bold uppercase text-gray-500 tracking-wider block font-mono">
+                      <span className="text-[9px] font-bold uppercase text-[#595F6E] tracking-wider block font-mono">
                         Customized Items
                       </span>
                       {inspectedOrder.items.map((item, index) => {
                         const parsedItem = parseCustomOptions(item);
                         const firstUrl = parsedItem.designFileUrl ? parsedItem.designFileUrl.split(",")[0].trim() : "";
-                        const mockImage = resolveImageUrl(firstUrl) || "/uploads/designs/design-tee-front.jpg";
+                        const matchedProduct = products.find(p => p.id === (item as any).productId || p.name.toLowerCase() === item.productName?.toLowerCase());
+                        const resolvedImg = resolveImageUrl(firstUrl) || (matchedProduct?.images?.[0] ? resolveImageUrl(matchedProduct.images[0]) : null);
                         return (
                           <div
                             key={index}
-                            className="bg-[#111827]/40 border border-white/5 rounded-2xl p-4 flex gap-4"
+                            className="bg-white border border-[#E8E4DC] rounded-2xl p-4 flex gap-4 shadow-sm"
                           >
-                            <div className="w-20 h-20 bg-black/60 border border-white/5 rounded-xl overflow-hidden shrink-0 flex items-center justify-center">
-                              <img
-                                src={mockImage}
-                                alt="thumbnail"
-                                className="w-full h-full object-cover"
-                                onError={(e) => {
-                                  (e.target as HTMLImageElement).src =
-                                    "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&q=80&w=200";
-                                }}
-                              />
+                            <div className="w-20 h-20 bg-[#FAF8F5] border border-[#E8E4DC] rounded-xl overflow-hidden shrink-0 flex items-center justify-center">
+                              {resolvedImg ? (
+                                <img
+                                  src={resolvedImg}
+                                  alt={item.productName || "Product"}
+                                  className="w-full h-full object-cover"
+                                  onError={(e) => {
+                                    (e.target as HTMLElement).style.display = "none";
+                                  }}
+                                />
+                              ) : (
+                                <div className="flex flex-col items-center justify-center text-[#533BE6]">
+                                  <Package className="w-7 h-7 stroke-[1.5]" />
+                                </div>
+                              )}
                             </div>
                             <div className="flex-1 space-y-1.5 font-mono">
-                              <h4 className="text-xs font-bold text-white font-sans">{item.productName}</h4>
-                              <p className="text-[9px] text-gray-400 font-semibold uppercase tracking-wider">
+                              <h4 className="text-xs font-bold text-[#1C1E23] font-sans">{item.productName}</h4>
+                              <p className="text-[9px] text-[#595F6E] font-semibold uppercase tracking-wider">
                                 Qty: {item.quantity} × {formatINR(item.unitPrice)}
                               </p>
                               
-                              <div className="text-[10px] bg-black/45 p-2.5 rounded-xl border border-white/5 text-gray-300 mt-2 space-y-1.5">
-                                <div className="flex justify-between items-center border-b border-white/5 pb-1">
-                                  <span className="text-gray-500 font-bold">QUANTITY:</span>
-                                  <span className="text-white font-bold">{parsedItem.quantity} pcs</span>
+                              <div className="text-[10px] bg-[#FAF8F5] p-3 rounded-xl border border-[#E8E4DC] text-[#1C1E23] mt-2 space-y-2">
+                                {parsedItem.needsDesignHelp && (
+                                  <div className="bg-amber-50 border border-amber-300/80 rounded-xl p-2.5 flex items-center gap-2 text-amber-950 font-bold text-xs font-sans">
+                                    <HelpCircle size={15} className="text-amber-600 shrink-0" />
+                                    <span>Client requested design assistance / adjustment</span>
+                                  </div>
+                                )}
+                                <div className="flex justify-between items-center border-b border-[#E8E4DC] pb-1.5">
+                                  <span className="text-[#595F6E] font-bold">QUANTITY:</span>
+                                  <span className="text-[#1C1E23] font-bold">{parsedItem.quantity} pcs</span>
                                 </div>
-                                <div className="flex justify-between items-start border-b border-white/5 pb-1">
-                                  <span className="text-gray-500 font-bold shrink-0">TYPE:</span>
-                                  <span className="text-gray-200 font-semibold text-right max-w-[70%] break-words">{parsedItem.type}</span>
+                                <div className="flex justify-between items-start border-b border-[#E8E4DC] pb-1.5">
+                                  <span className="text-[#595F6E] font-bold shrink-0">TYPE:</span>
+                                  <span className="text-[#1C1E23] font-semibold text-right max-w-[70%] break-words">{parsedItem.type}</span>
                                 </div>
-                                <div className="flex flex-col items-start gap-2 border-b border-white/5 pb-1">
-                                  <span className="text-gray-500 font-bold shrink-0">DESIGN FILES:</span>
+                                <div className="flex flex-col items-start gap-2 border-b border-[#E8E4DC] pb-1.5">
+                                  <span className="text-[#595F6E] font-bold shrink-0">DESIGN FILES:</span>
                                   {parsedItem.designFileUrl ? (
                                     <div className="flex flex-col gap-1.5 w-full">
                                       {(() => {
@@ -8909,9 +8956,9 @@ export default function AdminDashboard() {
                                               key={idx}
                                               type="button"
                                               onClick={() => downloadFile(url, filename)}
-                                              className="flex items-center gap-2 text-indigo-400 font-bold hover:text-indigo-300 hover:bg-indigo-500/10 px-2 py-1.5 rounded-lg transition-colors break-all text-left"
+                                              className="flex items-center gap-2 text-[#533BE6] bg-white border border-[#533BE6]/20 font-bold hover:bg-[#533BE6]/10 px-2.5 py-1.5 rounded-lg transition-colors break-all text-left text-xs"
                                             >
-                                              <FileDown size={12} className="shrink-0" />
+                                              <FileDown size={12} className="shrink-0 text-[#533BE6]" />
                                               <span className="break-all">{filename}</span>
                                             </button>
                                           );
@@ -8929,7 +8976,7 @@ export default function AdminDashboard() {
                                               if (idx < urls.length - 1) await new Promise(r => setTimeout(r, 500));
                                             }
                                           }}
-                                          className="flex items-center gap-1.5 mt-1 text-[9px] font-bold uppercase tracking-wider text-emerald-400 hover:text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 px-2.5 py-1.5 rounded-lg transition-colors border border-emerald-500/20 w-fit"
+                                          className="flex items-center gap-1.5 mt-1 text-[9px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1.5 rounded-lg transition-colors border border-emerald-300 w-fit cursor-pointer"
                                         >
                                           <FileDown size={10} />
                                           Download All ({parsedItem.designFileUrl.split(",").length} files)
@@ -8937,18 +8984,24 @@ export default function AdminDashboard() {
                                       )}
                                     </div>
                                   ) : (
-                                    <span className="text-gray-400 font-semibold break-all">{parsedItem.designFileUploaded}</span>
+                                    <span className="text-[#7E8494] font-medium italic text-xs break-all">{parsedItem.designFileUploaded}</span>
                                   )}
                                 </div>
-                                <div className="border-b border-white/5 pb-1.5">
-                                  <span className="text-gray-500 font-bold block mb-1">DESIGN DESCRIPTION:</span>
-                                  <p className="text-xs text-gray-400 bg-black/20 p-2 rounded-lg border border-white/5 italic">
+                                <div className="border-b border-[#E8E4DC] pb-1.5">
+                                  <span className="text-[#595F6E] font-bold block mb-1">DESIGN DESCRIPTION:</span>
+                                  <p className="text-xs text-[#2A2E37] bg-white p-2.5 rounded-lg border border-[#E8E4DC] italic font-medium">
                                     "{parsedItem.designDescription}"
                                   </p>
                                 </div>
                                 <div className="flex justify-between items-center pt-0.5">
-                                  <span className="text-gray-500 font-bold">DESIGN STATUS:</span>
-                                  <span className="text-[#6366f1] uppercase font-bold">
+                                  <span className="text-[#595F6E] font-bold">DESIGN STATUS:</span>
+                                  <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                                    item.designStatus === "approved"
+                                      ? "clay-badge-emerald text-emerald-800"
+                                      : item.designStatus === "change_requested"
+                                      ? "clay-badge-amber text-amber-800"
+                                      : "clay-badge-lavender text-[#533BE6]"
+                                  }`}>
                                     {(item.designStatus || "pending_approval").replace(/_/g, " ")}
                                   </span>
                                 </div>
@@ -8960,35 +9013,35 @@ export default function AdminDashboard() {
                     </div>
 
                     {/* Reconcile details calculations pricing */}
-                    <div className="bg-[#111827]/40 border border-white/5 p-5 rounded-2xl space-y-3.5 font-mono">
-                      <span className="text-[9px] font-bold uppercase text-gray-500 tracking-wider block">
+                    <div className="bg-white border border-[#E8E4DC] p-5 rounded-2xl space-y-3.5 font-mono shadow-sm">
+                      <span className="text-[9px] font-bold uppercase text-[#595F6E] tracking-wider block">
                         Ledger Pricing Statement
                       </span>
-                      <div className="space-y-2 text-xs font-semibold text-gray-400">
+                      <div className="space-y-2 text-xs font-semibold text-[#595F6E]">
                         <div className="flex justify-between">
                           <span>Subtotal</span>
-                          <span className="text-white">{formatINR(inspectedOrder.pricing.subtotal)}</span>
+                          <span className="text-[#1C1E23] font-bold">{formatINR(inspectedOrder.pricing.subtotal)}</span>
                         </div>
                         {inspectedOrder.pricing.discountAmount > 0 && (
-                          <div className="flex justify-between text-[#6366f1]">
+                          <div className="flex justify-between text-[#533BE6] font-bold">
                             <span>Discount (applied {inspectedOrder.pricing.discountCode})</span>
                             <span>-{formatINR(inspectedOrder.pricing.discountAmount)}</span>
                           </div>
                         )}
                         <div className="flex justify-between">
                           <span>GST (18% applied tax)</span>
-                          <span className="text-white">{formatINR(inspectedOrder.pricing.gst)}</span>
+                          <span className="text-[#1C1E23] font-bold">{formatINR(inspectedOrder.pricing.gst)}</span>
                         </div>
                         <div className="flex justify-between">
                           <span>Shipping charges</span>
-                          <span className="text-white">
+                          <span className="text-[#1C1E23] font-bold">
                             {formatINR(inspectedOrder.pricing.shippingCharge)}
                           </span>
                         </div>
-                        <div className="h-px bg-white/5 my-2"></div>
-                        <div className="flex justify-between text-white font-bold text-sm">
+                        <div className="h-px bg-[#E8E4DC] my-2"></div>
+                        <div className="flex justify-between text-[#1C1E23] font-bold text-sm">
                           <span>Invoice Grand Total</span>
-                          <span className="text-[#6366f1] font-black">
+                          <span className="text-[#533BE6] font-black">
                             {formatINR(inspectedOrder.pricing.totalAmount)}
                           </span>
                         </div>
@@ -8997,10 +9050,10 @@ export default function AdminDashboard() {
 
                     {/* Status history log timeline */}
                     <div className="space-y-4">
-                      <span className="text-[9px] font-bold uppercase text-gray-500 tracking-wider block font-mono">
+                      <span className="text-[9px] font-bold uppercase text-[#595F6E] tracking-wider block font-mono">
                         Ledger Tracking Timeline Logs
                       </span>
-                      <div className="bg-[#111827]/20 border border-white/5 rounded-2xl p-5 space-y-4">
+                      <div className="bg-white border border-[#E8E4DC] rounded-2xl p-5 space-y-4 shadow-sm">
                         {inspectedOrder.statusHistory.map((h, i) => {
                           const d = new Date(h.changedAt);
                           const dStr = `${d.getDate()} ${monthsShort[d.getMonth()]} ${d
@@ -9010,16 +9063,16 @@ export default function AdminDashboard() {
                           return (
                             <div
                               key={i}
-                              className="relative pl-6 pb-4 last:pb-0 border-l border-white/5"
+                              className="relative pl-6 pb-4 last:pb-0 border-l border-[#E8E4DC]"
                             >
-                              <div className="absolute -left-1.5 top-1 h-3 w-3 rounded-full bg-[#6366f1]/20 border border-[#6366f1]"></div>
-                              <p className="text-xs font-bold text-white capitalize leading-none">
+                              <div className="absolute -left-1.5 top-1 h-3 w-3 rounded-full bg-[#533BE6]/20 border border-[#533BE6]"></div>
+                              <p className="text-xs font-bold text-[#1C1E23] capitalize leading-none">
                                 {h.status.replace(/_/g, " ")}
                               </p>
-                              <p className="text-[10px] text-gray-500 font-semibold mt-1 font-mono">
-                                {dStr} — Logged by: {h.changedBy}
+                              <p className="text-[10px] text-[#595F6E] font-semibold mt-1 font-mono">
+                                {dStr} — Logged by: <span className="text-[#533BE6] font-bold">{h.changedBy}</span>
                               </p>
-                              <p className="text-xs text-gray-400 mt-1.5 italic font-medium">
+                              <p className="text-xs text-[#595F6E] mt-1.5 italic font-medium">
                                 "{h.note || "Status updated."}"
                               </p>
                             </div>
@@ -9030,7 +9083,7 @@ export default function AdminDashboard() {
 
                     {/* Notes addition internally */}
                     <div className="space-y-4">
-                      <span className="text-[9px] font-bold uppercase text-gray-500 tracking-wider block font-mono">
+                      <span className="text-[9px] font-bold uppercase text-[#595F6E] tracking-wider block font-mono">
                         CRM Internal Operator Notes
                       </span>
                       <div className="space-y-3">
@@ -9040,18 +9093,24 @@ export default function AdminDashboard() {
                             placeholder="Log internal operator details..."
                             value={newNote}
                             onChange={(e) => setNewNote(e.target.value)}
-                            className="flex-1 glass-input rounded-xl px-4 py-3 text-xs text-white placeholder-gray-650"
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" && !e.shiftKey) {
+                                e.preventDefault();
+                                handleAddNote(inspectedOrder.id);
+                              }
+                            }}
+                            className="flex-1 bg-white border border-[#E8E4DC] rounded-xl px-4 py-3 text-xs text-[#1C1E23] placeholder-[#7E8494] focus:outline-none focus:border-[#533BE6] shadow-sm"
                           />
                           <button
                             onClick={() => handleAddNote(inspectedOrder.id)}
-                            className="glow-button font-bold text-xs uppercase tracking-widest px-4 rounded-xl cursor-pointer font-mono"
+                            className="bg-[#533BE6] hover:bg-[#432ec7] text-white font-bold text-xs uppercase tracking-widest px-5 rounded-xl cursor-pointer font-mono shadow-sm transition-all"
                           >
                             Log
                           </button>
                         </div>
                         <div className="space-y-2.5 max-h-48 overflow-y-auto">
                           {inspectedOrder.adminNotes.length === 0 ? (
-                            <p className="text-xs text-gray-500 italic p-3 text-center">
+                            <p className="text-xs text-[#7E8494] italic p-3 text-center bg-white border border-[#E8E4DC] rounded-xl">
                               No operator details logged yet.
                             </p>
                           ) : (
@@ -9064,15 +9123,15 @@ export default function AdminDashboard() {
                               return (
                                 <div
                                   key={i}
-                                  className="bg-[#111827]/40 border border-white/5 rounded-xl p-3 space-y-1.5"
+                                  className="bg-white border border-[#E8E4DC] rounded-xl p-3 space-y-1.5 shadow-sm"
                                 >
                                   <div className="flex justify-between font-mono text-[9px]">
-                                    <span className="font-bold text-indigo-400 uppercase">
+                                    <span className="font-bold text-[#533BE6] uppercase">
                                       {n.addedBy}
                                     </span>
-                                    <span className="text-gray-500 font-semibold">{dStr}</span>
+                                    <span className="text-[#595F6E] font-semibold">{dStr}</span>
                                   </div>
-                                  <p className="text-xs text-gray-300 font-medium italic">"{n.note}"</p>
+                                  <p className="text-xs text-[#1C1E23] font-medium italic">"{n.note}"</p>
                                 </div>
                               );
                             })

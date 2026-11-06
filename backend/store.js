@@ -748,7 +748,7 @@ module.exports = {
     return res.rowCount === 1;
   },
 
-  updateOrderStatus: async (id, status, note, user = "Mohith (Admin)") => {
+  updateOrderStatus: async (id, status, note, user = "Admin") => {
     const order = await module.exports.getOrderById(id);
     if (!order) return null;
     
@@ -805,7 +805,7 @@ module.exports = {
     return res.rows[0] ? mapOrderToClient(res.rows[0]) : null;
   },
 
-  addOrderNote: async (id, noteText, user = "Mohith (Admin)") => {
+  addOrderNote: async (id, noteText, user = "Admin") => {
     const order = await module.exports.getOrderById(id);
     if (!order) return null;
 
