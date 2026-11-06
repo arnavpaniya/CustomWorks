@@ -35,6 +35,36 @@ async function uploadToCloud(localFilePath, folder, resourceType = 'auto') {
       }
       const targetFile = path.join(targetDir, `${securePublicId}${ext}`);
       fs.copyFileSync(localFilePath, targetFile);
+
+      // Persist to Neon Postgres DB for resilience across container restarts and deploys
+      try {
+        const store = require('../store');
+        const buffer = fs.readFileSync(localFilePath);
+        const mimeTypes = {
+          '.jpg': 'image/jpeg',
+          '.jpeg': 'image/jpeg',
+          '.png': 'image/png',
+          '.webp': 'image/webp',
+          '.gif': 'image/gif',
+          '.svg': 'image/svg+xml',
+          '.pdf': 'application/pdf',
+          '.zip': 'application/zip',
+          '.psd': 'image/vnd.adobe.photoshop'
+        };
+        const mimeType = mimeTypes[ext.toLowerCase()] || 'application/octet-stream';
+        await store.saveUploadedFile({
+          id: `/uploads/${folder}/${securePublicId}${ext}`,
+          folder,
+          filename: `${securePublicId}${ext}`,
+          originalName: path.basename(localFilePath),
+          mimeType,
+          buffer,
+          sizeBytes: buffer.length
+        });
+      } catch (dbErr) {
+        console.error('Failed to persist uploaded file to DB (continuing with local file):', dbErr);
+      }
+
       return `/uploads/${folder}/${securePublicId}${ext}`;
     } catch (localErr) {
       console.error('Local disk fallback upload failed:', localErr);

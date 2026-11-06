@@ -600,6 +600,91 @@ const handleProductImgError = (e: React.SyntheticEvent<HTMLImageElement, Event>)
   target.src = PRODUCT_PLACEHOLDER_ICON;
 };
 
+const DesignPreviewBox = ({
+  firstUrl,
+  prodImg,
+  filename,
+  productName,
+  onDownload,
+  resolveImageUrl,
+  size = "md"
+}: {
+  firstUrl?: string;
+  prodImg?: string;
+  filename?: string;
+  productName?: string;
+  onDownload?: () => void;
+  resolveImageUrl: (path?: string) => string;
+  size?: "sm" | "md";
+}) => {
+  const [loadError, setLoadError] = useState(false);
+  const isPdf = Boolean(
+    firstUrl?.toLowerCase().endsWith(".pdf") ||
+    filename?.toLowerCase().endsWith(".pdf")
+  );
+
+  const targetUrl = resolveImageUrl(firstUrl) || (loadError ? "" : resolveImageUrl(prodImg));
+  const fallbackProdUrl = resolveImageUrl(prodImg);
+
+  const containerClasses = size === "sm"
+    ? "w-20 h-20 rounded-xl"
+    : "w-full md:w-36 h-36 rounded-xl";
+
+  return (
+    <div className={`${containerClasses} bg-[#FAF8F5] border border-[#E8E4DC] overflow-hidden shrink-0 flex items-center justify-center relative group shadow-inner select-none`}>
+      {isPdf ? (
+        <div className="flex flex-col items-center justify-center gap-1.5 p-2 text-center">
+          <FileText className={size === "sm" ? "w-6 h-6 text-rose-500" : "w-9 h-9 text-rose-500"} />
+          <span className="text-[8px] font-mono font-bold uppercase tracking-wider bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded border border-rose-200">
+            PDF Doc
+          </span>
+          {size !== "sm" && filename && filename !== "No file chosen" && (
+            <span className="text-[8px] font-mono text-[#595F6E] max-w-[110px] truncate">
+              {filename}
+            </span>
+          )}
+        </div>
+      ) : targetUrl && !loadError ? (
+        <img
+          src={targetUrl}
+          alt={productName || "Design preview"}
+          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          onError={() => setLoadError(true)}
+        />
+      ) : fallbackProdUrl && loadError ? (
+        <img
+          src={fallbackProdUrl}
+          alt={productName || "Product"}
+          className="w-full h-full object-cover opacity-80"
+          onError={(e) => { (e.target as HTMLElement).style.display = "none"; }}
+        />
+      ) : (
+        <div className="flex flex-col items-center justify-center gap-1.5 text-[#595F6E] p-2 text-center">
+          <Package className={size === "sm" ? "w-6 h-6 text-[#7E8494]" : "w-8 h-8 text-[#7E8494]"} />
+          <span className="text-[8px] font-mono font-bold uppercase text-[#7E8494] max-w-[110px] truncate">
+            {filename && filename !== "No file chosen" ? filename : "Custom Print"}
+          </span>
+        </div>
+      )}
+
+      {firstUrl && onDownload && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onDownload();
+          }}
+          className="absolute inset-0 bg-[#1C1E23]/60 backdrop-blur-[2px] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer z-10"
+        >
+          <span className="text-[10px] font-bold uppercase text-white bg-[#533BE6] px-2.5 py-1.5 rounded-lg font-mono flex items-center gap-1 shadow-sm">
+            <Eye size={12} /> View File
+          </span>
+        </button>
+      )}
+    </div>
+  );
+};
+
 export default function AdminDashboard() {
   const router = useRouter();
   
@@ -5584,35 +5669,15 @@ export default function AdminDashboard() {
 
                               <div className="flex flex-col md:flex-row gap-5 mb-5">
                                 {/* Layout Canvas preview */}
-                                <div className="w-full md:w-36 h-36 bg-[#FAF8F5] border border-[#E8E4DC] rounded-xl overflow-hidden shrink-0 flex items-center justify-center relative group shadow-inner">
-                                  {mockImage ? (
-                                    <img
-                                      src={mockImage}
-                                      alt="Custom design preview"
-                                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                      onError={(e) => {
-                                        (e.target as HTMLImageElement).style.display = "none";
-                                      }}
-                                    />
-                                  ) : (
-                                    <div className="flex flex-col items-center justify-center gap-1.5 text-[#595F6E]">
-                                      <Package className="w-8 h-8 text-[#7E8494]" />
-                                      <span className="text-[9px] font-mono font-bold uppercase text-[#7E8494]">Custom Print</span>
-                                    </div>
-                                  )}
-                                  {firstUrl && (
-                                    <a
-                                      href={resolveImageUrl(firstUrl)}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="absolute inset-0 bg-[#1C1E23]/60 backdrop-blur-[2px] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                                    >
-                                      <span className="text-[10px] font-bold uppercase text-white bg-[#533BE6] px-2.5 py-1.5 rounded-lg font-mono flex items-center gap-1 shadow-sm">
-                                        <Eye size={12} /> View File
-                                      </span>
-                                    </a>
-                                  )}
-                                </div>
+                                <DesignPreviewBox
+                                  size="md"
+                                  firstUrl={firstUrl}
+                                  prodImg={prodImg}
+                                  filename={parsed.designFileUploaded}
+                                  productName={d.productName}
+                                  onDownload={() => firstUrl && downloadFile(firstUrl, parsed.designFileUploaded)}
+                                  resolveImageUrl={resolveImageUrl}
+                                />
 
                                 {/* Product Specifications */}
                                 <div className="flex-1 space-y-3">
@@ -8905,22 +8970,15 @@ export default function AdminDashboard() {
                             key={index}
                             className="bg-white border border-[#E8E4DC] rounded-2xl p-4 flex gap-4 shadow-sm"
                           >
-                            <div className="w-20 h-20 bg-[#FAF8F5] border border-[#E8E4DC] rounded-xl overflow-hidden shrink-0 flex items-center justify-center">
-                              {resolvedImg ? (
-                                <img
-                                  src={resolvedImg}
-                                  alt={item.productName || "Product"}
-                                  className="w-full h-full object-cover"
-                                  onError={(e) => {
-                                    (e.target as HTMLElement).style.display = "none";
-                                  }}
-                                />
-                              ) : (
-                                <div className="flex flex-col items-center justify-center text-[#533BE6]">
-                                  <Package className="w-7 h-7 stroke-[1.5]" />
-                                </div>
-                              )}
-                            </div>
+                            <DesignPreviewBox
+                              size="sm"
+                              firstUrl={firstUrl}
+                              prodImg={matchedProduct?.images?.[0]}
+                              filename={parsedItem.designFileUploaded}
+                              productName={item.productName}
+                              onDownload={() => firstUrl && downloadFile(firstUrl, parsedItem.designFileUploaded)}
+                              resolveImageUrl={resolveImageUrl}
+                            />
                             <div className="flex-1 space-y-1.5 font-mono">
                               <h4 className="text-xs font-bold text-[#1C1E23] font-sans">{item.productName}</h4>
                               <p className="text-[9px] text-[#595F6E] font-semibold uppercase tracking-wider">

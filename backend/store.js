@@ -340,6 +340,22 @@ async function initDb() {
     await client.query('CREATE INDEX IF NOT EXISTS idx_product_images_product_id ON product_images(product_id);');
     await client.query('CREATE INDEX IF NOT EXISTS idx_product_images_filename ON product_images(filename);');
 
+    // Create uploaded_files table for database-backed file storage (resilient to container restarts)
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS uploaded_files (
+        id VARCHAR(255) PRIMARY KEY,
+        folder VARCHAR(100) NOT NULL,
+        filename VARCHAR(255) NOT NULL,
+        original_name VARCHAR(255),
+        mime_type VARCHAR(100) NOT NULL DEFAULT 'application/octet-stream',
+        data BYTEA NOT NULL,
+        size_bytes INTEGER NOT NULL,
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+    await client.query('CREATE INDEX IF NOT EXISTS idx_uploaded_files_folder ON uploaded_files(folder);');
+    await client.query('CREATE INDEX IF NOT EXISTS idx_uploaded_files_filename ON uploaded_files(filename);');
+
     // Create admins table
     await client.query(`
       CREATE TABLE IF NOT EXISTS admins (
@@ -2052,6 +2068,40 @@ module.exports = {
     params.push(limit);
     const res = await pool.query(query, params);
     return res.rows;
+  },
+
+  // Database-backed Media Storage for client & operator uploads (survives container restarts)
+  saveUploadedFile: async ({ id, folder, filename, originalName, mimeType, buffer, sizeBytes }) => {
+    const fileId = id || `/uploads/${folder}/${filename}`;
+    const size = sizeBytes || buffer.length;
+    const res = await pool.query(
+      `INSERT INTO uploaded_files (id, folder, filename, original_name, mime_type, data, size_bytes)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
+       ON CONFLICT (id) DO UPDATE SET
+         data = EXCLUDED.data,
+         folder = EXCLUDED.folder,
+         filename = EXCLUDED.filename,
+         original_name = EXCLUDED.original_name,
+         mime_type = EXCLUDED.mime_type,
+         size_bytes = EXCLUDED.size_bytes
+       RETURNING id, folder, filename, original_name, mime_type, size_bytes, created_at`,
+      [fileId, folder, filename, originalName || filename, mimeType || 'application/octet-stream', buffer, size]
+    );
+    return res.rows[0];
+  },
+
+  getUploadedFile: async (folder, filename) => {
+    if (!filename) return null;
+    const cleanFilename = path.basename(filename);
+    const fileId = `/uploads/${folder}/${cleanFilename}`;
+    const res = await pool.query(
+      `SELECT id, folder, filename, original_name, mime_type, data, size_bytes, created_at
+       FROM uploaded_files
+       WHERE id = $1 OR (folder = $2 AND filename = $3) OR filename = $3
+       LIMIT 1`,
+      [fileId, folder, cleanFilename]
+    );
+    return res.rows[0] || null;
   },
 
   // Newsletter Subscribers Management

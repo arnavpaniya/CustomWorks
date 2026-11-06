@@ -222,6 +222,47 @@ app.get(['/products/*', '/images/products/*'], async (req, res, next) => {
   next();
 });
 
+// Database-backed uploaded media server with local disk fallback (replaces static uploads)
+app.get('/uploads/:folder/:filename', async (req, res, next) => {
+  try {
+    const allowedFolders = ['temp_designs', 'artwork_reviews', 'invoices'];
+    const folder = req.params.folder;
+    if (!allowedFolders.includes(folder)) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+    const filename = path.basename(req.params.filename);
+    const store = require('./store');
+
+    // 1. Database storage (persistent across Render deployments and container restarts)
+    try {
+      const dbFile = await store.getUploadedFile(folder, filename);
+      if (dbFile && dbFile.data) {
+        res.setHeader('Content-Type', dbFile.mime_type || 'application/octet-stream');
+        res.setHeader('Content-Length', dbFile.size_bytes || dbFile.data.length);
+        res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        const disposition = (dbFile.mime_type?.startsWith('image/') || dbFile.mime_type === 'application/pdf') ? 'inline' : 'attachment';
+        res.setHeader('Content-Disposition', `${disposition}; filename="${filename}"`);
+        return res.send(dbFile.data);
+      }
+    } catch (dbErr) {
+      // fallback to local disk
+    }
+
+    // 2. Local disk fallback
+    const localPath = path.join(__dirname, 'uploads', folder, filename);
+    if (fs.existsSync(localPath)) {
+      res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      return res.sendFile(localPath);
+    }
+
+    return res.status(404).send('File not found');
+  } catch (err) {
+    next(err);
+  }
+});
+
 app.use('/api/', apiLimiter);
 app.use('/api/', (req, res, next) => {
   const isImageRoute = req.path.startsWith('/products/image') || req.path.startsWith('/products/images');

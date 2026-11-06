@@ -56,7 +56,23 @@ async function cleanup() {
     const pvResult = await client.query('DELETE FROM page_views');
     console.log(`✓ Cleared ${pvResult.rowCount} page views`);
 
-    // 8. Reset notification toggles
+    // 8. Delete uploaded files (temp designs, artwork reviews, invoices)
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS uploaded_files (
+        id VARCHAR(255) PRIMARY KEY,
+        folder VARCHAR(100) NOT NULL,
+        filename VARCHAR(255) NOT NULL,
+        original_name VARCHAR(255),
+        mime_type VARCHAR(100) NOT NULL DEFAULT 'application/octet-stream',
+        data BYTEA NOT NULL,
+        size_bytes INTEGER NOT NULL,
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+      );
+      DELETE FROM uploaded_files;
+    `);
+    console.log('✓ Cleared uploaded files from DB');
+
+    // 9. Reset notification toggles
     await client.query(`
       UPDATE settings SET value = 'true' WHERE key LIKE 'email_%'
     `);
