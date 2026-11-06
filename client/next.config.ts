@@ -43,6 +43,10 @@ const nextConfig: NextConfig = {
         source: "/api/:path*",
         destination: `${apiHost}/api/:path*`,
       },
+      {
+        source: "/uploads/:path*",
+        destination: `${apiHost}/uploads/:path*`,
+      },
     ];
   },
   experimental: {

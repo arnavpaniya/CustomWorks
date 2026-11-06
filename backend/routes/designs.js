@@ -134,7 +134,11 @@ router.post('/:orderId/:itemId/print-ready', authMiddleware, requirePermission('
     const order = await store.getOrderById(orderId);
     if (!order || order.payment.status === 'pending') return res.status(404).json({ error: 'Order not found.' });
 
-    const item = order.items.find(i => i.id === itemId || i.productId === itemId);
+    const item = order.items.find((i, idx) => 
+      String(i.id) === String(itemId) || 
+      String(i.productId) === String(itemId) || 
+      String(idx) === String(itemId)
+    );
     if (!item) return res.status(404).json({ error: 'Item not found in order.' });
 
     // Mark item design status as approved
@@ -198,7 +202,11 @@ router.post('/:orderId/:itemId/submit-revision', authMiddleware, requirePermissi
     const order = await store.getOrderById(orderId);
     if (!order || order.payment.status === 'pending') return res.status(404).json({ error: 'Order not found.' });
 
-    const item = order.items.find(i => i.id === itemId || i.productId === itemId);
+    const item = order.items.find((i, idx) => 
+      String(i.id) === String(itemId) || 
+      String(i.productId) === String(itemId) || 
+      String(idx) === String(itemId)
+    );
     if (!item) return res.status(404).json({ error: 'Item not found in order.' });
 
     // Mark item design status as change_requested (or revised)
@@ -261,7 +269,11 @@ router.post('/:orderId/:itemId/submit-whatsapp-approval', authMiddleware, requir
     const order = await store.getOrderById(orderId);
     if (!order || order.payment.status === 'pending') return res.status(404).json({ error: 'Order not found.' });
 
-    const item = order.items.find(i => i.id === itemId || i.productId === itemId);
+    const item = order.items.find((i, idx) => 
+      String(i.id) === String(itemId) || 
+      String(i.productId) === String(itemId) || 
+      String(idx) === String(itemId)
+    );
     if (!item) return res.status(404).json({ error: 'Item not found in order.' });
 
     // Mark item design status as approved
