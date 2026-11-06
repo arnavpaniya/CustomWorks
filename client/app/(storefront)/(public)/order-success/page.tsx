@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect, useRef, Suspense } from "react";
+import { useState, useEffect, useRef, useCallback, Suspense } from "react";
 import { CheckCircle2, Loader2, XCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSearchParams } from "next/navigation";
 import { useCartStore } from "@/store/cart.store";
 import { useAuth } from "@/lib/useAuth";
+
+type Gtag = (command: string, eventName: string, parameters: Record<string, string | number>) => void;
 
 function SuccessContent() {
   const searchParams = useSearchParams();
@@ -16,9 +18,8 @@ function SuccessContent() {
   const [status, setStatus] = useState<"verifying" | "success" | "failed">("verifying");
   const [errorMessage, setErrorMessage] = useState("");
   const retryCountRef = useRef(0);
-  const conversionFiredRef = useRef(false);
 
-  const verifyPayment = async () => {
+  const verifyPayment = useCallback(async function verifyPaymentAttempt() {
     if (!orderId) {
       setStatus("failed");
       setErrorMessage("No order ID provided in URL.");
@@ -45,16 +46,32 @@ function SuccessContent() {
         // Clear cart since payment succeeded
         useCartStore.getState().clearCart();
 
-        // Google Ads purchase conversion tracking
-        if (!conversionFiredRef.current) {
-          conversionFiredRef.current = true;
-          const orderValue = Number(data.amount || statusData?.amount || 1.0);
-          if (typeof window !== "undefined" && typeof (window as any).gtag === "function") {
-            (window as any).gtag('event', 'conversion', {
+        // Reserve a persistent, order-specific dispatch only after backend verification.
+        const gtag = typeof window !== "undefined" ? (window as Window & { gtag?: Gtag }).gtag : null;
+        if (typeof gtag === "function") {
+          const claimResponse = await fetch(`${apiUrl}/orders/${encodeURIComponent(orderId)}/purchase-tracking/claim`, {
+            method: "POST",
+            headers: { ...headers, "Content-Type": "application/json" },
+            body: "{}"
+          });
+          const claim = claimResponse.ok ? await claimResponse.json() : null;
+          const amount = Number(claim?.value);
+          if (claim?.status === "claimed" && claim.claimToken && Number.isFinite(amount) && amount > 0 && claim.transactionId === orderId && claim.currency === "INR") {
+            gtag('event', 'conversion', {
               'send_to': 'AW-18534905847/5JddCMHw7rIdEPfvkIZF',
-              'value': orderValue,
+              'value': amount,
               'currency': 'INR',
               'transaction_id': orderId
+            });
+            gtag('event', 'purchase', {
+              'transaction_id': orderId,
+              'value': amount,
+              'currency': 'INR'
+            });
+            await fetch(`${apiUrl}/orders/${encodeURIComponent(orderId)}/purchase-tracking/complete`, {
+              method: "POST",
+              headers: { ...headers, "Content-Type": "application/json" },
+              body: JSON.stringify({ claimToken: claim.claimToken })
             });
           }
         }
@@ -62,7 +79,7 @@ function SuccessContent() {
         // Retry logic: try 15 times, every 4 seconds (60 seconds total)
         if (retryCountRef.current < 15) {
           retryCountRef.current += 1;
-          setTimeout(verifyPayment, 4000);
+          setTimeout(verifyPaymentAttempt, 4000);
         } else {
           setStatus("failed");
           setErrorMessage(data.message || "Payment verification timed out. If you made a payment, please contact support with your Order ID.");
@@ -72,17 +89,17 @@ function SuccessContent() {
       console.error("Verification fetch error:", error);
       if (retryCountRef.current < 15) {
         retryCountRef.current += 1;
-        setTimeout(verifyPayment, 4000);
+        setTimeout(verifyPaymentAttempt, 4000);
       } else {
         setStatus("failed");
         setErrorMessage("Network error verifying payment. Please refresh the page or contact support.");
       }
     }
-  };
+  }, [orderId, user]);
 
   useEffect(() => {
     verifyPayment();
-  }, [orderId, user]);
+  }, [verifyPayment]);
 
   if (status === "verifying") {
     return (

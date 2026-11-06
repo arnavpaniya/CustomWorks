@@ -3,6 +3,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('node:crypto');
 const { Pool } = require('pg');
 const { calculateOrderPricing } = require('./services/pricingService');
 const { applyPaymentEvent, validatePaymentEvent } = require('./services/paymentState');
@@ -169,6 +170,7 @@ async function initDb() {
     `);
     await client.query('ALTER TABLE orders ADD COLUMN IF NOT EXISTS idempotency_key VARCHAR(64);');
     await client.query('ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_uid VARCHAR(128);');
+    await client.query("ALTER TABLE orders ADD COLUMN IF NOT EXISTS conversion_tracking JSONB NOT NULL DEFAULT '{}'::jsonb;");
     await client.query('CREATE UNIQUE INDEX IF NOT EXISTS orders_idempotency_key_uidx ON orders(idempotency_key) WHERE idempotency_key IS NOT NULL;');
 
     // Create page_views table for website traffic monitoring
@@ -916,6 +918,41 @@ module.exports = {
       }
     }
     return module.exports.getOrderById(id);
+  },
+
+  claimPurchaseTracking: async (id) => {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const selected = await client.query('SELECT payment, pricing, conversion_tracking FROM orders WHERE id = $1 FOR UPDATE', [id]);
+      const row = selected.rows[0];
+      if (!row) { await client.query('ROLLBACK'); return { status: 'not_found' }; }
+      const amount = Number(row.payment?.amountPaid);
+      if (row.payment?.status !== 'paid') { await client.query('ROLLBACK'); return { status: 'not_paid' }; }
+      if (!Number.isFinite(amount) || amount <= 0) { await client.query('ROLLBACK'); return { status: 'invalid_amount' }; }
+      const tracking = row.conversion_tracking || {};
+      if (tracking.status === 'dispatched') { await client.query('COMMIT'); return { status: 'dispatched' }; }
+      if (tracking.status === 'claimed' && Date.parse(tracking.leaseUntil) > Date.now()) {
+        await client.query('COMMIT'); return { status: 'in_progress' };
+      }
+      const claimToken = crypto.randomUUID();
+      const leaseUntil = new Date(Date.now() + 2 * 60 * 1000).toISOString();
+      await client.query('UPDATE orders SET conversion_tracking = $1 WHERE id = $2', [JSON.stringify({ status: 'claimed', claimToken, leaseUntil }), id]);
+      await client.query('COMMIT');
+      return { status: 'claimed', claimToken, amount };
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally { client.release(); }
+  },
+
+  completePurchaseTracking: async (id, claimToken) => {
+    const result = await pool.query(
+      `UPDATE orders SET conversion_tracking = jsonb_build_object('status', 'dispatched', 'dispatchedAt', CURRENT_TIMESTAMP)
+       WHERE id = $1 AND payment->>'status' = 'paid' AND conversion_tracking->>'status' = 'claimed' AND conversion_tracking->>'claimToken' = $2 RETURNING id`,
+      [id, claimToken]
+    );
+    return result.rowCount > 0;
   },
 
   applyRazorpayWebhookEvent: async (eventId, event) => {

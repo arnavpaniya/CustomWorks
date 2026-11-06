@@ -412,10 +412,51 @@ router.get('/:id/status', verifyCustomerOrAdmin, requirePermissionIfAdmin('order
     return res.json({ 
       paymentStatus: order.payment?.status || 'unknown', 
       orderStatus: order.status,
-      amount: Number(order.pricing?.totalAmount || order.payment?.amountPaid || 1.0)
+      amount: Number(order.payment?.amountPaid || order.pricing?.totalAmount || 0)
     });
   } catch {
     return res.status(500).json({ error: 'Unable to retrieve payment status' });
+  }
+});
+
+// Atomically reserve a single browser dispatch for an already-paid order.
+router.post('/:id/purchase-tracking/claim', verifyCustomerOrAdmin, requirePermissionIfAdmin('orders:read'), async (req, res) => {
+  try {
+    if (req.user) await store.claimLegacyOrdersByVerifiedEmail(req.user.uid, req.user.email);
+    const order = await store.getOrderById(req.params.id);
+    if (!order) return res.status(404).json({ error: 'Order not found' });
+    if (req.user) {
+      const owns = order.customerUid === req.user.uid || (!order.customerUid && String(order.customerSnapshot?.email || '').toLowerCase() === req.user.email.toLowerCase());
+      if (!owns) return res.status(404).json({ error: 'Order not found' });
+    }
+    const claim = await store.claimPurchaseTracking(order.id);
+    if (claim.status === 'not_found') return res.status(404).json({ error: 'Order not found' });
+    if (claim.status === 'not_paid') return res.status(409).json({ status: 'not_paid' });
+    if (claim.status === 'invalid_amount') return res.status(422).json({ status: 'invalid_amount' });
+    if (claim.status !== 'claimed') return res.json({ status: claim.status });
+    return res.json({ status: 'claimed', claimToken: claim.claimToken, transactionId: order.id, value: claim.amount, currency: 'INR' });
+  } catch (error) {
+    console.error('Purchase tracking claim failed:', error.message);
+    return res.status(500).json({ error: 'Unable to reserve purchase tracking' });
+  }
+});
+
+router.post('/:id/purchase-tracking/complete', verifyCustomerOrAdmin, requirePermissionIfAdmin('orders:read'), async (req, res) => {
+  try {
+    if (req.user) await store.claimLegacyOrdersByVerifiedEmail(req.user.uid, req.user.email);
+    const order = await store.getOrderById(req.params.id);
+    if (!order) return res.status(404).json({ error: 'Order not found' });
+    if (req.user) {
+      const owns = order.customerUid === req.user.uid || (!order.customerUid && String(order.customerSnapshot?.email || '').toLowerCase() === req.user.email.toLowerCase());
+      if (!owns) return res.status(404).json({ error: 'Order not found' });
+    }
+    const claimToken = req.body?.claimToken;
+    if (typeof claimToken !== 'string' || !/^[0-9a-f-]{36}$/i.test(claimToken)) return res.status(400).json({ error: 'Invalid tracking claim' });
+    const completed = await store.completePurchaseTracking(order.id, claimToken);
+    return res.json({ completed });
+  } catch (error) {
+    console.error('Purchase tracking completion failed:', error.message);
+    return res.status(500).json({ error: 'Unable to complete purchase tracking' });
   }
 });
 
@@ -442,7 +483,7 @@ router.post('/:id/verify-payment', verifyCustomerOrAdmin, requirePermissionIfAdm
 
     // If order is already paid, return success directly
     if (order.payment.status === 'paid') {
-      return res.json({ success: true, status: 'PAID', order });
+      return res.json({ success: true, status: 'PAID', amount: Number(order.payment.amountPaid || 0), order });
     }
 
     // Check if client supplied Razorpay verification params
@@ -517,7 +558,7 @@ router.post('/:id/verify-payment', verifyCustomerOrAdmin, requirePermissionIfAdm
       return res.json({ 
         success: true, 
         status: 'PAID', 
-        amount: Number(updatedOrder?.pricing?.totalAmount || updatedOrder?.payment?.amountPaid || 1.0),
+        amount: Number(updatedOrder?.payment?.amountPaid || 0),
         order: updatedOrder 
       });
     }
