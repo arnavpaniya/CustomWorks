@@ -58,7 +58,7 @@ function SuccessContent() {
           const amount = Number(claim?.value);
           if (claim?.status === "claimed" && claim.claimToken && Number.isFinite(amount) && amount > 0 && claim.transactionId === orderId && claim.currency === "INR") {
             gtag('event', 'conversion', {
-              'send_to': 'AW-18534905847/5JddCMHw7rIdEPfvkIZF',
+              'send_to': 'AW-18534905847/URUqCJmTqbMdEPfvkIZF',
               'value': amount,
               'currency': 'INR',
               'transaction_id': orderId
