@@ -64,6 +64,7 @@ function SuccessContent() {
               'transaction_id': orderId
             });
             gtag('event', 'purchase', {
+              'send_to': 'G-H8C7C1LSKN',
               'transaction_id': orderId,
               'value': amount,
               'currency': 'INR'

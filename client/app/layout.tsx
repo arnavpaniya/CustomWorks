@@ -59,7 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <Toaster position="bottom-center" />
         <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-ZCWY37Z2V5"
+          src="https://www.googletagmanager.com/gtag/js?id=G-H8C7C1LSKN"
           strategy="afterInteractive"
         />
         <Script id="google-analytics" strategy="afterInteractive">
@@ -68,7 +68,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
 
-            gtag('config', 'G-ZCWY37Z2V5');
+            gtag('config', 'G-H8C7C1LSKN');
             gtag('config', 'AW-18534905847');
           `}
         </Script>
