@@ -233,19 +233,33 @@ export default function ProductsClientPage({
   return (
     <div className="w-full min-h-screen bg-[#F5F0E6] text-[#171715]">
       
-      {/* 1. SHOP EDITORIAL HERO BANNER (MEMOIZED, ZERO RELOADING) */}
-      <ShopHero />
+      {/* 1. HERO BANNER (LEFT) & CATEGORY CARDS (RIGHT) SIDE-BY-SIDE */}
+      <section
+        className="w-full bg-[#F5F0E6] border-b border-[#DED8CC] select-none py-3 sm:py-4 lg:py-6"
+        aria-label="Shop hero banner and categories"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 lg:gap-5 items-stretch">
+            {/* Complete Left: Shop Hero Banner */}
+            <div className="w-full lg:col-span-7 flex flex-col justify-center">
+              <ShopHero />
+            </div>
 
-      {/* 2. CATEGORY HORIZONTAL ROW & RAIL */}
-      <ShopCategoryNav
-        categories={categories}
-        activeCategory={filters.category}
-        onSelectCategory={handleSelectCategory}
-        categoryCounts={categoryCounts}
-      />
+            {/* Complete Right: Category Cards 3x3 Grid */}
+            <div className="w-full lg:col-span-5 flex flex-col justify-center">
+              <ShopCategoryNav
+                categories={categories}
+                activeCategory={filters.category}
+                onSelectCategory={handleSelectCategory}
+                categoryCounts={categoryCounts}
+              />
+            </div>
+          </div>
+        </div>
+      </section>
 
-      {/* 3. MAIN CATALOGUE LAYOUT (CONTAINER) */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      {/* 2. MAIN CATALOGUE LAYOUT (CONTAINER) */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8">
         
         {/* Search Banner when searching */}
         {searchQuery && (
