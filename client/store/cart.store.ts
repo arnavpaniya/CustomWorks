@@ -75,7 +75,8 @@ export const useCartStore = create<CartState>()(
         const catalogItem = getStoreProduct(item.productId) || PRODUCTS_CATALOG.find(p => p.id === item.productId || p.slug === item.productId);
         const dynamicGst = Number(getCachedSiteContent()?.variables?.gst_percent) || 18;
         const gstRate = item.gstRate ?? catalogItem?.gstRate ?? dynamicGst;
-        const moq = Math.max(1, Number(item.moq ?? catalogItem?.moq ?? 1));
+        const firstTierMin = catalogItem?.priceTiers && catalogItem.priceTiers.length > 0 ? Number(catalogItem.priceTiers[0].min) : undefined;
+        const moq = Math.max(1, Number(item.moq ?? catalogItem?.moq ?? (firstTierMin !== undefined && Number.isFinite(firstTierMin) ? firstTierMin : 1)));
         const increment = Math.max(1, Number(item.increment ?? (item as any).quantityIncrement ?? catalogItem?.increment ?? (catalogItem as any)?.quantityIncrement ?? 1));
         let quantity = Math.max(moq, item.quantity);
         if (increment > 1) {
@@ -108,7 +109,8 @@ export const useCartStore = create<CartState>()(
               : s.items.map((i) => {
                   if (i.id !== id) return i;
                   const catalogItem = getStoreProduct(i.productId) || PRODUCTS_CATALOG.find(p => p.id === i.productId || p.slug === i.productId);
-                  const moq = Math.max(1, Number(i.moq ?? catalogItem?.moq ?? 1));
+                  const firstTierMin = catalogItem?.priceTiers && catalogItem.priceTiers.length > 0 ? Number(catalogItem.priceTiers[0].min) : undefined;
+                  const moq = Math.max(1, Number(i.moq ?? catalogItem?.moq ?? (firstTierMin !== undefined && Number.isFinite(firstTierMin) ? firstTierMin : 1)));
                   const inc = Math.max(1, Number(i.increment ?? (i as any).quantityIncrement ?? catalogItem?.increment ?? (catalogItem as any)?.quantityIncrement ?? 1));
                   let validQty = Math.max(moq, quantity);
                   if (inc > 1) {
@@ -140,7 +142,8 @@ export const useCartStore = create<CartState>()(
         set((s) => ({
           items: s.items.map((i) => {
             const catalogItem = getStoreProduct(i.productId) || PRODUCTS_CATALOG.find(p => p.id === i.productId || p.slug === i.productId);
-            const moq = Math.max(1, Number(catalogItem?.moq ?? i.moq ?? 1));
+            const firstTierMin = catalogItem?.priceTiers && catalogItem.priceTiers.length > 0 ? Number(catalogItem.priceTiers[0].min) : undefined;
+            const moq = Math.max(1, Number(i.moq ?? catalogItem?.moq ?? (firstTierMin !== undefined && Number.isFinite(firstTierMin) ? firstTierMin : 1)));
             const inc = Math.max(1, Number(catalogItem?.increment ?? (catalogItem as any)?.quantityIncrement ?? i.increment ?? (i as any).quantityIncrement ?? 1));
             let validQty = Math.max(moq, i.quantity);
             if (inc > 1) {

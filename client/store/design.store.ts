@@ -108,7 +108,8 @@ export const useDesignStore = create<DesignState>((set, get) => ({
     if (get().productId === targetId) return;
 
     const defaultVariant = "";
-    const defaultMoq = Math.max(1, Number(product?.moq || 1));
+    const firstTierMin = product?.priceTiers && product.priceTiers.length > 0 ? Number(product.priceTiers[0].min) : undefined;
+    const defaultMoq = Math.max(1, Number(product?.moq ?? (firstTierMin !== undefined && Number.isFinite(firstTierMin) ? firstTierMin : 1)));
     
     // Set some defaults based on options schema
     const initialOptions: Record<string, any> = {};
@@ -139,14 +140,15 @@ export const useDesignStore = create<DesignState>((set, get) => ({
   setQuantity: (quantity) => {
     const s = get();
     const product = (getStoreProduct(s.productId) || PRODUCTS_CATALOG.find(p => p.id === s.productId)) as any;
-    const moq = Math.max(1, Number(product?.moq || 1));
+    const firstTierMin = product?.priceTiers && product.priceTiers.length > 0 ? Number(product.priceTiers[0].min) : undefined;
+    const moq = Math.max(1, Number(product?.moq ?? (firstTierMin !== undefined && Number.isFinite(firstTierMin) ? firstTierMin : 1)));
     const inc = Math.max(1, Number(product?.increment || product?.quantityIncrement || 1));
-    let validQty = Math.max(moq, quantity);
-    if (inc > 1) {
+    let validQty = Math.max(1, quantity);
+    if (inc > 1 && validQty > moq) {
       const rem = (validQty - moq) % inc;
       if (rem !== 0) {
         validQty = validQty - rem + (rem >= inc / 2 ? inc : 0);
-        if (validQty < moq) validQty = moq;
+        if (validQty < 1) validQty = 1;
       }
     }
     set({ quantity: validQty });

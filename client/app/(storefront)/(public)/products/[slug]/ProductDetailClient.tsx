@@ -123,7 +123,16 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
             ? dyn.basePrice
             : catalogProduct.basePrice,
         description: dyn?.description || catalogProduct.description,
-        moq: Math.max(1, Number(dyn?.moq ?? catalogProduct.moq ?? 1)),
+        moq: (() => {
+          if (dyn && dyn.moq !== undefined && dyn.moq !== null && !isNaN(Number(dyn.moq))) {
+            return Math.max(1, Number(dyn.moq));
+          }
+          const tiers = dyn?.priceTiers && dyn.priceTiers.length > 0 ? dyn.priceTiers : catalogProduct.priceTiers;
+          if (tiers && tiers.length > 0 && Number(tiers[0].min) >= 1) {
+            return Number(tiers[0].min);
+          }
+          return Math.max(1, Number(catalogProduct.moq || 1));
+        })(),
         increment: (() => {
           const dInc = Number(dyn?.increment ?? (dyn as any)?.quantityIncrement);
           const cInc = Number(catalogProduct.increment ?? (catalogProduct as any)?.quantityIncrement);
@@ -160,7 +169,15 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
         category: dyn.category || "Apparel & Uniforms",
         basePrice: Number(dyn.basePrice) || 0,
         description: dyn.description || "",
-        moq: Math.max(1, Number(dyn.moq || 1)),
+        moq: (() => {
+          if (dyn.moq !== undefined && dyn.moq !== null && !isNaN(Number(dyn.moq))) {
+            return Math.max(1, Number(dyn.moq));
+          }
+          if (dyn.priceTiers && dyn.priceTiers.length > 0 && Number(dyn.priceTiers[0].min) >= 1) {
+            return Number(dyn.priceTiers[0].min);
+          }
+          return 1;
+        })(),
         increment: Math.max(1, Number(dyn.increment ?? (dyn as any).quantityIncrement ?? 1)),
         images: (() => {
           const raw: any = dyn.images;
@@ -193,13 +210,25 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
   const isFavorite = hasItem(product?.id || "") || (product?.slug ? hasItem(product.slug) : false);
 
   // Safe store initialization to prevent re-render loops and synchronize quantity
+  const productInitRef = useRef<{ id: string; moq: number } | null>(null);
+
   useEffect(() => {
     if (product?.id) {
-      if (currentStoreProductId !== product.id) {
-        setProduct(product.id);
-      }
       const moq = Math.max(1, Number(product.moq || 1));
       const step = Math.max(1, Number(product.increment || (product as any).quantityIncrement || 1));
+
+      const isNewProduct = !productInitRef.current || productInitRef.current.id !== product.id;
+      const isMoqChanged = Boolean(productInitRef.current && productInitRef.current.id === product.id && productInitRef.current.moq !== moq);
+
+      if (isNewProduct || isMoqChanged) {
+        productInitRef.current = { id: product.id, moq };
+        if (isNewProduct && currentStoreProductId !== product.id) {
+          setProduct(product.id);
+        }
+        setQuantity(moq);
+        return;
+      }
+
       if (quantity < moq || (step > 1 && (quantity - moq) % step !== 0)) {
         setQuantity(moq);
       }

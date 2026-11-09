@@ -260,10 +260,10 @@ async function initDb() {
                 updates.push(`options = $${pIdx++}::jsonb`); vals.push(optionsJson);
               }
             }
-            if (item.increment && item.increment > 1 && (!row.increment || row.increment === 1)) {
+            if (item.increment && item.increment > 1 && (row.increment === null || row.increment === undefined)) {
               updates.push(`increment = $${pIdx++}`); vals.push(Number(item.increment));
             }
-            if (item.moq && item.moq > 1 && (!row.moq || row.moq === 1)) {
+            if (item.moq && item.moq > 1 && (row.moq === null || row.moq === undefined)) {
               updates.push(`moq = $${pIdx++}`); vals.push(Number(item.moq));
             }
             if (updates.length > 0) {

@@ -704,7 +704,13 @@ export function useDynamicProducts() {
               ? backendInc
               : (catalogInc && catalogInc > 1 ? catalogInc : (backendInc || 1));
 
-            const resolvedMoq = Number(p.moq ?? p.minOrderQuantity ?? p.min_order_quantity) || catalogMatch?.moq || 1;
+            const rawMoq = p.moq ?? p.minOrderQuantity ?? p.min_order_quantity;
+            const firstTierMin = resolvedTiers && resolvedTiers.length > 0 ? Number(resolvedTiers[0].min) : undefined;
+            const resolvedMoq = (rawMoq !== undefined && rawMoq !== null && !isNaN(Number(rawMoq)))
+              ? Math.max(1, Number(rawMoq))
+              : (firstTierMin !== undefined && Number.isFinite(firstTierMin) && firstTierMin >= 1)
+              ? firstTierMin
+              : (catalogMatch?.moq || 1);
 
             return {
               id: String(p.id),
