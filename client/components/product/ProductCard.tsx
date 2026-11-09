@@ -160,28 +160,31 @@ export default function ProductCard({ product, className }: ProductCardProps) {
       <div className="px-3 pb-3 sm:px-4 sm:pb-4 pt-0">
         <div className="flex items-center justify-between gap-1.5 sm:gap-2 border-t border-[#DED8CC]/70 pt-2.5">
           {/* Price */}
-          <div className="flex flex-col min-w-0">
+          <Link
+            href={`/products/${product.slug}`}
+            className="flex flex-col min-w-0 w-full sm:w-auto group/price focus-visible:outline-none"
+          >
             {Boolean(product.originalPrice && product.originalPrice > product.basePrice) && (
-              <span className="text-[9.5px] sm:text-[10px] text-[#777168] line-through font-mono">
+              <span className="text-[10px] sm:text-[10px] text-[#777168] line-through font-mono">
                 {formatPrice(product.originalPrice!)}
               </span>
             )}
-            <span className="font-dm-sans text-[11.5px] sm:text-sm font-bold text-[#171715] leading-tight truncate">
+            <span className="font-dm-sans text-xs sm:text-sm font-bold text-[#171715] leading-tight">
               {product.basePrice > 0 ? (
                 <>
-                  <span className="text-[9.5px] font-normal text-[#777168] mr-0.5">From</span>
+                  <span className="text-[10px] font-normal text-[#777168] mr-1">From</span>
                   {formatPrice(product.basePrice)}
                 </>
               ) : (
                 "On request"
               )}
             </span>
-          </div>
+          </Link>
 
-          {/* Purchase / Customize Action */}
+          {/* Purchase / Customize Action (Hidden on mobile to give price full room; visible on laptop/desktop) */}
           <Link
             href={`/products/${product.slug}`}
-            className="inline-flex items-center gap-1 bg-[#171715] hover:bg-[#252522] group-hover:bg-[#171715] text-[#FBF7EF] text-[10px] sm:text-xs font-dm-sans font-semibold px-2 sm:px-2.5 py-1.5 rounded-lg transition-all duration-200 shrink-0 cursor-pointer active:scale-95 shadow-xs"
+            className="hidden sm:inline-flex items-center gap-1 bg-[#171715] hover:bg-[#252522] group-hover:bg-[#171715] text-[#FBF7EF] text-xs font-dm-sans font-semibold px-2.5 py-1.5 rounded-lg transition-all duration-200 shrink-0 cursor-pointer active:scale-95 shadow-xs"
           >
             <span>Customize</span>
             <ArrowRight size={10} className="stroke-[2.5]" />
