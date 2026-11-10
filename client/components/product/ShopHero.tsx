@@ -7,7 +7,7 @@ function ShopHeroComponent() {
   return (
     <div
       id="shop-hero"
-      className="relative w-full aspect-[1024/409] lg:aspect-auto rounded-2xl border border-[#DED8CC] overflow-hidden bg-[#FBF7EF] shadow-[0_2px_10px_rgba(23,23,21,0.03)] h-full min-h-[170px] sm:min-h-[220px] lg:min-h-[270px] select-none"
+      className="relative w-full aspect-[1024/409] lg:aspect-auto rounded-2xl border border-[#DED8CC] overflow-hidden bg-[#FBF7EF] shadow-[0_2px_10px_rgba(23,23,21,0.03)] lg:h-full lg:min-h-[270px] select-none"
       aria-label="CustomWorks Shop Banner"
     >
       <Image

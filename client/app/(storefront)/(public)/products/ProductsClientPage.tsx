@@ -241,12 +241,12 @@ export default function ProductsClientPage({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 lg:gap-5 items-stretch">
             {/* Complete Left: Shop Hero Banner */}
-            <div className="w-full lg:col-span-7 h-full flex flex-col justify-center">
+            <div className="w-full lg:col-span-7 lg:h-full flex flex-col justify-center">
               <ShopHero />
             </div>
 
             {/* Complete Right: Category Cards 3x3 Grid */}
-            <div className="w-full lg:col-span-5 h-full flex flex-col justify-center">
+            <div className="w-full lg:col-span-5 lg:h-full flex flex-col justify-center">
               <ShopCategoryNav
                 categories={categories}
                 activeCategory={filters.category}
