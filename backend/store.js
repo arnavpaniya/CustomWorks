@@ -35,6 +35,10 @@ const pool = new Pool({
   ssl: sslConfig
 });
 
+pool.on('error', (err) => {
+  console.error('[PostgreSQL Pool] Idle client error:', err.message || err);
+});
+
 // Mapper to convert row keys from snake_case database schema into storefront camelCase objects
 function mapOrderToClient(row) {
   if (!row) return null;
