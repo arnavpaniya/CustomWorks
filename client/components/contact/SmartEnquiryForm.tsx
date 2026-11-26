@@ -197,7 +197,7 @@ export default function SmartEnquiryForm({
         process.env.NEXT_PUBLIC_API_URL ||
         (typeof window !== "undefined" && window.location.hostname === "localhost"
           ? "http://localhost:4000/api"
-          : "https://customworks.onrender.com/api");
+          : "https://customworks-kmr1.onrender.com/api");
 
       const isCustomOrBulk =
         enquiryType === "Custom Printing" || enquiryType === "Corporate & Bulk Orders";

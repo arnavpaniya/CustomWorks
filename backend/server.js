@@ -84,7 +84,7 @@ const whitelist = [
   'https://customworks.in',
   'https://www.customworks.in',
   'https://admin.customworks.in',
-  'https://customworks.onrender.com'
+  'https://customworks-kmr1.onrender.com'
 ];
 
 if (process.env.NODE_ENV !== 'production') {

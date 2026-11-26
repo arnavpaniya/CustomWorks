@@ -6,7 +6,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
   if (!token) return new Response("Not found", { status: 404 });
 
-  const apiBase = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+  const apiBase = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "https://customworks-kmr1.onrender.com/api";
   try {
     let upstream = await fetch(`${apiBase}/invoices/${encodeURIComponent(id)}`, {
       headers: { Authorization: `Bearer ${token}` },

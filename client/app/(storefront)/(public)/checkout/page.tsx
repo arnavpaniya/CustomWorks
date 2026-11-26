@@ -145,7 +145,7 @@ const getFullFileUrl = (url: string) => {
   if (!url) return "#";
   if (url.startsWith("http://") || url.startsWith("https://")) return url;
   
-  const apiBase = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || "https://customworks-kmr1.onrender.com/api";
   const origin = apiBase.replace(/\/api\/?$/, "");
   return `${origin}${url}`;
 };
@@ -319,7 +319,7 @@ export default function CheckoutPage() {
     try {
       const fileUrls: string[] = [];
       const fileNames: string[] = [];
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks-kmr1.onrender.com/api";
 
       // Upload all files in parallel
       await Promise.all(
@@ -550,7 +550,7 @@ export default function CheckoutPage() {
       };
       headers.Authorization = `Bearer ${token}`;
 
-      const res = await fetch(process.env.NEXT_PUBLIC_API_URL ? `${process.env.NEXT_PUBLIC_API_URL}/orders/checkout` : "https://customworks.onrender.com/api/orders/checkout", {
+      const res = await fetch(process.env.NEXT_PUBLIC_API_URL ? `${process.env.NEXT_PUBLIC_API_URL}/orders/checkout` : "https://customworks-kmr1.onrender.com/api/orders/checkout", {
         method: "POST",
         headers,
         body: JSON.stringify(payload)
@@ -595,7 +595,7 @@ export default function CheckoutPage() {
         },
         handler: async function (response: any) {
           try {
-            const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+            const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks-kmr1.onrender.com/api";
             const verification = await fetch(`${apiUrl}/orders/${data.orderId}/verify-payment`, {
               method: "POST",
               headers: { Authorization: headers.Authorization, "Content-Type": "application/json" },

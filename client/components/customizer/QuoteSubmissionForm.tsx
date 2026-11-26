@@ -133,7 +133,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
     setWhatsappLoading(true);
     try {
       const fileUrls: string[] = [];
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks-kmr1.onrender.com/api";
 
       if (uploadedFiles.length > 0) {
         await Promise.all(
@@ -151,7 +151,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
                 const resData = await response.json();
                 const originUrl = process.env.NEXT_PUBLIC_API_URL
                   ? process.env.NEXT_PUBLIC_API_URL.replace(/\/api\/?$/, "")
-                  : "https://customworks.onrender.com";
+                  : "https://customworks-kmr1.onrender.com";
                 fileUrls.push(
                   resData.fileUrl?.startsWith("http")
                     ? resData.fileUrl
@@ -188,7 +188,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
     try {
       const fileUrls: string[] = [];
       const fileNames: string[] = [];
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks-kmr1.onrender.com/api";
 
       if (uploadedFiles.length > 0) {
         await Promise.all(

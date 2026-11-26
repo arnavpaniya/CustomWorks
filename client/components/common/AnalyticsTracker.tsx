@@ -29,7 +29,7 @@ function TrackerInner() {
     }
 
     const trackPageView = async () => {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks-kmr1.onrender.com/api";
       const referrer = typeof document !== "undefined" ? document.referrer || "" : "";
       const payload = JSON.stringify({
         visitorId: visitorIdRef.current,

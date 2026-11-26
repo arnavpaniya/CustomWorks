@@ -84,7 +84,7 @@ export default function AccountDashboard() {
       setLoadingOrders(true);
       setOrdersError(null);
       try {
-        const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+        const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks-kmr1.onrender.com/api";
         const token = await user.getIdToken();
         const res = await fetch(`${apiUrl}/orders/customer/${user.email}`, {
           headers: {

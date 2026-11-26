@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   images: {
     remotePatterns: [
-      { protocol: "https", hostname: "customworks.onrender.com" },
+      { protocol: "https", hostname: "customworks-kmr1.onrender.com" },
       { protocol: "https", hostname: "*.onrender.com" },
       { protocol: "https", hostname: "www.customworks.in" },
       { protocol: "https", hostname: "customworks.in" },
@@ -19,7 +19,7 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://www.customworks.in").replace(/\/$/, "");
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks-kmr1.onrender.com/api";
     const apiHost = apiUrl.replace(/\/api\/?$/, "");
     return [
       {

@@ -31,7 +31,7 @@ function SuccessContent() {
       const token = await user.getIdToken();
       const headers = { Authorization: `Bearer ${token}` };
 
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks-kmr1.onrender.com/api";
       const res = await fetch(`${apiUrl}/orders/${encodeURIComponent(orderId)}/verify-payment`, {
         method: "POST",
         headers: { ...headers, "Content-Type": "application/json" },

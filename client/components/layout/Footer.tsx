@@ -279,7 +279,7 @@ export default function Footer() {
     setNewsletterMessage("");
 
     try {
-      const apiBase = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+      const apiBase = process.env.NEXT_PUBLIC_API_URL || "https://customworks-kmr1.onrender.com/api";
       const res = await fetch(`${apiBase}/newsletter/subscribe`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },

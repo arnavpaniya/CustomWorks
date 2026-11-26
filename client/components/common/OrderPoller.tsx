@@ -19,7 +19,7 @@ export default function OrderPoller({ orderId, initialStatus }: OrderPollerProps
 
     console.log(`Setting up payment verification polling for order ${orderId}...`);
     
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks-kmr1.onrender.com/api";
 
     const poll = async () => {
       if (verifiedRef.current) return;

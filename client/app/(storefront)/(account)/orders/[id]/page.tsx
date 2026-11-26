@@ -53,7 +53,7 @@ export default function OrderDetailPage() {
   const [order, setOrder] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
   const [orderLoading, setOrderLoading] = useState(true);
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks-kmr1.onrender.com/api";
 
   useEffect(() => {
     let cancelled = false;

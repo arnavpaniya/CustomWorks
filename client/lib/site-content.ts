@@ -496,7 +496,7 @@ export async function fetchSiteContent(): Promise<SiteContentData> {
   if (cachedSiteContent) return cachedSiteContent;
   if (fetchPromise) return fetchPromise;
 
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks-kmr1.onrender.com/api";
 
   fetchPromise = (async () => {
     try {
@@ -613,7 +613,7 @@ export function useDynamicProducts() {
 
   useEffect(() => {
     let isMounted = true;
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks.onrender.com/api";
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://customworks-kmr1.onrender.com/api";
 
     async function loadProducts() {
       try {
