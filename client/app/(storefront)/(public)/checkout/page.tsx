@@ -155,7 +155,7 @@ export default function CheckoutPage() {
   const { user, loading } = useAuth();
   const checkoutKeyRef = useRef<string | null>(null);
   const [step, setStep] = useState(1);
-  const [checkoutPricing, setCheckoutPricing] = useState<any>(null);
+  const [checkoutPricing, setCheckoutPricing] = useState<{ key: string; pricing: any } | null>(null);
   
   const { 
     items, 
@@ -186,17 +186,6 @@ export default function CheckoutPage() {
   const activeShippingMethods = shippingMethods.filter((method) => method.active);
   const taxConfig = useTaxConfig();
   const breakdown = taxBreakdown();
-  const displayBreakdown = checkoutPricing
-    ? {
-        ...breakdown,
-        subtotal: Number(checkoutPricing.subtotal) || 0,
-        taxableAmount: Number(checkoutPricing.taxableAmount) || 0,
-        gstAmount: Number(checkoutPricing.gst) || 0,
-        shipping: Number(checkoutPricing.shippingCharge) || 0,
-        total: Number(checkoutPricing.totalAmount) || Number(checkoutPricing.totalPaisa) / 100 || 0,
-        discount: 0,
-      }
-    : breakdown;
 
   const handleApplyCoupon = (e: React.FormEvent) => {
     e.preventDefault();
@@ -291,9 +280,26 @@ export default function CheckoutPage() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [uploadingItemId, setUploadingItemId] = useState<string | null>(null);
 
-  useEffect(() => {
-    setCheckoutPricing(null);
-  }, [items, address.city, address.pincode, shippingMethod, couponDiscount]);
+  const checkoutPricingKey = JSON.stringify([
+    items,
+    address.city,
+    address.pincode,
+    shippingMethod,
+    couponDiscount,
+  ]);
+  const currentCheckoutPricing =
+    checkoutPricing?.key === checkoutPricingKey ? checkoutPricing.pricing : null;
+  const displayBreakdown = currentCheckoutPricing
+    ? {
+        ...breakdown,
+        subtotal: Number(currentCheckoutPricing.subtotal) || 0,
+        taxableAmount: Number(currentCheckoutPricing.taxableAmount) || 0,
+        gstAmount: Number(currentCheckoutPricing.gst) || 0,
+        shipping: Number(currentCheckoutPricing.shippingCharge) || 0,
+        total: Number(currentCheckoutPricing.totalAmount) || Number(currentCheckoutPricing.totalPaisa) / 100 || 0,
+        discount: 0,
+      }
+    : breakdown;
 
   const handleUpdateItemField = (itemId: string, item: any, updates: Partial<Omit<ParsedSummary, "options">>) => {
     const parsed = parseCustomSummary(item.customSummary || item.variant || "Standard");
@@ -564,7 +570,9 @@ export default function CheckoutPage() {
       const serverAmountPaisa = Number(data.amount);
       const checkoutAmountPaisa = Math.round(displayBreakdown.total * 100);
       if (Number.isSafeInteger(serverAmountPaisa) && serverAmountPaisa !== checkoutAmountPaisa) {
-        if (data.pricing) setCheckoutPricing(data.pricing);
+        if (data.pricing) {
+          setCheckoutPricing({ key: checkoutPricingKey, pricing: data.pricing });
+        }
         setIsProcessing(false);
         toast.info("Delivery and tax totals were refreshed from your order details. Review the updated total and continue to payment.");
         return;

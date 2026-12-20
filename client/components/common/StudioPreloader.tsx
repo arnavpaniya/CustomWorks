@@ -312,28 +312,31 @@ export default function StudioPreloader() {
 
     if (!isHeroRoute && !forceReplay) {
       notifyPreloaderExit();
-      setShouldRender(false);
-      return;
+      const hideFrame = window.requestAnimationFrame(() => setShouldRender(false));
+      return () => window.cancelAnimationFrame(hideFrame);
     }
 
     if (hasSeenPreloaderInMemory && !forceReplay) {
       notifyPreloaderExit();
-      setShouldRender(false);
-      return;
+      const hideFrame = window.requestAnimationFrame(() => setShouldRender(false));
+      return () => window.cancelAnimationFrame(hideFrame);
     }
 
     // Respect reduced-motion preferences with rapid bypass
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReducedMotion && !forceReplay) {
       notifyPreloaderExit();
-      setShouldRender(false);
-      return;
+      const hideFrame = window.requestAnimationFrame(() => setShouldRender(false));
+      return () => window.cancelAnimationFrame(hideFrame);
     }
 
+    let replayFrame: number | undefined;
     if (forceReplay) {
       hasSeenPreloaderInMemory = false;
-      setShouldRender(true);
-      setScene("s01_not_ordinary");
+      replayFrame = window.requestAnimationFrame(() => {
+        setShouldRender(true);
+        setScene("s01_not_ordinary");
+      });
     }
 
     const exitImmediately = () => {
@@ -381,6 +384,7 @@ export default function StudioPreloader() {
       clearTimeout(t5);
       clearTimeout(t6);
       window.removeEventListener("keydown", handleKeyDown);
+      if (replayFrame !== undefined) window.cancelAnimationFrame(replayFrame);
     };
   }, [pathname]);
 
@@ -398,7 +402,12 @@ export default function StudioPreloader() {
     }
   }, [scene]);
 
-  if (!shouldRender || scene === "complete" || !isHeroRoute) {
+  if (
+    !shouldRender ||
+    scene === "complete" ||
+    !isHeroRoute ||
+    (hasSeenPreloaderInMemory && scene !== "s06_exit")
+  ) {
     return null;
   }
 

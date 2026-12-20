@@ -746,12 +746,9 @@ export function useDynamicProducts() {
             setStoreProducts(combined);
             setProducts(combined);
             // Trigger cart price & rule recalculation if cart store is initialized
-            try {
-              const { useCartStore } = require("@/store/cart.store");
-              if (useCartStore?.getState()?.recalculateCartPrices) {
-                useCartStore.getState().recalculateCartPrices();
-              }
-            } catch {}
+            void import("@/store/cart.store")
+              .then(({ useCartStore }) => useCartStore.getState().recalculateCartPrices())
+              .catch(() => undefined);
           }
         }
       } catch (e) {

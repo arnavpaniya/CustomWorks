@@ -28,6 +28,7 @@ export default function ProductsClientPage({
 }: ProductsClientPageProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const activeUrlCategory = searchParams?.get("category") ?? urlCategory;
 
   // Load real catalog products from CMS / fallback
   const { products } = useDynamicProducts();
@@ -82,32 +83,28 @@ export default function ProductsClientPage({
 
   // State Management
   const [filters, setFilters] = useState<FilterState>({
-    category: urlCategory,
-    maxPrice: maxAvailablePrice,
+    category: activeUrlCategory,
+    maxPrice: Number.POSITIVE_INFINITY,
     customizerType: "all",
     moqType: "all",
     badgeFilter: "all",
   });
+  const [previousUrlCategory, setPreviousUrlCategory] = useState(activeUrlCategory);
+
+  if (activeUrlCategory !== previousUrlCategory) {
+    setPreviousUrlCategory(activeUrlCategory);
+    setFilters((prev) => ({ ...prev, category: activeUrlCategory }));
+  }
 
   const [sort, setSort] = useState<SortOption>("featured");
   const [gridColumns, setGridColumns] = useState<3 | 4>(4);
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(ITEMS_PER_PAGE);
 
-  // Sync category changes from props / URL
-  useEffect(() => {
-    if (urlCategory && urlCategory !== filters.category) {
-      setFilters((prev) => ({ ...prev, category: urlCategory }));
-    }
-  }, [urlCategory]);
-
-  // Sync maxPrice when catalog loads
-  useEffect(() => {
-    setFilters((prev) => ({
-      ...prev,
-      maxPrice: Math.max(prev.maxPrice, maxAvailablePrice),
-    }));
-  }, [maxAvailablePrice]);
+  const filtersForDisplay = {
+    ...filters,
+    maxPrice: Math.min(filters.maxPrice, maxAvailablePrice),
+  };
 
   // Compute active filter count (excluding defaults)
   const activeFilterCount = useMemo(() => {
@@ -122,13 +119,13 @@ export default function ProductsClientPage({
   const handleClearAllFilters = useCallback(() => {
     setFilters({
       category: "All",
-      maxPrice: maxAvailablePrice,
+      maxPrice: Number.POSITIVE_INFINITY,
       customizerType: "all",
       moqType: "all",
       badgeFilter: "all",
     });
     setVisibleCount(ITEMS_PER_PAGE);
-  }, [maxAvailablePrice]);
+  }, []);
 
   // Category selection handler (instant client-side update with zero page or hero reloading)
   const handleSelectCategory = useCallback(
@@ -148,6 +145,20 @@ export default function ProductsClientPage({
       }
     },
     []
+  );
+
+  const handleFilterChange = useCallback(
+    (nextFilters: FilterState) => {
+      setFilters((prev) => ({
+        ...nextFilters,
+        maxPrice:
+          prev.maxPrice === Number.POSITIVE_INFINITY &&
+          nextFilters.maxPrice === maxAvailablePrice
+            ? Number.POSITIVE_INFINITY
+            : nextFilters.maxPrice,
+      }));
+    },
+    [maxAvailablePrice]
   );
 
   // Sync state if user clicks browser back/forward buttons
@@ -318,7 +329,7 @@ export default function ProductsClientPage({
                   onClick={() =>
                     setFilters((prev) => ({
                       ...prev,
-                      maxPrice: maxAvailablePrice,
+                      maxPrice: Number.POSITIVE_INFINITY,
                     }))
                   }
                   className="hover:text-[color:var(--cw-lime)] cursor-pointer"
@@ -394,8 +405,8 @@ export default function ProductsClientPage({
           <div className="hidden lg:block sticky top-20">
             <ShopFilterSidebar
               categories={categories}
-              filters={filters}
-              onFilterChange={setFilters}
+              filters={filtersForDisplay}
+              onFilterChange={handleFilterChange}
               onClearAll={handleClearAllFilters}
               maxAvailablePrice={maxAvailablePrice}
               categoryCounts={categoryCounts}
@@ -471,8 +482,8 @@ export default function ProductsClientPage({
         isOpen={isMobileFilterOpen}
         onClose={() => setIsMobileFilterOpen(false)}
         categories={categories}
-        filters={filters}
-        onFilterChange={setFilters}
+        filters={filtersForDisplay}
+        onFilterChange={handleFilterChange}
         onClearAll={handleClearAllFilters}
         maxAvailablePrice={maxAvailablePrice}
         categoryCounts={categoryCounts}

@@ -69,6 +69,16 @@ const APPAREL_COLORS = [
 const APPAREL_SIZES = ["S", "M", "L", "XL", "XXL"];
 const PRINT_TYPES = ["Front", "Back", "Front & Back"];
 
+function createSeededRandom(seed: number) {
+  let state = Math.abs(seed) % 2147483647;
+  if (state <= 0) state += 2147483646;
+
+  return () => {
+    state = (state * 16807) % 2147483647;
+    return (state - 1) / 2147483646;
+  };
+}
+
 export default function ProductDetailClient({ slug }: ProductDetailClientProps) {
   // Navigation & UI state
   const [activeImage, setActiveImage] = useState(0);
@@ -451,7 +461,10 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
   }, [product]);
 
   // Reviews state & interactive submission
-  const [reviews, setReviews] = useState<CustomerReview[]>([]);
+  const [reviewState, setReviewState] = useState<{
+    productId: string | null;
+    reviews: CustomerReview[];
+  }>({ productId: null, reviews: [] });
   const [isReviewFormOpen, setIsReviewFormOpen] = useState(false);
   const [newRating, setNewRating] = useState(5);
   const [hoverRating, setHoverRating] = useState(0);
@@ -491,12 +504,7 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
       hash = (hash << 5) + hash + seedKey.charCodeAt(i);
       hash |= 0;
     }
-    let s = Math.abs(hash) % 2147483647;
-    if (s <= 0) s += 2147483646;
-    const nextRandom = () => {
-      s = (s * 16807) % 2147483647;
-      return (s - 1) / 2147483646;
-    };
+    const nextRandom = createSeededRandom(hash);
 
     const name = product.name;
     const cat = (product.category || "").toLowerCase();
@@ -780,23 +788,33 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
     return generated;
   }, [product]);
 
+  const reviews = useMemo(
+    () => (reviewState.productId === product?.id ? reviewState.reviews : []),
+    [product?.id, reviewState.productId, reviewState.reviews]
+  );
+
   // Sync reviews state on product change and integrate local user submissions
   useEffect(() => {
     if (!product) return;
-    try {
-      const stored = localStorage.getItem(`cw_reviews_${product.id}`);
-      if (stored) {
-        const userSaved: CustomerReview[] = JSON.parse(stored);
-        if (Array.isArray(userSaved)) {
-          const userOnly = userSaved.filter((r) => r.isUserReview);
-          setReviews([...userOnly, ...baseReviews]);
-          return;
+    const timer = setTimeout(() => {
+      try {
+        const stored = localStorage.getItem(`cw_reviews_${product.id}`);
+        if (stored) {
+          const userSaved: CustomerReview[] = JSON.parse(stored);
+          if (Array.isArray(userSaved)) {
+            const userOnly = userSaved.filter((r) => r.isUserReview);
+            setReviewState({ productId: product.id, reviews: [...userOnly, ...baseReviews] });
+            return;
+          }
         }
+      } catch {
+        // Fallback
       }
-    } catch {
-      // Fallback
-    }
-    setReviews(baseReviews);
+
+      setReviewState({ productId: product.id, reviews: baseReviews });
+    }, 0);
+
+    return () => clearTimeout(timer);
   }, [product, baseReviews]);
 
   const averageRating = useMemo(() => {
@@ -844,7 +862,7 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
     };
 
     const updated = [createdReview, ...reviews];
-    setReviews(updated);
+    setReviewState({ productId: product?.id ?? null, reviews: updated });
 
     try {
       const stored = localStorage.getItem(`cw_reviews_${product?.id}`) || "[]";
@@ -869,9 +887,15 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
       return;
     }
     setHelpfulVotes((prev) => ({ ...prev, [reviewId]: true }));
-    setReviews((prev) =>
-      prev.map((r) => (r.id === reviewId ? { ...r, helpfulCount: r.helpfulCount + 1 } : r))
-    );
+    setReviewState((prev) => {
+      const currentReviews = prev.productId === product?.id ? prev.reviews : baseReviews;
+      return {
+        productId: product?.id ?? null,
+        reviews: currentReviews.map((r) =>
+          r.id === reviewId ? { ...r, helpfulCount: r.helpfulCount + 1 } : r
+        ),
+      };
+    });
     toast.success("Thank you for your feedback!");
   };
 
