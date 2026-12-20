@@ -223,7 +223,7 @@ app.get(['/products/*', '/images/products/*'], async (req, res, next) => {
 });
 
 // Database-backed uploaded media server with local disk fallback (replaces static uploads)
-app.get('/uploads/:folder/:filename', async (req, res, next) => {
+app.get('/uploads/:folder/:filename', apiLimiter, async (req, res, next) => {
   try {
     const allowedFolders = ['temp_designs', 'artwork_reviews', 'invoices'];
     const folder = req.params.folder;

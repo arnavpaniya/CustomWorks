@@ -48,8 +48,8 @@ function normalizeCity(raw) {
 
 // GET /api/pincode/:pincode
 router.get('/:pincode', async (req, res) => {
-  const cleanPin = String(req.params.pincode || '').trim().replace(/\D/g, '');
-  if (cleanPin.length !== 6) {
+  const cleanPin = String(req.params.pincode || '').trim();
+  if (!/^\d{6}$/.test(cleanPin)) {
     return res.status(400).json({ success: false, error: 'Pincode must be 6 digits' });
   }
 
@@ -57,7 +57,8 @@ router.get('/:pincode', async (req, res) => {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 3500);
 
-    const response = await fetch(`https://api.postalpincode.in/pincode/${cleanPin}`, {
+    const lookupUrl = new URL(`/pincode/${encodeURIComponent(cleanPin)}`, 'https://api.postalpincode.in');
+    const response = await fetch(lookupUrl.toString(), {
       signal: controller.signal,
       headers: { 'Accept': 'application/json' }
     });

@@ -12,7 +12,8 @@ const memoryUpload = multer({
 
 function optionalAdminAuth(req, res, next) {
   const hasAdminCookie = (req.headers.cookie || '').split(';').some(part => part.trim().startsWith('adminToken=') || part.trim().startsWith('__Host-adminToken='));
-  const bearer = (req.headers.authorization || '').match(/^Bearer\s+(.+)$/i)?.[1];
+  const authHeader = req.headers.authorization || '';
+  const bearer = authHeader.slice(0, 7).toLowerCase() === 'bearer ' ? authHeader.slice(7).trim() || undefined : undefined;
   const decoded = bearer ? jwt.decode(bearer, { complete: true }) : null;
   const looksLikeAdminJwt = decoded?.header?.alg === 'HS256';
   if (!hasAdminCookie && !looksLikeAdminJwt) return next();

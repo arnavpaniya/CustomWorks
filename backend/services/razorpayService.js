@@ -91,7 +91,7 @@ const fetchPayment = async (paymentId) => {
   try {
     return await getClient().payments.fetch(paymentId);
   } catch (err) {
-    console.error(`Failed to fetch payment from Razorpay for ${paymentId}:`, err?.error?.description || err.message);
+    console.error('Failed to fetch payment from Razorpay:', paymentId, err?.error?.description || err.message);
     throw err;
   }
 };

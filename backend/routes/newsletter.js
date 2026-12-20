@@ -20,7 +20,7 @@ const subscribeLimiter = rateLimit({
   message: { error: 'Too many subscription attempts. Please try again in a few minutes.' }
 });
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 
 // ==========================================
 // 1. PUBLIC ROUTES

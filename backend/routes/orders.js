@@ -508,7 +508,7 @@ router.post('/:id/verify-payment', verifyCustomerOrAdmin, requirePermissionIfAdm
       try {
         paymentEntity = await razorpayService.fetchPayment(razorpay_payment_id);
       } catch (e) {
-        console.warn(`Could not fetch payment ${razorpay_payment_id} from Razorpay:`, e.message);
+        console.warn('Could not fetch payment from Razorpay:', razorpay_payment_id, e.message);
       }
 
       const expectedAmount = Number.isSafeInteger(order.pricing.totalPaisa) ? order.pricing.totalPaisa : Math.round(Number(order.pricing.totalAmount) * 100);
@@ -548,7 +548,7 @@ router.post('/:id/verify-payment', verifyCustomerOrAdmin, requirePermissionIfAdm
           }
         }
       } catch (fetchErr) {
-        console.error(`Razorpay verification check error for order ${orderId}:`, fetchErr.message);
+        console.error('Razorpay verification check error for order:', orderId, fetchErr.message);
       }
     }
 

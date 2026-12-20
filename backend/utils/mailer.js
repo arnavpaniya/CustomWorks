@@ -308,7 +308,13 @@ async function triggerEmailNotification(orderId, eventKey, meta = {}, adminUser 
       ctaUrl
     );
 
-    const plainTextBody = `Subject: ${subject}\n\n${body.replace(/<[^>]*>/g, "")}`;
+    let strippedBody = String(body);
+    let prevBody;
+    do {
+      prevBody = strippedBody;
+      strippedBody = strippedBody.replace(/<[^>]*>/g, "");
+    } while (strippedBody !== prevBody);
+    const plainTextBody = `Subject: ${subject}\n\n${strippedBody}`;
 
     // Check if email dispatch mode is manual (queue as draft) or auto (send immediately)
     let dispatchMode = 'manual';
@@ -352,7 +358,7 @@ async function triggerEmailNotification(orderId, eventKey, meta = {}, adminUser 
     );
 
   } catch (err) {
-    console.error(`Failed to send email alert for order ${orderId}:`, err);
+    console.error('Failed to send email alert for order:', orderId, err);
     // Log the error in DB to maintain integrity
     try {
       await pool.query(
