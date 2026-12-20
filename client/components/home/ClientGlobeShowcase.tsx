@@ -415,8 +415,6 @@ export default function ClientGlobeShowcase() {
 
   // Responsive sizing & offscreen pause observer
   useEffect(() => {
-    setMounted(true);
-
     const updateDimensions = () => {
       const w = window.innerWidth;
       if (w < 380) {
@@ -432,22 +430,28 @@ export default function ClientGlobeShowcase() {
       }
     };
 
-    updateDimensions();
+    const initialFrame = window.requestAnimationFrame(() => {
+      setMounted(true);
+      updateDimensions();
+    });
     window.addEventListener("resize", updateDimensions);
 
+    let observer: IntersectionObserver | undefined;
     if (sectionRef.current && typeof IntersectionObserver !== "undefined") {
-      const observer = new IntersectionObserver(
+      observer = new IntersectionObserver(
         ([entry]) => {
           setIsVisible(entry.isIntersecting);
         },
         { threshold: 0.1 }
       );
       observer.observe(sectionRef.current);
-      return () => {
-        window.removeEventListener("resize", updateDimensions);
-        observer.disconnect();
-      };
     }
+
+    return () => {
+      window.cancelAnimationFrame(initialFrame);
+      window.removeEventListener("resize", updateDimensions);
+      observer?.disconnect();
+    };
 
     return () => window.removeEventListener("resize", updateDimensions);
   }, []);
