@@ -34,7 +34,7 @@ module.exports = (req, res, next) => {
 
   if (candidates.length === 0) {
     if (devBypassEnabled()) {
-      req.admin = { id: 6, username: 'Arnav', email: 'arnavpaniya@gmail.com', role: 'owner' };
+      req.admin = { id: 6, username: 'Dev Admin', email: 'dev-admin@example.local', role: 'owner' };
       return next();
     }
     return res.status(401).json({ error: 'Access Denied: No token provided' });
@@ -58,7 +58,7 @@ module.exports = (req, res, next) => {
 
   if (!decoded) {
     if (devBypassEnabled()) {
-      req.admin = { id: 6, username: 'Arnav', email: 'arnavpaniya@gmail.com', role: 'owner' };
+      req.admin = { id: 6, username: 'Dev Admin', email: 'dev-admin@example.local', role: 'owner' };
       return next();
     }
     return res.status(401).json({ error: 'Access Denied: Invalid or expired token' });

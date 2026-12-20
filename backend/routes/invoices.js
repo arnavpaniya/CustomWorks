@@ -79,7 +79,7 @@ function authenticateCustomerOrAdmin(req, res, next) {
   }
 
   if (process.env.NODE_ENV !== 'production' && process.env.DEV_BYPASS_AUTH === 'true') {
-    req.admin = { id: 6, username: 'Arnav', email: 'arnavpaniya@gmail.com', role: 'owner' };
+    req.admin = { id: 6, username: 'Dev Admin', email: 'dev-admin@example.local', role: 'owner' };
     return next();
   }
 

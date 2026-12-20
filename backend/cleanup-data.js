@@ -2,7 +2,10 @@ const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 const { Pool } = require('pg');
 
-const databaseUrl = process.env.DATABASE_URL || "postgresql://neondb_owner:npg_gtM5svV6NyqX@ep-calm-dawn-aqw1ocfk-pooler.c-8.us-east-1.aws.neon.tech/neondb?sslmode=require";
+const databaseUrl = process.env.DATABASE_URL;
+if (!databaseUrl) {
+  throw new Error('DATABASE_URL environment variable is required to run cleanup-data.js');
+}
 
 const pool = new Pool({
   connectionString: databaseUrl,
