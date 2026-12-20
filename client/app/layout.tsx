@@ -4,6 +4,7 @@ import AnalyticsTracker from "@/components/common/AnalyticsTracker";
 import Script from "next/script";
 import { safeJsonLd, siteJsonLd } from "@/lib/seo";
 import "./globals.css";
+import { christmasThemeScript } from "@/lib/christmas"; // Christmas
 
 export const metadata: Metadata = {
   title: {
@@ -44,8 +45,9 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: christmasThemeScript }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link

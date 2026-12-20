@@ -20,7 +20,7 @@ export default function AuthLayout({
   footerPrompt,
 }: AuthLayoutProps) {
   return (
-    <div className="h-[100svh] max-h-[100svh] w-full flex flex-col lg:flex-row bg-[#0A0A0A] lg:bg-[#F8F7F3] text-[#0A0A0A] overflow-hidden selection:bg-[#FF5E36] selection:text-white relative">
+    <div className="h-[100svh] max-h-[100svh] w-full flex flex-col lg:flex-row bg-[color:var(--cw-black)] lg:bg-[#F8F7F3] text-[color:var(--cw-black)] overflow-hidden selection:bg-[color:var(--cw-orange)] selection:text-white relative">
       {/* ─────────────────────────────────────────────────────────────
           MOBILE BLURRED BACKGROUND ARTWORK & OVERLAY (< 1024px)
       ────────────────────────────────────────────────────────────── */}
@@ -84,7 +84,7 @@ export default function AuthLayout({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
-        className="hidden lg:block lg:w-[54%] xl:w-[55%] h-full relative overflow-hidden bg-[#0A0A0A] shrink-0"
+        className="hidden lg:block lg:w-[54%] xl:w-[55%] h-full relative overflow-hidden bg-[color:var(--cw-black)] shrink-0"
         aria-label="CustomWorks Studio Artwork"
       >
         <Image
@@ -142,7 +142,7 @@ export default function AuthLayout({
                 sessionStorage.setItem("cw_preloader_seen", "true");
               } catch {}
             }}
-            className="clay-pill px-4 py-2 text-xs font-dm-sans font-medium text-[#52525B] hover:text-[#0A0A0A] hover:scale-95 active:scale-90 transition-all flex items-center gap-1.5"
+            className="clay-pill px-4 py-2 text-xs font-dm-sans font-medium text-[#52525B] hover:text-[color:var(--cw-black)] hover:scale-95 active:scale-90 transition-all flex items-center gap-1.5"
           >
             <ArrowLeft size={13} />
             <span>Back to Studio</span>
@@ -157,14 +157,14 @@ export default function AuthLayout({
           className="w-full max-w-[390px] lg:max-w-[400px] mx-auto my-auto bg-[#F8F7F3] rounded-[24px] sm:rounded-[28px] lg:rounded-none p-5 sm:p-6 lg:p-0 shadow-[0_20px_50px_rgba(0,0,0,0.45),0_2px_8px_rgba(0,0,0,0.12)] lg:shadow-none border border-white/90 lg:border-none relative shrink-0"
         >
           {/* Subtle 2D Print Crop Marks at Mobile Popup Corners */}
-          <div className="lg:hidden absolute top-2.5 left-2.5 w-3 h-3 border-t border-l border-[#0A0A0A]/20 pointer-events-none" />
-          <div className="lg:hidden absolute top-2.5 right-2.5 w-3 h-3 border-t border-r border-[#0A0A0A]/20 pointer-events-none" />
-          <div className="lg:hidden absolute bottom-2.5 left-2.5 w-3 h-3 border-b border-l border-[#0A0A0A]/20 pointer-events-none" />
-          <div className="lg:hidden absolute bottom-2.5 right-2.5 w-3 h-3 border-b border-r border-[#0A0A0A]/20 pointer-events-none" />
+          <div className="lg:hidden absolute top-2.5 left-2.5 w-3 h-3 border-t border-l border-[color:var(--cw-black)]/20 pointer-events-none" />
+          <div className="lg:hidden absolute top-2.5 right-2.5 w-3 h-3 border-t border-r border-[color:var(--cw-black)]/20 pointer-events-none" />
+          <div className="lg:hidden absolute bottom-2.5 left-2.5 w-3 h-3 border-b border-l border-[color:var(--cw-black)]/20 pointer-events-none" />
+          <div className="lg:hidden absolute bottom-2.5 right-2.5 w-3 h-3 border-b border-r border-[color:var(--cw-black)]/20 pointer-events-none" />
 
           {/* Header Typography */}
           <div className="mb-2.5 sm:mb-4 lg:mb-6 text-left">
-            <h1 className="font-syne text-xl sm:text-2xl lg:text-4xl font-bold tracking-tight text-[#0A0A0A] leading-[1.15]">
+            <h1 className="font-syne text-xl sm:text-2xl lg:text-4xl font-bold tracking-tight text-[color:var(--cw-black)] leading-[1.15]">
               {title}
             </h1>
             <p className="font-dm-sans text-[11px] sm:text-xs lg:text-sm text-[#71717A] mt-1 sm:mt-1.5 font-normal leading-normal">

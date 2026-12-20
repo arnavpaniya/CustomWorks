@@ -377,33 +377,33 @@ export default function Footer() {
     <footer
       role="contentinfo"
       aria-label="Site Footer"
-      className="w-full bg-[#F5F0E6] text-[#171715] border-t border-[#DED8CC] pt-6 sm:pt-10 lg:pt-12 px-4 sm:px-8 lg:px-12 xl:px-16 overflow-hidden select-none"
+      className="w-full bg-[color:var(--cw-paper3)] text-[color:var(--cw-ink)] border-t border-[color:var(--cw-line)] pt-6 sm:pt-10 lg:pt-12 px-4 sm:px-8 lg:px-12 xl:px-16 overflow-hidden select-none"
     >
       <div className="w-full max-w-370 mx-auto flex flex-col">
         {/* ─────────────────────────────────────────────────────────────
             1. TOP NAVIGATION ROW & MAKE IT YOURS CTA (User Reference)
         ────────────────────────────────────────────────────────────── */}
-        <div className="w-full flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 pb-6 border-b border-[#DED8CC]">
+        <div className="w-full flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 pb-6 border-b border-[color:var(--cw-line)]">
           {/* Quick Navigation Links */}
           <nav
             aria-label="Footer quick navigation"
-            className="flex flex-wrap items-center gap-x-4 sm:gap-x-8 gap-y-2 font-dm-sans font-bold text-sm sm:text-[15px] text-[#171715]"
+            className="flex flex-wrap items-center gap-x-4 sm:gap-x-8 gap-y-2 font-dm-sans font-bold text-sm sm:text-[15px] text-[color:var(--cw-ink)]"
           >
             <Link
               href="/products"
-              className="hover:text-[#4A4843] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#171715] rounded-sm"
+              className="hover:text-[#4A4843] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--cw-ink)] rounded-sm"
             >
               Shop
             </Link>
             <Link
               href="/corporate"
-              className="hover:text-[#4A4843] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#171715] rounded-sm"
+              className="hover:text-[#4A4843] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--cw-ink)] rounded-sm"
             >
               Corporate & Bulk
             </Link>
             <Link
               href="/#testimonials"
-              className="hover:text-[#4A4843] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#171715] rounded-sm"
+              className="hover:text-[#4A4843] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--cw-ink)] rounded-sm"
             >
               Testimonials
             </Link>
@@ -421,7 +421,7 @@ export default function Footer() {
                   }
                 }
               }}
-              className="hover:text-[#4A4843] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#171715] rounded-sm"
+              className="hover:text-[#4A4843] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--cw-ink)] rounded-sm"
             >
               FAQ
             </Link>
@@ -434,7 +434,7 @@ export default function Footer() {
                   window.history.replaceState(null, "", "/contact");
                 }
               }}
-              className="hover:text-[#4A4843] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#171715] rounded-sm"
+              className="hover:text-[#4A4843] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--cw-ink)] rounded-sm"
             >
               Contact
             </Link>
@@ -442,9 +442,9 @@ export default function Footer() {
 
           {/* Handwritten nudge next to button */}
           <div className="flex items-center gap-3 shrink-0">
-            <div className="hidden lg:flex items-center gap-1.5 font-caveat font-bold text-base text-[#171715]/75 -rotate-3 select-none pointer-events-none">
+            <div className="hidden lg:flex items-center gap-1.5 font-caveat font-bold text-base text-[color:var(--cw-ink)]/75 -rotate-3 select-none pointer-events-none">
               <span>let&apos;s print</span>
-              <svg viewBox="0 0 30 18" fill="none" className="w-5 h-3 text-[#171715]/70" aria-hidden="true">
+              <svg viewBox="0 0 30 18" fill="none" className="w-5 h-3 text-[color:var(--cw-ink)]/70" aria-hidden="true">
                 <path d="M 4 9 C 12 7, 18 9, 26 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                 <path d="M 20 4 L 26 9 L 20 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
@@ -453,7 +453,7 @@ export default function Footer() {
             {/* High-Contrast Lime CTA Pill Button: Make It Yours ↗ */}
             <Link
               href="/products"
-              className="group inline-flex items-center gap-2 bg-[#C9FF00] hover:bg-[#d4ff1a] text-[#171715] font-dm-sans font-bold text-sm sm:text-[15px] px-6 sm:px-7 py-2.5 sm:py-3 rounded-full transition-all duration-150 hover:scale-[1.03] active:scale-95 shadow-[0_2px_10px_rgba(201,255,0,0.35)]"
+              className="group inline-flex items-center gap-2 bg-[color:var(--cw-lime)] hover:bg-[#d4ff1a] text-[color:var(--cw-ink)] font-dm-sans font-bold text-sm sm:text-[15px] px-6 sm:px-7 py-2.5 sm:py-3 rounded-full transition-all duration-150 hover:scale-[1.03] active:scale-95 shadow-[0_2px_10px_color-mix(in_srgb,var(--cw-lime)_35%,transparent)]"
             >
               <span>Make It Yours</span>
               <ArrowUpRight className="w-4 h-4 stroke-[2.5] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -470,7 +470,7 @@ export default function Footer() {
             <svg
               viewBox="0 0 50 56"
               fill="none"
-              className="w-8 h-9 sm:w-9 sm:h-10 text-[#171715]/75 -rotate-6 overflow-visible"
+              className="w-8 h-9 sm:w-9 sm:h-10 text-[color:var(--cw-ink)]/75 -rotate-6 overflow-visible"
               aria-hidden="true"
             >
               <path
@@ -487,15 +487,15 @@ export default function Footer() {
                 strokeLinejoin="round"
               />
             </svg>
-            <div className="font-caveat font-extrabold text-lg sm:text-xl text-[#171715]/85 uppercase leading-[0.88] tracking-tight -rotate-3 select-none">
+            <div className="font-caveat font-extrabold text-lg sm:text-xl text-[color:var(--cw-ink)]/85 uppercase leading-[0.88] tracking-tight -rotate-3 select-none">
               Your<br />Idea.<br />Our<br />Print.
             </div>
           </div>
 
           {/* Quote 2 (Center, above 'M / W'): Marketing Quote for CustomWorks */}
-          <div className="hidden lg:flex items-center gap-2 select-none pointer-events-none text-[#171715]/85 font-caveat text-lg sm:text-xl -rotate-1">
+          <div className="hidden lg:flex items-center gap-2 select-none pointer-events-none text-[color:var(--cw-ink)]/85 font-caveat text-lg sm:text-xl -rotate-1">
             <span className="font-extrabold tracking-tight">turn your ideas into merch ✦</span>
-            <svg viewBox="0 0 32 32" fill="none" className="w-5 h-5 text-[#171715]/70 overflow-visible" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none" className="w-5 h-5 text-[color:var(--cw-ink)]/70 overflow-visible" aria-hidden="true">
               <path d="M 8 8 C 16 6, 22 16, 20 26" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
               <path d="M 14 20 L 20 26 L 26 20" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -503,13 +503,13 @@ export default function Footer() {
 
           {/* Quote 3 (Right, above 'K / S'): NO MINIMUMS EVER */}
           <div className="hidden sm:flex items-center gap-2 select-none pointer-events-none pr-1 sm:pr-2">
-            <div className="font-caveat font-extrabold text-lg sm:text-xl text-[#171715]/85 uppercase leading-[0.88] tracking-tight rotate-2 text-right select-none">
+            <div className="font-caveat font-extrabold text-lg sm:text-xl text-[color:var(--cw-ink)]/85 uppercase leading-[0.88] tracking-tight rotate-2 text-right select-none">
               No<br />Minimums<br />Ever.
             </div>
             <svg
               viewBox="0 0 50 56"
               fill="none"
-              className="w-8 h-9 sm:w-9 sm:h-10 text-[#171715]/75 rotate-6 overflow-visible"
+              className="w-8 h-9 sm:w-9 sm:h-10 text-[color:var(--cw-ink)]/75 rotate-6 overflow-visible"
               aria-hidden="true"
             >
               <path
@@ -564,14 +564,14 @@ export default function Footer() {
                   onMouseLeave={handleLetterLeave}
                   onFocus={() => handleLetterHover(idx)}
                   onBlur={handleLetterLeave}
-                  className="relative inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171715] rounded-none cursor-pointer"
+                  className="relative inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--cw-ink)] rounded-none cursor-pointer"
                   aria-label={`${letter.char} — ${letter.name}`}
                 >
                   {/* Base Solid Typography (near-black #171715) */}
                   <span
                     className={cn(
                       "select-none transition-opacity duration-200 ease-out",
-                      isHovered ? "opacity-25" : "opacity-100 text-[#171715]"
+                      isHovered ? "opacity-25" : "opacity-100 text-[color:var(--cw-ink)]"
                     )}
                   >
                     {letter.char}
@@ -589,7 +589,7 @@ export default function Footer() {
                           duration: 0.45,
                           ease: [0.16, 1, 0.3, 1],
                         }}
-                        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 pointer-events-none w-28.75 sm:w-36.25 lg:w-46.25 2xl:w-56.25 h-38.75 sm:h-48.75 lg:h-62.5 2xl:h-75 shadow-[0_22px_50px_rgba(0,0,0,0.42)] rounded-none border-0 overflow-hidden bg-[#171715]"
+                        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 pointer-events-none w-28.75 sm:w-36.25 lg:w-46.25 2xl:w-56.25 h-38.75 sm:h-48.75 lg:h-62.5 2xl:h-75 shadow-[0_22px_50px_rgba(0,0,0,0.42)] rounded-none border-0 overflow-hidden bg-[color:var(--cw-ink)]"
                       >
                         <Image
                           src={activeImage}
@@ -642,7 +642,7 @@ export default function Footer() {
                     <span
                       className={cn(
                         "select-none transition-opacity duration-200",
-                        isActive ? "opacity-25" : "opacity-100 text-[#171715]"
+                        isActive ? "opacity-25" : "opacity-100 text-[color:var(--cw-ink)]"
                       )}
                     >
                       {letter.char}
@@ -655,7 +655,7 @@ export default function Footer() {
                           animate={shouldReduceMotion ? { opacity: 1 } : { scale: 1, opacity: 1 }}
                           exit={shouldReduceMotion ? { opacity: 0 } : { scale: 0.2, opacity: 0 }}
                           transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 pointer-events-none w-21.25 sm:w-27.5 h-28.75 sm:h-37.5 shadow-[0_18px_40px_rgba(0,0,0,0.38)] rounded-none border-0 overflow-hidden bg-[#171715]"
+                          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 pointer-events-none w-21.25 sm:w-27.5 h-28.75 sm:h-37.5 shadow-[0_18px_40px_rgba(0,0,0,0.38)] rounded-none border-0 overflow-hidden bg-[color:var(--cw-ink)]"
                         >
                           <Image
                             src={activeImage}
@@ -706,7 +706,7 @@ export default function Footer() {
                     <span
                       className={cn(
                         "select-none transition-opacity duration-200",
-                        isActive ? "opacity-25" : "opacity-100 text-[#171715]"
+                        isActive ? "opacity-25" : "opacity-100 text-[color:var(--cw-ink)]"
                       )}
                     >
                       {letter.char}
@@ -719,7 +719,7 @@ export default function Footer() {
                           animate={shouldReduceMotion ? { opacity: 1 } : { scale: 1, opacity: 1 }}
                           exit={shouldReduceMotion ? { opacity: 0 } : { scale: 0.2, opacity: 0 }}
                           transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 pointer-events-none w-21.25 sm:w-27.5 h-28.75 sm:h-37.5 shadow-[0_18px_40px_rgba(0,0,0,0.38)] rounded-none border-0 overflow-hidden bg-[#171715]"
+                          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 pointer-events-none w-21.25 sm:w-27.5 h-28.75 sm:h-37.5 shadow-[0_18px_40px_rgba(0,0,0,0.38)] rounded-none border-0 overflow-hidden bg-[color:var(--cw-ink)]"
                         >
                           <Image
                             src={activeImage}
@@ -745,16 +745,16 @@ export default function Footer() {
         <section
           aria-label="Newsletter Subscription"
           onMouseEnter={handleLetterLeave}
-          className="relative z-20 w-full my-6 sm:my-8 rounded-2xl sm:rounded-3xl border border-[#DED8CC] bg-[#EFE9DC]/70 backdrop-blur-sm p-5 sm:p-8 lg:p-10 shadow-[0_4px_20px_rgba(23,23,21,0.03)]"
+          className="relative z-20 w-full my-6 sm:my-8 rounded-2xl sm:rounded-3xl border border-[color:var(--cw-line)] bg-[#EFE9DC]/70 backdrop-blur-sm p-5 sm:p-8 lg:p-10 shadow-[0_4px_20px_rgba(23,23,21,0.03)]"
         >
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 lg:gap-10">
             {/* Left: Copy & Value Proposition */}
             <div className="max-w-xl">
-              <div className="inline-flex items-center gap-1.5 font-dm-sans text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#6355EE] mb-2">
-                <Sparkles className="w-3.5 h-3.5 text-[#6355EE]" />
+              <div className="inline-flex items-center gap-1.5 font-dm-sans text-[11px] font-extrabold uppercase tracking-[0.2em] text-[color:var(--cw-violet)] mb-2">
+                <Sparkles className="w-3.5 h-3.5 text-[color:var(--cw-violet)]" />
                 <span>{content?.footer?.newsletterBadge || "The CustomWorks Print Club"}</span>
               </div>
-              <h3 className="font-anton uppercase text-2xl sm:text-3xl lg:text-[34px] leading-tight text-[#171715] tracking-tight">
+              <h3 className="font-anton uppercase text-2xl sm:text-3xl lg:text-[34px] leading-tight text-[color:var(--cw-ink)] tracking-tight">
                 {content?.footer?.newsletterHeadline || "Get 10% Off Your First Run + Monthly Print Drops"}
               </h3>
               <p className="font-dm-sans text-xs sm:text-sm text-[#4A4843] mt-2 leading-relaxed">
@@ -792,8 +792,8 @@ export default function Footer() {
                     aria-hidden="true"
                   />
 
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-2 sm:bg-white sm:rounded-full sm:p-1.5 sm:border sm:border-[#DED8CC] sm:shadow-inner sm:focus-within:border-[#171715] transition-colors">
-                    <div className="relative flex flex-1 items-center bg-white rounded-2xl sm:rounded-none sm:bg-transparent border border-[#DED8CC] sm:border-0 shadow-xs sm:shadow-none p-1.5 sm:p-0 focus-within:border-[#171715] transition-colors">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-2 sm:bg-white sm:rounded-full sm:p-1.5 sm:border sm:border-[color:var(--cw-line)] sm:shadow-inner sm:focus-within:border-[color:var(--cw-ink)] transition-colors">
+                    <div className="relative flex flex-1 items-center bg-white rounded-2xl sm:rounded-none sm:bg-transparent border border-[color:var(--cw-line)] sm:border-0 shadow-xs sm:shadow-none p-1.5 sm:p-0 focus-within:border-[color:var(--cw-ink)] transition-colors">
                       <div className="flex items-center pl-3.5 text-[#767C8C] pointer-events-none">
                         <Mail className="w-4 h-4" />
                       </div>
@@ -807,13 +807,13 @@ export default function Footer() {
                           if (newsletterStatus === "error") setNewsletterStatus("idle");
                         }}
                         disabled={newsletterLoading}
-                        className="w-full bg-transparent px-3 py-2.5 sm:py-2 text-xs sm:text-sm font-dm-sans text-[#171715] placeholder:text-[#8C8A84] focus:outline-none"
+                        className="w-full bg-transparent px-3 py-2.5 sm:py-2 text-xs sm:text-sm font-dm-sans text-[color:var(--cw-ink)] placeholder:text-[#8C8A84] focus:outline-none"
                       />
                     </div>
                     <button
                       type="submit"
                       disabled={newsletterLoading}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#C9FF00] hover:bg-[#d4ff1a] active:scale-95 text-[#171715] font-dm-sans font-bold text-xs sm:text-sm px-6 py-3 sm:py-2.5 rounded-2xl sm:rounded-full transition-all duration-150 cursor-pointer disabled:opacity-60 shrink-0 shadow-sm"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[color:var(--cw-lime)] hover:bg-[#d4ff1a] active:scale-95 text-[color:var(--cw-ink)] font-dm-sans font-bold text-xs sm:text-sm px-6 py-3 sm:py-2.5 rounded-2xl sm:rounded-full transition-all duration-150 cursor-pointer disabled:opacity-60 shrink-0 shadow-sm"
                     >
                       {newsletterLoading ? (
                         <>
@@ -857,7 +857,7 @@ export default function Footer() {
           {/* Left: Authentic Social Channels */}
           <div
             onMouseEnter={handleLetterLeave}
-            className="flex flex-wrap items-center gap-6 sm:gap-8 font-dm-sans font-bold text-xs uppercase tracking-[0.18em] text-[#171715]"
+            className="flex flex-wrap items-center gap-6 sm:gap-8 font-dm-sans font-bold text-xs uppercase tracking-[0.18em] text-[color:var(--cw-ink)]"
           >
             {content.links?.socials && content.links.socials.length > 0 ? (
               content.links.socials
@@ -870,9 +870,9 @@ export default function Footer() {
                     rel="noopener noreferrer"
                     onMouseEnter={handleLetterLeave}
                     onFocus={handleLetterLeave}
-                    className="inline-flex items-center gap-2 hover:text-[#4A4843] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#171715] rounded-sm"
+                    className="inline-flex items-center gap-2 hover:text-[#4A4843] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--cw-ink)] rounded-sm"
                   >
-                    <SocialPlatformIcon platform={s.platform} className="w-4 h-4 text-[#171715]" />
+                    <SocialPlatformIcon platform={s.platform} className="w-4 h-4 text-[color:var(--cw-ink)]" />
                     <span>{s.platform || s.handle || "Social"}</span>
                   </a>
                 ))
@@ -884,9 +884,9 @@ export default function Footer() {
                   rel="noopener noreferrer"
                   onMouseEnter={handleLetterLeave}
                   onFocus={handleLetterLeave}
-                  className="inline-flex items-center gap-2 hover:text-[#4A4843] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#171715] rounded-sm"
+                  className="inline-flex items-center gap-2 hover:text-[#4A4843] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--cw-ink)] rounded-sm"
                 >
-                  <InstagramLogo className="w-4 h-4 text-[#171715]" />
+                  <InstagramLogo className="w-4 h-4 text-[color:var(--cw-ink)]" />
                   <span>Instagram</span>
                 </a>
                 <a
@@ -895,40 +895,40 @@ export default function Footer() {
                   rel="noopener noreferrer"
                   onMouseEnter={handleLetterLeave}
                   onFocus={handleLetterLeave}
-                  className="inline-flex items-center gap-2 hover:text-[#4A4843] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#171715] rounded-sm"
+                  className="inline-flex items-center gap-2 hover:text-[#4A4843] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--cw-ink)] rounded-sm"
                 >
-                  <WhatsAppLogo className="w-4 h-4 text-[#171715]" />
+                  <WhatsAppLogo className="w-4 h-4 text-[color:var(--cw-ink)]" />
                   <span>WhatsApp</span>
                 </a>
               </>
             )}
 
             {/* Handwritten note next to WhatsApp/Socials */}
-            <span className="hidden sm:inline-flex items-center font-caveat font-bold text-sm text-[#171715]/70 -rotate-2 select-none pointer-events-none -ml-2">
+            <span className="hidden sm:inline-flex items-center font-caveat font-bold text-sm text-[color:var(--cw-ink)]/70 -rotate-2 select-none pointer-events-none -ml-2">
               {content.contact?.supportNote || "(we reply fast 💬)"}
             </span>
           </div>
 
           {/* Right: Signature Brand Statement / Company Tagline */}
-          <div className="font-dm-sans text-xs sm:text-[13px] tracking-wide text-[#171715] text-left sm:text-right font-medium">
-            We turn <span className="bg-[#C9FF00] text-black px-1.5 py-0.5 rounded-xs font-bold">&ldquo;CAN YOU MAKE THIS?&rdquo;</span> into{" "}
-            <span className="font-extrabold text-[#171715]">&ldquo;WHERE DID YOU GET THAT?&rdquo;</span>
+          <div className="font-dm-sans text-xs sm:text-[13px] tracking-wide text-[color:var(--cw-ink)] text-left sm:text-right font-medium">
+            We turn <span className="bg-[color:var(--cw-lime)] text-black px-1.5 py-0.5 rounded-xs font-bold">&ldquo;CAN YOU MAKE THIS?&rdquo;</span> into{" "}
+            <span className="font-extrabold text-[color:var(--cw-ink)]">&ldquo;WHERE DID YOU GET THAT?&rdquo;</span>
           </div>
         </div>
 
         {/* Row 2: Copyright & Legal Links (Separated by thin divider) */}
-        <div className="w-full pt-3 sm:pt-4 pb-6 sm:pb-8 border-t border-[#DED8CC] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 font-dm-sans text-xs text-[#4A4843]">
+        <div className="w-full pt-3 sm:pt-4 pb-6 sm:pb-8 border-t border-[color:var(--cw-line)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 font-dm-sans text-xs text-[#4A4843]">
           {/* Left: Copyright & Designer Credit */}
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
             <span>&copy; {new Date().getFullYear()} {content.footer?.copyrightText || "CustomWorks. All rights reserved."}</span>
-            <span className="hidden sm:inline text-[#171715]/30">•</span>
+            <span className="hidden sm:inline text-[color:var(--cw-ink)]/30">•</span>
             <span>
               Designed by{" "}
               <a
                 href={content.links?.designerUrl || "https://arnavpaniya.netlify.app/"}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#171715] font-semibold underline underline-offset-2 hover:text-[#4A4843] transition-colors"
+                className="text-[color:var(--cw-ink)] font-semibold underline underline-offset-2 hover:text-[#4A4843] transition-colors"
               >
                 {content.links?.designerName || "Arnav Paniya"}
               </a>
@@ -939,25 +939,25 @@ export default function Footer() {
           <div className="flex flex-wrap items-center gap-4 sm:gap-6 font-medium">
             <Link
               href="/privacy-policy"
-              className="hover:text-[#171715] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#171715] rounded-sm"
+              className="hover:text-[color:var(--cw-ink)] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--cw-ink)] rounded-sm"
             >
               Privacy Policy
             </Link>
             <Link
               href="/terms"
-              className="hover:text-[#171715] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#171715] rounded-sm"
+              className="hover:text-[color:var(--cw-ink)] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--cw-ink)] rounded-sm"
             >
               Terms & Conditions
             </Link>
             <Link
               href="/refund-policy"
-              className="hover:text-[#171715] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#171715] rounded-sm"
+              className="hover:text-[color:var(--cw-ink)] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--cw-ink)] rounded-sm"
             >
               Refund Policy
             </Link>
             <Link
               href="/shipping-policy"
-              className="hover:text-[#171715] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#171715] rounded-sm"
+              className="hover:text-[color:var(--cw-ink)] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--cw-ink)] rounded-sm"
             >
               Shipping Policy
             </Link>

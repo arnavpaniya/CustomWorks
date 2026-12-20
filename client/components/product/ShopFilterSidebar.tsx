@@ -41,18 +41,18 @@ export default function ShopFilterSidebar({
 }: ShopFilterSidebarProps) {
   return (
     <aside
-      className="w-full bg-[#FBF7EF] border border-[#DED8CC] rounded-2xl p-4 sm:p-5 select-none shadow-[0_4px_16px_rgba(23,23,21,0.03)]"
+      className="w-full bg-[color:var(--cw-paper)] border border-[color:var(--cw-line)] rounded-2xl p-4 sm:p-5 select-none shadow-[0_4px_16px_rgba(23,23,21,0.03)]"
       aria-label="Filter catalogue products"
     >
       {/* Header with Clear All */}
-      <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-[#DED8CC]">
-        <h3 className="font-anton uppercase tracking-wide text-base text-[#171715]">
+      <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-[color:var(--cw-line)]">
+        <h3 className="font-anton uppercase tracking-wide text-base text-[color:var(--cw-ink)]">
           FILTERS
         </h3>
         {activeFilterCount > 0 && (
           <button
             onClick={onClearAll}
-            className="inline-flex items-center gap-1 text-[11px] font-dm-sans font-semibold text-[#777168] hover:text-[#171715] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 text-[11px] font-dm-sans font-semibold text-[#777168] hover:text-[color:var(--cw-ink)] transition-colors cursor-pointer"
           >
             <RotateCcw size={12} />
             <span>Reset All</span>
@@ -64,7 +64,7 @@ export default function ShopFilterSidebar({
         
         {/* GROUP 1: CATEGORY SELECTION */}
         <div>
-          <h4 className="font-dm-sans text-xs font-bold uppercase tracking-wider text-[#171715] mb-2.5">
+          <h4 className="font-dm-sans text-xs font-bold uppercase tracking-wider text-[color:var(--cw-ink)] mb-2.5">
             Category
           </h4>
           <div className="space-y-1">
@@ -80,14 +80,14 @@ export default function ShopFilterSidebar({
                   }
                   className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-dm-sans transition-colors cursor-pointer text-left ${
                     isSelected
-                      ? "bg-[#171715] text-[#FBF7EF] font-bold"
-                      : "text-[#4A4843] hover:bg-[#ECE4D6]/70 hover:text-[#171715] font-normal"
+                      ? "bg-[color:var(--cw-ink)] text-[color:var(--cw-paper)] font-bold"
+                      : "text-[#4A4843] hover:bg-[#ECE4D6]/70 hover:text-[color:var(--cw-ink)] font-normal"
                   }`}
                 >
                   <span className="truncate pr-2">{cat}</span>
                   <span
                     className={`font-mono text-[10px] shrink-0 ${
-                      isSelected ? "text-[#C9FF00]" : "text-[#777168]"
+                      isSelected ? "text-[color:var(--cw-lime)]" : "text-[#777168]"
                     }`}
                   >
                     {count}
@@ -99,12 +99,12 @@ export default function ShopFilterSidebar({
         </div>
 
         {/* GROUP 2: PRICE RANGE */}
-        <div className="pt-4 border-t border-[#DED8CC]">
+        <div className="pt-4 border-t border-[color:var(--cw-line)]">
           <div className="flex items-center justify-between mb-2">
-            <h4 className="font-dm-sans text-xs font-bold uppercase tracking-wider text-[#171715]">
+            <h4 className="font-dm-sans text-xs font-bold uppercase tracking-wider text-[color:var(--cw-ink)]">
               Max Price Cap
             </h4>
-            <span className="font-mono text-xs font-bold text-[#171715] bg-[#ECE4D6] px-2 py-0.5 rounded">
+            <span className="font-mono text-xs font-bold text-[color:var(--cw-ink)] bg-[#ECE4D6] px-2 py-0.5 rounded">
               {formatPrice(filters.maxPrice)}
             </span>
           </div>
@@ -121,7 +121,7 @@ export default function ShopFilterSidebar({
                 maxPrice: Number(e.target.value),
               })
             }
-            className="w-full accent-[#171715] h-1.5 bg-[#DED8CC] rounded-lg cursor-pointer"
+            className="w-full accent-[color:var(--cw-ink)] h-1.5 bg-[color:var(--cw-line)] rounded-lg cursor-pointer"
             aria-label="Max price range filter"
           />
 
@@ -132,8 +132,8 @@ export default function ShopFilterSidebar({
         </div>
 
         {/* GROUP 3: PRODUCTION FORMAT */}
-        <div className="pt-4 border-t border-[#DED8CC]">
-          <h4 className="font-dm-sans text-xs font-bold uppercase tracking-wider text-[#171715] mb-2">
+        <div className="pt-4 border-t border-[color:var(--cw-line)]">
+          <h4 className="font-dm-sans text-xs font-bold uppercase tracking-wider text-[color:var(--cw-ink)] mb-2">
             Production Format
           </h4>
           <select
@@ -144,7 +144,7 @@ export default function ShopFilterSidebar({
                 customizerType: e.target.value,
               })
             }
-            className="w-full bg-[#FAF5EA] border border-[#DED8CC] hover:border-[#171715]/40 text-[#171715] font-dm-sans text-xs rounded-xl px-2.5 py-2 cursor-pointer focus:outline-none"
+            className="w-full bg-[color:var(--cw-paper2)] border border-[color:var(--cw-line)] hover:border-[color:var(--cw-ink)]/40 text-[color:var(--cw-ink)] font-dm-sans text-xs rounded-xl px-2.5 py-2 cursor-pointer focus:outline-none"
             aria-label="Filter by production format"
           >
             {CUSTOMIZER_TYPES.map((type) => (

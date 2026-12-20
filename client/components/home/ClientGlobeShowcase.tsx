@@ -268,7 +268,7 @@ function TestimonialReviewCard({
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -12, scale: 0.98 }}
       transition={{ duration: 0.25, ease: "easeOut" }}
-      className="w-full max-w-[320px] sm:max-w-[340px] lg:max-w-[360px] bg-[#FAF6EE] border border-[#DCD2C3] rounded-3xl p-5 sm:p-6 shadow-[0_16px_36px_rgba(33,31,27,0.06),0_2px_6px_rgba(33,31,27,0.03)] flex flex-col justify-between relative group text-[#211B2B]"
+      className="w-full max-w-[320px] sm:max-w-[340px] lg:max-w-[360px] bg-[#FAF6EE] border border-[#DCD2C3] rounded-3xl p-5 sm:p-6 shadow-[0_16px_36px_rgba(33,31,27,0.06),0_2px_6px_rgba(33,31,27,0.03)] flex flex-col justify-between relative group text-[color:var(--cw-ink2)]"
     >
       <div>
         {/* Top Header: Star Rating & Prev/Next Controls */}
@@ -286,7 +286,7 @@ function TestimonialReviewCard({
           <div className="flex items-center gap-1 text-[#777168]">
             <button
               onClick={onPrev}
-              className="p-1 rounded-full hover:bg-black/5 hover:text-[#211B2B] transition-colors cursor-pointer"
+              className="p-1 rounded-full hover:bg-black/5 hover:text-[color:var(--cw-ink2)] transition-colors cursor-pointer"
               title="Previous client review"
               aria-label="Previous review"
             >
@@ -297,7 +297,7 @@ function TestimonialReviewCard({
             </span>
             <button
               onClick={onNext}
-              className="p-1 rounded-full hover:bg-black/5 hover:text-[#211B2B] transition-colors cursor-pointer"
+              className="p-1 rounded-full hover:bg-black/5 hover:text-[color:var(--cw-ink2)] transition-colors cursor-pointer"
               title="Next client review"
               aria-label="Next review"
             >
@@ -310,7 +310,7 @@ function TestimonialReviewCard({
         <div className="relative mb-5 min-h-[90px] flex items-center">
           <Quote
             size={28}
-            className="text-[#C9FF00] absolute -top-1 -left-1 opacity-70 -z-0 pointer-events-none"
+            className="text-[color:var(--cw-lime)] absolute -top-1 -left-1 opacity-70 -z-0 pointer-events-none"
           />
           <p className="font-dm-sans text-xs sm:text-[13px] md:text-sm text-[#3E3933] italic leading-relaxed relative z-10 pl-5">
             &ldquo;{review.review}&rdquo;
@@ -333,7 +333,7 @@ function TestimonialReviewCard({
           />
         </div>
         <div className="overflow-hidden">
-          <h4 className="font-dm-sans text-xs font-bold text-[#211B2B] leading-snug truncate">
+          <h4 className="font-dm-sans text-xs font-bold text-[color:var(--cw-ink2)] leading-snug truncate">
             {review.name}
           </h4>
           <p className="font-mono text-[10px] text-[#777168] mt-0.5 truncate">
@@ -524,7 +524,7 @@ export default function ClientGlobeShowcase() {
       className="relative w-full py-16 sm:py-20 md:py-24 overflow-hidden bg-[#FAF6EE] select-none"
       style={{
         backgroundImage:
-          "radial-gradient(ellipse 65% 55% at 50% 50%, #FAF6EE 0%, #F5EFE4 65%, #EFE7D8 100%)",
+          "radial-gradient(ellipse 65% 55% at 50% 50%, var(--cw-glow-1) 0%, var(--cw-glow-2) 65%, var(--cw-glow-3) 100%)",
       }}
       aria-label="CustomWorks Client Directory and Testimonials"
     >
@@ -545,9 +545,9 @@ export default function ClientGlobeShowcase() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex flex-col items-center">
         {/* ── 1. SECTION HEADER ── */}
         <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-12">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-[52px] font-anton uppercase tracking-tight text-[#211B2B] leading-[1.08]">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-[52px] font-anton uppercase tracking-tight text-[color:var(--cw-ink2)] leading-[1.08]">
             THE TEAMS BEHIND{" "}
-            <span className="relative inline-block bg-[#C9FF00] px-3.5 py-0.5 rounded-[.12em] text-[#211B2B] shadow-xs">
+            <span className="relative inline-block bg-[color:var(--cw-lime)] px-3.5 py-0.5 rounded-[.12em] text-[color:var(--cw-ink2)] shadow-xs">
               THE WORK
             </span>
           </h2>
@@ -655,9 +655,9 @@ export default function ClientGlobeShowcase() {
                               : "bg-white/95 border-[#DCD2C3] shadow-[0_8px_24px_rgba(33,31,27,0.07)]"
                           } ${
                             isSelected
-                              ? "ring-3 ring-[#C9FF00] border-[#211F1B] scale-[1.06] shadow-[0_14px_36px_rgba(33,31,27,0.2)]"
+                              ? "ring-3 ring-[color:var(--cw-lime)] border-[#211F1B] scale-[1.06] shadow-[0_14px_36px_rgba(33,31,27,0.2)]"
                               : isHoveredCard
-                              ? "ring-2 ring-[#C9FF00] scale-[1.04]"
+                              ? "ring-2 ring-[color:var(--cw-lime)] scale-[1.04]"
                               : "hover:border-[#211F1B]/40"
                           }`}
                           style={{

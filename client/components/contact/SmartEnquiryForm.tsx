@@ -340,27 +340,27 @@ export default function SmartEnquiryForm({
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
-            className="p-8 sm:p-12 border-2 border-[#171715] bg-[#FAF5EA] relative"
+            className="p-8 sm:p-12 border-2 border-[color:var(--cw-ink)] bg-[color:var(--cw-paper2)] relative"
           >
             <div className="flex items-center gap-2 mb-3">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#C9FF00] border border-[#171715]" />
-              <span className="font-mono text-xs uppercase tracking-widest text-[#171715]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[color:var(--cw-lime)] border border-[color:var(--cw-ink)]" />
+              <span className="font-mono text-xs uppercase tracking-widest text-[color:var(--cw-ink)]">
                 DOCKET LOGGED // ACKNOWLEDGED
               </span>
             </div>
 
-            <h3 className="font-anton uppercase text-3xl sm:text-4xl text-[#171715] leading-[0.95] mb-4">
+            <h3 className="font-anton uppercase text-3xl sm:text-4xl text-[color:var(--cw-ink)] leading-[0.95] mb-4">
               Your brief has been delivered to the studio.
             </h3>
 
-            <div className="space-y-2 text-sm font-dm-sans text-[#171715]/80 max-w-xl leading-relaxed mb-6">
+            <div className="space-y-2 text-sm font-dm-sans text-[color:var(--cw-ink)]/80 max-w-xl leading-relaxed mb-6">
               <p>
-                Thank you, <strong className="text-[#171715]">{fullName}</strong>. Our print and
+                Thank you, <strong className="text-[color:var(--cw-ink)]">{fullName}</strong>. Our print and
                 production team reviews incoming briefs as they arrive.
               </p>
               <p>
                 We have recorded your email as{" "}
-                <strong className="text-[#171715] underline decoration-[#C9FF00] decoration-2">
+                <strong className="text-[color:var(--cw-ink)] underline decoration-[color:var(--cw-lime)] decoration-2">
                   {email}
                 </strong>
                 . You will receive an initial response and production advice promptly.
@@ -368,21 +368,21 @@ export default function SmartEnquiryForm({
             </div>
 
             {/* Direct Studio WhatsApp Dispatch Hero */}
-            <div className="p-5 sm:p-6 bg-white border-2 border-[#171715] shadow-[3px_3px_0px_#171715] mb-8">
+            <div className="p-5 sm:p-6 bg-white border-2 border-[color:var(--cw-ink)] shadow-[3px_3px_0px_#171715] mb-8">
               <div className="flex items-center gap-2 mb-2">
                 <MessageCircle className="w-5 h-5 text-[#25D366] fill-[#25D366]" />
-                <span className="font-mono text-xs uppercase tracking-wider font-bold text-[#171715]">
+                <span className="font-mono text-xs uppercase tracking-wider font-bold text-[color:var(--cw-ink)]">
                   Instant WhatsApp Dispatch Prepared
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-[#171715]/80 font-dm-sans mb-4 leading-relaxed">
+              <p className="text-xs sm:text-sm text-[color:var(--cw-ink)]/80 font-dm-sans mb-4 leading-relaxed">
                 We have compiled your full requirements, quantity, budget, and project notes into a single pre-formatted message ready to send to our studio team on WhatsApp (+91 96320 22529).
               </p>
               <a
                 href={submittedBriefData ? buildWhatsAppUrl(submittedBriefData) : CONTACT_CONFIG.direct.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#20bd5a] text-white font-dm-sans font-bold text-xs uppercase tracking-wider px-6 py-3.5 rounded-none border-2 border-[#171715] transition-transform active:scale-95 shadow-[3px_3px_0px_#171715]"
+                className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#20bd5a] text-white font-dm-sans font-bold text-xs uppercase tracking-wider px-6 py-3.5 rounded-none border-2 border-[color:var(--cw-ink)] transition-transform active:scale-95 shadow-[3px_3px_0px_#171715]"
               >
                 <MessageCircle className="w-4 h-4 fill-white" />
                 <span>Open / Send Full Brief in WhatsApp</span>
@@ -390,11 +390,11 @@ export default function SmartEnquiryForm({
               </a>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-[#171715]/20">
+            <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-[color:var(--cw-ink)]/20">
               <button
                 type="button"
                 onClick={handleReset}
-                className="font-dm-sans font-bold text-xs uppercase tracking-wider text-[#171715] hover:underline underline-offset-4 py-3 px-2"
+                className="font-dm-sans font-bold text-xs uppercase tracking-wider text-[color:var(--cw-ink)] hover:underline underline-offset-4 py-3 px-2"
               >
                 Submit another project brief →
               </button>
@@ -427,11 +427,11 @@ export default function SmartEnquiryForm({
               STAGE 01 // PURPOSE & REASON
           ══════════════════════════════════════════════════════════ */}
           <div className="space-y-3 sm:space-y-4">
-            <div className="flex items-baseline justify-between border-b border-[#171715] pb-2">
-              <span className="font-mono text-xs uppercase tracking-widest text-[#171715]">
+            <div className="flex items-baseline justify-between border-b border-[color:var(--cw-ink)] pb-2">
+              <span className="font-mono text-xs uppercase tracking-widest text-[color:var(--cw-ink)]">
                 01 // PROJECT TYPE
               </span>
-              <span className="text-[11px] font-mono text-[#171715]/60">Select One</span>
+              <span className="text-[11px] font-mono text-[color:var(--cw-ink)]/60">Select One</span>
             </div>
 
             {/* Mobile Dropdown Selection */}
@@ -444,15 +444,15 @@ export default function SmartEnquiryForm({
                   setEnquiryType(e.target.value as EnquiryType);
                   setErrors((prev) => ({ ...prev, orderNumber: "" }));
                 }}
-                className="w-full h-12 px-3.5 pr-10 border-2 border-[#171715] bg-[#FAF5EA] font-dm-sans font-bold text-sm text-[#171715] rounded-none focus:outline-none focus:ring-2 focus:ring-[#C9FF00] shadow-[3px_3px_0px_#171715] appearance-none cursor-pointer"
+                className="w-full h-12 px-3.5 pr-10 border-2 border-[color:var(--cw-ink)] bg-[color:var(--cw-paper2)] font-dm-sans font-bold text-sm text-[color:var(--cw-ink)] rounded-none focus:outline-none focus:ring-2 focus:ring-[color:var(--cw-lime)] shadow-[3px_3px_0px_#171715] appearance-none cursor-pointer"
               >
                 {ENQUIRY_TYPES.map((type) => (
-                  <option key={type.key} value={type.key} className="bg-[#FAF5EA] text-[#171715] py-2 font-dm-sans">
+                  <option key={type.key} value={type.key} className="bg-[color:var(--cw-paper2)] text-[color:var(--cw-ink)] py-2 font-dm-sans">
                     {type.label} — {type.desc}
                   </option>
                 ))}
               </select>
-              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-[#171715]">
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-[color:var(--cw-ink)]">
                 <ChevronDown className="w-4 h-4" />
               </div>
             </div>
@@ -472,8 +472,8 @@ export default function SmartEnquiryForm({
                     className={cn(
                       "min-h-16 p-3 text-left border transition-all cursor-pointer select-none rounded-none",
                       isSelected
-                        ? "bg-[#171715] text-[#FAF5EA] border-[#171715] shadow-[3px_3px_0px_#C9FF00]"
-                        : "bg-[#FAF5EA]/50 hover:bg-[#FAF5EA] text-[#171715] border-[#DED8CC] hover:border-[#171715]"
+                        ? "bg-[color:var(--cw-ink)] text-[color:var(--cw-paper2)] border-[color:var(--cw-ink)] shadow-[3px_3px_0px_#C9FF00]"
+                        : "bg-[color:var(--cw-paper2)]/50 hover:bg-[color:var(--cw-paper2)] text-[color:var(--cw-ink)] border-[color:var(--cw-line)] hover:border-[color:var(--cw-ink)]"
                     )}
                   >
                     <div className="font-dm-sans font-bold text-sm sm:text-xs tracking-tight">
@@ -482,7 +482,7 @@ export default function SmartEnquiryForm({
                     <div
                       className={cn(
                         "text-xs sm:text-[10px] font-dm-sans leading-tight mt-1",
-                        isSelected ? "text-[#FAF5EA]/70" : "text-[#171715]/60"
+                        isSelected ? "text-[color:var(--cw-paper2)]/70" : "text-[color:var(--cw-ink)]/60"
                       )}
                     >
                       {type.desc}
@@ -497,8 +497,8 @@ export default function SmartEnquiryForm({
               STAGE 02 // SENDER INFORMATION
           ══════════════════════════════════════════════════════════ */}
           <div className="space-y-4 sm:space-y-6">
-            <div className="border-b border-[#171715] pb-2">
-              <span className="font-mono text-xs uppercase tracking-widest text-[#171715]">
+            <div className="border-b border-[color:var(--cw-ink)] pb-2">
+              <span className="font-mono text-xs uppercase tracking-widest text-[color:var(--cw-ink)]">
                 02 // SENDER CONTACT
               </span>
             </div>
@@ -508,9 +508,9 @@ export default function SmartEnquiryForm({
               <div className="space-y-1">
                 <label
                   htmlFor="contact-full-name"
-                  className="block font-mono text-xs uppercase tracking-wider text-[#171715]"
+                  className="block font-mono text-xs uppercase tracking-wider text-[color:var(--cw-ink)]"
                 >
-                  Full Name <span className="text-[#171715] font-bold">*</span>
+                  Full Name <span className="text-[color:var(--cw-ink)] font-bold">*</span>
                 </label>
                 <input
                   id="contact-full-name"
@@ -523,8 +523,8 @@ export default function SmartEnquiryForm({
                   }}
                   placeholder="e.g. Rohit Sharma"
                   className={cn(
-                    "w-full h-12 px-0 py-2 border-b-2 bg-transparent font-dm-sans text-base text-[#171715] placeholder:text-[#171715]/30 focus:outline-none focus:border-[#171715] transition-colors rounded-none",
-                    errors.fullName ? "border-red-500" : "border-[#171715]/30"
+                    "w-full h-12 px-0 py-2 border-b-2 bg-transparent font-dm-sans text-base text-[color:var(--cw-ink)] placeholder:text-[color:var(--cw-ink)]/30 focus:outline-none focus:border-[color:var(--cw-ink)] transition-colors rounded-none",
+                    errors.fullName ? "border-red-500" : "border-[color:var(--cw-ink)]/30"
                   )}
                 />
                 {errors.fullName && (
@@ -536,9 +536,9 @@ export default function SmartEnquiryForm({
               <div className="space-y-1.5">
                 <label
                   htmlFor="contact-email"
-                  className="block font-mono text-xs uppercase tracking-wider text-[#171715]"
+                  className="block font-mono text-xs uppercase tracking-wider text-[color:var(--cw-ink)]"
                 >
-                  Email Address <span className="text-[#171715] font-bold">*</span>
+                  Email Address <span className="text-[color:var(--cw-ink)] font-bold">*</span>
                 </label>
                 <input
                   id="contact-email"
@@ -551,8 +551,8 @@ export default function SmartEnquiryForm({
                   }}
                   placeholder="e.g. hello@yourbrand.com"
                   className={cn(
-                    "w-full h-12 px-0 py-2 border-b-2 bg-transparent font-dm-sans text-base text-[#171715] placeholder:text-[#171715]/30 focus:outline-none focus:border-[#171715] transition-colors rounded-none",
-                    errors.email ? "border-red-500" : "border-[#171715]/30"
+                    "w-full h-12 px-0 py-2 border-b-2 bg-transparent font-dm-sans text-base text-[color:var(--cw-ink)] placeholder:text-[color:var(--cw-ink)]/30 focus:outline-none focus:border-[color:var(--cw-ink)] transition-colors rounded-none",
+                    errors.email ? "border-red-500" : "border-[color:var(--cw-ink)]/30"
                   )}
                 />
                 {errors.email && (
@@ -563,8 +563,8 @@ export default function SmartEnquiryForm({
 
             {includeCorporateFields && (
               <div className="space-y-1.5 max-w-md">
-                <label htmlFor="contact-company" className="block font-mono text-xs uppercase tracking-wider text-[#171715]">
-                  Company / Organisation <span className="text-[#171715]/50 normal-case">(optional)</span>
+                <label htmlFor="contact-company" className="block font-mono text-xs uppercase tracking-wider text-[color:var(--cw-ink)]">
+                  Company / Organisation <span className="text-[color:var(--cw-ink)]/50 normal-case">(optional)</span>
                 </label>
                 <input
                   id="contact-company"
@@ -573,7 +573,7 @@ export default function SmartEnquiryForm({
                   value={companyName}
                   onChange={(e) => setCompanyName(e.target.value)}
                   placeholder="Your organisation"
-                  className="w-full h-12 px-0 py-2 border-b-2 border-[#171715]/30 bg-transparent font-dm-sans text-base text-[#171715] placeholder:text-[#171715]/30 focus:outline-none focus:border-[#171715] transition-colors rounded-none"
+                  className="w-full h-12 px-0 py-2 border-b-2 border-[color:var(--cw-ink)]/30 bg-transparent font-dm-sans text-base text-[color:var(--cw-ink)] placeholder:text-[color:var(--cw-ink)]/30 focus:outline-none focus:border-[color:var(--cw-ink)] transition-colors rounded-none"
                 />
               </div>
             )}
@@ -583,11 +583,11 @@ export default function SmartEnquiryForm({
               <div className="flex items-center justify-between">
                 <label
                   htmlFor="contact-phone"
-                  className="block font-mono text-xs uppercase tracking-wider text-[#171715]"
+                  className="block font-mono text-xs uppercase tracking-wider text-[color:var(--cw-ink)]"
                 >
                   Phone / WhatsApp
                 </label>
-                <span className="text-[10px] font-mono uppercase text-[#171715]/50">
+                <span className="text-[10px] font-mono uppercase text-[color:var(--cw-ink)]/50">
                   Optional (for WhatsApp dispatch)
                 </span>
               </div>
@@ -601,8 +601,8 @@ export default function SmartEnquiryForm({
                 }}
                 placeholder="e.g. +91 98765 43210"
                 className={cn(
-                  "w-full h-12 px-0 py-2 border-b-2 bg-transparent font-dm-sans text-base text-[#171715] placeholder:text-[#171715]/30 focus:outline-none focus:border-[#171715] transition-colors rounded-none",
-                  errors.phone ? "border-red-500" : "border-[#171715]/30"
+                  "w-full h-12 px-0 py-2 border-b-2 bg-transparent font-dm-sans text-base text-[color:var(--cw-ink)] placeholder:text-[color:var(--cw-ink)]/30 focus:outline-none focus:border-[color:var(--cw-ink)] transition-colors rounded-none",
+                  errors.phone ? "border-red-500" : "border-[color:var(--cw-ink)]/30"
                 )}
               />
               {errors.phone && (
@@ -623,8 +623,8 @@ export default function SmartEnquiryForm({
                 transition={{ duration: 0.28, ease: "easeOut" }}
                 className="space-y-4 sm:space-y-6 overflow-hidden"
               >
-                <div className="border-b border-[#171715] pb-2">
-                  <span className="font-mono text-xs uppercase tracking-widest text-[#171715]">
+                <div className="border-b border-[color:var(--cw-ink)] pb-2">
+                  <span className="font-mono text-xs uppercase tracking-widest text-[color:var(--cw-ink)]">
                     03 // PRODUCTION SPECIFICATIONS
                   </span>
                 </div>
@@ -634,7 +634,7 @@ export default function SmartEnquiryForm({
                   <div className="space-y-1.5">
                     <label
                       htmlFor="contact-category"
-                      className="block font-mono text-xs uppercase tracking-wider text-[#171715]"
+                      className="block font-mono text-xs uppercase tracking-wider text-[color:var(--cw-ink)]"
                     >
                       Product Class
                     </label>
@@ -642,7 +642,7 @@ export default function SmartEnquiryForm({
                       id="contact-category"
                       value={productRequirement}
                       onChange={(e) => setProductRequirement(e.target.value)}
-                      className="w-full h-12 px-2 py-2 border-b-2 border-[#171715]/30 focus:border-[#171715] bg-transparent font-dm-sans text-sm text-[#171715] focus:outline-none rounded-none cursor-pointer"
+                      className="w-full h-12 px-2 py-2 border-b-2 border-[color:var(--cw-ink)]/30 focus:border-[color:var(--cw-ink)] bg-transparent font-dm-sans text-sm text-[color:var(--cw-ink)] focus:outline-none rounded-none cursor-pointer"
                     >
                       {PRODUCT_CATEGORIES.map((cat) => (
                         <option key={cat} value={cat}>
@@ -656,7 +656,7 @@ export default function SmartEnquiryForm({
                   <div className="space-y-1.5">
                     <label
                       htmlFor="contact-quantity"
-                      className="block font-mono text-xs uppercase tracking-wider text-[#171715]"
+                      className="block font-mono text-xs uppercase tracking-wider text-[color:var(--cw-ink)]"
                     >
                       Approximate Pieces / Volume
                     </label>
@@ -667,7 +667,7 @@ export default function SmartEnquiryForm({
                       value={quantity}
                       onChange={(e) => setQuantity(e.target.value)}
                       placeholder={includeCorporateFields ? "If known" : "50"}
-                      className="w-full h-12 px-0 py-2 border-b-2 border-[#171715]/30 focus:border-[#171715] bg-transparent font-dm-sans text-base text-[#171715] focus:outline-none rounded-none"
+                      className="w-full h-12 px-0 py-2 border-b-2 border-[color:var(--cw-ink)]/30 focus:border-[color:var(--cw-ink)] bg-transparent font-dm-sans text-base text-[color:var(--cw-ink)] focus:outline-none rounded-none"
                     />
                   </div>
                 </div>
@@ -677,7 +677,7 @@ export default function SmartEnquiryForm({
                   <div className="space-y-1.5">
                     <label
                       htmlFor="contact-delivery-date"
-                      className="block font-mono text-xs uppercase tracking-wider text-[#171715]"
+                      className="block font-mono text-xs uppercase tracking-wider text-[color:var(--cw-ink)]"
                     >
                       {includeCorporateFields ? "Preferred Delivery Date (Optional)" : "Target Completion Date (Optional)"}
                     </label>
@@ -686,7 +686,7 @@ export default function SmartEnquiryForm({
                       type="date"
                       value={deliveryDate}
                       onChange={(e) => setDeliveryDate(e.target.value)}
-                      className="w-full h-12 px-0 py-2 border-b-2 border-[#171715]/30 focus:border-[#171715] bg-transparent font-dm-sans text-sm text-[#171715] focus:outline-none rounded-none"
+                      className="w-full h-12 px-0 py-2 border-b-2 border-[color:var(--cw-ink)]/30 focus:border-[color:var(--cw-ink)] bg-transparent font-dm-sans text-sm text-[color:var(--cw-ink)] focus:outline-none rounded-none"
                     />
                   </div>
 
@@ -694,7 +694,7 @@ export default function SmartEnquiryForm({
                   <div className="space-y-1.5">
                     <label
                       htmlFor="contact-budget"
-                      className="block font-mono text-xs uppercase tracking-wider text-[#171715]"
+                      className="block font-mono text-xs uppercase tracking-wider text-[color:var(--cw-ink)]"
                     >
                       Budget {includeCorporateFields ? "(Optional)" : "Allocation"}
                     </label>
@@ -702,7 +702,7 @@ export default function SmartEnquiryForm({
                       id="contact-budget"
                       value={budgetRange}
                       onChange={(e) => setBudgetRange(e.target.value)}
-                      className="w-full h-12 px-2 py-2 border-b-2 border-[#171715]/30 focus:border-[#171715] bg-transparent font-dm-sans text-sm text-[#171715] focus:outline-none rounded-none cursor-pointer"
+                      className="w-full h-12 px-2 py-2 border-b-2 border-[color:var(--cw-ink)]/30 focus:border-[color:var(--cw-ink)] bg-transparent font-dm-sans text-sm text-[color:var(--cw-ink)] focus:outline-none rounded-none cursor-pointer"
                     >
                       {includeCorporateFields && <option value="">Select if known</option>}
                       {BUDGET_TIERS.map((b) => (
@@ -716,14 +716,14 @@ export default function SmartEnquiryForm({
 
                 {includeCorporateFields && (
                   <div className="space-y-1.5 max-w-md">
-                    <label htmlFor="contact-artwork-status" className="block font-mono text-xs uppercase tracking-wider text-[#171715]">
-                      Artwork / Design Help <span className="text-[#171715]/50 normal-case">(optional)</span>
+                    <label htmlFor="contact-artwork-status" className="block font-mono text-xs uppercase tracking-wider text-[color:var(--cw-ink)]">
+                      Artwork / Design Help <span className="text-[color:var(--cw-ink)]/50 normal-case">(optional)</span>
                     </label>
                     <select
                       id="contact-artwork-status"
                       value={artworkStatus}
                       onChange={(e) => setArtworkStatus(e.target.value)}
-                      className="w-full h-12 px-2 py-2 border-b-2 border-[#171715]/30 focus:border-[#171715] bg-transparent font-dm-sans text-sm text-[#171715] focus:outline-none rounded-none cursor-pointer"
+                      className="w-full h-12 px-2 py-2 border-b-2 border-[color:var(--cw-ink)]/30 focus:border-[color:var(--cw-ink)] bg-transparent font-dm-sans text-sm text-[color:var(--cw-ink)] focus:outline-none rounded-none cursor-pointer"
                     >
                       <option value="">Choose if known</option>
                       <option value="I have artwork ready">I have artwork ready</option>
@@ -734,7 +734,7 @@ export default function SmartEnquiryForm({
                 )}
 
                 {/* Editorial Artwork Note */}
-                <div className="p-3.5 bg-[#171715]/5 border border-[#171715]/20 text-xs font-dm-sans text-[#171715]/80 leading-relaxed">
+                <div className="p-3.5 bg-[color:var(--cw-ink)]/5 border border-[color:var(--cw-ink)]/20 text-xs font-dm-sans text-[color:var(--cw-ink)]/80 leading-relaxed">
                   <span className="font-mono font-bold uppercase tracking-wider block mb-1">
                     [ ARTWORK & ASSET SPECIFICATIONS ]
                   </span>
@@ -758,8 +758,8 @@ export default function SmartEnquiryForm({
                 transition={{ duration: 0.22, ease: "easeOut" }}
                 className="space-y-3 sm:space-y-4 overflow-hidden"
               >
-                <div className="border-b border-[#171715] pb-2">
-                  <span className="font-mono text-xs uppercase tracking-widest text-[#171715]">
+                <div className="border-b border-[color:var(--cw-ink)] pb-2">
+                  <span className="font-mono text-xs uppercase tracking-widest text-[color:var(--cw-ink)]">
                     03 // ORDER RECORD IDENTIFIER
                   </span>
                 </div>
@@ -767,9 +767,9 @@ export default function SmartEnquiryForm({
                 <div className="space-y-1.5 max-w-md">
                   <label
                     htmlFor="contact-order-id"
-                    className="block font-mono text-xs uppercase tracking-wider text-[#171715]"
+                    className="block font-mono text-xs uppercase tracking-wider text-[color:var(--cw-ink)]"
                   >
-                    Order Reference / Invoice ID <span className="text-[#171715] font-bold">*</span>
+                    Order Reference / Invoice ID <span className="text-[color:var(--cw-ink)] font-bold">*</span>
                   </label>
                   <input
                     id="contact-order-id"
@@ -782,8 +782,8 @@ export default function SmartEnquiryForm({
                     }}
                     placeholder="e.g. CW-1049 or receipt number"
                     className={cn(
-                      "w-full h-12 px-0 py-2 border-b-2 bg-transparent font-dm-sans text-base text-[#171715] placeholder:text-[#171715]/30 focus:outline-none focus:border-[#171715] transition-colors rounded-none",
-                      errors.orderNumber ? "border-red-500" : "border-[#171715]/30"
+                      "w-full h-12 px-0 py-2 border-b-2 bg-transparent font-dm-sans text-base text-[color:var(--cw-ink)] placeholder:text-[color:var(--cw-ink)]/30 focus:outline-none focus:border-[color:var(--cw-ink)] transition-colors rounded-none",
+                      errors.orderNumber ? "border-red-500" : "border-[color:var(--cw-ink)]/30"
                     )}
                   />
                   {errors.orderNumber && (
@@ -798,19 +798,19 @@ export default function SmartEnquiryForm({
               STAGE 04 // PROJECT BRIEF & INSTRUCTIONS
           ══════════════════════════════════════════════════════════ */}
           <div className="space-y-3 sm:space-y-4">
-            <div className="flex items-baseline justify-between border-b border-[#171715] pb-2">
-              <span className="font-mono text-xs uppercase tracking-widest text-[#171715]">
+            <div className="flex items-baseline justify-between border-b border-[color:var(--cw-ink)] pb-2">
+              <span className="font-mono text-xs uppercase tracking-widest text-[color:var(--cw-ink)]">
                 {isCustomOrBulk || enquiryType === "Existing Order" ? "04" : "03"}{" // PROJECT BRIEF"}
               </span>
-              <span className="text-[11px] font-mono text-[#171715]/60">Required</span>
+              <span className="text-[11px] font-mono text-[color:var(--cw-ink)]/60">Required</span>
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="contact-message"
-                className="block font-mono text-xs uppercase tracking-wider text-[#171715]"
+                className="block font-mono text-xs uppercase tracking-wider text-[color:var(--cw-ink)]"
               >
-                Describe what you want to create or ask <span className="text-[#171715] font-bold">*</span>
+                Describe what you want to create or ask <span className="text-[color:var(--cw-ink)] font-bold">*</span>
               </label>
               <textarea
                 id="contact-message"
@@ -832,8 +832,8 @@ export default function SmartEnquiryForm({
                     : "Describe the product, dimensions, stock finishes, custom ideas or general studio questions..."
                 }
                 className={cn(
-                  "w-full px-0 py-2.5 sm:py-3 border-b-2 bg-transparent font-dm-sans text-base text-[#171715] placeholder:text-[#171715]/30 focus:outline-none focus:border-[#171715] transition-colors rounded-none resize-y leading-relaxed min-h-32 sm:min-h-0",
-                  errors.message ? "border-red-500" : "border-[#171715]/30"
+                  "w-full px-0 py-2.5 sm:py-3 border-b-2 bg-transparent font-dm-sans text-base text-[color:var(--cw-ink)] placeholder:text-[color:var(--cw-ink)]/30 focus:outline-none focus:border-[color:var(--cw-ink)] transition-colors rounded-none resize-y leading-relaxed min-h-32 sm:min-h-0",
+                  errors.message ? "border-red-500" : "border-[color:var(--cw-ink)]/30"
                 )}
               />
               {errors.message && (
@@ -849,7 +849,7 @@ export default function SmartEnquiryForm({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="group relative inline-flex min-h-16 items-center justify-between w-full bg-[#171715] hover:bg-[#C9FF00] text-[#FAF5EA] hover:text-[#171715] font-anton uppercase text-xl sm:text-2xl px-5 sm:px-8 py-4 sm:py-5 transition-all duration-200 border-2 border-[#171715] shadow-[4px_4px_0px_#C9FF00] sm:shadow-[5px_5px_0px_#171715] hover:shadow-[5px_5px_0px_#171715] active:translate-x-0.5 active:translate-y-0.5 disabled:opacity-60 disabled:pointer-events-none cursor-pointer rounded-none"
+              className="group relative inline-flex min-h-16 items-center justify-between w-full bg-[color:var(--cw-ink)] hover:bg-[color:var(--cw-lime)] text-[color:var(--cw-paper2)] hover:text-[color:var(--cw-ink)] font-anton uppercase text-xl sm:text-2xl px-5 sm:px-8 py-4 sm:py-5 transition-all duration-200 border-2 border-[color:var(--cw-ink)] shadow-[4px_4px_0px_#C9FF00] sm:shadow-[5px_5px_0px_#171715] hover:shadow-[5px_5px_0px_#171715] active:translate-x-0.5 active:translate-y-0.5 disabled:opacity-60 disabled:pointer-events-none cursor-pointer rounded-none"
             >
               <span>
                 {isSubmitting ? "TRANSMITTING BRIEF TO STUDIO..." : "SUBMIT COMMISSION BRIEF"}

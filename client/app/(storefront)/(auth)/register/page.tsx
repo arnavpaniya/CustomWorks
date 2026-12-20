@@ -144,7 +144,7 @@ function RegisterContent() {
           Already have an account?{" "}
           <Link
             href={redirect ? `/login?redirect=${encodeURIComponent(redirect)}` : "/login"}
-            className="font-bold text-[#0A0A0A] hover:text-[#FF5E36] underline underline-offset-4 decoration-[#0A0A0A]/30 hover:decoration-[#FF5E36] transition-colors"
+            className="font-bold text-[color:var(--cw-black)] hover:text-[color:var(--cw-orange)] underline underline-offset-4 decoration-[color:var(--cw-black)]/30 hover:decoration-[color:var(--cw-orange)] transition-colors"
           >
             Sign in
           </Link>
@@ -172,7 +172,7 @@ function RegisterContent() {
       <form onSubmit={handleSubmit} className="space-y-2.5 sm:space-y-3 text-left">
         {/* Full Name */}
         <div className="space-y-0.5 sm:space-y-1">
-          <label htmlFor="reg-name" className="sr-only sm:not-sr-only sm:block text-xs font-semibold text-[#0A0A0A] font-dm-sans">
+          <label htmlFor="reg-name" className="sr-only sm:not-sr-only sm:block text-xs font-semibold text-[color:var(--cw-black)] font-dm-sans">
             Full name
           </label>
           <div className="relative">
@@ -187,7 +187,7 @@ function RegisterContent() {
               value={form.name}
               onChange={(e) => update("name", e.target.value)}
               placeholder="Full name"
-              className={`w-full h-10 sm:h-[44px] lg:h-[46px] pl-10 pr-3.5 rounded-xl border bg-white text-sm text-[#0A0A0A] placeholder-[#8E8E93] font-dm-sans focus:outline-none focus:border-[#0A0A0A] focus:ring-2 focus:ring-[#0A0A0A]/10 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.9),inset_-1px_-1px_2px_rgba(0,0,0,0.03),0_2px_6px_rgba(0,0,0,0.02)] transition-all ${
+              className={`w-full h-10 sm:h-[44px] lg:h-[46px] pl-10 pr-3.5 rounded-xl border bg-white text-sm text-[color:var(--cw-black)] placeholder-[#8E8E93] font-dm-sans focus:outline-none focus:border-[color:var(--cw-black)] focus:ring-2 focus:ring-[color:var(--cw-black)]/10 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.9),inset_-1px_-1px_2px_rgba(0,0,0,0.03),0_2px_6px_rgba(0,0,0,0.02)] transition-all ${
                 errors.name ? "border-rose-300 bg-rose-50/20" : "border-[#E5E3DC]"
               }`}
             />
@@ -197,7 +197,7 @@ function RegisterContent() {
 
         {/* Email Address */}
         <div className="space-y-0.5 sm:space-y-1">
-          <label htmlFor="reg-email" className="sr-only sm:not-sr-only sm:block text-xs font-semibold text-[#0A0A0A] font-dm-sans">
+          <label htmlFor="reg-email" className="sr-only sm:not-sr-only sm:block text-xs font-semibold text-[color:var(--cw-black)] font-dm-sans">
             Email address
           </label>
           <div className="relative">
@@ -212,7 +212,7 @@ function RegisterContent() {
               value={form.email}
               onChange={(e) => update("email", e.target.value)}
               placeholder="Email address"
-              className={`w-full h-10 sm:h-[44px] lg:h-[46px] pl-10 pr-3.5 rounded-xl border bg-white text-sm text-[#0A0A0A] placeholder-[#8E8E93] font-dm-sans focus:outline-none focus:border-[#0A0A0A] focus:ring-2 focus:ring-[#0A0A0A]/10 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.9),inset_-1px_-1px_2px_rgba(0,0,0,0.03),0_2px_6px_rgba(0,0,0,0.02)] transition-all ${
+              className={`w-full h-10 sm:h-[44px] lg:h-[46px] pl-10 pr-3.5 rounded-xl border bg-white text-sm text-[color:var(--cw-black)] placeholder-[#8E8E93] font-dm-sans focus:outline-none focus:border-[color:var(--cw-black)] focus:ring-2 focus:ring-[color:var(--cw-black)]/10 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.9),inset_-1px_-1px_2px_rgba(0,0,0,0.03),0_2px_6px_rgba(0,0,0,0.02)] transition-all ${
                 errors.email ? "border-rose-300 bg-rose-50/20" : "border-[#E5E3DC]"
               }`}
             />
@@ -222,7 +222,7 @@ function RegisterContent() {
 
         {/* Password */}
         <div className="space-y-0.5 sm:space-y-1">
-          <label htmlFor="reg-password" className="sr-only sm:not-sr-only sm:block text-xs font-semibold text-[#0A0A0A] font-dm-sans">
+          <label htmlFor="reg-password" className="sr-only sm:not-sr-only sm:block text-xs font-semibold text-[color:var(--cw-black)] font-dm-sans">
             Password
           </label>
           <div className="relative">
@@ -237,7 +237,7 @@ function RegisterContent() {
               value={form.password}
               onChange={(e) => update("password", e.target.value)}
               placeholder="Password (min. 8 characters)"
-              className={`w-full h-10 sm:h-[44px] lg:h-[46px] pl-10 pr-11 rounded-xl border bg-white text-sm text-[#0A0A0A] placeholder-[#8E8E93] font-dm-sans focus:outline-none focus:border-[#0A0A0A] focus:ring-2 focus:ring-[#0A0A0A]/10 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.9),inset_-1px_-1px_2px_rgba(0,0,0,0.03),0_2px_6px_rgba(0,0,0,0.02)] transition-all ${
+              className={`w-full h-10 sm:h-[44px] lg:h-[46px] pl-10 pr-11 rounded-xl border bg-white text-sm text-[color:var(--cw-black)] placeholder-[#8E8E93] font-dm-sans focus:outline-none focus:border-[color:var(--cw-black)] focus:ring-2 focus:ring-[color:var(--cw-black)]/10 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.9),inset_-1px_-1px_2px_rgba(0,0,0,0.03),0_2px_6px_rgba(0,0,0,0.02)] transition-all ${
                 errors.password ? "border-rose-300 bg-rose-50/20" : "border-[#E5E3DC]"
               }`}
             />
@@ -245,7 +245,7 @@ function RegisterContent() {
               type="button"
               onClick={() => setShowPassword(!showPassword)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#71717A] hover:text-[#0A0A0A] transition-colors p-1"
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#71717A] hover:text-[color:var(--cw-black)] transition-colors p-1"
             >
               {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
             </button>
@@ -265,7 +265,7 @@ function RegisterContent() {
             <span
               className={`w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-md border flex items-center justify-center shrink-0 mt-0.5 transition-all ${
                 agreedToTerms
-                  ? "bg-[#0A0A0A] border-[#0A0A0A] text-white"
+                  ? "bg-[color:var(--cw-black)] border-[color:var(--cw-black)] text-white"
                   : errors.terms
                   ? "border-rose-400 bg-rose-50"
                   : "bg-white border-[#E5E3DC] hover:border-[#71717A]"
@@ -275,11 +275,11 @@ function RegisterContent() {
             </span>
             <span className="text-[10px] sm:text-xs text-[#52525B] leading-tight sm:leading-relaxed font-dm-sans">
               I agree to the{" "}
-              <Link href="/terms" target="_blank" className="text-[#0A0A0A] font-semibold underline underline-offset-2 hover:text-[#FF5E36] transition-colors">
+              <Link href="/terms" target="_blank" className="text-[color:var(--cw-black)] font-semibold underline underline-offset-2 hover:text-[color:var(--cw-orange)] transition-colors">
                 Terms
               </Link>{" "}
               and{" "}
-              <Link href="/privacy-policy" target="_blank" className="text-[#0A0A0A] font-semibold underline underline-offset-2 hover:text-[#FF5E36] transition-colors">
+              <Link href="/privacy-policy" target="_blank" className="text-[color:var(--cw-black)] font-semibold underline underline-offset-2 hover:text-[color:var(--cw-orange)] transition-colors">
                 Privacy Policy
               </Link>
             </span>
@@ -292,7 +292,7 @@ function RegisterContent() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-10 sm:h-11 lg:h-12 rounded-xl bg-[#0A0A0A] hover:bg-[#1E1E24] text-white font-dm-sans font-bold text-sm tracking-wide flex items-center justify-center gap-2 transition-all duration-150 shadow-[0_4px_14px_rgba(10,10,10,0.18),inset_1px_1px_1.5px_rgba(255,255,255,0.25)] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+            className="w-full h-10 sm:h-11 lg:h-12 rounded-xl bg-[color:var(--cw-black)] hover:bg-[#1E1E24] text-white font-dm-sans font-bold text-sm tracking-wide flex items-center justify-center gap-2 transition-all duration-150 shadow-[0_4px_14px_rgba(10,10,10,0.18),inset_1px_1px_1.5px_rgba(255,255,255,0.25)] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
           >
             {loading ? (
               <>
@@ -326,7 +326,7 @@ function RegisterContent() {
         type="button"
         onClick={handleGoogle}
         disabled={loading}
-        className="w-full h-10 sm:h-11 lg:h-12 rounded-xl bg-white border border-[#E5E3DC] hover:border-[#0A0A0A]/30 text-[#0A0A0A] font-dm-sans font-semibold text-sm flex items-center justify-center gap-2.5 sm:gap-3 transition-all duration-150 shadow-[0_2px_8px_rgba(10,10,10,0.04),-2px_-2px_6px_rgba(255,255,255,0.9)] hover:bg-[#FAF9F5] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+        className="w-full h-10 sm:h-11 lg:h-12 rounded-xl bg-white border border-[#E5E3DC] hover:border-[color:var(--cw-black)]/30 text-[color:var(--cw-black)] font-dm-sans font-semibold text-sm flex items-center justify-center gap-2.5 sm:gap-3 transition-all duration-150 shadow-[0_2px_8px_rgba(10,10,10,0.04),-2px_-2px_6px_rgba(255,255,255,0.9)] hover:bg-[#FAF9F5] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
       >
         <GoogleIcon />
         <span>Continue with Google</span>
@@ -340,7 +340,7 @@ export default function RegisterPage() {
     <Suspense
       fallback={
         <div className="min-h-screen w-full flex items-center justify-center bg-[#F8F7F3]">
-          <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#0A0A0A] border-t-transparent" />
+          <div className="animate-spin rounded-full h-8 w-8 border-2 border-[color:var(--cw-black)] border-t-transparent" />
         </div>
       }
     >

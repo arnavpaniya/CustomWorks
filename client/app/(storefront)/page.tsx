@@ -7,6 +7,7 @@ import HowItWorks from "@/components/home/HowItWorks";
 import ClientGlobeShowcase from "@/components/home/ClientGlobeShowcase";
 import WhyCustomWorks from "@/components/home/WhyCustomWorks";
 import FinalCtaSection from "@/components/home/FinalCtaSection";
+import HolidayEdit from "@/components/christmas/HolidayEdit"; // Christmas
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -20,6 +21,9 @@ export default function HomePage() {
     <>
       {/* 01. HERO (PRESERVED UNTOUCHED PER USER INSTRUCTION) */}
       <HeroBanner />
+
+      {/* Christmas: gift picks under the hero (only shows during the season) */}
+      <HolidayEdit />
 
       {/* 02. SHOP BY CATEGORY */}
       <CategoryGallery />

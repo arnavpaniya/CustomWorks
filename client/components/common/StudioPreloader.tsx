@@ -167,7 +167,7 @@ const AnimatedPencilLoop = ({ className = "w-full h-full" }: { className?: strin
 /**
  * Hand-Drawn Pencil Starburst / Asterisk Doodle
  */
-const AnimatedHandDrawnAsterisk = ({ className = "w-5 h-5 text-[#0A0A0A]" }: { className?: string }) => (
+const AnimatedHandDrawnAsterisk = ({ className = "w-5 h-5 text-[color:var(--cw-black)]" }: { className?: string }) => (
   <svg viewBox="0 0 36 36" fill="none" className={`pointer-events-none ${className}`} aria-hidden="true">
     <motion.line
       x1="18" y1="4" x2="18" y2="32"
@@ -432,7 +432,7 @@ export default function StudioPreloader() {
           duration: 0.45,
           ease: [0.76, 0, 0.24, 1], // Custom tactile curve
         }}
-        className="fixed inset-0 z-[99999] flex flex-col justify-between overflow-hidden bg-[#F8F7F3] text-[#0A0A0A] select-none shadow-[0_30px_70px_rgba(0,0,0,0.35)] cursor-pointer"
+        className="fixed inset-0 z-[99999] flex flex-col justify-between overflow-hidden bg-[#F8F7F3] text-[color:var(--cw-black)] select-none shadow-[0_30px_70px_rgba(0,0,0,0.35)] cursor-pointer"
         style={{ willChange: "transform" }}
       >
         {/* ── AUTHENTIC PRINTMAKING STUDIO PAPER CANVAS BACKGROUND ── */}
@@ -473,13 +473,13 @@ export default function StudioPreloader() {
             className="relative max-w-5xl max-h-[700px] flex items-center justify-center"
           >
             {/* Viewfinder Top-Left Bracket */}
-            <div className="absolute top-0 left-0 w-5 sm:w-8 h-5 sm:h-8 border-t-2 border-l-2 border-[#0A0A0A]/40" />
+            <div className="absolute top-0 left-0 w-5 sm:w-8 h-5 sm:h-8 border-t-2 border-l-2 border-[color:var(--cw-black)]/40" />
             {/* Viewfinder Top-Right Bracket */}
-            <div className="absolute top-0 right-0 w-5 sm:w-8 h-5 sm:h-8 border-t-2 border-r-2 border-[#0A0A0A]/40" />
+            <div className="absolute top-0 right-0 w-5 sm:w-8 h-5 sm:h-8 border-t-2 border-r-2 border-[color:var(--cw-black)]/40" />
             {/* Viewfinder Bottom-Left Bracket */}
-            <div className="absolute bottom-0 left-0 w-5 sm:w-8 h-5 sm:h-8 border-b-2 border-l-2 border-[#0A0A0A]/40" />
+            <div className="absolute bottom-0 left-0 w-5 sm:w-8 h-5 sm:h-8 border-b-2 border-l-2 border-[color:var(--cw-black)]/40" />
             {/* Viewfinder Bottom-Right Bracket */}
-            <div className="absolute bottom-0 right-0 w-5 sm:w-8 h-5 sm:h-8 border-b-2 border-r-2 border-[#0A0A0A]/40" />
+            <div className="absolute bottom-0 right-0 w-5 sm:w-8 h-5 sm:h-8 border-b-2 border-r-2 border-[color:var(--cw-black)]/40" />
           </motion.div>
         </div>
 
@@ -508,13 +508,13 @@ export default function StudioPreloader() {
                 </div>
 
                 <div className="relative inline-block">
-                  <h1 className="font-anton text-[2.7rem] sm:text-6xl md:text-8xl lg:text-9xl font-normal tracking-normal uppercase leading-[0.92] text-[#0A0A0A]">
+                  <h1 className="font-anton text-[2.7rem] sm:text-6xl md:text-8xl lg:text-9xl font-normal tracking-normal uppercase leading-[0.92] text-[color:var(--cw-black)]">
                     NOT
                   </h1>
                 </div>
 
                 <div className="relative inline-block mt-1 sm:mt-2">
-                  <h1 className="font-anton text-[2.7rem] sm:text-6xl md:text-8xl lg:text-9xl font-normal tracking-normal uppercase leading-[0.92] text-[#0A0A0A]">
+                  <h1 className="font-anton text-[2.7rem] sm:text-6xl md:text-8xl lg:text-9xl font-normal tracking-normal uppercase leading-[0.92] text-[color:var(--cw-black)]">
                     ORDINARY.
                   </h1>
 
@@ -553,14 +553,14 @@ export default function StudioPreloader() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <AnimatedHandDrawnAsterisk className="w-5 h-5 text-[#0A0A0A]" />
-                  <span className="font-anton text-[2.5rem] sm:text-6xl md:text-8xl lg:text-9xl font-normal tracking-normal uppercase leading-[0.92] text-[#0A0A0A]">
+                  <AnimatedHandDrawnAsterisk className="w-5 h-5 text-[color:var(--cw-black)]" />
+                  <span className="font-anton text-[2.5rem] sm:text-6xl md:text-8xl lg:text-9xl font-normal tracking-normal uppercase leading-[0.92] text-[color:var(--cw-black)]">
                     THINK
                   </span>
                 </div>
 
                 <div className="relative inline-block mt-1 sm:mt-2">
-                  <span className="font-anton text-[2.5rem] sm:text-6xl md:text-8xl lg:text-9xl font-normal tracking-normal uppercase leading-[0.92] text-[#0A0A0A]">
+                  <span className="font-anton text-[2.5rem] sm:text-6xl md:text-8xl lg:text-9xl font-normal tracking-normal uppercase leading-[0.92] text-[color:var(--cw-black)]">
                     DIFFERENT.
                   </span>
                   {/* Electric blue marker stroke drawing across underneath */}
@@ -595,11 +595,11 @@ export default function StudioPreloader() {
                     <span className="w-2 h-2 rounded-full bg-[#00B2FF]" />
                     <span className="w-2 h-2 rounded-full bg-[#FF2A85]" />
                     <span className="w-2 h-2 rounded-full bg-[#FFD600]" />
-                    <span className="w-2 h-2 rounded-full bg-[#0A0A0A]" />
+                    <span className="w-2 h-2 rounded-full bg-[color:var(--cw-black)]" />
                   </div>
                 </div>
 
-                <h3 className="font-anton text-[2.2rem] sm:text-5xl md:text-7xl lg:text-8xl font-normal tracking-normal uppercase leading-[0.95] text-[#0A0A0A]">
+                <h3 className="font-anton text-[2.2rem] sm:text-5xl md:text-7xl lg:text-8xl font-normal tracking-normal uppercase leading-[0.95] text-[color:var(--cw-black)]">
                   YOUR IDEA.
                 </h3>
 
@@ -614,7 +614,7 @@ export default function StudioPreloader() {
                     <AnimatedLimeBlock />
                   </div>
 
-                  <h3 className="relative z-10 font-anton text-[2.2rem] sm:text-5xl md:text-7xl lg:text-8xl font-normal tracking-normal uppercase leading-[0.95] text-[#0A0A0A] px-2.5">
+                  <h3 className="relative z-10 font-anton text-[2.2rem] sm:text-5xl md:text-7xl lg:text-8xl font-normal tracking-normal uppercase leading-[0.95] text-[color:var(--cw-black)] px-2.5">
                     YOUR RULES.
                   </h3>
 
@@ -644,7 +644,7 @@ export default function StudioPreloader() {
                   <AnimatedHandDrawnAsterisk className="w-5 h-5 text-[#FF4D26]" />
                 </div>
 
-                <h2 className="font-anton text-[2.8rem] sm:text-6xl md:text-8xl lg:text-9xl font-normal tracking-normal uppercase leading-[0.92] text-[#0A0A0A]">
+                <h2 className="font-anton text-[2.8rem] sm:text-6xl md:text-8xl lg:text-9xl font-normal tracking-normal uppercase leading-[0.92] text-[color:var(--cw-black)]">
                   MAKE IT
                 </h2>
 
@@ -691,7 +691,7 @@ export default function StudioPreloader() {
                 </div>
 
                 {/* Elegant Studio Tagline */}
-                <div className="mt-4 sm:mt-6 pt-3 sm:pt-4 border-t border-[#0A0A0A]/10 w-full max-w-xs sm:max-w-md md:max-w-lg flex items-center justify-center gap-2 text-[10px] sm:text-xs md:text-sm font-mono text-[#52525B]">
+                <div className="mt-4 sm:mt-6 pt-3 sm:pt-4 border-t border-[color:var(--cw-black)]/10 w-full max-w-xs sm:max-w-md md:max-w-lg flex items-center justify-center gap-2 text-[10px] sm:text-xs md:text-sm font-mono text-[#52525B]">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#FF4D26]" />
                   <span>EST. 2026 &bull; INDEPENDENT PRINT STUDIO</span>
                 </div>

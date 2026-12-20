@@ -11,9 +11,9 @@ export default function CustomPromoBanner() {
       className="w-full mt-16 sm:mt-20 mb-8 sm:mb-12 select-none"
       aria-label="Custom studio enquiry banner"
     >
-      <div className="relative rounded-3xl overflow-hidden bg-[#171715] text-[#FBF7EF] border border-[#2D2C28] shadow-[0_16px_40px_rgba(23,23,21,0.14)] p-6 sm:p-8 md:p-10 lg:p-12">
+      <div className="relative rounded-3xl overflow-hidden bg-[color:var(--cw-ink)] text-[color:var(--cw-paper)] border border-[#2D2C28] shadow-[0_16px_40px_rgba(23,23,21,0.14)] p-6 sm:p-8 md:p-10 lg:p-12">
         {/* Subtle ambient lime illumination in top-right */}
-        <div className="absolute -top-32 -right-32 w-80 h-80 rounded-full bg-[#C9FF00]/12 blur-3xl pointer-events-none" />
+        <div className="absolute -top-32 -right-32 w-80 h-80 rounded-full bg-[color:var(--cw-lime)]/12 blur-3xl pointer-events-none" />
         <div className="absolute -bottom-32 -left-32 w-80 h-80 rounded-full bg-[#3478F6]/10 blur-3xl pointer-events-none" />
 
         <div className="grid lg:grid-cols-[1.3fr_1fr] gap-8 items-center relative z-10">
@@ -21,13 +21,13 @@ export default function CustomPromoBanner() {
           {/* LEFT: EDITORIAL COPY & CTA */}
           <div className="text-left max-w-xl">
             {/* Main Headline */}
-            <h3 className="font-anton uppercase text-2xl sm:text-3xl md:text-4xl lg:text-[42px] tracking-tight leading-[1.08] text-[#FBF7EF]">
+            <h3 className="font-anton uppercase text-2xl sm:text-3xl md:text-4xl lg:text-[42px] tracking-tight leading-[1.08] text-[color:var(--cw-paper)]">
               LOOKING FOR SOMETHING{" "}
-              <span className="text-[#C9FF00]">CUSTOM?</span>
+              <span className="text-[color:var(--cw-lime)]">CUSTOM?</span>
             </h3>
 
             {/* Description */}
-            <p className="font-dm-sans text-sm sm:text-base text-[#DED8CC] mt-3 leading-relaxed font-normal">
+            <p className="font-dm-sans text-sm sm:text-base text-[color:var(--cw-line)] mt-3 leading-relaxed font-normal">
               Bring your idea. Let’s figure out how to make it real. Whether it&rsquo;s custom packaging, bespoke event merchandise, or tailored uniform kits.
             </p>
 
@@ -35,17 +35,17 @@ export default function CustomPromoBanner() {
             <div className="mt-6 sm:mt-8 flex items-center gap-4 flex-wrap">
               <Link
                 href="/corporate#quote"
-                className="inline-flex items-center gap-2.5 bg-[#C9FF00] hover:bg-[#b8eb00] text-[#171715] font-dm-sans font-bold text-xs sm:text-sm px-5 py-3 rounded-xl border border-[#C9FF00]/20 shadow-[0_4px_16px_rgba(201,255,0,0.35)] transition-all duration-200 active:scale-97"
+                className="inline-flex items-center gap-2.5 bg-[color:var(--cw-lime)] hover:bg-[#b8eb00] text-[color:var(--cw-ink)] font-dm-sans font-bold text-xs sm:text-sm px-5 py-3 rounded-xl border border-[color:var(--cw-lime)]/20 shadow-[0_4px_16px_color-mix(in_srgb,var(--cw-lime)_35%,transparent)] transition-all duration-200 active:scale-97"
               >
                 <span>Start Customising</span>
                 <ArrowRight size={15} className="stroke-[2.5]" />
               </Link>
 
-              <div className="flex items-center gap-1.5 font-caveat text-base sm:text-lg text-[#DED8CC]/80">
+              <div className="flex items-center gap-1.5 font-caveat text-base sm:text-lg text-[color:var(--cw-line)]/80">
                 <svg
                   viewBox="0 0 24 16"
                   fill="none"
-                  className="w-5 h-3.5 text-[#C9FF00] shrink-0 overflow-visible"
+                  className="w-5 h-3.5 text-[color:var(--cw-lime)] shrink-0 overflow-visible"
                   aria-hidden="true"
                 >
                   <path
@@ -72,7 +72,7 @@ export default function CustomPromoBanner() {
                 sizes="160px"
                 className="object-cover"
               />
-              <span className="absolute bottom-1.5 left-1.5 bg-[#171715]/90 text-[#FBF7EF] text-[8px] font-mono px-1.5 py-0.5 rounded">
+              <span className="absolute bottom-1.5 left-1.5 bg-[color:var(--cw-ink)]/90 text-[color:var(--cw-paper)] text-[8px] font-mono px-1.5 py-0.5 rounded">
                 Event Merch
               </span>
             </div>
@@ -86,7 +86,7 @@ export default function CustomPromoBanner() {
                 sizes="170px"
                 className="object-cover"
               />
-              <span className="absolute bottom-1.5 right-1.5 bg-[#C9FF00] text-[#171715] text-[8px] font-mono font-bold px-1.5 py-0.5 rounded">
+              <span className="absolute bottom-1.5 right-1.5 bg-[color:var(--cw-lime)] text-[color:var(--cw-ink)] text-[8px] font-mono font-bold px-1.5 py-0.5 rounded">
                 Verified Run
               </span>
             </div>

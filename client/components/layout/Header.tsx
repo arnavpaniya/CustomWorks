@@ -213,7 +213,7 @@ export default function Header() {
     <>
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-100 focus:px-4 focus:py-2.5 focus:bg-[#171715] focus:text-white focus:font-dm-sans focus:font-medium focus:text-sm focus:rounded-md focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-[#C9FF00]"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-100 focus:px-4 focus:py-2.5 focus:bg-[color:var(--cw-ink)] focus:text-white focus:font-dm-sans focus:font-medium focus:text-sm focus:rounded-md focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-[color:var(--cw-lime)]"
       >
         Skip to content
       </a>
@@ -228,7 +228,7 @@ export default function Header() {
       >
         <div
           className={cn(
-            "w-full bg-[#FAF5EA] md:bg-[#FAF5EA]/92 md:backdrop-blur-md text-[#171715] transition-all duration-300 ease-out pointer-events-auto",
+            "w-full bg-[color:var(--cw-paper2)] md:bg-[color:var(--cw-paper2)]/92 md:backdrop-blur-md text-[color:var(--cw-ink)] transition-all duration-300 ease-out pointer-events-auto",
             isHeroPill
               ? "max-w-5xl mx-auto border border-[#DED6C8] rounded-2xl sm:rounded-full shadow-[0_4px_20px_rgba(23,23,21,0.06)]"
               : "max-w-none border-b border-[#DED6C8] rounded-none shadow-[0_2px_12px_rgba(23,23,21,0.05)]"
@@ -247,7 +247,7 @@ export default function Header() {
             <div className="flex items-center">
               <Link
                 href="/#home-hero"
-                className="inline-flex items-center select-none rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171715] transition-transform active:scale-95"
+                className="inline-flex items-center select-none rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--cw-ink)] transition-transform active:scale-95"
                 aria-label="CustomWorks Homepage"
               >
                 <Image
@@ -286,17 +286,17 @@ export default function Header() {
                         href={link.href}
                         className={cn(
                           "relative inline-flex items-center gap-1 font-dm-sans text-[14px] leading-normal transition-colors duration-150 select-none",
-                          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171715] rounded-xs",
+                          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--cw-ink)] rounded-xs",
                           isActive || shopDropdownOpen
-                            ? "text-[#171715] font-semibold"
-                            : "text-zinc-600 font-medium hover:text-[#171715]"
+                            ? "text-[color:var(--cw-ink)] font-semibold"
+                            : "text-zinc-600 font-medium hover:text-[color:var(--cw-ink)]"
                         )}
                       >
                         <span>{link.label}</span>
                         <ChevronDown
                           className={cn(
                             "w-3.5 h-3.5 transition-transform duration-200 text-zinc-500",
-                            shopDropdownOpen && "rotate-180 text-[#171715]"
+                            shopDropdownOpen && "rotate-180 text-[color:var(--cw-ink)]"
                           )}
                           strokeWidth={2}
                         />
@@ -305,7 +305,7 @@ export default function Header() {
                         {isActive && (
                           <motion.span
                             layoutId="desktopActiveNavUnderline"
-                            className="absolute -bottom-1 left-0 right-0 h-0.5 bg-[#C9FF00] rounded-full"
+                            className="absolute -bottom-1 left-0 right-0 h-0.5 bg-[color:var(--cw-lime)] rounded-full"
                             transition={
                               shouldReduceMotion
                                 ? { duration: 0 }
@@ -323,7 +323,7 @@ export default function Header() {
                             animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
                             exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.98 }}
                             transition={{ duration: 0.16, ease: "easeOut" }}
-                            className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-135 bg-[#FAF5EA] border border-[#DED6C8] rounded-2xl shadow-[0_16px_36px_rgba(0,0,0,0.12),0_2px_8px_rgba(0,0,0,0.04)] p-3.5 z-50"
+                            className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-135 bg-[color:var(--cw-paper2)] border border-[#DED6C8] rounded-2xl shadow-[0_16px_36px_rgba(0,0,0,0.12),0_2px_8px_rgba(0,0,0,0.04)] p-3.5 z-50"
                           >
                             <div className="grid grid-cols-2 gap-1.5">
                               {CATALOG_CATEGORIES.map((cat) => {
@@ -335,7 +335,7 @@ export default function Header() {
                                     onClick={() => setShopDropdownOpen(false)}
                                     className="group flex items-start gap-2.5 p-2 rounded-xl hover:bg-[#EDE5D5]/80 active:scale-[0.98] transition-all"
                                   >
-                                    <div className="w-7 h-7 rounded-lg bg-[#F3ECE0] border border-[#DED6C8] flex items-center justify-center shrink-0 text-zinc-800 group-hover:bg-[#C9FF00] group-hover:text-black group-hover:border-[#C9FF00] transition-colors">
+                                    <div className="w-7 h-7 rounded-lg bg-[#F3ECE0] border border-[#DED6C8] flex items-center justify-center shrink-0 text-zinc-800 group-hover:bg-[color:var(--cw-lime)] group-hover:text-black group-hover:border-[color:var(--cw-lime)] transition-colors">
                                       <Icon className="w-3.5 h-3.5" strokeWidth={1.8} />
                                     </div>
                                     <div className="flex flex-col">
@@ -358,7 +358,7 @@ export default function Header() {
                               <Link
                                 href="/products"
                                 onClick={() => setShopDropdownOpen(false)}
-                                className="inline-flex items-center gap-1 text-xs font-dm-sans font-bold text-black px-3 py-1 rounded-full bg-[#EDE5D5] hover:bg-[#C9FF00] transition-colors"
+                                className="inline-flex items-center gap-1 text-xs font-dm-sans font-bold text-black px-3 py-1 rounded-full bg-[#EDE5D5] hover:bg-[color:var(--cw-lime)] transition-colors"
                               >
                                 <span>All Products</span>
                                 <ArrowRight className="w-3 h-3" />
@@ -386,17 +386,17 @@ export default function Header() {
                     }}
                     className={cn(
                       "relative py-1 font-dm-sans text-[14px] leading-normal transition-colors duration-150 select-none",
-                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171715] rounded-xs",
+                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--cw-ink)] rounded-xs",
                       isActive
-                        ? "text-[#171715] font-semibold"
-                        : "text-zinc-600 font-medium hover:text-[#171715]"
+                        ? "text-[color:var(--cw-ink)] font-semibold"
+                        : "text-zinc-600 font-medium hover:text-[color:var(--cw-ink)]"
                     )}
                   >
                     <span>{link.label}</span>
                     {isActive && (
                       <motion.span
                         layoutId="desktopActiveNavUnderline"
-                        className="absolute -bottom-1 left-0 right-0 h-0.5 bg-[#C9FF00] rounded-full"
+                        className="absolute -bottom-1 left-0 right-0 h-0.5 bg-[color:var(--cw-lime)] rounded-full"
                         transition={
                           shouldReduceMotion
                             ? { duration: 0 }
@@ -416,7 +416,7 @@ export default function Header() {
                 type="button"
                 onClick={handleAccountClick}
                 aria-label={user ? "My Account" : "Sign In"}
-                className="w-9 h-9 flex items-center justify-center rounded-full text-zinc-700 hover:text-black hover:bg-[#EDE5D5] transition-colors select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171715] active:scale-95"
+                className="w-9 h-9 flex items-center justify-center rounded-full text-zinc-700 hover:text-black hover:bg-[#EDE5D5] transition-colors select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--cw-ink)] active:scale-95"
               >
                 {user?.photoURL ? (
                   <Image
@@ -435,11 +435,11 @@ export default function Header() {
               <Link
                 href="/wishlist"
                 aria-label={`Wishlist with ${wishlistCount} items`}
-                className="relative w-9 h-9 flex items-center justify-center rounded-full text-zinc-700 hover:text-black hover:bg-[#EDE5D5] transition-colors select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171715] active:scale-95"
+                className="relative w-9 h-9 flex items-center justify-center rounded-full text-zinc-700 hover:text-black hover:bg-[#EDE5D5] transition-colors select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--cw-ink)] active:scale-95"
               >
                 <Heart className="w-4.5 h-4.5" strokeWidth={1.8} />
                 {wishlistCount > 0 && (
-                  <span className="absolute top-0 right-0 h-4 min-w-4 px-1 bg-[#C9FF00] text-black font-dm-sans font-bold text-[10px] rounded-full flex items-center justify-center shadow-xs border border-black/10 pointer-events-none">
+                  <span className="absolute top-0 right-0 h-4 min-w-4 px-1 bg-[color:var(--cw-lime)] text-black font-dm-sans font-bold text-[10px] rounded-full flex items-center justify-center shadow-xs border border-black/10 pointer-events-none">
                     {wishlistCount > 99 ? "99+" : wishlistCount}
                   </span>
                 )}
@@ -450,11 +450,11 @@ export default function Header() {
                 type="button"
                 onClick={() => setCartDrawerOpen(true)}
                 aria-label={`Shopping Cart with ${itemCount} items`}
-                className="relative w-9 h-9 flex items-center justify-center rounded-full text-zinc-700 hover:text-black hover:bg-[#EDE5D5] transition-colors select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171715] active:scale-95"
+                className="relative w-9 h-9 flex items-center justify-center rounded-full text-zinc-700 hover:text-black hover:bg-[#EDE5D5] transition-colors select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--cw-ink)] active:scale-95"
               >
                 <ShoppingBag className="w-4.5 h-4.5" strokeWidth={1.8} />
                 {itemCount > 0 && (
-                  <span className="absolute top-0 right-0 h-4 min-w-4 px-1 bg-[#C9FF00] text-black font-dm-sans font-extrabold text-[10px] rounded-full flex items-center justify-center shadow-xs border border-black/10 pointer-events-none">
+                  <span className="absolute top-0 right-0 h-4 min-w-4 px-1 bg-[color:var(--cw-lime)] text-black font-dm-sans font-extrabold text-[10px] rounded-full flex items-center justify-center shadow-xs border border-black/10 pointer-events-none">
                     {itemCount > 99 ? "99+" : itemCount}
                   </span>
                 )}
@@ -499,7 +499,7 @@ export default function Header() {
               >
                 <ShoppingBag className="w-4.5 h-4.5" strokeWidth={1.8} />
                 {itemCount > 0 && (
-                  <span className="absolute top-0 right-0 h-4 min-w-4 px-1 bg-[#C9FF00] text-black font-dm-sans font-extrabold text-[10px] rounded-full flex items-center justify-center shadow-xs border border-black/10 pointer-events-none">
+                  <span className="absolute top-0 right-0 h-4 min-w-4 px-1 bg-[color:var(--cw-lime)] text-black font-dm-sans font-extrabold text-[10px] rounded-full flex items-center justify-center shadow-xs border border-black/10 pointer-events-none">
                     {itemCount > 99 ? "99+" : itemCount}
                   </span>
                 )}
@@ -513,7 +513,7 @@ export default function Header() {
                 className={cn(
                   "w-11 h-11 flex items-center justify-center rounded-full transition-colors select-none cursor-pointer active:scale-95",
                   mobileOpen
-                    ? "bg-[#171715] text-white"
+                    ? "bg-[color:var(--cw-ink)] text-white"
                     : "text-zinc-700 hover:text-black hover:bg-[#EDE5D5]"
                 )}
               >
@@ -546,7 +546,7 @@ export default function Header() {
                 exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98 }}
                 transition={{ duration: 0.18, ease: "easeOut" }}
                 onClick={(e) => e.stopPropagation()}
-                className="relative z-50 w-full max-w-5xl mx-auto mt-2 bg-[#FAF5EA] border border-[#DED6C8] rounded-2xl shadow-xl md:hidden px-4 py-4 max-h-[calc(100dvh-5rem)] overflow-y-auto pointer-events-auto"
+                className="relative z-50 w-full max-w-5xl mx-auto mt-2 bg-[color:var(--cw-paper2)] border border-[#DED6C8] rounded-2xl shadow-xl md:hidden px-4 py-4 max-h-[calc(100dvh-5rem)] overflow-y-auto pointer-events-auto"
                 aria-label="Mobile navigation"
               >
                 <div className="flex flex-col space-y-1">
@@ -618,7 +618,7 @@ export default function Header() {
                                   e.preventDefault();
                                   navigateMobile("/products");
                                 }}
-                                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-dm-sans font-bold text-xs text-black hover:bg-[#C9FF00] transition-colors pt-2 border-t border-[#DED6C8]"
+                                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-dm-sans font-bold text-xs text-black hover:bg-[color:var(--cw-lime)] transition-colors pt-2 border-t border-[#DED6C8]"
                               >
                                 <span>View All Products</span>
                                 <ArrowRight className="w-3 h-3" />
@@ -646,7 +646,7 @@ export default function Header() {
                       >
                         <span>{link.label}</span>
                         {isActive && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#C9FF00] border border-black/20" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-[color:var(--cw-lime)] border border-black/20" />
                         )}
                       </Link>
                     );
@@ -683,7 +683,7 @@ export default function Header() {
                       Wishlist
                     </span>
                     {wishlistCount > 0 && (
-                      <span className="bg-[#C9FF00] text-black text-[11px] font-bold h-4.5 min-w-4.5 px-1 rounded-full flex items-center justify-center">
+                      <span className="bg-[color:var(--cw-lime)] text-black text-[11px] font-bold h-4.5 min-w-4.5 px-1 rounded-full flex items-center justify-center">
                         {wishlistCount}
                       </span>
                     )}

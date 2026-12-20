@@ -50,7 +50,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
           onClick={onClose}
-          className="fixed inset-0 bg-[#211B2B]/60 z-[100] backdrop-blur-xs cursor-pointer"
+          className="fixed inset-0 bg-[color:var(--cw-ink2)]/60 z-[100] backdrop-blur-xs cursor-pointer"
         />
       )}
 
@@ -62,25 +62,25 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
           animate={{ x: 0 }}
           exit={{ x: "100%" }}
           transition={{ type: "spring", stiffness: 340, damping: 32 }}
-          className="fixed top-0 right-0 bottom-0 w-full sm:w-[460px] bg-[#FBF7EF] text-[#211B2B] border-l border-[#DED8CC] shadow-[0_20px_60px_rgba(33,27,43,0.18)] z-[110] flex flex-col justify-between overflow-hidden select-none"
+          className="fixed top-0 right-0 bottom-0 w-full sm:w-[460px] bg-[color:var(--cw-paper)] text-[color:var(--cw-ink2)] border-l border-[color:var(--cw-line)] shadow-[0_20px_60px_rgba(33,27,43,0.18)] z-[110] flex flex-col justify-between overflow-hidden select-none"
         >
           {/* Header */}
-          <div className="p-5 sm:p-6 border-b border-[#DED8CC] flex items-center justify-between bg-[#FAF5EA]/80">
+          <div className="p-5 sm:p-6 border-b border-[color:var(--cw-line)] flex items-center justify-between bg-[color:var(--cw-paper2)]/80">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-[#FF6B62]/10 border border-[#FF6B62]/20 flex items-center justify-center text-[#FF6B62]">
+              <div className="w-8 h-8 rounded-lg bg-[color:var(--cw-coral)]/10 border border-[color:var(--cw-coral)]/20 flex items-center justify-center text-[color:var(--cw-coral)]">
                 <ShoppingBag size={18} />
               </div>
-              <h2 className="font-anton uppercase tracking-tight text-xl text-[#211B2B]">
+              <h2 className="font-anton uppercase tracking-tight text-xl text-[color:var(--cw-ink2)]">
                 Shopping Bag
               </h2>
-              <span className="font-mono font-bold text-xs bg-[#FFD84D] text-[#211B2B] px-2.5 py-0.5 rounded-full border border-[#211B2B]/10 shadow-3xs">
+              <span className="font-mono font-bold text-xs bg-[color:var(--cw-yellow)] text-[color:var(--cw-ink2)] px-2.5 py-0.5 rounded-full border border-[color:var(--cw-ink2)]/10 shadow-3xs">
                 {itemsCount}
               </span>
             </div>
 
             <button
               onClick={onClose}
-              className="p-2 text-[#777168] hover:text-[#211B2B] hover:bg-[#EAE4D9] rounded-full transition-colors cursor-pointer"
+              className="p-2 text-[#777168] hover:text-[color:var(--cw-ink2)] hover:bg-[#EAE4D9] rounded-full transition-colors cursor-pointer"
               aria-label="Close cart drawer"
             >
               <X size={18} />
@@ -91,11 +91,11 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
           <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-5 space-y-4">
             {items.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center p-6 space-y-3">
-                <div className="w-20 h-20 rounded-full bg-[#FAF5EA] border-2 border-[#DED8CC] flex items-center justify-center text-[#211B2B] shadow-inner mb-1">
-                  <ShoppingBag size={28} className="text-[#FF6B62]" />
+                <div className="w-20 h-20 rounded-full bg-[color:var(--cw-paper2)] border-2 border-[color:var(--cw-line)] flex items-center justify-center text-[color:var(--cw-ink2)] shadow-inner mb-1">
+                  <ShoppingBag size={28} className="text-[color:var(--cw-coral)]" />
                 </div>
                 <div>
-                  <h3 className="font-anton uppercase tracking-tight text-xl text-[#211B2B]">
+                  <h3 className="font-anton uppercase tracking-tight text-xl text-[color:var(--cw-ink2)]">
                     Your bag is empty
                   </h3>
                   <p className="font-dm-sans text-xs sm:text-sm text-[#655E6B] mt-1.5 max-w-[260px] leading-relaxed">
@@ -110,7 +110,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                   onClick={onClose}
                   className="w-full max-w-[220px] pt-3"
                 >
-                  <button className="w-full py-3 px-5 bg-[#211B2B] hover:bg-black text-[#FFF8EE] rounded-xl text-xs sm:text-sm font-dm-sans font-bold shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer flex items-center justify-center gap-2">
+                  <button className="w-full py-3 px-5 bg-[color:var(--cw-ink2)] hover:bg-black text-[#FFF8EE] rounded-xl text-xs sm:text-sm font-dm-sans font-bold shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer flex items-center justify-center gap-2">
                     <span>Browse Catalogue</span>
                     <ArrowRight size={14} />
                   </button>
@@ -120,10 +120,10 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
               items.map((item) => (
                 <div
                   key={item.id}
-                  className="flex gap-4 p-4 bg-white border border-[#DED8CC] rounded-2xl relative group hover:border-[#211B2B]/30 shadow-xs transition-colors duration-200"
+                  className="flex gap-4 p-4 bg-white border border-[color:var(--cw-line)] rounded-2xl relative group hover:border-[color:var(--cw-ink2)]/30 shadow-xs transition-colors duration-200"
                 >
                   {/* Item Image */}
-                  <div className="w-20 h-20 bg-[#FAF5EA] border border-[#DED8CC] rounded-xl relative overflow-hidden shrink-0 flex items-center justify-center p-1.5">
+                  <div className="w-20 h-20 bg-[color:var(--cw-paper2)] border border-[color:var(--cw-line)] rounded-xl relative overflow-hidden shrink-0 flex items-center justify-center p-1.5">
                     <Image
                       src={item.image || "/images/placeholder-product.jpg"}
                       alt={item.name}
@@ -136,7 +136,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                   {/* Item Metadata */}
                   <div className="flex-1 flex flex-col justify-between">
                     <div>
-                      <h4 className="font-dm-sans font-bold text-xs sm:text-sm text-[#211B2B] line-clamp-1 pr-6">
+                      <h4 className="font-dm-sans font-bold text-xs sm:text-sm text-[color:var(--cw-ink2)] line-clamp-1 pr-6">
                         {item.name}
                       </h4>
                       {item.variant && (
@@ -151,10 +151,10 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                       )}
                     </div>
 
-                    <div className="flex items-center justify-between mt-2.5 pt-2 border-t border-[#DED8CC]/50">
+                    <div className="flex items-center justify-between mt-2.5 pt-2 border-t border-[color:var(--cw-line)]/50">
                       {/* Quantity Selector */}
                       <div className="flex items-center gap-1.5">
-                        <div className="flex items-center border border-[#DED8CC] rounded-lg bg-[#FAF5EA] p-0.5">
+                        <div className="flex items-center border border-[color:var(--cw-line)] rounded-lg bg-[color:var(--cw-paper2)] p-0.5">
                           <button
                             type="button"
                             onClick={() => {
@@ -163,12 +163,12 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                               updateQuantity(item.id, Math.max(moq, item.quantity - step));
                             }}
                             disabled={item.quantity <= (item.moq || 1)}
-                            className="p-1 rounded text-[#777168] hover:text-[#211B2B] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                            className="p-1 rounded text-[#777168] hover:text-[color:var(--cw-ink2)] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                             aria-label="Decrease quantity"
                           >
                             <Minus size={11} />
                           </button>
-                          <span className="font-mono text-[10px] font-bold text-[#211B2B] px-2 min-w-8 text-center select-none">
+                          <span className="font-mono text-[10px] font-bold text-[color:var(--cw-ink2)] px-2 min-w-8 text-center select-none">
                             {item.quantity}
                           </span>
                           <button
@@ -177,7 +177,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                               const step = Math.max(1, Number(item.increment || (item as any).quantityIncrement || 1));
                               updateQuantity(item.id, item.quantity + step);
                             }}
-                            className="p-1 rounded text-[#777168] hover:text-[#211B2B] cursor-pointer"
+                            className="p-1 rounded text-[#777168] hover:text-[color:var(--cw-ink2)] cursor-pointer"
                             aria-label="Increase quantity"
                           >
                             <Plus size={11} />
@@ -192,7 +192,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
 
                       {/* Item Total Price */}
                       <div className="text-right">
-                        <span className="font-dm-sans text-xs sm:text-sm font-bold text-[#211B2B]">
+                        <span className="font-dm-sans text-xs sm:text-sm font-bold text-[color:var(--cw-ink2)]">
                           {formatPrice(item.price * item.quantity)}
                         </span>
                       </div>
@@ -202,7 +202,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                   {/* Remove Button */}
                   <button
                     onClick={() => removeItem(item.id)}
-                    className="absolute top-3 right-3 p-1.5 text-[#777168] hover:text-red-500 hover:bg-[#FAF5EA] rounded-lg opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity border border-transparent hover:border-[#DED8CC] shadow-2xs cursor-pointer"
+                    className="absolute top-3 right-3 p-1.5 text-[#777168] hover:text-red-500 hover:bg-[color:var(--cw-paper2)] rounded-lg opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity border border-transparent hover:border-[color:var(--cw-line)] shadow-2xs cursor-pointer"
                     aria-label={`Remove ${item.name}`}
                   >
                     <Trash2 size={13} />
@@ -214,8 +214,8 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
 
           {/* Footer Summaries */}
           {items.length > 0 && (
-            <div className="p-5 sm:p-6 border-t border-[#DED8CC] bg-[#FAF5EA]/80 space-y-3.5">
-              <div className="space-y-1.5 text-xs text-[#211B2B] font-semibold">
+            <div className="p-5 sm:p-6 border-t border-[color:var(--cw-line)] bg-[color:var(--cw-paper2)]/80 space-y-3.5">
+              <div className="space-y-1.5 text-xs text-[color:var(--cw-ink2)] font-semibold">
                 <div className="flex justify-between">
                   <span className="text-[#777168] font-normal">Subtotal</span>
                   <span className="font-mono">{formatPrice(subtotal())}</span>
@@ -224,9 +224,9 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                   <span className="text-[#777168] font-normal">Standard Doorstep Shipping</span>
                   <span className="font-mono">{formatPrice(getShippingCharge())}</span>
                 </div>
-                <div className="border-t border-[#DED8CC] mt-2 pt-2.5 flex items-baseline justify-between font-anton uppercase text-base sm:text-lg text-[#211B2B]">
+                <div className="border-t border-[color:var(--cw-line)] mt-2 pt-2.5 flex items-baseline justify-between font-anton uppercase text-base sm:text-lg text-[color:var(--cw-ink2)]">
                   <span>Total (Inc. GST)</span>
-                  <span className="text-[#FF6B62] font-mono text-lg font-bold">
+                  <span className="text-[color:var(--cw-coral)] font-mono text-lg font-bold">
                     {formatPrice(total())}
                   </span>
                 </div>
@@ -235,13 +235,13 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
               {/* Action Buttons */}
               <div className="flex flex-col gap-2 pt-2">
                 <Link href="/checkout" onClick={onClose} className="w-full">
-                  <button className="w-full h-11 bg-[#FF6B62] hover:bg-[#fa5b52] text-[#FFF8EE] font-dm-sans font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer">
+                  <button className="w-full h-11 bg-[color:var(--cw-coral)] hover:bg-[color:var(--cw-coral-hover)] text-[#FFF8EE] font-dm-sans font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer">
                     <span>Secure Checkout</span>
                     <ArrowRight size={15} className="stroke-[2.5]" />
                   </button>
                 </Link>
                 <Link href="/cart" onClick={onClose} className="w-full">
-                  <button className="w-full h-10 bg-white hover:bg-[#FAF5EA] border border-[#DED8CC] hover:border-[#211B2B] text-[#211B2B] font-dm-sans font-bold text-xs sm:text-sm rounded-xl transition-all duration-200 cursor-pointer">
+                  <button className="w-full h-10 bg-white hover:bg-[color:var(--cw-paper2)] border border-[color:var(--cw-line)] hover:border-[color:var(--cw-ink2)] text-[color:var(--cw-ink2)] font-dm-sans font-bold text-xs sm:text-sm rounded-xl transition-all duration-200 cursor-pointer">
                     View Shopping Bag
                   </button>
                 </Link>

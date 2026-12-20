@@ -27,7 +27,7 @@ const faqSchema = {
 
 export default function FAQPage() {
   return (
-    <article className="min-h-screen bg-[#F5F0E6] px-4 py-12 sm:px-8">
+    <article className="min-h-screen bg-[color:var(--cw-paper3)] px-4 py-12 sm:px-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(faqSchema) }} />
       <div className="mx-auto max-w-3xl">
         <nav aria-label="Breadcrumb" className="mb-5 text-sm">

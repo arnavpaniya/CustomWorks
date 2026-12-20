@@ -231,11 +231,11 @@ export default function ProductsClientPage({
   };
 
   return (
-    <div className="w-full min-h-screen bg-[#F5F0E6] text-[#171715]">
+    <div className="w-full min-h-screen bg-[color:var(--cw-paper3)] text-[color:var(--cw-ink)]">
       
       {/* 1. HERO BANNER (LEFT) & CATEGORY CARDS (RIGHT) SIDE-BY-SIDE */}
       <section
-        className="w-full bg-[#F5F0E6] border-b border-[#DED8CC] select-none py-3 sm:py-4 lg:py-6"
+        className="w-full bg-[color:var(--cw-paper3)] border-b border-[color:var(--cw-line)] select-none py-3 sm:py-4 lg:py-6"
         aria-label="Shop hero banner and categories"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -263,14 +263,14 @@ export default function ProductsClientPage({
         
         {/* Search Banner when searching */}
         {searchQuery && (
-          <div className="mb-6 p-4 rounded-2xl bg-[#FBF7EF] border border-[#DED8CC] flex items-center justify-between">
+          <div className="mb-6 p-4 rounded-2xl bg-[color:var(--cw-paper)] border border-[color:var(--cw-line)] flex items-center justify-between">
             <p className="font-dm-sans text-xs sm:text-sm text-[#4A4843]">
               Showing results for:{" "}
-              <span className="font-bold text-[#171715]">&ldquo;{searchQuery}&rdquo;</span>
+              <span className="font-bold text-[color:var(--cw-ink)]">&ldquo;{searchQuery}&rdquo;</span>
             </p>
             <button
               onClick={() => router.replace("/products")}
-              className="text-xs font-mono text-[#777168] hover:text-[#171715] underline cursor-pointer"
+              className="text-xs font-mono text-[#777168] hover:text-[color:var(--cw-ink)] underline cursor-pointer"
             >
               Clear search
             </button>
@@ -298,11 +298,11 @@ export default function ProductsClientPage({
 
             {/* Category Chip */}
             {filters.category !== "All" && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#171715] text-[#FBF7EF] font-dm-sans text-xs font-medium shadow-xs">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[color:var(--cw-ink)] text-[color:var(--cw-paper)] font-dm-sans text-xs font-medium shadow-xs">
                 <span>{filters.category}</span>
                 <button
                   onClick={() => handleSelectCategory("All")}
-                  className="hover:text-[#C9FF00] cursor-pointer"
+                  className="hover:text-[color:var(--cw-lime)] cursor-pointer"
                   aria-label="Remove category filter"
                 >
                   <X size={12} />
@@ -312,7 +312,7 @@ export default function ProductsClientPage({
 
             {/* Price Chip */}
             {filters.maxPrice < maxAvailablePrice && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#171715] text-[#FBF7EF] font-dm-sans text-xs font-medium shadow-xs">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[color:var(--cw-ink)] text-[color:var(--cw-paper)] font-dm-sans text-xs font-medium shadow-xs">
                 <span>Under {formatPrice(filters.maxPrice)}</span>
                 <button
                   onClick={() =>
@@ -321,7 +321,7 @@ export default function ProductsClientPage({
                       maxPrice: maxAvailablePrice,
                     }))
                   }
-                  className="hover:text-[#C9FF00] cursor-pointer"
+                  className="hover:text-[color:var(--cw-lime)] cursor-pointer"
                   aria-label="Remove price cap filter"
                 >
                   <X size={12} />
@@ -331,13 +331,13 @@ export default function ProductsClientPage({
 
             {/* Customizer Format Chip */}
             {filters.customizerType !== "all" && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#171715] text-[#FBF7EF] font-dm-sans text-xs font-medium shadow-xs">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[color:var(--cw-ink)] text-[color:var(--cw-paper)] font-dm-sans text-xs font-medium shadow-xs">
                 <span>Format: {filters.customizerType}</span>
                 <button
                   onClick={() =>
                     setFilters((prev) => ({ ...prev, customizerType: "all" }))
                   }
-                  className="hover:text-[#C9FF00] cursor-pointer"
+                  className="hover:text-[color:var(--cw-lime)] cursor-pointer"
                   aria-label="Remove format filter"
                 >
                   <X size={12} />
@@ -347,13 +347,13 @@ export default function ProductsClientPage({
 
             {/* MOQ Chip */}
             {filters.moqType !== "all" && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#171715] text-[#FBF7EF] font-dm-sans text-xs font-medium shadow-xs">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[color:var(--cw-ink)] text-[color:var(--cw-paper)] font-dm-sans text-xs font-medium shadow-xs">
                 <span>{filters.moqType === "single" ? "Single Piece" : "Bulk Runs"}</span>
                 <button
                   onClick={() =>
                     setFilters((prev) => ({ ...prev, moqType: "all" }))
                   }
-                  className="hover:text-[#C9FF00] cursor-pointer"
+                  className="hover:text-[color:var(--cw-lime)] cursor-pointer"
                   aria-label="Remove order type filter"
                 >
                   <X size={12} />
@@ -363,7 +363,7 @@ export default function ProductsClientPage({
 
             {/* Badge Chip */}
             {filters.badgeFilter !== "all" && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C9FF00] text-[#171715] font-dm-sans text-xs font-bold shadow-xs">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[color:var(--cw-lime)] text-[color:var(--cw-ink)] font-dm-sans text-xs font-bold shadow-xs">
                 <span>{filters.badgeFilter}</span>
                 <button
                   onClick={() =>
@@ -380,7 +380,7 @@ export default function ProductsClientPage({
             {/* Clear All Link */}
             <button
               onClick={handleClearAllFilters}
-              className="text-xs font-dm-sans font-bold text-[#171715] hover:underline cursor-pointer ml-1"
+              className="text-xs font-dm-sans font-bold text-[color:var(--cw-ink)] hover:underline cursor-pointer ml-1"
             >
               Reset all
             </button>
@@ -407,11 +407,11 @@ export default function ProductsClientPage({
           <div className="w-full">
             {filteredProducts.length === 0 ? (
               /* EMPTY FILTER RESULTS STATE */
-              <div className="bg-[#FBF7EF] border border-[#DED8CC] rounded-3xl p-8 sm:p-12 text-center max-w-xl mx-auto my-8 shadow-xs">
-                <div className="w-14 h-14 bg-[#ECE4D6] rounded-2xl flex items-center justify-center mx-auto mb-4 text-[#171715]">
+              <div className="bg-[color:var(--cw-paper)] border border-[color:var(--cw-line)] rounded-3xl p-8 sm:p-12 text-center max-w-xl mx-auto my-8 shadow-xs">
+                <div className="w-14 h-14 bg-[#ECE4D6] rounded-2xl flex items-center justify-center mx-auto mb-4 text-[color:var(--cw-ink)]">
                   <PackageSearch size={28} />
                 </div>
-                <h3 className="font-anton uppercase text-xl sm:text-2xl text-[#171715] mb-2">
+                <h3 className="font-anton uppercase text-xl sm:text-2xl text-[color:var(--cw-ink)] mb-2">
                   NO MATCHING PRODUCTS
                 </h3>
                 <p className="font-dm-sans text-xs sm:text-sm text-[#4A4843] mb-6 max-w-sm mx-auto leading-relaxed">
@@ -419,7 +419,7 @@ export default function ProductsClientPage({
                 </p>
                 <button
                   onClick={handleClearAllFilters}
-                  className="inline-flex items-center gap-2 bg-[#171715] text-[#FBF7EF] hover:bg-[#252522] font-dm-sans font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition-all cursor-pointer shadow-xs active:scale-97"
+                  className="inline-flex items-center gap-2 bg-[color:var(--cw-ink)] text-[color:var(--cw-paper)] hover:bg-[#252522] font-dm-sans font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition-all cursor-pointer shadow-xs active:scale-97"
                 >
                   <RotateCcw size={14} />
                   <span>Reset All Filters</span>
@@ -448,7 +448,7 @@ export default function ProductsClientPage({
                     </p>
                     <button
                       onClick={handleLoadMore}
-                      className="inline-flex items-center gap-2 bg-[#FBF7EF] hover:bg-[#ECE4D6] text-[#171715] border border-[#DED8CC] hover:border-[#171715]/40 font-dm-sans font-bold text-xs sm:text-sm px-6 py-3 rounded-xl transition-all cursor-pointer shadow-2xs active:scale-97"
+                      className="inline-flex items-center gap-2 bg-[color:var(--cw-paper)] hover:bg-[#ECE4D6] text-[color:var(--cw-ink)] border border-[color:var(--cw-line)] hover:border-[color:var(--cw-ink)]/40 font-dm-sans font-bold text-xs sm:text-sm px-6 py-3 rounded-xl transition-all cursor-pointer shadow-2xs active:scale-97"
                     >
                       <span>Load More Products</span>
                       <ChevronDown size={15} />

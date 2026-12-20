@@ -411,7 +411,7 @@ export default function CheckoutPage() {
   if (loading) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4">
-        <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-[#0A0A0A]"></div>
+        <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-[color:var(--cw-black)]"></div>
         <p className="text-sm font-medium text-zinc-500">Verifying session...</p>
       </div>
     );
@@ -420,7 +420,7 @@ export default function CheckoutPage() {
   if (!user) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4">
-        <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-[#0A0A0A]"></div>
+        <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-[color:var(--cw-black)]"></div>
         <p className="text-sm font-medium text-zinc-500">Redirecting to login...</p>
       </div>
     );
@@ -641,7 +641,7 @@ export default function CheckoutPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
-      <h1 className="text-2xl sm:text-3xl font-black text-[#0A0A0A] mb-4 sm:mb-8">Checkout</h1>
+      <h1 className="text-2xl sm:text-3xl font-black text-[color:var(--cw-black)] mb-4 sm:mb-8">Checkout</h1>
 
       {/* Step indicator */}
       <div className="flex items-center gap-2 mb-6 sm:mb-10">
@@ -652,7 +652,7 @@ export default function CheckoutPage() {
               className={cn(
                 "h-8 w-8 sm:h-9 sm:w-9 rounded-full flex items-center justify-center text-xs sm:text-sm font-bold flex-shrink-0 transition-all",
                 step > s.id ? "bg-[#22C55E] text-white cursor-pointer" :
-                step === s.id ? "bg-[#0A0A0A] text-white" :
+                step === s.id ? "bg-[color:var(--cw-black)] text-white" :
                 "bg-[#E5E5E5] text-[#9A9A9A] cursor-default",
               )}
               disabled={step <= s.id}
@@ -660,7 +660,7 @@ export default function CheckoutPage() {
             >
               {step > s.id ? <Check size={14} className="sm:w-4 sm:h-4" /> : s.id}
             </button>
-            <span className={cn("text-xs sm:text-sm font-medium hidden sm:block", step === s.id ? "text-[#0A0A0A]" : "text-[#9A9A9A]")}>
+            <span className={cn("text-xs sm:text-sm font-medium hidden sm:block", step === s.id ? "text-[color:var(--cw-black)]" : "text-[#9A9A9A]")}>
               {s.label}
             </span>
             {i < STEPS.length - 1 && (
@@ -677,55 +677,55 @@ export default function CheckoutPage() {
             {step === 1 && (
               <motion.div key="step1" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }}>
                 <div className="bg-white rounded-2xl border border-[#E5E5E5] p-4 sm:p-6">
-                  <h2 className="font-bold text-lg text-[#0A0A0A] mb-5">Shipping Address</h2>
+                  <h2 className="font-bold text-lg text-[color:var(--cw-black)] mb-5">Shipping Address</h2>
                   <div className="grid sm:grid-cols-2 gap-4">
                     {/* Full Name & Phone */}
                     <div className="flex flex-col gap-1.5 sm:col-span-1">
-                      <label htmlFor="addr-name" className="text-sm font-medium text-[#0A0A0A]">Full Name</label>
+                      <label htmlFor="addr-name" className="text-sm font-medium text-[color:var(--cw-black)]">Full Name</label>
                       <input
                         id="addr-name"
                         type="text"
                         placeholder="John Doe"
                         value={address.name || ""}
                         onChange={(e) => setAddress((a) => ({ ...a, name: e.target.value }))}
-                        className="h-10 px-3 rounded-lg border border-[#E5E5E5] text-sm focus:outline-none focus:ring-2 focus:ring-[#0A0A0A]"
+                        className="h-10 px-3 rounded-lg border border-[#E5E5E5] text-sm focus:outline-none focus:ring-2 focus:ring-[color:var(--cw-black)]"
                       />
                     </div>
                     <div className="flex flex-col gap-1.5 sm:col-span-1">
-                      <label htmlFor="addr-phone" className="text-sm font-medium text-[#0A0A0A]">Phone Number</label>
+                      <label htmlFor="addr-phone" className="text-sm font-medium text-[color:var(--cw-black)]">Phone Number</label>
                       <input
                         id="addr-phone"
                         type="tel"
                         placeholder="9876543210"
                         value={address.phone || ""}
                         onChange={(e) => setAddress((a) => ({ ...a, phone: e.target.value }))}
-                        className="h-10 px-3 rounded-lg border border-[#E5E5E5] text-sm focus:outline-none focus:ring-2 focus:ring-[#0A0A0A]"
+                        className="h-10 px-3 rounded-lg border border-[#E5E5E5] text-sm focus:outline-none focus:ring-2 focus:ring-[color:var(--cw-black)]"
                       />
                     </div>
 
                     {/* Address Line 1 */}
                     <div className="flex flex-col gap-1.5 sm:col-span-2">
-                      <label htmlFor="addr-line1" className="text-sm font-medium text-[#0A0A0A]">Address Line 1</label>
+                      <label htmlFor="addr-line1" className="text-sm font-medium text-[color:var(--cw-black)]">Address Line 1</label>
                       <input
                         id="addr-line1"
                         type="text"
                         placeholder="Flat/House No., Building, Street"
                         value={address.line1 || ""}
                         onChange={(e) => setAddress((a) => ({ ...a, line1: e.target.value }))}
-                        className="h-10 px-3 rounded-lg border border-[#E5E5E5] text-sm focus:outline-none focus:ring-2 focus:ring-[#0A0A0A]"
+                        className="h-10 px-3 rounded-lg border border-[#E5E5E5] text-sm focus:outline-none focus:ring-2 focus:ring-[color:var(--cw-black)]"
                       />
                     </div>
 
                     {/* Address Line 2 */}
                     <div className="flex flex-col gap-1.5 sm:col-span-2">
-                      <label htmlFor="addr-line2" className="text-sm font-medium text-[#0A0A0A]">Address Line 2 (Optional)</label>
+                      <label htmlFor="addr-line2" className="text-sm font-medium text-[color:var(--cw-black)]">Address Line 2 (Optional)</label>
                       <input
                         id="addr-line2"
                         type="text"
                         placeholder="Landmark, Area, Colony"
                         value={address.line2 || ""}
                         onChange={(e) => setAddress((a) => ({ ...a, line2: e.target.value }))}
-                        className="h-10 px-3 rounded-lg border border-[#E5E5E5] text-sm focus:outline-none focus:ring-2 focus:ring-[#0A0A0A]"
+                        className="h-10 px-3 rounded-lg border border-[#E5E5E5] text-sm focus:outline-none focus:ring-2 focus:ring-[color:var(--cw-black)]"
                       />
                     </div>
 
@@ -739,21 +739,21 @@ export default function CheckoutPage() {
 
                     {/* Company Name (Optional) */}
                     <div className="flex flex-col gap-1.5 sm:col-span-1">
-                      <label htmlFor="addr-companyName" className="text-sm font-medium text-[#0A0A0A]">Company Name (Optional)</label>
+                      <label htmlFor="addr-companyName" className="text-sm font-medium text-[color:var(--cw-black)]">Company Name (Optional)</label>
                       <input
                         id="addr-companyName"
                         type="text"
                         placeholder="e.g. Acme Media Pvt Ltd"
                         value={address.companyName || ""}
                         onChange={(e) => setAddress((a) => ({ ...a, companyName: e.target.value }))}
-                        className="h-10 px-3 rounded-lg border border-[#E5E5E5] text-sm focus:outline-none focus:ring-2 focus:ring-[#0A0A0A]"
+                        className="h-10 px-3 rounded-lg border border-[#E5E5E5] text-sm focus:outline-none focus:ring-2 focus:ring-[color:var(--cw-black)]"
                       />
                     </div>
 
                     {/* GSTIN (Optional) */}
                     <div className="flex flex-col gap-1.5 sm:col-span-1">
                       <div className="flex items-center justify-between">
-                        <label htmlFor="addr-gstin" className="text-sm font-medium text-[#0A0A0A]">GSTIN (Optional)</label>
+                        <label htmlFor="addr-gstin" className="text-sm font-medium text-[color:var(--cw-black)]">GSTIN (Optional)</label>
                         <span className="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">
                           Input Tax Credit
                         </span>
@@ -765,7 +765,7 @@ export default function CheckoutPage() {
                         value={address.gstin || ""}
                         maxLength={15}
                         onChange={(e) => setAddress((a) => ({ ...a, gstin: e.target.value.toUpperCase().replace(/\s/g, "") }))}
-                        className="h-10 px-3 rounded-lg border border-[#E5E5E5] text-sm focus:outline-none focus:ring-2 focus:ring-[#0A0A0A] font-mono uppercase tracking-wider placeholder:normal-case placeholder:tracking-normal placeholder:font-sans"
+                        className="h-10 px-3 rounded-lg border border-[#E5E5E5] text-sm focus:outline-none focus:ring-2 focus:ring-[color:var(--cw-black)] font-mono uppercase tracking-wider placeholder:normal-case placeholder:tracking-normal placeholder:font-sans"
                       />
                     </div>
                     {address.gstin && (
@@ -778,7 +778,7 @@ export default function CheckoutPage() {
 
                   {/* Shipping Method Section */}
                   <div className="mt-8 border-t border-[#E5E5E5] pt-6">
-                    <h3 className="font-bold text-base text-[#0A0A0A] mb-4">Choose Shipping Method</h3>
+                    <h3 className="font-bold text-base text-[color:var(--cw-black)] mb-4">Choose Shipping Method</h3>
                     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                       {activeShippingMethods.map((method) => {
                         const freeAbove = Number(method.freeAbove) || 0;
@@ -799,7 +799,7 @@ export default function CheckoutPage() {
                           className={cn(
                             "border rounded-xl p-4 flex flex-col justify-between cursor-pointer transition-all hover:bg-zinc-50",
                             shippingMethod === method.id
-                              ? "border-[#0A0A0A] bg-[#0A0A0A]/5 ring-1 ring-[#0A0A0A]"
+                              ? "border-[color:var(--cw-black)] bg-[color:var(--cw-black)]/5 ring-1 ring-[color:var(--cw-black)]"
                               : "border-[#E5E5E5] bg-white"
                           )}
                         >
@@ -813,11 +813,11 @@ export default function CheckoutPage() {
                               className="mt-1 h-4 w-4 accent-black text-brand-black cursor-pointer"
                             />
                             <div className="min-w-0">
-                              <p className="text-sm font-bold text-[#0A0A0A] truncate">{method.name}</p>
+                              <p className="text-sm font-bold text-[color:var(--cw-black)] truncate">{method.name}</p>
                               <p className="text-xs text-[#6B6B6B] mt-1 leading-normal">{description}</p>
                             </div>
                           </div>
-                          <p className="text-sm font-black text-[#0A0A0A] mt-3 text-right">
+                          <p className="text-sm font-black text-[color:var(--cw-black)] mt-3 text-right">
                             {cost === 0 ? "FREE" : formatPrice(cost)}
                           </p>
                         </label>
@@ -842,7 +842,7 @@ export default function CheckoutPage() {
             {step === 2 && (
               <motion.div key="step2" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }}>
                 <div className="bg-white rounded-2xl border border-[#E5E5E5] p-6">
-                  <h2 className="font-bold text-lg text-[#0A0A0A] mb-2">Payment Method</h2>
+                  <h2 className="font-bold text-lg text-[color:var(--cw-black)] mb-2">Payment Method</h2>
                   <div className="flex items-center gap-2 mb-6 p-3 bg-green-50 rounded-xl">
                     <ShieldCheck size={16} className="text-green-600" />
                     <p className="text-xs text-green-700 font-medium">100% secure checkout. Your payment info is encrypted.</p>
@@ -851,14 +851,14 @@ export default function CheckoutPage() {
                   <div className="space-y-3">
                     {/* Pay Online */}
                     <div 
-                      className="border rounded-xl p-4 border-[#0A0A0A] bg-[#0A0A0A]/5 ring-1 ring-[#0A0A0A]"
+                      className="border rounded-xl p-4 border-[color:var(--cw-black)] bg-[color:var(--cw-black)]/5 ring-1 ring-[color:var(--cw-black)]"
                     >
                       <div className="flex items-center gap-3">
                         <div className="h-5 w-5 rounded-full border-2 border-zinc-300 flex items-center justify-center flex-shrink-0">
-                          <div className="h-2.5 w-2.5 rounded-full bg-[#0A0A0A]" />
+                          <div className="h-2.5 w-2.5 rounded-full bg-[color:var(--cw-black)]" />
                         </div>
                         <div className="flex-1">
-                          <p className="text-sm font-bold text-[#0A0A0A]">Pay Online</p>
+                          <p className="text-sm font-bold text-[color:var(--cw-black)]">Pay Online</p>
                           <p className="text-xs text-[#6B6B6B] mt-0.5">UPI · Credit/Debit Card · Net Banking · Wallets</p>
                         </div>
                         <div className="flex items-center gap-1.5 flex-shrink-0">
@@ -882,7 +882,7 @@ export default function CheckoutPage() {
               <motion.div key="step3" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }}>
                 <div className="bg-white rounded-3xl border border-[#E5E5E5] p-6 space-y-6">
                   <div>
-                    <h2 className="font-bold text-lg text-[#0A0A0A] mb-1">Review Your Order</h2>
+                    <h2 className="font-bold text-lg text-[color:var(--cw-black)] mb-1">Review Your Order</h2>
                     <p className="text-xs text-zinc-500 font-medium">Please review item options, design requirements, and delivery coordinates.</p>
                   </div>
 
@@ -907,8 +907,8 @@ export default function CheckoutPage() {
                             <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
                               <div>
                                 <div className="flex justify-between items-start gap-4">
-                                  <h3 className="text-base font-bold text-[#0A0A0A] truncate">{item.name}</h3>
-                                  <p className="text-base font-black text-[#0A0A0A] shrink-0">
+                                  <h3 className="text-base font-bold text-[color:var(--cw-black)] truncate">{item.name}</h3>
+                                  <p className="text-base font-black text-[color:var(--cw-black)] shrink-0">
                                     {formatPrice(item.price * item.quantity)}
                                   </p>
                                 </div>
@@ -928,7 +928,7 @@ export default function CheckoutPage() {
                                       handleUpdateOptionOrQuantity(item.id, item, Math.max(moq, item.quantity - step));
                                     }}
                                     disabled={item.quantity <= (item.moq || 1)}
-                                    className="h-8 w-8 rounded-xl border border-[#E5E5E5] flex items-center justify-center hover:border-[#0A0A0A] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-[#E5E5E5] transition-all bg-white cursor-pointer"
+                                    className="h-8 w-8 rounded-xl border border-[#E5E5E5] flex items-center justify-center hover:border-[color:var(--cw-black)] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-[#E5E5E5] transition-all bg-white cursor-pointer"
                                     aria-label="Decrease quantity"
                                   >
                                     <Minus size={14} />
@@ -963,7 +963,7 @@ export default function CheckoutPage() {
                                       const step = Math.max(1, Number(item.increment || (item as any).quantityIncrement || 1));
                                       handleUpdateOptionOrQuantity(item.id, item, item.quantity + step);
                                     }}
-                                    className="h-8 w-8 rounded-xl border border-[#E5E5E5] flex items-center justify-center hover:border-[#0A0A0A] transition-all bg-white cursor-pointer"
+                                    className="h-8 w-8 rounded-xl border border-[#E5E5E5] flex items-center justify-center hover:border-[color:var(--cw-black)] transition-all bg-white cursor-pointer"
                                     aria-label="Increase quantity"
                                   >
                                     <Plus size={14} />
@@ -1005,7 +1005,7 @@ export default function CheckoutPage() {
                                             const newWidth = Number(e.target.value) || 1;
                                             handleUpdateOptionOrQuantity(item.id, item, item.quantity, opt.key, { ...dimensions, width: newWidth });
                                           }}
-                                          className="w-full h-10 px-3 rounded-lg border border-[#E5E5E5] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#0A0A0A]"
+                                          className="w-full h-10 px-3 rounded-lg border border-[#E5E5E5] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[color:var(--cw-black)]"
                                           placeholder="Width"
                                         />
                                         <span className="flex items-center text-xs font-bold text-zinc-400">×</span>
@@ -1017,7 +1017,7 @@ export default function CheckoutPage() {
                                             const newHeight = Number(e.target.value) || 1;
                                             handleUpdateOptionOrQuantity(item.id, item, item.quantity, opt.key, { ...dimensions, height: newHeight });
                                           }}
-                                          className="w-full h-10 px-3 rounded-lg border border-[#E5E5E5] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#0A0A0A]"
+                                          className="w-full h-10 px-3 rounded-lg border border-[#E5E5E5] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[color:var(--cw-black)]"
                                           placeholder="Height"
                                         />
                                       </div>
@@ -1035,7 +1035,7 @@ export default function CheckoutPage() {
                                         id={`review-opt-${opt.key}-${item.id}`}
                                         value={currentOptions[opt.key] || opt.defaultValue}
                                         onChange={(e) => handleUpdateOptionOrQuantity(item.id, item, item.quantity, opt.key, e.target.value)}
-                                        className="w-full appearance-none px-3 py-2 pr-8 bg-white border border-[#E5E5E5] rounded-xl text-[#0A0A0A] text-xs font-semibold focus:outline-none focus:border-brand-black focus:ring-1 focus:ring-[#0A0A0A] cursor-pointer transition-all duration-200 hover:border-zinc-450"
+                                        className="w-full appearance-none px-3 py-2 pr-8 bg-white border border-[#E5E5E5] rounded-xl text-[color:var(--cw-black)] text-xs font-semibold focus:outline-none focus:border-brand-black focus:ring-1 focus:ring-[color:var(--cw-black)] cursor-pointer transition-all duration-200 hover:border-zinc-450"
                                       >
                                         {opt.choices?.map((choice) => (
                                           <option key={choice.value} value={choice.value}>
@@ -1086,7 +1086,7 @@ export default function CheckoutPage() {
 
                             {/* Add/Upload Files */}
                             <div>
-                              <label className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-zinc-50 hover:bg-zinc-100 border border-[#E5E5E5] rounded-xl text-xs font-bold text-[#0A0A0A] cursor-pointer transition-colors">
+                              <label className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-zinc-50 hover:bg-zinc-100 border border-[#E5E5E5] rounded-xl text-xs font-bold text-[color:var(--cw-black)] cursor-pointer transition-colors">
                                 <Upload size={12} className={uploadingItemId === item.id ? "animate-spin" : ""} />
                                 <span>{uploadingItemId === item.id ? "Uploading..." : "Upload Files"}</span>
                                 <input
@@ -1111,7 +1111,7 @@ export default function CheckoutPage() {
                                 className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 accent-black cursor-pointer mt-0.5"
                               />
                               <div className="min-w-0">
-                                <p className="text-xs font-bold text-[#0A0A0A]">I need help creating / adjusting the design</p>
+                                <p className="text-xs font-bold text-[color:var(--cw-black)]">I need help creating / adjusting the design</p>
                                 <p className="text-[10px] text-zinc-500 leading-normal">Our design team will assist with formatting, sizing, and details</p>
                               </div>
                             </label>
@@ -1122,7 +1122,7 @@ export default function CheckoutPage() {
                                 value={parsed.specs}
                                 onChange={(e) => handleUpdateItemField(item.id, item, { specs: e.target.value })}
                                 placeholder="Enter specific guidelines, size preferences, text to print, or other notes for the production team..."
-                                className="w-full h-16 p-2.5 bg-white border border-[#E5E5E5] rounded-xl text-xs text-[#0A0A0A] placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-[#0A0A0A] resize-none"
+                                className="w-full h-16 p-2.5 bg-white border border-[#E5E5E5] rounded-xl text-xs text-[color:var(--cw-black)] placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-[color:var(--cw-black)] resize-none"
                               />
                             </div>
                           </div>
@@ -1132,9 +1132,9 @@ export default function CheckoutPage() {
                   </div>
                   {/* Delivery address summary */}
                   <div className="bg-[#FAFAFA] rounded-xl p-4 mb-6">
-                    <p className="text-xs font-semibold text-[#0A0A0A] mb-1">Delivering to</p>
+                    <p className="text-xs font-semibold text-[color:var(--cw-black)] mb-1">Delivering to</p>
                     <p className="text-sm text-[#6B6B6B]">
-                      {address.companyName ? <span className="font-semibold text-[#0A0A0A]">{address.companyName} · </span> : null}
+                      {address.companyName ? <span className="font-semibold text-[color:var(--cw-black)]">{address.companyName} · </span> : null}
                       {address.name} · {address.phone}<br />
                       {address.line1}{address.line2 ? `, ${address.line2}` : ""}<br />
                       {address.city}, {address.state} – {address.pincode}
@@ -1173,7 +1173,7 @@ export default function CheckoutPage() {
         {/* Order summary */}
         <div className="lg:col-span-1">
           <div className="bg-white rounded-2xl border border-[#E5E5E5] p-5 sticky top-24 space-y-4">
-            <h3 className="font-bold text-sm text-[#0A0A0A]">Order Summary</h3>
+            <h3 className="font-bold text-sm text-[color:var(--cw-black)]">Order Summary</h3>
 
             {/* Coupon Code Input & Applied State */}
             <div className="space-y-1.5">
@@ -1205,11 +1205,11 @@ export default function CheckoutPage() {
                     value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value)}
                     placeholder="Coupon (e.g. WELCOME10)"
-                    className="flex-1 px-3 py-1.5 text-xs font-mono uppercase bg-zinc-50 border border-[#E5E5E5] rounded-xl text-[#0A0A0A] focus:outline-none focus:border-[#0A0A0A]"
+                    className="flex-1 px-3 py-1.5 text-xs font-mono uppercase bg-zinc-50 border border-[#E5E5E5] rounded-xl text-[color:var(--cw-black)] focus:outline-none focus:border-[color:var(--cw-black)]"
                   />
                   <button
                     type="submit"
-                    className="px-3 py-1.5 rounded-xl bg-[#0A0A0A] hover:bg-zinc-800 text-white font-bold text-xs cursor-pointer transition-colors"
+                    className="px-3 py-1.5 rounded-xl bg-[color:var(--cw-black)] hover:bg-zinc-800 text-white font-bold text-xs cursor-pointer transition-colors"
                   >
                     Apply
                   </button>
@@ -1241,7 +1241,7 @@ export default function CheckoutPage() {
                   <span>SGST</span>
                   <span className="font-mono">{formatPrice(displayBreakdown.sgst)}</span>
                 </div>
-                <div className="flex justify-between text-[#0A0A0A] font-bold border-t border-zinc-200 pt-1 mt-1">
+                <div className="flex justify-between text-[color:var(--cw-black)] font-bold border-t border-zinc-200 pt-1 mt-1">
                   <span>Total GST ({displayBreakdown.effectiveGstPct}% {displayBreakdown.pricesIncludeGst ? "included" : "added"})</span>
                   <span className="font-mono">{formatPrice(displayBreakdown.gstAmount)}</span>
                 </div>
@@ -1263,7 +1263,7 @@ export default function CheckoutPage() {
                 </div>
               )}
 
-              <div className="border-t border-[#E5E5E5] pt-2 flex justify-between font-bold text-base text-[#0A0A0A]">
+              <div className="border-t border-[#E5E5E5] pt-2 flex justify-between font-bold text-base text-[color:var(--cw-black)]">
                 <span>Total Payable</span>
                 <span className="font-mono font-black">{formatPrice(displayBreakdown.total)}</span>
               </div>

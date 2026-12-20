@@ -6,7 +6,7 @@ interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
 }
 
 const variantClasses = {
-  default: "bg-[#0A0A0A] text-white",
+  default: "bg-[color:var(--cw-black)] text-white",
   success: "bg-emerald-100 text-emerald-800",
   warning: "bg-amber-100 text-amber-800",
   error: "bg-red-100 text-red-800",

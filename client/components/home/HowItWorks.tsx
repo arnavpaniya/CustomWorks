@@ -142,24 +142,24 @@ export default function HowItWorks() {
     <section
       id="how-it-works"
       ref={containerRef}
-      className="relative py-12 sm:py-28 bg-[#F5EFE4] text-[#211B2B] overflow-hidden select-none"
+      className="relative py-12 sm:py-28 bg-[color:var(--cw-paper4)] text-[color:var(--cw-ink2)] overflow-hidden select-none"
       style={{
         backgroundImage:
-          "radial-gradient(ellipse 65% 55% at 50% 50%, #FAF6EE 0%, #F5EFE4 65%, #EFE7D8 100%)",
+          "radial-gradient(ellipse 65% 55% at 50% 50%, var(--cw-glow-1) 0%, var(--cw-glow-2) 65%, var(--cw-glow-3) 100%)",
       }}
       aria-label="How an idea becomes a finished product — 4-stage production cycle"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* ── SECTION HEADER ── */}
         <div className="text-center mb-8 sm:mb-16">
-          <h2 className="font-anton uppercase text-3xl sm:text-4xl md:text-5xl lg:text-[54px] text-[#211B2B] tracking-tight leading-[1.08]">
+          <h2 className="font-anton uppercase text-3xl sm:text-4xl md:text-5xl lg:text-[54px] text-[color:var(--cw-ink2)] tracking-tight leading-[1.08]">
             HOW AN IDEA BECOMES{" "}
-            <span className="relative inline-block bg-[#211B2B] px-3.5 py-0.5 rounded-[.14em] text-[#FFF8EE] shadow-xs">
+            <span className="relative inline-block bg-[color:var(--cw-ink2)] px-3.5 py-0.5 rounded-[.14em] text-[#FFF8EE] shadow-xs">
               REAL
             </span>
           </h2>
 
-          <p className="font-dm-sans text-xs sm:text-base md:text-lg text-[#211B2B]/80 max-w-xl mx-auto mt-2.5 sm:mt-3.5 leading-relaxed font-normal">
+          <p className="font-dm-sans text-xs sm:text-base md:text-lg text-[color:var(--cw-ink2)]/80 max-w-xl mx-auto mt-2.5 sm:mt-3.5 leading-relaxed font-normal">
             From your first sketch or requirement to finished products delivered to your door.
           </p>
         </div>
@@ -169,7 +169,7 @@ export default function HowItWorks() {
           
           {/* COLUMN 1: PURE BORDER-TO-BORDER MOTION REEL */}
           <div className="flex flex-col items-center">
-            <div className="relative w-full max-w-[280px] xs:max-w-[320px] sm:max-w-[370px] lg:max-w-[390px] aspect-[9/16] rounded-3xl bg-[#F5F0E6] border-2 border-[#211B2B] shadow-[0_20px_48px_rgba(33,27,43,0.12),0_2px_8px_rgba(33,27,43,0.06)] overflow-hidden">
+            <div className="relative w-full max-w-[280px] xs:max-w-[320px] sm:max-w-[370px] lg:max-w-[390px] aspect-[9/16] rounded-3xl bg-[color:var(--cw-paper3)] border-2 border-[color:var(--cw-ink2)] shadow-[0_20px_48px_rgba(33,27,43,0.12),0_2px_8px_rgba(33,27,43,0.06)] overflow-hidden">
               <div className={`w-full h-full cw-reel ${styles.reel}`}>
                 <svg
                   viewBox="0 0 1080 1920"
@@ -991,7 +991,7 @@ export default function HowItWorks() {
                         x="540"
                         y="1265"
                         fontSize="100"
-                        style={{ fill: "#C9FF00" }}
+                        style={{ fill: "var(--cw-lime-svg)" }}
                       >
                         GOT AN IDEA?
                       </text>
@@ -1059,18 +1059,18 @@ export default function HowItWorks() {
                       tabIndex={0}
                       role="button"
                       aria-pressed={isActive}
-                      className={`flex items-center gap-3 sm:gap-3.5 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-xl sm:rounded-2xl transition-all duration-300 cursor-pointer select-none text-left focus-visible:outline-2 focus-visible:outline-[#211B2B] active:scale-[0.99] ${
+                      className={`flex items-center gap-3 sm:gap-3.5 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-xl sm:rounded-2xl transition-all duration-300 cursor-pointer select-none text-left focus-visible:outline-2 focus-visible:outline-[color:var(--cw-ink2)] active:scale-[0.99] ${
                         isActive
-                          ? "bg-[#FFF8EE] border-2 border-[#211B2B] shadow-[0_8px_24px_rgba(33,27,43,0.1)]"
-                          : "bg-white/40 hover:bg-white/80 border border-transparent hover:border-[#211B2B]/20"
+                          ? "bg-[#FFF8EE] border-2 border-[color:var(--cw-ink2)] shadow-[0_8px_24px_rgba(33,27,43,0.1)]"
+                          : "bg-white/40 hover:bg-white/80 border border-transparent hover:border-[color:var(--cw-ink2)]/20"
                       }`}
                     >
                       {/* Step Number Tag */}
                       <span
                         className={`font-mono text-xs font-bold px-2 py-0.5 rounded transition-colors shrink-0 ${
                           isActive
-                            ? "bg-[#FF6B62] text-[#FFF8EE]"
-                            : "bg-[#211B2B]/10 text-[#211B2B]"
+                            ? "bg-[color:var(--cw-coral)] text-[#FFF8EE]"
+                            : "bg-[color:var(--cw-ink2)]/10 text-[color:var(--cw-ink2)]"
                         }`}
                       >
                         {step.number}
@@ -1078,17 +1078,17 @@ export default function HowItWorks() {
 
                       {/* Title & Minimal Info */}
                       <div className="overflow-hidden min-w-0">
-                        <h3 className="font-anton uppercase tracking-wide text-base sm:text-xl text-[#211B2B] leading-tight">
+                        <h3 className="font-anton uppercase tracking-wide text-base sm:text-xl text-[color:var(--cw-ink2)] leading-tight">
                           {step.title}
                         </h3>
-                        <p className="font-dm-sans text-[11.5px] sm:text-xs text-[#211B2B]/80 leading-snug line-clamp-2 sm:line-clamp-none break-words mt-0.5">
+                        <p className="font-dm-sans text-[11.5px] sm:text-xs text-[color:var(--cw-ink2)]/80 leading-snug line-clamp-2 sm:line-clamp-none break-words mt-0.5">
                           {step.tagline}
                         </p>
                       </div>
 
                       {/* Active indicator dot */}
                       {isActive && (
-                        <div className="ml-auto w-2 h-2 rounded-full bg-[#FF6B62] ring-4 ring-[#FF6B62]/25 shrink-0" />
+                        <div className="ml-auto w-2 h-2 rounded-full bg-[color:var(--cw-coral)] ring-4 ring-[color:var(--cw-coral)]/25 shrink-0" />
                       )}
                     </div>
 

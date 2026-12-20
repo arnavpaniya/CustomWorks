@@ -70,12 +70,12 @@ export default function WishlistPage() {
 
   if (loading || (productsLoading && productIds.length > 0 && wishlist.length === 0)) {
     return (
-      <main className="min-h-[60vh] bg-[#F5F0E6] px-4 py-8 text-[#171715] sm:px-6 sm:py-12 lg:px-8">
+      <main className="min-h-[60vh] bg-[color:var(--cw-paper3)] px-4 py-8 text-[color:var(--cw-ink)] sm:px-6 sm:py-12 lg:px-8">
         <div className="mx-auto max-w-6xl animate-pulse">
-          <div className="mb-7 h-12 w-48 rounded-none bg-[#DED8CC]/70 pb-5" />
+          <div className="mb-7 h-12 w-48 rounded-none bg-[color:var(--cw-line)]/70 pb-5" />
           <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
             {Array.from({ length: Math.min(productIds.length || 4, 4) }).map((_, i) => (
-              <div key={i} className="aspect-[3/4] border border-[#DED8CC] bg-[#FBF7EF]" />
+              <div key={i} className="aspect-[3/4] border border-[color:var(--cw-line)] bg-[color:var(--cw-paper)]" />
             ))}
           </div>
         </div>
@@ -86,9 +86,9 @@ export default function WishlistPage() {
   if (!user) return null;
 
   return (
-    <main className="min-h-[60vh] bg-[#F5F0E6] px-4 py-8 text-[#171715] sm:px-6 sm:py-12 lg:px-8">
+    <main className="min-h-[60vh] bg-[color:var(--cw-paper3)] px-4 py-8 text-[color:var(--cw-ink)] sm:px-6 sm:py-12 lg:px-8">
       <div className="mx-auto max-w-6xl">
-        <header className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-[#DED8CC] pb-5 sm:mb-9">
+        <header className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-[color:var(--cw-line)] pb-5 sm:mb-9">
           <div>
             <p className="font-dm-sans text-[10px] font-bold uppercase tracking-[.2em] text-[#6B675F]">
               Your collection / {wishlist.length} saved
@@ -97,7 +97,7 @@ export default function WishlistPage() {
           </div>
           <Link
             href="/products"
-            className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider underline decoration-[#171715]/30 underline-offset-4 hover:decoration-[#171715]"
+            className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider underline decoration-[color:var(--cw-ink)]/30 underline-offset-4 hover:decoration-[color:var(--cw-ink)]"
           >
             Shop products <ArrowRight size={14} />
           </Link>
@@ -106,8 +106,8 @@ export default function WishlistPage() {
         {wishlist.length ? (
           <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
             {wishlist.map((item) => (
-              <article key={item.id} className="group flex min-w-0 flex-col border border-[#DED8CC] bg-[#FBF7EF]">
-                <div className="relative aspect-square overflow-hidden border-b border-[#DED8CC] bg-white">
+              <article key={item.id} className="group flex min-w-0 flex-col border border-[color:var(--cw-line)] bg-[color:var(--cw-paper)]">
+                <div className="relative aspect-square overflow-hidden border-b border-[color:var(--cw-line)] bg-white">
                   <Link href={`/products/${item.slug}`} aria-label={`View ${item.name}`} className="absolute inset-0">
                     <WishlistCardImage
                       src={item.images?.[0] ?? "/images/placeholder-product.jpg"}
@@ -122,12 +122,12 @@ export default function WishlistPage() {
                       toast.success("Removed from wishlist");
                     }}
                     aria-label={`Remove ${item.name} from wishlist`}
-                    className="absolute right-2 top-2 z-10 grid h-9 w-9 place-items-center border border-[#DED8CC] bg-[#FBF7EF] text-[#171715] transition-colors hover:bg-[#171715] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171715]"
+                    className="absolute right-2 top-2 z-10 grid h-9 w-9 place-items-center border border-[color:var(--cw-line)] bg-[color:var(--cw-paper)] text-[color:var(--cw-ink)] transition-colors hover:bg-[color:var(--cw-ink)] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--cw-ink)]"
                   >
                     <X size={15} />
                   </button>
                   {item.badge && (
-                    <span className="absolute bottom-2 left-2 max-w-[calc(100%-1rem)] truncate bg-[#C9FF00] px-2 py-1 font-dm-sans text-[9px] font-bold uppercase tracking-wider">
+                    <span className="absolute bottom-2 left-2 max-w-[calc(100%-1rem)] truncate bg-[color:var(--cw-lime)] px-2 py-1 font-dm-sans text-[9px] font-bold uppercase tracking-wider">
                       {item.badge}
                     </span>
                   )}
@@ -139,14 +139,14 @@ export default function WishlistPage() {
                   <h2 className="mt-1 line-clamp-2 min-h-[2.5rem] font-anton text-base uppercase leading-tight sm:min-h-[3rem] sm:text-xl">
                     <Link
                       href={`/products/${item.slug}`}
-                      className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171715]"
+                      className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--cw-ink)]"
                     >
                       {item.name}
                     </Link>
                   </h2>
                   <p className="mt-2 text-[11px] leading-4 text-[#77736B]">
                     From{" "}
-                    <strong className="text-[#171715]">
+                    <strong className="text-[color:var(--cw-ink)]">
                       {item.basePrice > 0 ? formatPrice(item.basePrice) : "Quote on request"}
                     </strong>
                     {item.basePrice > 0 ? " / unit" : ""}
@@ -155,7 +155,7 @@ export default function WishlistPage() {
                     <Button
                       variant="accent"
                       size="sm"
-                      className="h-10 w-full gap-1 rounded-none border border-[#171715] bg-[#C9FF00] px-2 font-dm-sans text-[10px] font-bold uppercase tracking-wide text-[#171715] shadow-[2px_2px_0_#171715] hover:bg-[#d5ff32] sm:text-xs"
+                      className="h-10 w-full gap-1 rounded-none border border-[color:var(--cw-ink)] bg-[color:var(--cw-lime)] px-2 font-dm-sans text-[10px] font-bold uppercase tracking-wide text-[color:var(--cw-ink)] shadow-[2px_2px_0_#171715] hover:bg-[#d5ff32] sm:text-xs"
                     >
                       Customize <ArrowRight size={13} />
                     </Button>
@@ -165,8 +165,8 @@ export default function WishlistPage() {
             ))}
           </div>
         ) : (
-          <section className="border border-[#DED8CC] bg-[#FBF7EF] px-6 py-14 text-center sm:py-20">
-            <span className="mx-auto mb-5 grid h-14 w-14 place-items-center border border-[#DED8CC] bg-[#F5F0E6]">
+          <section className="border border-[color:var(--cw-line)] bg-[color:var(--cw-paper)] px-6 py-14 text-center sm:py-20">
+            <span className="mx-auto mb-5 grid h-14 w-14 place-items-center border border-[color:var(--cw-line)] bg-[color:var(--cw-paper3)]">
               <Heart size={23} />
             </span>
             <p className="font-dm-sans text-[10px] font-bold uppercase tracking-[.18em] text-[#77736B]">
@@ -180,7 +180,7 @@ export default function WishlistPage() {
               <Button
                 variant="accent"
                 size="md"
-                className="gap-2 rounded-none border border-[#171715] bg-[#C9FF00] font-dm-sans text-[#171715] shadow-[3px_3px_0_#171715] hover:bg-[#d5ff32]"
+                className="gap-2 rounded-none border border-[color:var(--cw-ink)] bg-[color:var(--cw-lime)] font-dm-sans text-[color:var(--cw-ink)] shadow-[3px_3px_0_#171715] hover:bg-[#d5ff32]"
               >
                 Shop products <ArrowRight size={15} />
               </Button>

@@ -106,7 +106,7 @@ function SuccessContent() {
     return (
       <div className="max-w-2xl mx-auto px-4 py-20 text-center flex flex-col items-center justify-center">
         <Loader2 className="animate-spin text-zinc-900 mb-6" size={56} />
-        <h1 className="text-3xl font-black text-[#0A0A0A] mb-3">Verifying Payment...</h1>
+        <h1 className="text-3xl font-black text-[color:var(--cw-black)] mb-3">Verifying Payment...</h1>
         <p className="text-[#6B6B6B] max-w-md text-sm sm:text-base">
           Please wait while we confirm your payment transaction with Razorpay. Do not refresh or close this page.
         </p>
@@ -121,13 +121,13 @@ function SuccessContent() {
         <div className="flex justify-center mb-6">
           <XCircle size={64} className="text-red-500" />
         </div>
-        <h1 className="text-3xl font-black text-[#0A0A0A] mb-4">Verification Pending or Failed</h1>
+        <h1 className="text-3xl font-black text-[color:var(--cw-black)] mb-4">Verification Pending or Failed</h1>
         <p className="text-[#6B6B6B] mb-8 max-w-md text-sm sm:text-base">
           {errorMessage || "We couldn't verify your payment status with the gateway."}
           <br />
           If you have been charged, rest assured we will update your order status once verified.
         </p>
-        <p className="text-sm font-semibold text-[#0A0A0A] mb-6">
+        <p className="text-sm font-semibold text-[color:var(--cw-black)] mb-6">
           Order ID: <span className="font-mono bg-zinc-100 px-2 py-1 rounded">{orderId || "N/A"}</span>
         </p>
 
@@ -140,7 +140,7 @@ function SuccessContent() {
             }}
             variant="outline" 
             size="lg"
-            className="flex items-center gap-2 border-[#0A0A0A] hover:bg-[#FAFAFA]"
+            className="flex items-center gap-2 border-[color:var(--cw-black)] hover:bg-[#FAFAFA]"
           >
             <RefreshCw size={16} /> Re-verify Payment
           </Button>
@@ -157,7 +157,7 @@ function SuccessContent() {
       <div className="flex justify-center mb-6">
         <CheckCircle2 size={64} className="text-green-500" />
       </div>
-      <h1 className="text-4xl font-black text-[#0A0A0A] mb-4">Payment Successful!</h1>
+      <h1 className="text-4xl font-black text-[color:var(--cw-black)] mb-4">Payment Successful!</h1>
       <p className="text-[#6B6B6B] mb-8 text-lg">
         Thank you for your order. We are now processing it.
         <br />

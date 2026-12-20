@@ -34,7 +34,7 @@ const sections = [
         </p>
         <p className="mt-2.5">
           By accessing or using our Platform, you acknowledge that you have read and agreed to the practices outlined in this policy. If you have any inquiries, you can reach our compliance team directly at{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`} className="font-bold underline text-[#171715] hover:text-[#777168]">
+          <a href={`mailto:${CONTACT_EMAIL}`} className="font-bold underline text-[color:var(--cw-ink)] hover:text-[#777168]">
             {CONTACT_EMAIL}
           </a>.
         </p>
@@ -46,7 +46,7 @@ const sections = [
     title: "2. Information Collection",
     content: (
       <>
-        <p className="font-bold text-[#171715] mb-1">2.1 Personal Information</p>
+        <p className="font-bold text-[color:var(--cw-ink)] mb-1">2.1 Personal Information</p>
         <p>When you place an order, request a corporate quote, or register an account, we may collect:</p>
         <ul className="list-disc list-inside space-y-1.5 mt-2">
           <li><strong>Identity Data:</strong> Full name, company name, GSTIN (for corporate tax invoicing).</li>
@@ -55,7 +55,7 @@ const sections = [
           <li><strong>Transaction History:</strong> Order IDs, quantities, invoices, and communication logs.</li>
         </ul>
 
-        <p className="font-bold text-[#171715] mt-4 mb-1">2.2 Non-Personal Usage Data</p>
+        <p className="font-bold text-[color:var(--cw-ink)] mt-4 mb-1">2.2 Non-Personal Usage Data</p>
         <p>We automatically log device identifiers, browser types, referral URLs, and interaction patterns to improve platform speed, responsive formatting, and user experience.</p>
       </>
     ),
@@ -137,7 +137,7 @@ const sections = [
         </ul>
         <p className="mt-3">
           To exercise any of these rights, contact our privacy officer at{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`} className="font-bold underline text-[#171715]">
+          <a href={`mailto:${CONTACT_EMAIL}`} className="font-bold underline text-[color:var(--cw-ink)]">
             {CONTACT_EMAIL}
           </a>.
         </p>
@@ -169,14 +169,14 @@ export default function PrivacyPolicyPage() {
         {sections.map(({ icon: Icon, title, content }) => (
           <article
             key={title}
-            className="p-6 sm:p-8 rounded-3xl bg-[#FBF7EF] border border-[#DED8CC] shadow-[0_2px_12px_rgba(23,23,21,0.03)]"
+            className="p-6 sm:p-8 rounded-3xl bg-[color:var(--cw-paper)] border border-[color:var(--cw-line)] shadow-[0_2px_12px_rgba(23,23,21,0.03)]"
           >
             <div className="flex items-start gap-4">
-              <div className="w-10 h-10 rounded-xl bg-[#FAF5EA] border border-[#DED8CC] flex items-center justify-center shrink-0 mt-0.5 text-[#171715]">
+              <div className="w-10 h-10 rounded-xl bg-[color:var(--cw-paper2)] border border-[color:var(--cw-line)] flex items-center justify-center shrink-0 mt-0.5 text-[color:var(--cw-ink)]">
                 <Icon size={18} className="stroke-[2.2]" />
               </div>
               <div className="min-w-0 flex-1">
-                <h2 className="font-anton uppercase tracking-wide text-xl sm:text-2xl text-[#171715] mb-3">
+                <h2 className="font-anton uppercase tracking-wide text-xl sm:text-2xl text-[color:var(--cw-ink)] mb-3">
                   {title}
                 </h2>
                 <div className="font-dm-sans text-xs sm:text-sm text-[#4A4843] leading-relaxed">

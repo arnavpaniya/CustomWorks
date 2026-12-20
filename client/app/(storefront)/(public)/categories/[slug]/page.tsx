@@ -41,7 +41,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
     mainEntity: { "@type": "ItemList", itemListElement: products.map((product, index) => ({ "@type": "ListItem", position: index + 1, url: `${SITE_URL}/products/${product.slug}`, name: product.name })) },
     breadcrumb: { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: SITE_URL }, { "@type": "ListItem", position: 2, name: "Products", item: `${SITE_URL}/products` }, { "@type": "ListItem", position: 3, name: category, item: `${SITE_URL}/categories/${slug}` }] },
   };
-  return <section className="min-h-screen bg-[#F5F0E6] px-4 py-12 sm:px-8">
+  return <section className="min-h-screen bg-[color:var(--cw-paper3)] px-4 py-12 sm:px-8">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
     <div className="mx-auto max-w-7xl">
       <nav aria-label="Breadcrumb" className="mb-5 text-sm"><Link href="/">Home</Link> / <Link href="/products">Products</Link> / {category}</nav>

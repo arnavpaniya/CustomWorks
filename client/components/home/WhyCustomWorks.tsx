@@ -65,10 +65,10 @@ export default function WhyCustomWorks() {
   return (
     <section
       id="why-customworks"
-      className="py-12 sm:py-28 bg-[#F5EFE4] text-[#211B2B] relative overflow-hidden"
+      className="py-12 sm:py-28 bg-[color:var(--cw-paper4)] text-[color:var(--cw-ink2)] relative overflow-hidden"
       style={{
         backgroundImage:
-          "radial-gradient(ellipse 65% 55% at 50% 50%, #FAF6EE 0%, #F5EFE4 65%, #EFE7D8 100%)",
+          "radial-gradient(ellipse 65% 55% at 50% 50%, var(--cw-glow-1) 0%, var(--cw-glow-2) 65%, var(--cw-glow-3) 100%)",
       }}
       aria-label="Why CustomWorks — creative custom merchandise studio"
     >
@@ -76,30 +76,30 @@ export default function WhyCustomWorks() {
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 sm:mb-16 gap-3 sm:gap-4">
           <div>
-            <h2 className="font-anton uppercase tracking-tight text-[1.85rem] xs:text-3xl sm:text-4xl md:text-5xl lg:text-[52px] leading-[1.12] text-[#211B2B]">
+            <h2 className="font-anton uppercase tracking-tight text-[1.85rem] xs:text-3xl sm:text-4xl md:text-5xl lg:text-[52px] leading-[1.12] text-[color:var(--cw-ink2)]">
               PRINT MERCH WITHOUT THE{" "}
-              <span className="relative inline-block bg-[#FF6B62] px-2.5 xs:px-3.5 py-0.5 rounded-[.14em] text-[#FFF8EE]">
+              <span className="relative inline-block bg-[color:var(--cw-coral)] px-2.5 xs:px-3.5 py-0.5 rounded-[.14em] text-[#FFF8EE]">
                 FRICTION
               </span>
             </h2>
 
-            <p className="font-dm-sans text-xs sm:text-sm text-[#211B2B]/80 mt-2.5 sm:mt-3 max-w-lg leading-relaxed font-normal">
+            <p className="font-dm-sans text-xs sm:text-sm text-[color:var(--cw-ink2)]/80 mt-2.5 sm:mt-3 max-w-lg leading-relaxed font-normal">
               A modern creative merchandise studio built on transparent pricing, meticulous quality calibration, and responsive communication.
             </p>
 
             {/* Mobile Studio Accent & Swipe Hint */}
             <div className="flex items-center justify-between mt-3 lg:hidden">
-              <span className="font-caveat text-lg xs:text-xl text-[#211B2B]/90 rotate-[-2deg] inline-block">
+              <span className="font-caveat text-lg xs:text-xl text-[color:var(--cw-ink2)]/90 rotate-[-2deg] inline-block">
                 crafted with love in Bangalore ✦
               </span>
-              <span className="font-mono text-[10.5px] text-[#211B2B]/50 tracking-wider md:hidden select-none">
+              <span className="font-mono text-[10.5px] text-[color:var(--cw-ink2)]/50 tracking-wider md:hidden select-none">
                 SWIPE &rarr;
               </span>
             </div>
           </div>
 
           <div className="hidden lg:block shrink-0">
-            <span className="font-caveat text-2xl text-[#211B2B] rotate-[-3deg] inline-block">
+            <span className="font-caveat text-2xl text-[color:var(--cw-ink2)] rotate-[-3deg] inline-block">
               crafted with love in Bangalore ✦
             </span>
           </div>
@@ -117,12 +117,12 @@ export default function WhyCustomWorks() {
             return (
               <div
                 key={v.num}
-                className="w-[84vw] max-w-[335px] shrink-0 md:shrink md:w-auto snap-center bg-[#FFF8EE] rounded-2xl sm:rounded-3xl p-5 sm:p-8 border-2 border-[#211B2B] shadow-[0_12px_32px_rgba(33,27,43,0.08)] flex flex-col justify-between group hover:-translate-y-1 transition-all duration-300"
+                className="w-[84vw] max-w-[335px] shrink-0 md:shrink md:w-auto snap-center bg-[#FFF8EE] rounded-2xl sm:rounded-3xl p-5 sm:p-8 border-2 border-[color:var(--cw-ink2)] shadow-[0_12px_32px_rgba(33,27,43,0.08)] flex flex-col justify-between group hover:-translate-y-1 transition-all duration-300"
               >
                 <div>
                   {/* Top Bar with Number and Tag */}
                   <div className="flex items-center justify-between mb-5 sm:mb-6">
-                    <span className="font-anton text-2xl text-[#211B2B]/40 group-hover:text-[#211B2B] transition-colors">
+                    <span className="font-anton text-2xl text-[color:var(--cw-ink2)]/40 group-hover:text-[color:var(--cw-ink2)] transition-colors">
                       {v.num}
                     </span>
                     <span
@@ -135,10 +135,10 @@ export default function WhyCustomWorks() {
 
                   {/* Icon & Title */}
                   <div className="flex items-center gap-3 mb-3.5">
-                    <div className="w-10 h-10 rounded-xl bg-[#B9F4D0] border border-[#211B2B]/20 flex items-center justify-center text-[#211B2B] shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-[#B9F4D0] border border-[color:var(--cw-ink2)]/20 flex items-center justify-center text-[color:var(--cw-ink2)] shrink-0">
                       <Icon size={20} />
                     </div>
-                    <h3 className="font-anton uppercase tracking-wide text-xl sm:text-2xl text-[#211B2B] leading-tight">
+                    <h3 className="font-anton uppercase tracking-wide text-xl sm:text-2xl text-[color:var(--cw-ink2)] leading-tight">
                       {v.title}
                     </h3>
                   </div>
@@ -151,10 +151,10 @@ export default function WhyCustomWorks() {
 
                 {/* Hand-drawn editorial aside */}
                 <div className="pt-4 sm:pt-6 mt-4 sm:mt-6 border-t border-[#E4DDEA] flex items-center justify-between">
-                  <span className="font-caveat text-base sm:text-lg text-[#211B2B]">
+                  <span className="font-caveat text-base sm:text-lg text-[color:var(--cw-ink2)]">
                     {v.aside}
                   </span>
-                  <span className="w-2 h-2 rounded-full bg-[#FF6B62]" />
+                  <span className="w-2 h-2 rounded-full bg-[color:var(--cw-coral)]" />
                 </div>
               </div>
             );
@@ -170,8 +170,8 @@ export default function WhyCustomWorks() {
               aria-label={`Go to slide ${v.num}`}
               className={`transition-all duration-300 rounded-full cursor-pointer ${
                 activeIndex === i
-                  ? "w-7 h-2 bg-[#FF6B62]"
-                  : "w-2 h-2 bg-[#211B2B]/20 hover:bg-[#211B2B]/40"
+                  ? "w-7 h-2 bg-[color:var(--cw-coral)]"
+                  : "w-2 h-2 bg-[color:var(--cw-ink2)]/20 hover:bg-[color:var(--cw-ink2)]/40"
               }`}
             />
           ))}

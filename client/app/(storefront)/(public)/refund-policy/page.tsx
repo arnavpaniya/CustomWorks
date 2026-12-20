@@ -29,7 +29,7 @@ const sections = [
         <p>
           At CustomWorks, every piece of merchandise is custom-manufactured to your exact specifications, quantities, and branding. Because these items cannot be restocked or resold, <strong>we do not accept returns or issue refunds for completed orders</strong>.
         </p>
-        <p className="mt-2.5 font-bold text-[#171715]">This policy covers scenarios including, but not limited to:</p>
+        <p className="mt-2.5 font-bold text-[color:var(--cw-ink)]">This policy covers scenarios including, but not limited to:</p>
         <ul className="list-disc list-inside space-y-1.5 mt-2">
           <li>Change of mind, change in business plans, or canceled corporate events.</li>
           <li>Customer selecting incorrect garment sizes, colors, or paper GSM at checkout.</li>
@@ -46,8 +46,8 @@ const sections = [
         <p>
           We take immense pride in our studio standards and craftsmanship. If your delivered order contains a <strong>manufacturing defect, printing error, or deviation from the approved digital proof</strong>, we will remake and reship the affected items <strong>100% free of charge</strong>.
         </p>
-        <div className="mt-3 p-4 rounded-2xl bg-[#FAF5EA] border border-[#DED8CC] flex items-start gap-2.5">
-          <ShieldCheck size={18} className="text-[#171715] shrink-0 mt-0.5" />
+        <div className="mt-3 p-4 rounded-2xl bg-[color:var(--cw-paper2)] border border-[color:var(--cw-line)] flex items-start gap-2.5">
+          <ShieldCheck size={18} className="text-[color:var(--cw-ink)] shrink-0 mt-0.5" />
           <p className="text-xs sm:text-[13px] text-[#4A4843]">
             <strong>Studio Quality Verification:</strong> All remake requests are inspected against our internal production logs and approved design files to confirm the manufacturing discrepancy.
           </p>
@@ -70,11 +70,11 @@ const sections = [
           </li>
           <li>
             <strong>Submit via WhatsApp or Email:</strong> Send your order ID and media to{" "}
-            <a href="https://wa.me/919632022529" target="_blank" rel="noopener noreferrer" className="font-bold underline text-[#171715]">
+            <a href="https://wa.me/919632022529" target="_blank" rel="noopener noreferrer" className="font-bold underline text-[color:var(--cw-ink)]">
               +91 9632022529
             </a>{" "}
             or{" "}
-            <a href={`mailto:${CONTACT_EMAIL}`} className="font-bold underline text-[#171715]">
+            <a href={`mailto:${CONTACT_EMAIL}`} className="font-bold underline text-[color:var(--cw-ink)]">
               {CONTACT_EMAIL}
             </a>.
           </li>
@@ -113,14 +113,14 @@ export default function RefundPolicyPage() {
         {sections.map(({ icon: Icon, title, content }) => (
           <article
             key={title}
-            className="p-6 sm:p-8 rounded-3xl bg-[#FBF7EF] border border-[#DED8CC] shadow-[0_2px_12px_rgba(23,23,21,0.03)]"
+            className="p-6 sm:p-8 rounded-3xl bg-[color:var(--cw-paper)] border border-[color:var(--cw-line)] shadow-[0_2px_12px_rgba(23,23,21,0.03)]"
           >
             <div className="flex items-start gap-4">
-              <div className="w-10 h-10 rounded-xl bg-[#FAF5EA] border border-[#DED8CC] flex items-center justify-center shrink-0 mt-0.5 text-[#171715]">
+              <div className="w-10 h-10 rounded-xl bg-[color:var(--cw-paper2)] border border-[color:var(--cw-line)] flex items-center justify-center shrink-0 mt-0.5 text-[color:var(--cw-ink)]">
                 <Icon size={18} className="stroke-[2.2]" />
               </div>
               <div className="min-w-0 flex-1">
-                <h2 className="font-anton uppercase tracking-wide text-xl sm:text-2xl text-[#171715] mb-3">
+                <h2 className="font-anton uppercase tracking-wide text-xl sm:text-2xl text-[color:var(--cw-ink)] mb-3">
                   {title}
                 </h2>
                 <div className="font-dm-sans text-xs sm:text-sm text-[#4A4843] leading-relaxed">

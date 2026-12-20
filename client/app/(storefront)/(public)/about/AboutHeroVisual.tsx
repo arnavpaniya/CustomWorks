@@ -10,9 +10,9 @@ export function AboutHeroVisual() {
   return (
     <div className="relative w-full max-w-[520px] mx-auto flex items-center justify-center select-none py-6 lg:py-0">
       {/* Top Studio Handwritten Annotation with Curved Sketched Arrow */}
-      <div className="absolute -top-7 xs:-top-9 left-2 sm:left-6 z-30 flex items-center gap-1.5 sm:gap-2 font-caveat text-xl xs:text-2xl lg:text-[1.75rem] text-[#171715] rotate-[-4deg] pointer-events-none">
+      <div className="absolute -top-7 xs:-top-9 left-2 sm:left-6 z-30 flex items-center gap-1.5 sm:gap-2 font-caveat text-xl xs:text-2xl lg:text-[1.75rem] text-[color:var(--cw-ink)] rotate-[-4deg] pointer-events-none">
         <span>from screen to physical object</span>
-        <svg viewBox="0 0 45 28" fill="none" className="w-7 sm:w-9 h-4 sm:h-5 text-[#171715] overflow-visible">
+        <svg viewBox="0 0 45 28" fill="none" className="w-7 sm:w-9 h-4 sm:h-5 text-[color:var(--cw-ink)] overflow-visible">
           <path d="M 4 22 C 16 22, 28 14, 38 6 M 28 4 L 39 6 L 35 16" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </div>
@@ -28,13 +28,13 @@ export function AboutHeroVisual() {
         <div className="absolute -top-3 sm:-top-3.5 left-1/2 -translate-x-1/2 w-20 sm:w-28 h-5 sm:h-6 bg-[#FAF4E6]/90 backdrop-blur-[1px] border-t border-b border-[#E2D8BF] rotate-[-1deg] shadow-[0_2px_4px_rgba(0,0,0,0.06)] pointer-events-none z-30" />
 
         {/* Top Header inside Specimen Board */}
-        <div className="flex items-center justify-between pb-2.5 xs:pb-3 border-b border-[#E5DCB] text-[#171715]">
-          <div className="flex items-center gap-1.5 font-mono text-[8.5px] xs:text-[9.5px] font-bold tracking-[.18em] uppercase text-[#171715]/70">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#171715]" />
+        <div className="flex items-center justify-between pb-2.5 xs:pb-3 border-b border-[#E5DCB] text-[color:var(--cw-ink)]">
+          <div className="flex items-center gap-1.5 font-mono text-[8.5px] xs:text-[9.5px] font-bold tracking-[.18em] uppercase text-[color:var(--cw-ink)]/70">
+            <span className="w-1.5 h-1.5 rounded-full bg-[color:var(--cw-ink)]" />
             <span>STUDIO SPECIMEN // 01</span>
           </div>
-          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#C9FF00] text-[#171715] font-mono text-[8px] xs:text-[9px] font-bold tracking-wider uppercase border border-[#171715]/10">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#171715] animate-pulse" />
+          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[color:var(--cw-lime)] text-[color:var(--cw-ink)] font-mono text-[8px] xs:text-[9px] font-bold tracking-wider uppercase border border-[color:var(--cw-ink)]/10">
+            <span className="w-1.5 h-1.5 rounded-full bg-[color:var(--cw-ink)] animate-pulse" />
             <span>IN-HOUSE CRAFT</span>
           </div>
         </div>
@@ -59,8 +59,8 @@ export function AboutHeroVisual() {
           </div>
 
           {/* Floating Live Badge inside Photo */}
-          <div className="absolute bottom-2.5 left-2.5 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#171715]/85 backdrop-blur-md text-[#FBF7EF] border border-white/15">
-            <Sparkles size={11} className="text-[#C9FF00]" />
+          <div className="absolute bottom-2.5 left-2.5 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[color:var(--cw-ink)]/85 backdrop-blur-md text-[color:var(--cw-paper)] border border-white/15">
+            <Sparkles size={11} className="text-[color:var(--cw-lime)]" />
             <span className="font-mono text-[8px] xs:text-[9px] tracking-wider uppercase font-semibold">
               FOIL STAMP & EMBOSS PROOF
             </span>
@@ -80,7 +80,7 @@ export function AboutHeroVisual() {
         </div>
 
         {/* Board Editorial Footer */}
-        <div className="pt-2.5 mt-2 border-t border-[#EAE1D0] flex items-center justify-between text-[#171715]/60 font-mono text-[7.5px] xs:text-[8.5px] tracking-widest uppercase">
+        <div className="pt-2.5 mt-2 border-t border-[#EAE1D0] flex items-center justify-between text-[color:var(--cw-ink)]/60 font-mono text-[7.5px] xs:text-[8.5px] tracking-widest uppercase">
           <span>NO MINIMUMS ON SELECT ITEMS</span>
           <span>BENGALURU, KA</span>
         </div>

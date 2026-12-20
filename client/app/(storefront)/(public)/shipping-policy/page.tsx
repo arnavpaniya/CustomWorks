@@ -49,8 +49,8 @@ const sections = [
           We partner with industry-leading logistics carriers to guarantee safe, tamper-evident transport across India:
         </p>
         <div className="grid sm:grid-cols-2 gap-3.5 mt-3">
-          <div className="p-4 rounded-2xl bg-[#FAF5EA] border border-[#DED8CC]">
-            <span className="font-anton uppercase text-base text-[#171715] block mb-1">
+          <div className="p-4 rounded-2xl bg-[color:var(--cw-paper2)] border border-[color:var(--cw-line)]">
+            <span className="font-anton uppercase text-base text-[color:var(--cw-ink)] block mb-1">
               Bengaluru Same-Day Express
             </span>
             <p className="text-xs text-[#4A4843]">
@@ -58,8 +58,8 @@ const sections = [
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#FAF5EA] border border-[#DED8CC]">
-            <span className="font-anton uppercase text-base text-[#171715] block mb-1">
+          <div className="p-4 rounded-2xl bg-[color:var(--cw-paper2)] border border-[color:var(--cw-line)]">
+            <span className="font-anton uppercase text-base text-[color:var(--cw-ink)] block mb-1">
               Metro Air Express (1–2 Days)
             </span>
             <p className="text-xs text-[#4A4843]">
@@ -67,8 +67,8 @@ const sections = [
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#FAF5EA] border border-[#DED8CC]">
-            <span className="font-anton uppercase text-base text-[#171715] block mb-1">
+          <div className="p-4 rounded-2xl bg-[color:var(--cw-paper2)] border border-[color:var(--cw-line)]">
+            <span className="font-anton uppercase text-base text-[color:var(--cw-ink)] block mb-1">
               Pan-India Standard (3–5 Days)
             </span>
             <p className="text-xs text-[#4A4843]">
@@ -76,8 +76,8 @@ const sections = [
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#FAF5EA] border border-[#DED8CC]">
-            <span className="font-anton uppercase text-base text-[#171715] block mb-1">
+          <div className="p-4 rounded-2xl bg-[color:var(--cw-paper2)] border border-[color:var(--cw-line)]">
+            <span className="font-anton uppercase text-base text-[color:var(--cw-ink)] block mb-1">
               Zero Shipping Over ₹999
             </span>
             <p className="text-xs text-[#4A4843]">
@@ -138,14 +138,14 @@ export default function ShippingPolicyPage() {
         {sections.map(({ icon: Icon, title, content }) => (
           <article
             key={title}
-            className="p-6 sm:p-8 rounded-3xl bg-[#FBF7EF] border border-[#DED8CC] shadow-[0_2px_12px_rgba(23,23,21,0.03)]"
+            className="p-6 sm:p-8 rounded-3xl bg-[color:var(--cw-paper)] border border-[color:var(--cw-line)] shadow-[0_2px_12px_rgba(23,23,21,0.03)]"
           >
             <div className="flex items-start gap-4">
-              <div className="w-10 h-10 rounded-xl bg-[#FAF5EA] border border-[#DED8CC] flex items-center justify-center shrink-0 mt-0.5 text-[#171715]">
+              <div className="w-10 h-10 rounded-xl bg-[color:var(--cw-paper2)] border border-[color:var(--cw-line)] flex items-center justify-center shrink-0 mt-0.5 text-[color:var(--cw-ink)]">
                 <Icon size={18} className="stroke-[2.2]" />
               </div>
               <div className="min-w-0 flex-1">
-                <h2 className="font-anton uppercase tracking-wide text-xl sm:text-2xl text-[#171715] mb-3">
+                <h2 className="font-anton uppercase tracking-wide text-xl sm:text-2xl text-[color:var(--cw-ink)] mb-3">
                   {title}
                 </h2>
                 <div className="font-dm-sans text-xs sm:text-sm text-[#4A4843] leading-relaxed">

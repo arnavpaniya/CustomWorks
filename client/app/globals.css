@@ -8,22 +8,23 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
-  --color-brand-black: #0A0A0A;
-  --color-brand-white: #FAFAFA;
+  /* Values live in :root below so a seasonal theme can swap them */
+  --color-brand-black: var(--cw-black);
+  --color-brand-white: var(--cw-white);
   --color-brand-accent: var(--brand-accent);
   --color-brand-accent-hover: var(--brand-accent-hover);
-  --color-brand-muted: #52525B;
-  --color-brand-border: #E4E4E7;
-  --color-brand-surface: #F8F8FA;
-  --color-brand-orange: #FF5E36;
-  --color-brand-orange-light: #FFEDE9;
+  --color-brand-muted: var(--cw-muted);
+  --color-brand-border: var(--cw-border);
+  --color-brand-surface: var(--cw-surface);
+  --color-brand-orange: var(--cw-orange);
+  --color-brand-orange-light: var(--cw-orange-light);
 
   /* Narrative Colors (Mapped to neutral black & white theme) */
-  --color-narrative-forest: #0A0A0A;
-  --color-narrative-clay: #0A0A0A;
+  --color-narrative-forest: var(--cw-black);
+  --color-narrative-clay: var(--cw-black);
   --color-narrative-sage: #71717A;
-  --color-narrative-sand: #FAF6F0;
-  --color-narrative-ochre: #27272A;
+  --color-narrative-sand: var(--cw-sand);
+  --color-narrative-ochre: var(--cw-ochre);
 
   /* Fonts */
   --font-serif: "Cormorant Garamond", Georgia, serif;
@@ -51,6 +52,37 @@
   --radius: 1rem;
   --brand-accent: #0A0A0A;
   --brand-accent-hover: #1E1E24;
+
+  --cw-black: #0A0A0A;
+  --cw-white: #FAFAFA;
+  --cw-muted: #52525B;
+  --cw-border: #E4E4E7;
+  --cw-surface: #F8F8FA;
+  --cw-orange: #FF5E36;
+  --cw-orange-light: #FFEDE9;
+  --cw-sand: #FAF6F0;
+  --cw-ochre: #27272A;
+
+  /* Colours used directly in the page components */
+  --cw-ink: #171715;
+  --cw-ink2: #211B2B;
+  --cw-lime: #C9FF00;
+  --cw-lime-svg: #C9FF00;     /* highlights drawn inside the How It Works illustration */
+  --cw-coral: #FF6B62;
+  --cw-coral-hover: #FA5B52;
+  --cw-blue: #3568FF;
+  --cw-blue-hover: #2A54D6;
+  --cw-violet: #6355EE;
+  --cw-yellow: #FFD84D;
+  --cw-paper: #FBF7EF;
+  --cw-paper2: #FAF5EA;
+  --cw-paper3: #F5F0E6;
+  --cw-paper4: #F5EFE4;
+  --cw-line: #DED8CC;
+  /* soft section backgrounds on the homepage */
+  --cw-glow-1: #FAF6EE;
+  --cw-glow-2: #F5EFE4;
+  --cw-glow-3: #EFE7D8;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -59,6 +91,365 @@
     --foreground: #09090B;
     --brand-accent: #0A0A0A;
     --brand-accent-hover: #1E1E24;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Christmas theme: white base, deep crimson, deep evergreen, champagne gold.
+   Switched on by the script in app/layout.tsx (see lib/christmas.ts) until
+   31 Dec 2026, 11:59:59 pm IST. After that the normal theme returns by itself.
+   ------------------------------------------------------------------ */
+html[data-theme="christmas"] {
+  --xmas-red: #9E1B24;
+  --xmas-red-deep: #7A1219;
+  --xmas-green: #123A2A;
+  --xmas-green-deep: #0C2A1E;
+  --xmas-gold: #C3A46A;
+  --xmas-gold-soft: #E7D7B4;
+
+  --background: #FFFDF9;
+  --foreground: #13261C;
+  --brand-accent: var(--xmas-green);
+  --brand-accent-hover: var(--xmas-green-deep);
+
+  --cw-black: var(--xmas-green);
+  --cw-white: #FFF9EF;
+  --cw-muted: #55645B;
+  --cw-border: #EEE6D8;
+  --cw-surface: #FFFDF9;
+  --cw-orange: var(--xmas-red);
+  --cw-orange-light: #F7E6E6;
+  --cw-sand: #F8F3EA;
+  --cw-ochre: var(--xmas-green);
+
+  --cw-ink: var(--xmas-green);
+  --cw-ink2: var(--xmas-green);
+  --cw-lime: var(--xmas-red);
+  --cw-lime-svg: #DCC38E;
+  --cw-coral: var(--xmas-red);
+  --cw-coral-hover: var(--xmas-red-deep);
+  --cw-blue: var(--xmas-red);
+  --cw-blue-hover: var(--xmas-red-deep);
+  --cw-violet: var(--xmas-red);
+  --cw-yellow: var(--xmas-gold-soft);
+  --cw-gold: var(--xmas-gold);
+  --cw-cream: #FFF9EF;
+
+  /* the warm paper tones become a cleaner white */
+  --cw-paper: #FFFDF9;
+  --cw-paper2: #FFFCF7;
+  --cw-paper3: #FAF6EF;
+  --cw-paper4: #FAF6EF;
+  --cw-line: #EEE6D8;
+  --cw-glow-1: #FFFFFF;
+  --cw-glow-2: #FFFDF9;
+  --cw-glow-3: #F8F3EA;
+}
+
+/* Text and icons sitting on what used to be a lime highlight turn cream so they stay readable on red.
+   (Coral areas already had light text, so they are left alone.) */
+html[data-theme="christmas"] [class~="bg-[color:var(--cw-lime)]"],
+html[data-theme="christmas"] :has(> [class~="absolute"][class~="inset-0"][class~="bg-[color:var(--cw-lime)]"]),
+html[data-theme="christmas"] [class*="hover:bg-[color:var(--cw-lime)]"]:hover {
+  --cw-ink: var(--cw-cream);
+  --cw-ink2: var(--cw-cream);
+  --cw-black: var(--cw-cream);
+  color: var(--cw-cream);
+}
+
+/* On dark green surfaces, red would be hard to see, so those accents become gold */
+html[data-theme="christmas"] [class~="bg-[color:var(--cw-ink)]"],
+html[data-theme="christmas"] [class~="bg-[color:var(--cw-ink2)]"],
+html[data-theme="christmas"] [class~="bg-[color:var(--cw-black)]"],
+html[data-theme="christmas"] .bg-brand-black {
+  --cw-lime: var(--xmas-gold-soft);
+}
+
+/* ...except a small dark badge inside a red button, which is cream there: keep red on it */
+html[data-theme="christmas"] [class~="bg-[color:var(--cw-lime)]"] [class~="bg-[color:var(--cw-ink)]"] {
+  --cw-lime: var(--xmas-red);
+}
+
+/* Lime drawn straight into SVG illustrations (How It Works) becomes soft gold */
+html[data-theme="christmas"] [fill="#C9FF00" i] { fill: var(--cw-lime-svg); }
+html[data-theme="christmas"] [stroke="#C9FF00" i] { stroke: var(--cw-lime-svg); }
+
+html[data-theme="christmas"] ::selection { background: var(--xmas-red); color: #FFF9EF; }
+html[data-theme="christmas"] ::-webkit-scrollbar-track { background: #FAF6EF; }
+html[data-theme="christmas"] ::-webkit-scrollbar-thumb { background: var(--xmas-green); border-color: #FAF6EF; }
+html[data-theme="christmas"] ::-webkit-scrollbar-thumb:hover { background: var(--xmas-red); }
+
+/* Anything marked .cw-xmas-only exists in the page but only shows during the season */
+.cw-xmas-only { display: none !important; }
+html[data-theme="christmas"] .cw-xmas-only { display: block !important; }
+
+/* ---- Greeting strip above the header ---- */
+.cw-xmas-banner {
+  position: relative;
+  z-index: 45;
+  background: linear-gradient(180deg, #123A2A 0%, #0C2A1E 100%);
+  color: #F4EAD5;
+  border-bottom: 1px solid rgba(195, 164, 106, 0.55);
+}
+.cw-xmas-banner::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  width: min(520px, 70%);
+  height: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, #E7D7B4, transparent);
+}
+.cw-xmas-banner-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 0.5rem 1rem;
+}
+.cw-xmas-banner-text {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin: 0;
+  line-height: 1;
+}
+.cw-xmas-banner-title {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.3rem;
+  letter-spacing: 0.01em;
+  color: #FFF9EF;
+}
+.cw-xmas-banner-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: #C3A46A;
+}
+.cw-xmas-banner-sub {
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #E7D7B4;
+}
+.cw-xmas-banner-holly { width: 2.1rem; height: auto; flex-shrink: 0; filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)) brightness(1.25); }
+.cw-xmas-banner-holly-flip { transform: scaleX(-1); }
+@media (max-width: 640px) {
+  .cw-xmas-banner-text { flex-direction: column; gap: 0.3rem; }
+  .cw-xmas-banner-dot { display: none; }
+  .cw-xmas-banner-sub { font-size: 0.56rem; letter-spacing: 0.22em; text-align: center; }
+  .cw-xmas-banner-from { display: none; }
+  .cw-xmas-banner-holly { width: 1.7rem; }
+  .cw-xmas-banner-title { font-size: 1.15rem; }
+}
+
+/* ---- Header pill: champagne hairline ---- */
+html[data-theme="christmas"] header[role="banner"] > div {
+  border-color: rgba(195, 164, 106, 0.45) !important;
+  box-shadow: 0 6px 24px rgba(18, 58, 42, 0.06), inset 0 0 0 1px rgba(255, 255, 255, 0.6) !important;
+}
+
+/* ---- Gifts under the hero ---- */
+.cw-xmas-gifts { padding: clamp(3.5rem, 7vw, 6.5rem) 0; background: #FFFDF9; scroll-margin-top: 80px; }
+.cw-xmas-gifts-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  margin-bottom: clamp(1.75rem, 3.5vw, 2.75rem);
+}
+.cw-xmas-edit-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #9E1B24;
+}
+.cw-xmas-gifts-title {
+  margin-top: 0.8rem;
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(2.5rem, 5.4vw, 4.2rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: #123A2A;
+}
+.cw-xmas-gifts-title em { font-style: italic; color: #9E1B24; }
+.cw-xmas-gifts-side { max-width: 22rem; font-family: var(--font-sans); font-size: 0.95rem; line-height: 1.6; color: #55645B; }
+.cw-xmas-gifts-side p { margin-bottom: 0.75rem; }
+.cw-xmas-btn-link {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #123A2A;
+  border-bottom: 1px solid rgba(195, 164, 106, 0.8);
+  padding-bottom: 2px;
+}
+.cw-xmas-btn-link:hover { color: #9E1B24; }
+.cw-xmas-gifts-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem 1.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 1rem 0 0;          /* room for the bows that rise above the cards */
+}
+@media (min-width: 560px) { .cw-xmas-gifts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .cw-xmas-gifts-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; } }
+.cw-xmas-gift {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 1.25rem;
+  background: #FFFFFF;
+  border: 1px solid #EEE6D8;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.cw-xmas-gift:hover {
+  transform: translateY(-4px);
+  border-color: rgba(195, 164, 106, 0.7);
+  box-shadow: 0 28px 50px -30px rgba(12, 42, 30, 0.35);
+}
+.cw-xmas-gift-img { position: relative; aspect-ratio: 4 / 4.4; overflow: hidden; background: #F8F3EA; border-radius: 1.25rem 1.25rem 0 0; }
+.cw-xmas-gift-img img { transition: transform 0.6s ease; }
+.cw-xmas-gift:hover .cw-xmas-gift-img img { transform: scale(1.04); }
+/* ---- Velvet ribbon and bow on each gift picture (components/christmas/GiftRibbon.tsx) ----
+   Layers cut from a photo: ribbon-band (seamless, 144x70), ribbon-band-center (735x70, the photo's whole band),
+   ribbon-bow and ribbon-tails (405x185).
+   In those pictures the knot sits at (202, 72) and the tails hang from (202, 111), just below the band. The bow layer keeps
+   its own piece of band (fading out at the sides), so it turns in 3D rather than tilting. */
+.cw-ribbon {
+  --s: 0.5;             /* drawn at half size: sharp on high-density screens */
+  --rx: 50%;            /* where the bow sits across the picture */
+  --ry: calc(26px * var(--s));  /* the band sits flush with the card's top edge; the bow rises above it */
+  --bow-flex: 0deg;
+  --tail-rot: 0deg;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  border-radius: inherit;
+}
+/* keeps the band inside the card's rounded corners (the bow is outside it, so it can rise above) */
+.cw-ribbon-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.cw-ribbon-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--ry);
+  height: calc(70px * var(--s));
+  transform: translateY(-50%);
+  /* the photo's whole band runs across the card (it matches the bow exactly, with no joins);
+     the seamless tile only shows on cards wider than it */
+  background:
+    url("/images/christmas/ribbon-band-center.webp") calc(50% + 7.5px * var(--s) / 0.5) top / calc(735px * var(--s)) 100% no-repeat,
+    url("/images/christmas/ribbon-band.webp") left top / auto 100% repeat-x;
+}
+.cw-ribbon-bow {
+  position: absolute;
+  left: var(--rx);
+  top: var(--ry);
+  width: calc(405px * var(--s));
+  height: calc(185px * var(--s));
+  transform-origin: 49.88% 38.9%;
+  transform: translate(-49.88%, -38.9%) rotateY(var(--bow-flex));
+  will-change: transform;
+}
+.cw-ribbon-body,
+.cw-ribbon-tails {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  /* a live soft shadow that follows the bow as it turns */
+  filter: drop-shadow(0 2px 2px rgba(40, 0, 6, 0.35)) drop-shadow(0 7px 9px rgba(40, 0, 6, 0.2));
+}
+.cw-ribbon-tails {
+  background-image: url("/images/christmas/ribbon-tails.webp");
+  transform-origin: 49.88% 60%;
+  transform: rotate(var(--tail-rot));
+}
+.cw-ribbon-body { background-image: url("/images/christmas/ribbon-bow.webp"); }
+
+
+.cw-xmas-gift-body {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.1rem 1.2rem 0.4rem;
+}
+.cw-xmas-gift-name { font-family: var(--font-serif); font-weight: 600; font-size: 1.45rem; line-height: 1.1; color: #123A2A; }
+.cw-xmas-gift-note { margin-top: 0.3rem; font-family: var(--font-sans); font-size: 0.8rem; line-height: 1.45; color: #55645B; }
+.cw-xmas-gift-arrow {
+  flex-shrink: 0;
+  width: 2.1rem;
+  height: 2.1rem;
+  padding: 0.5rem;
+  border-radius: 999px;
+  color: #123A2A;
+  border: 1px solid #EEE6D8;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.cw-xmas-gift:hover .cw-xmas-gift-arrow { background: #9E1B24; color: #FFF9EF; border-color: #9E1B24; }
+.cw-xmas-gift-price {
+  margin-top: auto;
+  padding: 0.6rem 1.2rem 1.2rem;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #9E1B24;
+}
+
+/* ---- Footer: crimson rule with a gold hairline and a holly sprig ---- */
+html[data-theme="christmas"] footer[role="contentinfo"] {
+  position: relative;
+  border-top: 0;
+  box-shadow: inset 0 3px 0 #9E1B24, inset 0 5px 0 #FFFDF9, inset 0 6px 0 rgba(195, 164, 106, 0.7);
+}
+html[data-theme="christmas"] footer[role="contentinfo"]::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 54px;
+  height: 32px;
+  transform: translateX(-50%);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 70'%3E%3Cg transform='translate%2860 40%29'%3E%3Cg transform='rotate%28-160%29'%3E%3Cpath d='M0 0 Q6.0 -3.7 12.0 -10.8 Q18.0 -7.3 24.0 -14.0 Q30.0 -7.3 36.0 -10.8 Q42.0 -3.7 48.0 -0.0 Q42.0 3.7 36.0 10.8 Q30.0 7.3 24.0 14.0 Q18.0 7.3 12.0 10.8 Q6.0 3.7 0.0 0.0 Z' fill='%23123A2A'/%3E%3C/g%3E%3Cg transform='rotate%28-20%29'%3E%3Cpath d='M0 0 Q6.0 -3.7 12.0 -10.8 Q18.0 -7.3 24.0 -14.0 Q30.0 -7.3 36.0 -10.8 Q42.0 -3.7 48.0 -0.0 Q42.0 3.7 36.0 10.8 Q30.0 7.3 24.0 14.0 Q18.0 7.3 12.0 10.8 Q6.0 3.7 0.0 0.0 Z' fill='%231B4A35'/%3E%3C/g%3E%3Cg transform='rotate%28-95%29 scale%28.72%29'%3E%3Cpath d='M0 0 Q6.0 -3.7 12.0 -10.8 Q18.0 -7.3 24.0 -14.0 Q30.0 -7.3 36.0 -10.8 Q42.0 -3.7 48.0 -0.0 Q42.0 3.7 36.0 10.8 Q30.0 7.3 24.0 14.0 Q18.0 7.3 12.0 10.8 Q6.0 3.7 0.0 0.0 Z' fill='%230F2E20'/%3E%3C/g%3E%3Ccircle cx='-5' cy='-3' r='6' fill='%239E1B24'/%3E%3Ccircle cx='6' cy='-5' r='5.5' fill='%23B22430'/%3E%3Ccircle cx='1' cy='5' r='5.5' fill='%238E1620'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+}
+@media (max-width: 767px) {
+  html[data-theme="christmas"] footer[role="contentinfo"]::before { display: none; }
+}
+
+/* ---- Hero background with the splashes recoloured crimson, evergreen and gold.
+   The image is only downloaded while the Christmas theme is on. ---- */
+.cw-xmas-hero-bg { display: none; }
+html[data-theme="christmas"] .cw-xmas-hero-bg {
+  display: block;
+  background: url("/images/hero/hero-bg-mobile-christmas.jpg") center / cover no-repeat;
+}
+@media (min-width: 768px) {
+  html[data-theme="christmas"] .cw-xmas-hero-bg {
+    background-image: url("/images/hero/hero-bg-desktop-christmas.jpg");
   }
 }
 
@@ -116,7 +507,7 @@
 }
 
 @utility clay-pill-accent {
-  background: #FF5E36;
+  background: var(--cw-orange);
   color: #FFFFFF;
   box-shadow:
     6px 10px 22px rgba(255, 94, 54, 0.28),
@@ -196,7 +587,7 @@ body {
 
 /* Focus visible */
 :focus-visible {
-  outline: 2px solid #FF5E36;
+  outline: 2px solid var(--cw-orange);
   outline-offset: 2px;
 }
 

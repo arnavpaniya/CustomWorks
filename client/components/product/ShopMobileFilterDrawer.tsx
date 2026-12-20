@@ -65,7 +65,7 @@ export default function ShopMobileFilterDrawer({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#171715]/60 backdrop-blur-xs"
+            className="fixed inset-0 bg-[color:var(--cw-ink)]/60 backdrop-blur-xs"
             aria-hidden="true"
           />
 
@@ -75,22 +75,22 @@ export default function ShopMobileFilterDrawer({
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={{ type: "spring", damping: 28, stiffness: 280 }}
-            className="relative w-full max-h-[85vh] bg-[#FBF7EF] rounded-t-3xl border-t border-[#DED8CC] shadow-[0_-12px_36px_rgba(23,23,21,0.2)] flex flex-col overflow-hidden z-10"
+            className="relative w-full max-h-[85vh] bg-[color:var(--cw-paper)] rounded-t-3xl border-t border-[color:var(--cw-line)] shadow-[0_-12px_36px_rgba(23,23,21,0.2)] flex flex-col overflow-hidden z-10"
             role="dialog"
             aria-modal="true"
             aria-label="Catalogue Filters"
           >
             {/* Sheet Handle */}
-            <div className="w-12 h-1 bg-[#DED8CC] rounded-full mx-auto mt-3 mb-1" />
+            <div className="w-12 h-1 bg-[color:var(--cw-line)] rounded-full mx-auto mt-3 mb-1" />
 
             {/* Sheet Header */}
-            <div className="flex items-center justify-between px-5 py-3 border-b border-[#DED8CC]">
+            <div className="flex items-center justify-between px-5 py-3 border-b border-[color:var(--cw-line)]">
               <div className="flex items-center gap-2">
-                <h3 className="font-anton uppercase text-lg text-[#171715]">
+                <h3 className="font-anton uppercase text-lg text-[color:var(--cw-ink)]">
                   FILTERS
                 </h3>
                 {activeFilterCount > 0 && (
-                  <span className="h-5 px-2 rounded-full bg-[#C9FF00] text-[#171715] font-mono font-bold text-[10px] flex items-center justify-center border border-[#171715]/10">
+                  <span className="h-5 px-2 rounded-full bg-[color:var(--cw-lime)] text-[color:var(--cw-ink)] font-mono font-bold text-[10px] flex items-center justify-center border border-[color:var(--cw-ink)]/10">
                     {activeFilterCount} active
                   </span>
                 )}
@@ -98,7 +98,7 @@ export default function ShopMobileFilterDrawer({
 
               <button
                 onClick={onClose}
-                className="p-1.5 rounded-full hover:bg-[#ECE4D6] text-[#777168] hover:text-[#171715] transition-colors cursor-pointer"
+                className="p-1.5 rounded-full hover:bg-[#ECE4D6] text-[#777168] hover:text-[color:var(--cw-ink)] transition-colors cursor-pointer"
                 aria-label="Close filter drawer"
               >
                 <X size={18} />
@@ -110,7 +110,7 @@ export default function ShopMobileFilterDrawer({
               
               {/* CATEGORIES */}
               <div>
-                <h4 className="font-dm-sans text-xs font-bold uppercase tracking-wider text-[#171715] mb-2.5">
+                <h4 className="font-dm-sans text-xs font-bold uppercase tracking-wider text-[color:var(--cw-ink)] mb-2.5">
                   Category
                 </h4>
                 <div className="flex flex-wrap gap-1.5">
@@ -126,14 +126,14 @@ export default function ShopMobileFilterDrawer({
                         }
                         className={`px-3 py-1.5 rounded-xl text-xs font-dm-sans transition-colors cursor-pointer flex items-center gap-1.5 ${
                           isSelected
-                            ? "bg-[#171715] text-[#FBF7EF] font-bold"
-                            : "bg-[#FAF5EA] border border-[#DED8CC] text-[#4A4843]"
+                            ? "bg-[color:var(--cw-ink)] text-[color:var(--cw-paper)] font-bold"
+                            : "bg-[color:var(--cw-paper2)] border border-[color:var(--cw-line)] text-[#4A4843]"
                         }`}
                       >
                         <span>{cat}</span>
                         <span
                           className={`font-mono text-[10px] ${
-                            isSelected ? "text-[#C9FF00]" : "text-[#777168]"
+                            isSelected ? "text-[color:var(--cw-lime)]" : "text-[#777168]"
                           }`}
                         >
                           ({count})
@@ -145,12 +145,12 @@ export default function ShopMobileFilterDrawer({
               </div>
 
               {/* PRICE CAP */}
-              <div className="pt-4 border-t border-[#DED8CC]">
+              <div className="pt-4 border-t border-[color:var(--cw-line)]">
                 <div className="flex items-center justify-between mb-2">
-                  <h4 className="font-dm-sans text-xs font-bold uppercase tracking-wider text-[#171715]">
+                  <h4 className="font-dm-sans text-xs font-bold uppercase tracking-wider text-[color:var(--cw-ink)]">
                     Max Price Cap
                   </h4>
-                  <span className="font-mono text-xs font-bold text-[#171715] bg-[#ECE4D6] px-2 py-0.5 rounded">
+                  <span className="font-mono text-xs font-bold text-[color:var(--cw-ink)] bg-[#ECE4D6] px-2 py-0.5 rounded">
                     {formatPrice(filters.maxPrice)}
                   </span>
                 </div>
@@ -167,7 +167,7 @@ export default function ShopMobileFilterDrawer({
                       maxPrice: Number(e.target.value),
                     })
                   }
-                  className="w-full accent-[#171715] h-2 bg-[#DED8CC] rounded-lg cursor-pointer"
+                  className="w-full accent-[color:var(--cw-ink)] h-2 bg-[color:var(--cw-line)] rounded-lg cursor-pointer"
                   aria-label="Max price range filter"
                 />
 
@@ -178,8 +178,8 @@ export default function ShopMobileFilterDrawer({
               </div>
 
               {/* PRODUCTION FORMAT */}
-              <div className="pt-4 border-t border-[#DED8CC]">
-                <h4 className="font-dm-sans text-xs font-bold uppercase tracking-wider text-[#171715] mb-2">
+              <div className="pt-4 border-t border-[color:var(--cw-line)]">
+                <h4 className="font-dm-sans text-xs font-bold uppercase tracking-wider text-[color:var(--cw-ink)] mb-2">
                   Production Format
                 </h4>
                 <select
@@ -190,7 +190,7 @@ export default function ShopMobileFilterDrawer({
                       customizerType: e.target.value,
                     })
                   }
-                  className="w-full bg-[#FAF5EA] border border-[#DED8CC] text-[#171715] font-dm-sans text-xs rounded-xl px-3 py-2.5 cursor-pointer"
+                  className="w-full bg-[color:var(--cw-paper2)] border border-[color:var(--cw-line)] text-[color:var(--cw-ink)] font-dm-sans text-xs rounded-xl px-3 py-2.5 cursor-pointer"
                   aria-label="Filter by production format"
                 >
                   {CUSTOMIZER_TYPES.map((type) => (
@@ -204,10 +204,10 @@ export default function ShopMobileFilterDrawer({
             </div>
 
             {/* Sticky Sheet Footer */}
-            <div className="p-4 bg-[#FBF7EF] border-t border-[#DED8CC] flex items-center gap-3">
+            <div className="p-4 bg-[color:var(--cw-paper)] border-t border-[color:var(--cw-line)] flex items-center gap-3">
               <button
                 onClick={onClearAll}
-                className="w-1/3 py-3 rounded-xl border border-[#DED8CC] hover:bg-[#ECE4D6] text-[#171715] font-dm-sans font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer active:scale-97"
+                className="w-1/3 py-3 rounded-xl border border-[color:var(--cw-line)] hover:bg-[#ECE4D6] text-[color:var(--cw-ink)] font-dm-sans font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer active:scale-97"
               >
                 <RotateCcw size={13} />
                 <span>Reset</span>
@@ -215,9 +215,9 @@ export default function ShopMobileFilterDrawer({
 
               <button
                 onClick={onClose}
-                className="w-2/3 py-3 rounded-xl bg-[#171715] hover:bg-[#252522] text-[#FBF7EF] font-dm-sans font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer active:scale-97 shadow-sm"
+                className="w-2/3 py-3 rounded-xl bg-[color:var(--cw-ink)] hover:bg-[#252522] text-[color:var(--cw-paper)] font-dm-sans font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer active:scale-97 shadow-sm"
               >
-                <Check size={14} className="text-[#C9FF00]" />
+                <Check size={14} className="text-[color:var(--cw-lime)]" />
                 <span>Show {totalFilteredCount} Products</span>
               </button>
             </div>

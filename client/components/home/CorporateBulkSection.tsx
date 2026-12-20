@@ -28,10 +28,10 @@ export default function CorporateBulkSection() {
   return (
     <section
       id="corporate-bulk"
-      className="py-12 sm:py-28 bg-[#F5EFE4] text-[#211B2B] relative overflow-hidden"
+      className="py-12 sm:py-28 bg-[color:var(--cw-paper4)] text-[color:var(--cw-ink2)] relative overflow-hidden"
       style={{
         backgroundImage:
-          "radial-gradient(ellipse 65% 55% at 50% 50%, #FAF6EE 0%, #F5EFE4 65%, #EFE7D8 100%)",
+          "radial-gradient(ellipse 65% 55% at 50% 50%, var(--cw-glow-1) 0%, var(--cw-glow-2) 65%, var(--cw-glow-3) 100%)",
       }}
       aria-label="Corporate, Bulk, and Team Merchandise"
     >
@@ -48,9 +48,9 @@ export default function CorporateBulkSection() {
           
           {/* Left Column: Bold Typography & Service Points */}
           <div className="lg:col-span-6 space-y-6">
-            <h2 className="font-anton uppercase tracking-tight text-3xl sm:text-4xl md:text-5xl lg:text-[52px] leading-[1.08] text-[#211B2B]">
+            <h2 className="font-anton uppercase tracking-tight text-3xl sm:text-4xl md:text-5xl lg:text-[52px] leading-[1.08] text-[color:var(--cw-ink2)]">
               EQUIP YOUR TEAM.{" "}
-              <span className="relative inline-block bg-[#3568FF] px-3.5 py-0.5 rounded-[.14em] text-[#FFF8EE]">
+              <span className="relative inline-block bg-[color:var(--cw-blue)] px-3.5 py-0.5 rounded-[.14em] text-[#FFF8EE]">
                 BRAND YOUR EVENT.
               </span>
             </h2>
@@ -67,8 +67,8 @@ export default function CorporateBulkSection() {
                   className="p-4 rounded-2xl bg-white border border-[#DCD2C3] shadow-xs"
                 >
                   <div className="flex items-center gap-2 mb-1.5">
-                    <CheckCircle2 size={16} className="text-[#3568FF] shrink-0" />
-                    <h3 className="font-dm-sans text-xs font-bold text-[#211B2B]">
+                    <CheckCircle2 size={16} className="text-[color:var(--cw-blue)] shrink-0" />
+                    <h3 className="font-dm-sans text-xs font-bold text-[color:var(--cw-ink2)]">
                       {cap.title}
                     </h3>
                   </div>
@@ -83,14 +83,14 @@ export default function CorporateBulkSection() {
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 pt-2 sm:pt-4">
               <Link
                 href="/corporate#quote"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#3568FF] hover:bg-[#2A54D6] text-white rounded-xl text-sm font-bold shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer active:scale-[0.98]"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[color:var(--cw-blue)] hover:bg-[color:var(--cw-blue-hover)] text-white rounded-xl text-sm font-bold shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer active:scale-[0.98]"
               >
                 <span>Discuss a Bulk Order</span>
                 <ArrowRight size={16} />
               </Link>
               <Link
                 href="/products?category=Corporate%20Gifting"
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-3 text-xs sm:text-sm font-semibold text-[#211B2B] hover:text-[#3568FF] transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-3 text-xs sm:text-sm font-semibold text-[color:var(--cw-ink2)] hover:text-[color:var(--cw-blue)] transition-colors"
               >
                 <span>View Corporate Catalog</span>
                 <ArrowRight size={14} />

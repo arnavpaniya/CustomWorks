@@ -59,18 +59,18 @@ export default function ShopCategoryNav({
               role="tab"
               aria-selected={isActive}
               title={`${category}${typeof count === "number" ? ` (${count})` : ""}`}
-              className={`group relative flex flex-col items-center justify-between p-1.5 sm:p-2 lg:p-2 rounded-2xl transition-all duration-200 cursor-pointer w-full min-h-[80px] sm:min-h-[86px] lg:min-h-[84px] h-full text-center focus-visible:outline-2 focus-visible:outline-[#171715] active:scale-97 ${
+              className={`group relative flex flex-col items-center justify-between p-1.5 sm:p-2 lg:p-2 rounded-2xl transition-all duration-200 cursor-pointer w-full min-h-[80px] sm:min-h-[86px] lg:min-h-[84px] h-full text-center focus-visible:outline-2 focus-visible:outline-[color:var(--cw-ink)] active:scale-97 ${
                 isActive
-                  ? "bg-[#FBF7EF] border-2 border-[#C9FF00] shadow-[0_4px_16px_rgba(201,255,0,0.35),0_2px_6px_rgba(23,23,21,0.06)]"
-                  : "bg-[#FBF7EF]/85 hover:bg-[#FBF7EF] border border-[#DED8CC] hover:border-[#171715]/30 shadow-[0_2px_6px_rgba(23,23,21,0.03)]"
+                  ? "bg-[color:var(--cw-paper)] border-2 border-[color:var(--cw-lime)] shadow-[0_4px_16px_color-mix(in_srgb,var(--cw-lime)_35%,transparent),0_2px_6px_rgba(23,23,21,0.06)]"
+                  : "bg-[color:var(--cw-paper)]/85 hover:bg-[color:var(--cw-paper)] border border-[color:var(--cw-line)] hover:border-[color:var(--cw-ink)]/30 shadow-[0_2px_6px_rgba(23,23,21,0.03)]"
               }`}
             >
               {/* Category Icon */}
               <div
                 className={`w-6 h-6 sm:w-7 sm:h-7 rounded-xl flex items-center justify-center shrink-0 mb-0.5 transition-colors ${
                   isActive
-                    ? "bg-[#C9FF00] text-[#171715]"
-                    : "bg-[#ECE4D6] text-[#4A4843] group-hover:text-[#171715] group-hover:bg-[#E5DBCB]"
+                    ? "bg-[color:var(--cw-lime)] text-[color:var(--cw-ink)]"
+                    : "bg-[#ECE4D6] text-[#4A4843] group-hover:text-[color:var(--cw-ink)] group-hover:bg-[#E5DBCB]"
                 }`}
               >
                 <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.2]" />
@@ -80,8 +80,8 @@ export default function ShopCategoryNav({
               <span
                 className={`font-dm-sans text-[10.5px] sm:text-[11px] xl:text-[11.5px] leading-[1.15] px-0.5 my-auto transition-colors break-words text-center ${
                   isActive
-                    ? "font-bold text-[#171715]"
-                    : "font-medium text-[#4A4843] group-hover:text-[#171715]"
+                    ? "font-bold text-[color:var(--cw-ink)]"
+                    : "font-medium text-[#4A4843] group-hover:text-[color:var(--cw-ink)]"
                 }`}
               >
                 {category}

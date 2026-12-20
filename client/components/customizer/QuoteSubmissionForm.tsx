@@ -268,7 +268,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
         month: "short",
         year: "numeric",
       }),
-      gradientFrom: "from-[#C9FF00]",
+      gradientFrom: "from-[color:var(--cw-lime)]",
       gradientTo: "to-[#3478F6]",
     };
 
@@ -287,7 +287,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
   return (
     <AnimatePresence>
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#171715]/75 backdrop-blur-sm overflow-y-auto select-none"
+        className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[color:var(--cw-ink)]/75 backdrop-blur-sm overflow-y-auto select-none"
         onClick={onClose}
       >
         <motion.div
@@ -296,21 +296,21 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
           exit={{ opacity: 0, scale: 0.96, y: 16 }}
           transition={{ duration: 0.22, ease: "easeOut" }}
           onClick={(e) => e.stopPropagation()}
-          className="relative w-full max-w-2xl bg-[#FBF7EF] border border-[#DED8CC] rounded-3xl shadow-[0_24px_60px_rgba(23,23,21,0.25)] overflow-hidden flex flex-col my-auto max-h-[92vh]"
+          className="relative w-full max-w-2xl bg-[color:var(--cw-paper)] border border-[color:var(--cw-line)] rounded-3xl shadow-[0_24px_60px_rgba(23,23,21,0.25)] overflow-hidden flex flex-col my-auto max-h-[92vh]"
         >
           {/* 1. EDITORIAL HEADER */}
-          <div className="flex items-center justify-between px-6 py-5 border-b border-[#DED8CC] bg-[#FAF5EA]">
+          <div className="flex items-center justify-between px-6 py-5 border-b border-[color:var(--cw-line)] bg-[color:var(--cw-paper2)]">
             <div>
               <span className="font-dm-sans text-[11px] font-bold uppercase tracking-widest text-[#777168] block">
                 CustomWorks Production Studio
               </span>
-              <h2 className="font-anton uppercase text-xl sm:text-2xl text-[#171715] tracking-wide leading-tight mt-0.5">
+              <h2 className="font-anton uppercase text-xl sm:text-2xl text-[color:var(--cw-ink)] tracking-wide leading-tight mt-0.5">
                 Artwork & Customisation Setup
               </h2>
             </div>
             <button
               onClick={onClose}
-              className="w-9 h-9 rounded-full bg-[#ECE4D6] hover:bg-[#E5DBCB] text-[#171715] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              className="w-9 h-9 rounded-full bg-[#ECE4D6] hover:bg-[#E5DBCB] text-[color:var(--cw-ink)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
               aria-label="Close customizer"
             >
               <X size={18} />
@@ -318,9 +318,9 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
           </div>
 
           {/* 2. PRODUCT CONFIGURATION SUMMARY STRIP */}
-          <div className="px-6 py-3.5 bg-[#FAF5EA]/60 border-b border-[#DED8CC] flex items-center justify-between gap-4 flex-wrap">
+          <div className="px-6 py-3.5 bg-[color:var(--cw-paper2)]/60 border-b border-[color:var(--cw-line)] flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-11 h-11 rounded-xl bg-[#EAE4D9] border border-[#DED8CC] relative overflow-hidden shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-[#EAE4D9] border border-[color:var(--cw-line)] relative overflow-hidden shrink-0">
                 <Image
                   src={product?.images?.[0] ?? "/images/placeholder-product.jpg"}
                   alt={productName}
@@ -329,7 +329,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
                 />
               </div>
               <div className="min-w-0">
-                <p className="font-dm-sans text-xs sm:text-sm font-bold text-[#171715] truncate">
+                <p className="font-dm-sans text-xs sm:text-sm font-bold text-[color:var(--cw-ink)] truncate">
                   {productName}
                 </p>
                 <p className="font-dm-sans text-[11px] text-[#777168] truncate">
@@ -342,7 +342,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
               <span className="font-dm-sans text-[10px] text-[#777168] uppercase tracking-wider block">
                 Total Estimate
               </span>
-              <span className="font-dm-sans text-base sm:text-lg font-black text-[#171715]">
+              <span className="font-dm-sans text-base sm:text-lg font-black text-[color:var(--cw-ink)]">
                 {formatPrice(totalPrice)}
               </span>
             </div>
@@ -353,9 +353,9 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
             
             {/* Custom Sizing for Banners / Flex items */}
             {product?.options && product.options.some((o) => o.key === "bannerDimensions") && (
-              <div className="space-y-3 p-4 rounded-2xl bg-[#FAF5EA] border border-[#DED8CC]">
+              <div className="space-y-3 p-4 rounded-2xl bg-[color:var(--cw-paper2)] border border-[color:var(--cw-line)]">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-dm-sans text-xs font-bold uppercase tracking-wider text-[#171715]">
+                  <h3 className="font-dm-sans text-xs font-bold uppercase tracking-wider text-[color:var(--cw-ink)]">
                     Custom Banner Dimensions
                   </h3>
                   <span className="font-mono text-[10px] text-[#777168]">Unit: Feet</span>
@@ -376,7 +376,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
                           width: e.target.value,
                         })
                       }
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#DED8CC] bg-[#FBF7EF] font-mono font-bold text-sm text-[#171715] focus:outline-none focus:border-[#171715]"
+                      className="w-full h-11 px-3.5 rounded-xl border border-[color:var(--cw-line)] bg-[color:var(--cw-paper)] font-mono font-bold text-sm text-[color:var(--cw-ink)] focus:outline-none focus:border-[color:var(--cw-ink)]"
                     />
                   </div>
                   <span className="text-[#777168] font-bold pt-5">&times;</span>
@@ -394,7 +394,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
                           height: e.target.value,
                         })
                       }
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#DED8CC] bg-[#FBF7EF] font-mono font-bold text-sm text-[#171715] focus:outline-none focus:border-[#171715]"
+                      className="w-full h-11 px-3.5 rounded-xl border border-[color:var(--cw-line)] bg-[color:var(--cw-paper)] font-mono font-bold text-sm text-[color:var(--cw-ink)] focus:outline-none focus:border-[color:var(--cw-ink)]"
                     />
                   </div>
                 </div>
@@ -410,11 +410,11 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
 
                   if (w > 0 && h > 0) {
                     return (
-                      <div className="p-3 rounded-xl bg-[#ECE4D6]/70 border border-[#DED8CC] flex items-center justify-between text-xs font-dm-sans">
+                      <div className="p-3 rounded-xl bg-[#ECE4D6]/70 border border-[color:var(--cw-line)] flex items-center justify-between text-xs font-dm-sans">
                         <span className="text-[#4A4843]">
                           {w}ft &times; {h}ft = {sqft.toFixed(1)} sqft/piece &times; {quantity} pcs
                         </span>
-                        <span className="font-bold text-[#171715]">
+                        <span className="font-bold text-[color:var(--cw-ink)]">
                           {totalBilledSqft.toFixed(1)} sqft Billed Area
                         </span>
                       </div>
@@ -428,7 +428,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
             {/* Artwork File Upload Zone */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <label className="font-dm-sans text-xs font-bold uppercase tracking-wider text-[#171715] flex items-center gap-1.5">
+                <label className="font-dm-sans text-xs font-bold uppercase tracking-wider text-[color:var(--cw-ink)] flex items-center gap-1.5">
                   <span>Upload Design / Artwork</span>
                   <span className="text-red-500">*</span>
                 </label>
@@ -436,7 +436,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
               </div>
 
               {/* Drag & Drop Card */}
-              <div className="relative border-2 border-dashed border-[#DED8CC] hover:border-[#171715]/50 rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center bg-[#FAF5EA] transition-all text-center group cursor-pointer">
+              <div className="relative border-2 border-dashed border-[color:var(--cw-line)] hover:border-[color:var(--cw-ink)]/50 rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center bg-[color:var(--cw-paper2)] transition-all text-center group cursor-pointer">
                 <input
                   type="file"
                   multiple
@@ -445,10 +445,10 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                   title="Upload artwork"
                 />
-                <div className="w-12 h-12 rounded-2xl bg-[#ECE4D6] text-[#171715] group-hover:bg-[#C9FF00] flex items-center justify-center transition-colors mb-3 shadow-2xs">
+                <div className="w-12 h-12 rounded-2xl bg-[#ECE4D6] text-[color:var(--cw-ink)] group-hover:bg-[color:var(--cw-lime)] flex items-center justify-center transition-colors mb-3 shadow-2xs">
                   <Upload size={20} className="stroke-[2.2]" />
                 </div>
-                <p className="font-dm-sans text-xs sm:text-sm font-bold text-[#171715]">
+                <p className="font-dm-sans text-xs sm:text-sm font-bold text-[color:var(--cw-ink)]">
                   {needDesignHelp
                     ? "Drop branding logos, reference graphics, or sketches"
                     : "Drag & drop print-ready files here, or click to browse"}
@@ -464,12 +464,12 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
                   {uploadedFiles.map((file, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center justify-between p-3 rounded-xl bg-[#FAF5EA] border border-[#DED8CC] text-xs font-dm-sans"
+                      className="flex items-center justify-between p-3 rounded-xl bg-[color:var(--cw-paper2)] border border-[color:var(--cw-line)] text-xs font-dm-sans"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <FileCheck size={16} className="text-emerald-600 shrink-0" />
                         <div className="min-w-0">
-                          <p className="font-bold text-[#171715] truncate max-w-[280px] sm:max-w-md">
+                          <p className="font-bold text-[color:var(--cw-ink)] truncate max-w-[280px] sm:max-w-md">
                             {file.name}
                           </p>
                           <p className="font-mono text-[10px] text-[#777168]">
@@ -495,20 +495,20 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
               <label
                 className={`flex items-start gap-3 p-4 rounded-2xl border transition-all cursor-pointer ${
                   needDesignHelp
-                    ? "bg-[#C9FF00]/15 border-[#171715]"
-                    : "bg-[#FAF5EA] border-[#DED8CC] hover:border-[#171715]/40"
+                    ? "bg-[color:var(--cw-lime)]/15 border-[color:var(--cw-ink)]"
+                    : "bg-[color:var(--cw-paper2)] border-[color:var(--cw-line)] hover:border-[color:var(--cw-ink)]/40"
                 }`}
               >
                 <input
                   type="checkbox"
                   checked={needDesignHelp}
                   onChange={(e) => setNeedDesignHelp(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 rounded text-[#171715] accent-[#171715] cursor-pointer"
+                  className="mt-0.5 w-4 h-4 rounded text-[color:var(--cw-ink)] accent-[color:var(--cw-ink)] cursor-pointer"
                 />
                 <div>
                   <div className="flex items-center gap-1.5">
-                    <Sparkles size={14} className="text-[#171715]" />
-                    <span className="font-dm-sans text-xs sm:text-sm font-bold text-[#171715]">
+                    <Sparkles size={14} className="text-[color:var(--cw-ink)]" />
+                    <span className="font-dm-sans text-xs sm:text-sm font-bold text-[color:var(--cw-ink)]">
                       I need studio design assistance
                     </span>
                   </div>
@@ -521,27 +521,27 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
 
             {/* Design Specifications & Custom Notes */}
             <div className="space-y-2">
-              <label className="font-dm-sans text-xs font-bold uppercase tracking-wider text-[#171715] block">
+              <label className="font-dm-sans text-xs font-bold uppercase tracking-wider text-[color:var(--cw-ink)] block">
                 Production Instructions &amp; Notes (Optional)
               </label>
               <textarea
                 placeholder="E.g., Keep background transparent, use pantone #171715, add logo on chest left-pocket area, font: DM Sans..."
                 value={designSpecs}
                 onChange={(e) => setDesignSpecs(e.target.value)}
-                className="w-full h-24 p-3.5 rounded-xl border border-[#DED8CC] bg-[#FAF5EA] font-dm-sans text-xs sm:text-sm text-[#171715] placeholder:text-[#777168]/70 focus:outline-none focus:border-[#171715] resize-none"
+                className="w-full h-24 p-3.5 rounded-xl border border-[color:var(--cw-line)] bg-[color:var(--cw-paper2)] font-dm-sans text-xs sm:text-sm text-[color:var(--cw-ink)] placeholder:text-[#777168]/70 focus:outline-none focus:border-[color:var(--cw-ink)] resize-none"
               />
             </div>
 
           </div>
 
           {/* 4. FOOTER ACTIONS */}
-          <div className="p-5 sm:p-6 border-t border-[#DED8CC] bg-[#FAF5EA] flex flex-col sm:flex-row gap-3">
+          <div className="p-5 sm:p-6 border-t border-[color:var(--cw-line)] bg-[color:var(--cw-paper2)] flex flex-col sm:flex-row gap-3">
             {/* Primary Add to Cart Action */}
             <button
               type="button"
               onClick={handleAddToCart}
               disabled={cartLoading}
-              className="flex-1 h-13 rounded-xl bg-[#C9FF00] hover:bg-[#b8eb00] text-[#171715] font-dm-sans font-bold text-sm border border-[#171715]/10 shadow-[0_4px_16px_rgba(201,255,0,0.35)] transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 h-13 rounded-xl bg-[color:var(--cw-lime)] hover:bg-[#b8eb00] text-[color:var(--cw-ink)] font-dm-sans font-bold text-sm border border-[color:var(--cw-ink)]/10 shadow-[0_4px_16px_color-mix(in_srgb,var(--cw-lime)_35%,transparent)] transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {cartLoading ? (
                 <>
@@ -561,7 +561,7 @@ export default function QuoteSubmissionForm({ productId, productName, onClose }:
               type="button"
               onClick={handleSaveDesign}
               disabled={cartLoading}
-              className="h-13 px-4 rounded-xl bg-[#FBF7EF] hover:bg-[#FAF5EA] border border-[#DED8CC] text-[#777168] hover:text-[#171715] font-dm-sans font-medium text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
+              className="h-13 px-4 rounded-xl bg-[color:var(--cw-paper)] hover:bg-[color:var(--cw-paper2)] border border-[color:var(--cw-line)] text-[#777168] hover:text-[color:var(--cw-ink)] font-dm-sans font-medium text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
               title="Save to drafts for later"
             >
               <Bookmark size={15} />

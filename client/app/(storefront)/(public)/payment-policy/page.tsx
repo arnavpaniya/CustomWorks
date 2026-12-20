@@ -31,8 +31,8 @@ const sections = [
           We support all major Indian electronic payment methods through our certified gateway partner, <strong>Razorpay</strong>:
         </p>
         <div className="grid sm:grid-cols-2 gap-3.5 mt-3">
-          <div className="p-3.5 rounded-xl bg-[#FAF5EA] border border-[#DED8CC]">
-            <strong className="text-xs uppercase font-dm-sans tracking-wider text-[#171715] block mb-1">
+          <div className="p-3.5 rounded-xl bg-[color:var(--cw-paper2)] border border-[color:var(--cw-line)]">
+            <strong className="text-xs uppercase font-dm-sans tracking-wider text-[color:var(--cw-ink)] block mb-1">
               Unified Payments Interface (UPI)
             </strong>
             <p className="text-xs text-[#4A4843]">
@@ -40,8 +40,8 @@ const sections = [
             </p>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-[#FAF5EA] border border-[#DED8CC]">
-            <strong className="text-xs uppercase font-dm-sans tracking-wider text-[#171715] block mb-1">
+          <div className="p-3.5 rounded-xl bg-[color:var(--cw-paper2)] border border-[color:var(--cw-line)]">
+            <strong className="text-xs uppercase font-dm-sans tracking-wider text-[color:var(--cw-ink)] block mb-1">
               Credit &amp; Debit Cards
             </strong>
             <p className="text-xs text-[#4A4843]">
@@ -49,8 +49,8 @@ const sections = [
             </p>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-[#FAF5EA] border border-[#DED8CC]">
-            <strong className="text-xs uppercase font-dm-sans tracking-wider text-[#171715] block mb-1">
+          <div className="p-3.5 rounded-xl bg-[color:var(--cw-paper2)] border border-[color:var(--cw-line)]">
+            <strong className="text-xs uppercase font-dm-sans tracking-wider text-[color:var(--cw-ink)] block mb-1">
               Net Banking
             </strong>
             <p className="text-xs text-[#4A4843]">
@@ -58,8 +58,8 @@ const sections = [
             </p>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-[#FAF5EA] border border-[#DED8CC]">
-            <strong className="text-xs uppercase font-dm-sans tracking-wider text-[#171715] block mb-1">
+          <div className="p-3.5 rounded-xl bg-[color:var(--cw-paper2)] border border-[color:var(--cw-line)]">
+            <strong className="text-xs uppercase font-dm-sans tracking-wider text-[color:var(--cw-ink)] block mb-1">
               Corporate Invoicing (NEFT / RTGS)
             </strong>
             <p className="text-xs text-[#4A4843]">
@@ -123,7 +123,7 @@ const sections = [
         </p>
         <p className="mt-2.5">
           If you require immediate manual verification, simply contact our billing desk at{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`} className="font-bold underline text-[#171715]">
+          <a href={`mailto:${CONTACT_EMAIL}`} className="font-bold underline text-[color:var(--cw-ink)]">
             {CONTACT_EMAIL}
           </a>{" "}
           with your bank reference or transaction UTR number.
@@ -145,14 +145,14 @@ export default function PaymentPolicyPage() {
         {sections.map(({ icon: Icon, title, content }) => (
           <article
             key={title}
-            className="p-6 sm:p-8 rounded-3xl bg-[#FBF7EF] border border-[#DED8CC] shadow-[0_2px_12px_rgba(23,23,21,0.03)]"
+            className="p-6 sm:p-8 rounded-3xl bg-[color:var(--cw-paper)] border border-[color:var(--cw-line)] shadow-[0_2px_12px_rgba(23,23,21,0.03)]"
           >
             <div className="flex items-start gap-4">
-              <div className="w-10 h-10 rounded-xl bg-[#FAF5EA] border border-[#DED8CC] flex items-center justify-center shrink-0 mt-0.5 text-[#171715]">
+              <div className="w-10 h-10 rounded-xl bg-[color:var(--cw-paper2)] border border-[color:var(--cw-line)] flex items-center justify-center shrink-0 mt-0.5 text-[color:var(--cw-ink)]">
                 <Icon size={18} className="stroke-[2.2]" />
               </div>
               <div className="min-w-0 flex-1">
-                <h2 className="font-anton uppercase tracking-wide text-xl sm:text-2xl text-[#171715] mb-3">
+                <h2 className="font-anton uppercase tracking-wide text-xl sm:text-2xl text-[color:var(--cw-ink)] mb-3">
                   {title}
                 </h2>
                 <div className="font-dm-sans text-xs sm:text-sm text-[#4A4843] leading-relaxed">

@@ -4,6 +4,8 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import StudioPreloader from "@/components/common/StudioPreloader";
 import CookieBanner from "@/components/common/CookieBanner";
+import ChristmasBanner from "@/components/christmas/ChristmasBanner"; // Christmas
+import Snowfall from "@/components/christmas/Snowfall"; // Christmas
 
 export const metadata: Metadata = {
   title: {
@@ -46,12 +48,14 @@ export default function StorefrontLayout({ children }: { children: React.ReactNo
   return (
     <>
       <StudioPreloader />
+      <ChristmasBanner /> {/* Christmas */}
       <Header />
       <main id="main-content" className="flex-1">
         {children}
       </main>
       <Footer />
       <CookieBanner />
+      <Snowfall /> {/* Christmas */}
     </>
   );
 }

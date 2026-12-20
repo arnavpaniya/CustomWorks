@@ -275,9 +275,9 @@ export default function AccountDashboard() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <header className="mb-7 border-b border-[#DED8CC] pb-5 sm:mb-9">
+      <header className="mb-7 border-b border-[color:var(--cw-line)] pb-5 sm:mb-9">
         <p className="font-dm-sans text-[10px] font-bold uppercase tracking-[.2em] text-[#6B675F]">Customer studio / Account</p>
-        <h1 className="mt-2 font-anton text-4xl uppercase leading-none text-[#171715] sm:text-5xl">Welcome back, {displayName.split(" ")[0]}</h1>
+        <h1 className="mt-2 font-anton text-4xl uppercase leading-none text-[color:var(--cw-ink)] sm:text-5xl">Welcome back, {displayName.split(" ")[0]}</h1>
         <p className="mt-2 text-sm text-[#66645E]">Your orders, saved ideas and account details in one place.</p>
       </header>
 
@@ -522,15 +522,15 @@ export default function AccountDashboard() {
                   const trackingNumber = order.trackingNumber;
                   return (
                     <div key={order.id} className="relative flex items-center gap-3 rounded-xl border border-brand-border p-3 transition-colors hover:bg-brand-surface sm:gap-4 sm:p-4">
-                      <div className="relative h-14 w-14 shrink-0 overflow-hidden border border-[#DED8CC] bg-[#F5F0E6] sm:h-16 sm:w-16">
+                      <div className="relative h-14 w-14 shrink-0 overflow-hidden border border-[color:var(--cw-line)] bg-[color:var(--cw-paper3)] sm:h-16 sm:w-16">
                         {product?.images?.[0] ? <Image src={product.images[0]} alt={firstItem?.productName || firstItem?.name || product.name} fill sizes="64px" className="object-contain p-1"/> : <Package className="absolute inset-0 m-auto text-[#77736B]" size={20}/>}
                       </div>
-                      <Link href={`/orders/${order.id}`} className="min-w-0 flex-1 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171715]">
+                      <Link href={`/orders/${order.id}`} className="min-w-0 flex-1 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--cw-ink)]">
                         <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-semibold text-brand-black">#{order.id}</p><Badge variant={status.variant}>{status.label}</Badge></div>
                         <p className="mt-0.5 truncate text-xs text-[#6B675F]">{orderDate} · {itemsCount} {itemsCount === 1 ? "item" : "items"}</p>
-                        {(trackingNumber || trackingUrl) && (trackingUrl ? <a href={trackingUrl} target="_blank" rel="noopener noreferrer" onClick={(event) => event.stopPropagation()} className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[#3F4D00] underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171715]"><Truck size={12}/>{trackingNumber ? `Track ${trackingNumber}` : "Track shipment"}</a> : <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[#3F4D00]"><Truck size={12}/>{trackingNumber}</span>)}
+                        {(trackingNumber || trackingUrl) && (trackingUrl ? <a href={trackingUrl} target="_blank" rel="noopener noreferrer" onClick={(event) => event.stopPropagation()} className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[#3F4D00] underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--cw-ink)]"><Truck size={12}/>{trackingNumber ? `Track ${trackingNumber}` : "Track shipment"}</a> : <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[#3F4D00]"><Truck size={12}/>{trackingNumber}</span>)}
                       </Link>
-                      <Link href={`/orders/${order.id}`} className="flex shrink-0 items-center gap-2 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171715]"><p className="text-xs font-bold sm:text-sm">{formatPrice(orderTotal)}</p><ChevronRight size={14} className="text-[#9A9A9A]" /></Link>
+                      <Link href={`/orders/${order.id}`} className="flex shrink-0 items-center gap-2 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--cw-ink)]"><p className="text-xs font-bold sm:text-sm">{formatPrice(orderTotal)}</p><ChevronRight size={14} className="text-[#9A9A9A]" /></Link>
                     </div>
                   );
                 })

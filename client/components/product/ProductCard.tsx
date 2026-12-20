@@ -70,16 +70,16 @@ export default function ProductCard({ product, className }: ProductCardProps) {
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       className={cn(
-        "group relative bg-[#FBF7EF] rounded-2xl overflow-hidden border border-[#DED8CC] hover:border-[#171715]/40 hover:shadow-[0_12px_32px_rgba(23,23,21,0.08)] transition-all duration-300 flex flex-col justify-between h-full select-none",
+        "group relative bg-[color:var(--cw-paper)] rounded-2xl overflow-hidden border border-[color:var(--cw-line)] hover:border-[color:var(--cw-ink)]/40 hover:shadow-[0_12px_32px_rgba(23,23,21,0.08)] transition-all duration-300 flex flex-col justify-between h-full select-none",
         className
       )}
     >
       <div>
         {/* 1:1 Aspect Ratio Image Container */}
-        <div className="relative aspect-square w-full bg-[#EAE4D9]/60 overflow-hidden border-b border-[#DED8CC]">
+        <div className="relative aspect-square w-full bg-[#EAE4D9]/60 overflow-hidden border-b border-[color:var(--cw-line)]">
           <Link
             href={`/products/${product.slug}`}
-            className="absolute inset-0 z-0 block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171715]"
+            className="absolute inset-0 z-0 block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--cw-ink)]"
             aria-label={`View ${product.name}`}
           >
             {/* Primary Product Image */}
@@ -100,12 +100,12 @@ export default function ProductCard({ product, className }: ProductCardProps) {
           {/* Real Badges (Only when supported by actual data) */}
           <div className="absolute top-2.5 left-2.5 flex flex-col gap-1 z-10 pointer-events-none">
             {product.isNew && (
-              <span className="bg-[#171715] text-[#FBF7EF] text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full shadow-xs">
+              <span className="bg-[color:var(--cw-ink)] text-[color:var(--cw-paper)] text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full shadow-xs">
                 NEW
               </span>
             )}
             {product.badge && (
-              <span className="bg-[#C9FF00] text-[#171715] text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border border-[#171715]/10 shadow-xs">
+              <span className="bg-[color:var(--cw-lime)] text-[color:var(--cw-ink)] text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border border-[color:var(--cw-ink)]/10 shadow-xs">
                 {product.badge}
               </span>
             )}
@@ -138,10 +138,10 @@ export default function ProductCard({ product, className }: ProductCardProps) {
           </p>
 
           {/* Product Name */}
-          <h3 className="font-dm-sans text-xs sm:text-sm font-bold text-[#171715] leading-snug line-clamp-2 mb-1 min-h-[2rem]">
+          <h3 className="font-dm-sans text-xs sm:text-sm font-bold text-[color:var(--cw-ink)] leading-snug line-clamp-2 mb-1 min-h-[2rem]">
             <Link
               href={`/products/${product.slug}`}
-              className="hover:text-[#4A4843] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#171715]"
+              className="hover:text-[#4A4843] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--cw-ink)]"
             >
               {product.name}
             </Link>
@@ -158,7 +158,7 @@ export default function ProductCard({ product, className }: ProductCardProps) {
 
       {/* Card Footer: Price & Customize Button */}
       <div className="px-3 pb-3 sm:px-4 sm:pb-4 pt-0">
-        <div className="flex items-center justify-between gap-1.5 sm:gap-2 border-t border-[#DED8CC]/70 pt-2.5">
+        <div className="flex items-center justify-between gap-1.5 sm:gap-2 border-t border-[color:var(--cw-line)]/70 pt-2.5">
           {/* Price */}
           <Link
             href={`/products/${product.slug}`}
@@ -169,7 +169,7 @@ export default function ProductCard({ product, className }: ProductCardProps) {
                 {formatPrice(product.originalPrice!)}
               </span>
             )}
-            <span className="font-dm-sans text-xs sm:text-sm font-bold text-[#171715] leading-tight">
+            <span className="font-dm-sans text-xs sm:text-sm font-bold text-[color:var(--cw-ink)] leading-tight">
               {product.basePrice > 0 ? (
                 <>
                   <span className="text-[10px] font-normal text-[#777168] mr-1">From</span>
@@ -184,7 +184,7 @@ export default function ProductCard({ product, className }: ProductCardProps) {
           {/* Purchase / Customize Action (Hidden on mobile to give price full room; visible on laptop/desktop) */}
           <Link
             href={`/products/${product.slug}`}
-            className="hidden sm:inline-flex items-center gap-1 bg-[#171715] hover:bg-[#252522] group-hover:bg-[#171715] text-[#FBF7EF] text-xs font-dm-sans font-semibold px-2.5 py-1.5 rounded-lg transition-all duration-200 shrink-0 cursor-pointer active:scale-95 shadow-xs"
+            className="hidden sm:inline-flex items-center gap-1 bg-[color:var(--cw-ink)] hover:bg-[#252522] group-hover:bg-[color:var(--cw-ink)] text-[color:var(--cw-paper)] text-xs font-dm-sans font-semibold px-2.5 py-1.5 rounded-lg transition-all duration-200 shrink-0 cursor-pointer active:scale-95 shadow-xs"
           >
             <span>Customize</span>
             <ArrowRight size={10} className="stroke-[2.5]" />

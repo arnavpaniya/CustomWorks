@@ -130,7 +130,7 @@ function LoginContent() {
           New here?{" "}
           <Link
             href={redirect ? `/register?redirect=${encodeURIComponent(redirect)}` : "/register"}
-            className="font-bold text-[#0A0A0A] hover:text-[#FF5E36] underline underline-offset-4 decoration-[#0A0A0A]/30 hover:decoration-[#FF5E36] transition-colors"
+            className="font-bold text-[color:var(--cw-black)] hover:text-[color:var(--cw-orange)] underline underline-offset-4 decoration-[color:var(--cw-black)]/30 hover:decoration-[color:var(--cw-orange)] transition-colors"
           >
             Create an account
           </Link>
@@ -158,7 +158,7 @@ function LoginContent() {
       <form onSubmit={handleSubmit} className="space-y-2.5 sm:space-y-3.5">
         {/* Email Field */}
         <div className="space-y-0.5 sm:space-y-1 text-left">
-          <label htmlFor="login-email" className="sr-only sm:not-sr-only sm:block text-xs font-semibold text-[#0A0A0A] font-dm-sans">
+          <label htmlFor="login-email" className="sr-only sm:not-sr-only sm:block text-xs font-semibold text-[color:var(--cw-black)] font-dm-sans">
             Email address
           </label>
           <div className="relative">
@@ -173,14 +173,14 @@ function LoginContent() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Email address"
-              className="w-full h-10 sm:h-[44px] lg:h-[46px] pl-10 pr-4 rounded-xl border border-[#E5E3DC] bg-white text-sm text-[#0A0A0A] placeholder-[#8E8E93] font-dm-sans focus:outline-none focus:border-[#0A0A0A] focus:ring-2 focus:ring-[#0A0A0A]/10 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.9),inset_-1px_-1px_2px_rgba(0,0,0,0.03),0_2px_6px_rgba(0,0,0,0.02)] transition-all"
+              className="w-full h-10 sm:h-[44px] lg:h-[46px] pl-10 pr-4 rounded-xl border border-[#E5E3DC] bg-white text-sm text-[color:var(--cw-black)] placeholder-[#8E8E93] font-dm-sans focus:outline-none focus:border-[color:var(--cw-black)] focus:ring-2 focus:ring-[color:var(--cw-black)]/10 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.9),inset_-1px_-1px_2px_rgba(0,0,0,0.03),0_2px_6px_rgba(0,0,0,0.02)] transition-all"
             />
           </div>
         </div>
 
         {/* Password Field */}
         <div className="space-y-0.5 sm:space-y-1 text-left">
-          <label htmlFor="login-password" className="sr-only sm:not-sr-only sm:block text-xs font-semibold text-[#0A0A0A] font-dm-sans">
+          <label htmlFor="login-password" className="sr-only sm:not-sr-only sm:block text-xs font-semibold text-[color:var(--cw-black)] font-dm-sans">
             Password
           </label>
           <div className="relative">
@@ -195,13 +195,13 @@ function LoginContent() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Password"
-              className="w-full h-10 sm:h-[44px] lg:h-[46px] pl-10 pr-11 rounded-xl border border-[#E5E3DC] bg-white text-sm text-[#0A0A0A] placeholder-[#8E8E93] font-dm-sans focus:outline-none focus:border-[#0A0A0A] focus:ring-2 focus:ring-[#0A0A0A]/10 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.9),inset_-1px_-1px_2px_rgba(0,0,0,0.03),0_2px_6px_rgba(0,0,0,0.02)] transition-all"
+              className="w-full h-10 sm:h-[44px] lg:h-[46px] pl-10 pr-11 rounded-xl border border-[#E5E3DC] bg-white text-sm text-[color:var(--cw-black)] placeholder-[#8E8E93] font-dm-sans focus:outline-none focus:border-[color:var(--cw-black)] focus:ring-2 focus:ring-[color:var(--cw-black)]/10 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.9),inset_-1px_-1px_2px_rgba(0,0,0,0.03),0_2px_6px_rgba(0,0,0,0.02)] transition-all"
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#71717A] hover:text-[#0A0A0A] transition-colors p-1"
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#71717A] hover:text-[color:var(--cw-black)] transition-colors p-1"
             >
               {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
             </button>
@@ -220,7 +220,7 @@ function LoginContent() {
             <span
               className={`w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-md border flex items-center justify-center transition-all ${
                 keepSignedIn
-                  ? "bg-[#0A0A0A] border-[#0A0A0A] text-white"
+                  ? "bg-[color:var(--cw-black)] border-[color:var(--cw-black)] text-white"
                   : "bg-white border-[#E5E3DC] hover:border-[#71717A]"
               }`}
             >
@@ -235,7 +235,7 @@ function LoginContent() {
               setForgotEmail(email);
               setForgotModalOpen(true);
             }}
-            className="text-[#52525B] hover:text-[#0A0A0A] font-semibold underline underline-offset-2 decoration-[#E5E3DC] hover:decoration-[#0A0A0A] transition-colors cursor-pointer"
+            className="text-[#52525B] hover:text-[color:var(--cw-black)] font-semibold underline underline-offset-2 decoration-[#E5E3DC] hover:decoration-[color:var(--cw-black)] transition-colors cursor-pointer"
           >
             Forgot password?
           </button>
@@ -246,7 +246,7 @@ function LoginContent() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-10 sm:h-11 lg:h-12 rounded-xl bg-[#0A0A0A] hover:bg-[#1E1E24] text-white font-dm-sans font-bold text-sm tracking-wide flex items-center justify-center gap-2 transition-all duration-150 shadow-[0_4px_14px_rgba(10,10,10,0.18),inset_1px_1px_1.5px_rgba(255,255,255,0.25)] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+            className="w-full h-10 sm:h-11 lg:h-12 rounded-xl bg-[color:var(--cw-black)] hover:bg-[#1E1E24] text-white font-dm-sans font-bold text-sm tracking-wide flex items-center justify-center gap-2 transition-all duration-150 shadow-[0_4px_14px_rgba(10,10,10,0.18),inset_1px_1px_1.5px_rgba(255,255,255,0.25)] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
           >
             {loading ? (
               <>
@@ -280,7 +280,7 @@ function LoginContent() {
         type="button"
         onClick={handleGoogle}
         disabled={loading}
-        className="w-full h-10 sm:h-11 lg:h-12 rounded-xl bg-white border border-[#E5E3DC] hover:border-[#0A0A0A]/30 text-[#0A0A0A] font-dm-sans font-semibold text-sm flex items-center justify-center gap-2.5 sm:gap-3 transition-all duration-150 shadow-[0_2px_8px_rgba(10,10,10,0.04),-2px_-2px_6px_rgba(255,255,255,0.9)] hover:bg-[#FAF9F5] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+        className="w-full h-10 sm:h-11 lg:h-12 rounded-xl bg-white border border-[#E5E3DC] hover:border-[color:var(--cw-black)]/30 text-[color:var(--cw-black)] font-dm-sans font-semibold text-sm flex items-center justify-center gap-2.5 sm:gap-3 transition-all duration-150 shadow-[0_2px_8px_rgba(10,10,10,0.04),-2px_-2px_6px_rgba(255,255,255,0.9)] hover:bg-[#FAF9F5] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
       >
         <GoogleIcon />
         <span>Continue with Google</span>
@@ -299,13 +299,13 @@ function LoginContent() {
               <button
                 type="button"
                 onClick={() => setForgotModalOpen(false)}
-                className="absolute right-4 top-4 text-[#71717A] hover:text-[#0A0A0A] p-1.5 rounded-full hover:bg-black/5 transition-colors"
+                className="absolute right-4 top-4 text-[#71717A] hover:text-[color:var(--cw-black)] p-1.5 rounded-full hover:bg-black/5 transition-colors"
                 aria-label="Close"
               >
                 <X size={18} />
               </button>
 
-              <h2 className="font-syne text-xl font-bold text-[#0A0A0A] mb-1">
+              <h2 className="font-syne text-xl font-bold text-[color:var(--cw-black)] mb-1">
                 Reset your password
               </h2>
               <p className="font-dm-sans text-xs text-[#71717A] mb-5 leading-relaxed">
@@ -324,7 +324,7 @@ function LoginContent() {
                       setForgotModalOpen(false);
                       setForgotSuccess(false);
                     }}
-                    className="w-full h-11 rounded-xl bg-[#0A0A0A] text-white font-dm-sans font-bold text-xs"
+                    className="w-full h-11 rounded-xl bg-[color:var(--cw-black)] text-white font-dm-sans font-bold text-xs"
                   >
                     Back to Sign in
                   </button>
@@ -339,7 +339,7 @@ function LoginContent() {
                   )}
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-[#0A0A0A] font-dm-sans">
+                    <label className="text-xs font-semibold text-[color:var(--cw-black)] font-dm-sans">
                       Registered Email
                     </label>
                     <input
@@ -348,14 +348,14 @@ function LoginContent() {
                       value={forgotEmail}
                       onChange={(e) => setForgotEmail(e.target.value)}
                       placeholder="name@company.com"
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#E5E3DC] bg-white text-sm text-[#0A0A0A] placeholder-[#A1A1AA] font-dm-sans focus:outline-none focus:border-[#0A0A0A]"
+                      className="w-full h-11 px-3.5 rounded-xl border border-[#E5E3DC] bg-white text-sm text-[color:var(--cw-black)] placeholder-[#A1A1AA] font-dm-sans focus:outline-none focus:border-[color:var(--cw-black)]"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={forgotLoading}
-                    className="w-full h-11 rounded-xl bg-[#0A0A0A] text-white font-dm-sans font-bold text-xs flex items-center justify-center gap-2 hover:bg-[#1E1E24] transition-colors"
+                    className="w-full h-11 rounded-xl bg-[color:var(--cw-black)] text-white font-dm-sans font-bold text-xs flex items-center justify-center gap-2 hover:bg-[#1E1E24] transition-colors"
                   >
                     {forgotLoading ? "Sending Link…" : "Send Reset Link →"}
                   </button>
@@ -374,7 +374,7 @@ export default function LoginPage() {
     <Suspense
       fallback={
         <div className="min-h-screen w-full flex items-center justify-center bg-[#F8F7F3]">
-          <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#0A0A0A] border-t-transparent" />
+          <div className="animate-spin rounded-full h-8 w-8 border-2 border-[color:var(--cw-black)] border-t-transparent" />
         </div>
       }
     >

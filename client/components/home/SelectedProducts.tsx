@@ -32,10 +32,10 @@ export default function SelectedProducts() {
   return (
     <section
       id="selected-products"
-      className="py-20 sm:py-28 bg-[#F5EFE4] text-[#211B2B] relative overflow-hidden"
+      className="py-20 sm:py-28 bg-[color:var(--cw-paper4)] text-[color:var(--cw-ink2)] relative overflow-hidden"
       style={{
         backgroundImage:
-          "radial-gradient(ellipse 65% 55% at 50% 50%, #FAF6EE 0%, #F5EFE4 65%, #EFE7D8 100%)",
+          "radial-gradient(ellipse 65% 55% at 50% 50%, var(--cw-glow-1) 0%, var(--cw-glow-2) 65%, var(--cw-glow-3) 100%)",
       }}
       aria-label="Selected custom products from our studio catalogue"
     >
@@ -43,9 +43,9 @@ export default function SelectedProducts() {
         {/* Editorial Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 sm:mb-16 gap-4">
           <div>
-            <h2 className="font-anton uppercase tracking-tight text-3xl sm:text-4xl md:text-5xl text-[#211B2B] leading-[1.08]">
+            <h2 className="font-anton uppercase tracking-tight text-3xl sm:text-4xl md:text-5xl text-[color:var(--cw-ink2)] leading-[1.08]">
               POPULAR IN THE{" "}
-              <span className="relative inline-block bg-[#FF6B62] px-3.5 py-0.5 rounded-[.14em] text-[#FFF8EE]">
+              <span className="relative inline-block bg-[color:var(--cw-coral)] px-3.5 py-0.5 rounded-[.14em] text-[#FFF8EE]">
                 CATALOGUE
               </span>
             </h2>
@@ -61,7 +61,7 @@ export default function SelectedProducts() {
             </span>
             <Link
               href="/products"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#211B2B] hover:bg-black text-[#FFF8EE] rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 shadow-xs hover:shadow-md cursor-pointer shrink-0"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[color:var(--cw-ink2)] hover:bg-black text-[#FFF8EE] rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 shadow-xs hover:shadow-md cursor-pointer shrink-0"
             >
               <span>Explore All Products</span>
               <ArrowRight size={15} />
@@ -80,7 +80,7 @@ export default function SelectedProducts() {
         <div className="sm:hidden mt-8 text-center">
           <Link
             href="/products"
-            className="inline-flex items-center justify-center gap-2 w-full py-3 bg-[#211B2B] text-[#FFF8EE] rounded-xl text-xs font-semibold shadow-xs"
+            className="inline-flex items-center justify-center gap-2 w-full py-3 bg-[color:var(--cw-ink2)] text-[#FFF8EE] rounded-xl text-xs font-semibold shadow-xs"
           >
             <span>Explore All Products</span>
             <ArrowRight size={14} />

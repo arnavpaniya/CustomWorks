@@ -99,11 +99,11 @@ export default function IndiaLocationFields({
   };
 
   const defaultInputCls = cn(
-    "h-10 px-3 rounded-lg border border-[#E5E5E5] text-sm focus:outline-none focus:ring-2 focus:ring-[#0A0A0A] bg-white text-[#0A0A0A] w-full transition-colors",
+    "h-10 px-3 rounded-lg border border-[#E5E5E5] text-sm focus:outline-none focus:ring-2 focus:ring-[color:var(--cw-black)] bg-white text-[color:var(--cw-black)] w-full transition-colors",
     inputClassName
   );
 
-  const defaultLabelCls = cn("text-sm font-medium text-[#0A0A0A]", labelClassName);
+  const defaultLabelCls = cn("text-sm font-medium text-[color:var(--cw-black)]", labelClassName);
 
   return (
     <>

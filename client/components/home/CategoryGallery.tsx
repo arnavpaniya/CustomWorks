@@ -85,10 +85,10 @@ export default function CategoryGallery() {
   return (
     <section
       id="shop-by-category"
-      className="py-12 sm:py-28 bg-[#F5EFE4] text-[#211B2B] relative overflow-hidden"
+      className="py-12 sm:py-28 bg-[color:var(--cw-paper4)] text-[color:var(--cw-ink2)] relative overflow-hidden"
       style={{
         backgroundImage:
-          "radial-gradient(ellipse 65% 55% at 50% 50%, #FAF6EE 0%, #F5EFE4 65%, #EFE7D8 100%)",
+          "radial-gradient(ellipse 65% 55% at 50% 50%, var(--cw-glow-1) 0%, var(--cw-glow-2) 65%, var(--cw-glow-3) 100%)",
       }}
       aria-label="Shop merchandise by product category"
     >
@@ -101,9 +101,9 @@ export default function CategoryGallery() {
                 Curated Studio Categories
               </span>
             </div>
-            <h2 className="font-anton uppercase tracking-tight text-3xl sm:text-4xl md:text-5xl text-[#211B2B] leading-[1.08]">
+            <h2 className="font-anton uppercase tracking-tight text-3xl sm:text-4xl md:text-5xl text-[color:var(--cw-ink2)] leading-[1.08]">
               WHAT WOULD YOU LIKE TO{" "}
-              <span className="relative inline-block bg-[#FFD84D] px-3.5 py-0.5 text-[#211B2B]">
+              <span className="relative inline-block bg-[color:var(--cw-yellow)] px-3.5 py-0.5 text-[color:var(--cw-ink2)]">
                 MAKE?
               </span>
             </h2>
@@ -115,7 +115,7 @@ export default function CategoryGallery() {
             </span>
             <Link
               href="/products"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#211B2B] hover:bg-black text-[#FFF8EE] rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 shadow-xs hover:shadow-md cursor-pointer shrink-0"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[color:var(--cw-ink2)] hover:bg-black text-[#FFF8EE] rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 shadow-xs hover:shadow-md cursor-pointer shrink-0"
             >
               <span>All Products</span>
               <ArrowUpRight size={15} />
@@ -157,7 +157,7 @@ export default function CategoryGallery() {
                 {/* Bottom Content Card Info */}
                 <div className="p-4 flex items-center justify-between gap-3 bg-white border-t border-[#DCD2C3]/60">
                   <div className="min-w-0">
-                    <h3 className="font-dm-sans text-base font-bold text-[#211B2B] leading-snug truncate">
+                    <h3 className="font-dm-sans text-base font-bold text-[color:var(--cw-ink2)] leading-snug truncate">
                       {cat.name}
                     </h3>
                     <p className="font-dm-sans text-[11px] text-[#655E6B] mt-0.5 truncate">
@@ -165,7 +165,7 @@ export default function CategoryGallery() {
                     </p>
                   </div>
 
-                  <div className="w-8 h-8 rounded-full bg-[#211B2B] text-[#FFF8EE] flex items-center justify-center shrink-0 shadow-xs">
+                  <div className="w-8 h-8 rounded-full bg-[color:var(--cw-ink2)] text-[#FFF8EE] flex items-center justify-center shrink-0 shadow-xs">
                     <ArrowUpRight size={14} />
                   </div>
                 </div>
@@ -174,7 +174,7 @@ export default function CategoryGallery() {
           </div>
           <div className="flex items-center justify-between pt-2 px-1 text-[11px] font-mono text-[#655E6B]">
             <span>← Swipe categories →</span>
-            <span className="font-bold text-[#211B2B]">{CATEGORIES.length} collections</span>
+            <span className="font-bold text-[color:var(--cw-ink2)]">{CATEGORIES.length} collections</span>
           </div>
         </div>
 
@@ -207,7 +207,7 @@ export default function CategoryGallery() {
                   >
                     {cat.tagText}
                   </div>
-                  <h3 className="font-dm-sans text-lg sm:text-xl font-bold text-[#211B2B] group-hover:text-[#7353FF] transition-colors leading-snug">
+                  <h3 className="font-dm-sans text-lg sm:text-xl font-bold text-[color:var(--cw-ink2)] group-hover:text-[#7353FF] transition-colors leading-snug">
                     {cat.name}
                   </h3>
                   <p className="font-dm-sans text-xs text-[#655E6B] mt-0.5 font-normal">
@@ -215,7 +215,7 @@ export default function CategoryGallery() {
                   </p>
                 </div>
 
-                <div className="w-10 h-10 rounded-full bg-[#FFF8EE] group-hover:bg-[#211B2B] group-hover:text-[#FFF8EE] flex items-center justify-center shrink-0 transition-all duration-200 text-[#211B2B] shadow-xs">
+                <div className="w-10 h-10 rounded-full bg-[#FFF8EE] group-hover:bg-[color:var(--cw-ink2)] group-hover:text-[#FFF8EE] flex items-center justify-center shrink-0 transition-all duration-200 text-[color:var(--cw-ink2)] shadow-xs">
                   <ArrowUpRight size={18} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200" />
                 </div>
               </div>
