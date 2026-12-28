@@ -69,6 +69,15 @@ const APPAREL_COLORS = [
 const APPAREL_SIZES = ["S", "M", "L", "XL", "XXL"];
 const PRINT_TYPES = ["Front", "Back", "Front & Back"];
 
+function reviewSequence(hash: number) {
+    let s = Math.abs(hash) % 2147483647;
+    if (s <= 0) s += 2147483646;
+    return () => {
+      s = (s * 16807) % 2147483647;
+      return (s - 1) / 2147483646;
+    };
+}
+
 export default function ProductDetailClient({ slug }: ProductDetailClientProps) {
   // Navigation & UI state
   const [activeImage, setActiveImage] = useState(0);
@@ -491,12 +500,7 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
       hash = (hash << 5) + hash + seedKey.charCodeAt(i);
       hash |= 0;
     }
-    let s = Math.abs(hash) % 2147483647;
-    if (s <= 0) s += 2147483646;
-    const nextRandom = () => {
-      s = (s * 16807) % 2147483647;
-      return (s - 1) / 2147483646;
-    };
+    const nextRandom = reviewSequence(hash);
 
     const name = product.name;
     const cat = (product.category || "").toLowerCase();
@@ -783,20 +787,19 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
   // Sync reviews state on product change and integrate local user submissions
   useEffect(() => {
     if (!product) return;
-    try {
-      const stored = localStorage.getItem(`cw_reviews_${product.id}`);
-      if (stored) {
-        const userSaved: CustomerReview[] = JSON.parse(stored);
-        if (Array.isArray(userSaved)) {
-          const userOnly = userSaved.filter((r) => r.isUserReview);
-          setReviews([...userOnly, ...baseReviews]);
-          return;
-        }
+    const loadSavedReviews = () => {
+      let userOnly: CustomerReview[] = [];
+      try {
+        const raw = localStorage.getItem(`cw_reviews_${product.id}`);
+        const saved = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(saved)) userOnly = saved.filter((r) => r?.isUserReview);
+      } catch {
+        // Storage can be disabled.
       }
-    } catch {
-      // Fallback
-    }
-    setReviews(baseReviews);
+      setReviews([...userOnly, ...baseReviews]);
+    };
+    const frame = requestAnimationFrame(loadSavedReviews);
+    return () => cancelAnimationFrame(frame);
   }, [product, baseReviews]);
 
   const averageRating = useMemo(() => {

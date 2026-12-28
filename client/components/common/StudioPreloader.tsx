@@ -310,31 +310,17 @@ export default function StudioPreloader() {
       }
     };
 
-    if (!isHeroRoute && !forceReplay) {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!forceReplay && (!isHeroRoute || hasSeenPreloaderInMemory || reduceMotion)) {
       notifyPreloaderExit();
-      setShouldRender(false);
-      return;
+      const frame = requestAnimationFrame(() => setShouldRender(false));
+      return () => cancelAnimationFrame(frame);
     }
-
-    if (hasSeenPreloaderInMemory && !forceReplay) {
-      notifyPreloaderExit();
-      setShouldRender(false);
-      return;
-    }
-
-    // Respect reduced-motion preferences with rapid bypass
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReducedMotion && !forceReplay) {
-      notifyPreloaderExit();
-      setShouldRender(false);
-      return;
-    }
-
-    if (forceReplay) {
+    const replayFrame = forceReplay ? requestAnimationFrame(() => {
       hasSeenPreloaderInMemory = false;
       setShouldRender(true);
       setScene("s01_not_ordinary");
-    }
+    }) : null;
 
     const exitImmediately = () => {
       notifyPreloaderExit();
@@ -374,6 +360,7 @@ export default function StudioPreloader() {
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
+      if (replayFrame !== null) cancelAnimationFrame(replayFrame);
       clearTimeout(t1);
       clearTimeout(t2);
       clearTimeout(t3);

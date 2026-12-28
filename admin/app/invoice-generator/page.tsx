@@ -42,7 +42,7 @@ function numberToWords(num: number): string {
   }
   
   let rupees = Math.floor(num);
-  let paise = Math.round((num - rupees) * 100);
+  const paise = Math.round((num - rupees) * 100);
   
   let str = "";
   
@@ -180,7 +180,7 @@ export default function InvoiceGenerator() {
     const params = new URLSearchParams(window.location.search);
     const oId = params.get("orderId");
     if (!oId) return;
-    setOrderId(oId);
+
 
     const fetchOrder = async () => {
       try {
@@ -188,6 +188,7 @@ export default function InvoiceGenerator() {
         const response = await fetch(`${apiUrl}/orders/${oId}`);
         if (!response.ok) throw new Error("Failed to fetch order");
         const order = await response.json();
+        setOrderId(oId);
 
         // Populate fields
         setInvoiceNumber(`INV-${order.id}`);

@@ -747,7 +747,7 @@ export function useDynamicProducts() {
             setProducts(combined);
             // Trigger cart price & rule recalculation if cart store is initialized
             try {
-              const { useCartStore } = require("@/store/cart.store");
+              const { useCartStore } = await import("@/store/cart.store");
               if (useCartStore?.getState()?.recalculateCartPrices) {
                 useCartStore.getState().recalculateCartPrices();
               }

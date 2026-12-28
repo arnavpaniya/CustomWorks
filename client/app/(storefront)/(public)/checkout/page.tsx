@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { calculateShippingCharge } from "@/lib/shipping-engine";
 import { Check, CreditCard, MapPin, ShoppingBag, ShieldCheck, Smartphone, Landmark, Upload, X, Minus, Plus, Trash2, ChevronDown, Tag, Truck } from "lucide-react";
@@ -155,7 +155,7 @@ export default function CheckoutPage() {
   const { user, loading } = useAuth();
   const checkoutKeyRef = useRef<string | null>(null);
   const [step, setStep] = useState(1);
-  const [checkoutPricing, setCheckoutPricing] = useState<any>(null);
+
   
   const { 
     items, 
@@ -186,6 +186,19 @@ export default function CheckoutPage() {
   const activeShippingMethods = shippingMethods.filter((method) => method.active);
   const taxConfig = useTaxConfig();
   const breakdown = taxBreakdown();
+  const [address, setAddress] = useState({
+    name: "", phone: "", line1: "", line2: "", city: "", state: "", pincode: "", companyName: "", gstin: "",
+  });
+  // A delayed checkout response must never supply totals for a different cart.
+  const pricingInputs = useMemo(
+    () => ({ items, city: address.city, pincode: address.pincode, shippingMethod, couponDiscount }),
+    [items, address.city, address.pincode, shippingMethod, couponDiscount],
+  );
+  const [quote, setQuote] = useState<{
+    inputs: typeof pricingInputs;
+    pricing: Record<string, number | string>;
+  } | null>(null);
+  const checkoutPricing = quote?.inputs === pricingInputs ? quote.pricing : null;
   const displayBreakdown = checkoutPricing
     ? {
         ...breakdown,
@@ -285,15 +298,11 @@ export default function CheckoutPage() {
     });
   };
 
-  const [address, setAddress] = useState({
-    name: "", phone: "", line1: "", line2: "", city: "", state: "", pincode: "", companyName: "", gstin: "",
-  });
+
   const [isProcessing, setIsProcessing] = useState(false);
   const [uploadingItemId, setUploadingItemId] = useState<string | null>(null);
 
-  useEffect(() => {
-    setCheckoutPricing(null);
-  }, [items, address.city, address.pincode, shippingMethod, couponDiscount]);
+
 
   const handleUpdateItemField = (itemId: string, item: any, updates: Partial<Omit<ParsedSummary, "options">>) => {
     const parsed = parseCustomSummary(item.customSummary || item.variant || "Standard");
@@ -564,7 +573,7 @@ export default function CheckoutPage() {
       const serverAmountPaisa = Number(data.amount);
       const checkoutAmountPaisa = Math.round(displayBreakdown.total * 100);
       if (Number.isSafeInteger(serverAmountPaisa) && serverAmountPaisa !== checkoutAmountPaisa) {
-        if (data.pricing) setCheckoutPricing(data.pricing);
+        if (data.pricing) setQuote({ inputs: pricingInputs, pricing: data.pricing });
         setIsProcessing(false);
         toast.info("Delivery and tax totals were refreshed from your order details. Review the updated total and continue to payment.");
         return;

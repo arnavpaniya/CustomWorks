@@ -15,7 +15,7 @@ interface CookiePreferences {
 const STORAGE_KEY = "customworks_cookie_consent";
 
 export default function CookieBanner() {
-  const [mounted, setMounted] = useState(false);
+
   const [isOpen, setIsOpen] = useState(false);
   const [showPreferences, setShowPreferences] = useState(false);
 
@@ -24,18 +24,14 @@ export default function CookieBanner() {
   const [marketingEnabled, setMarketingEnabled] = useState(true);
 
   useEffect(() => {
-    setMounted(true);
+    let delay = 600;
     try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (!stored) {
-        // Small delay so page renders smoothly first
-        const timer = setTimeout(() => setIsOpen(true), 600);
-        return () => clearTimeout(timer);
-      }
+      if (localStorage.getItem(STORAGE_KEY)) return;
     } catch {
-      // LocalStorage access restricted (e.g. incognito edge cases)
-      setIsOpen(true);
+      delay = 0;
     }
+    const timer = setTimeout(() => setIsOpen(true), delay);
+    return () => clearTimeout(timer);
   }, []);
 
   const saveConsent = (prefs: CookiePreferences) => {
@@ -76,7 +72,7 @@ export default function CookieBanner() {
     });
   };
 
-  if (!mounted || !isOpen) return null;
+  if (!isOpen) return null;
 
   return (
     <>

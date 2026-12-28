@@ -760,7 +760,7 @@ export default function AdminDashboard() {
   const [paymentFilter, setPaymentFilter] = useState("all");
   
   // Inspected Order Drawer State
-  const [inspectedOrderId, setInspectedOrderId] = useState<string | null>(null);
+  const [inspectedOrderId, selectOrderId] = useState<string | null>(null);
   const [showChangePassword, setShowChangePassword] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPasswordState, setNewPasswordState] = useState("");
@@ -774,6 +774,13 @@ export default function AdminDashboard() {
   // Manual intervention order edit states
   const [isEditingOrder, setIsEditingOrder] = useState(false);
   const [editFormOrder, setEditFormOrder] = useState<Order | null>(null);
+  const setInspectedOrderId = (id: string | null) => {
+    selectOrderId(id);
+    setInspectedOrder(null);
+    setDrawerLoading(id !== null);
+    setIsEditingOrder(false);
+    setEditFormOrder(null);
+  };
 
   // Revision Request Modal State
   const [revisionTarget, setRevisionTarget] = useState<{ orderId: string; itemId: string } | null>(null);
@@ -1170,7 +1177,8 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     if (adminSession) {
-      fetchData();
+      const timer = setTimeout(() => void fetchData(), 0);
+      return () => clearTimeout(timer);
     }
   }, [adminSession]);
 
@@ -1204,27 +1212,26 @@ export default function AdminDashboard() {
   // Fetch inspected order details when drawer is opened
   useEffect(() => {
     if (inspectedOrderId && adminSession) {
+      const controller = new AbortController();
       const fetchOrderDetails = async () => {
         try {
-          setDrawerLoading(true);
+
           const response = await fetch(`${API_URL}/orders/${inspectedOrderId}`, {
-            headers: {},
+            signal: controller.signal,
           });
           if (!response.ok) throw new Error("Order details fetch failed");
           const orderData = await response.json();
-          setInspectedOrder(orderData);
+          if (!controller.signal.aborted) setInspectedOrder(orderData);
         } catch (err) {
+          if (controller.signal.aborted) return;
           console.error(err);
           toast.error("Failed to inspect order detail registry.");
         } finally {
-          setDrawerLoading(false);
+          if (!controller.signal.aborted) setDrawerLoading(false);
         }
       };
       fetchOrderDetails();
-    } else {
-      setInspectedOrder(null);
-      setIsEditingOrder(false);
-      setEditFormOrder(null);
+      return () => controller.abort();
     }
   }, [inspectedOrderId, adminSession]);
 
@@ -5778,7 +5785,7 @@ export default function AdminDashboard() {
                                     Design Description:
                                   </span>
                                   <p className="text-xs text-[#2A2E37] bg-[#FAF8F5] p-3 rounded-xl border border-[#E8E4DC] italic font-medium leading-relaxed">
-                                    "{parsed.designDescription}"
+                                    &quot;{parsed.designDescription}&quot;
                                   </p>
                                 </div>
 
@@ -5800,7 +5807,7 @@ export default function AdminDashboard() {
                                     </div>
                                     {revisionEntry?.notes && (
                                       <p className="text-[11px] text-[#595F6E] italic font-medium">
-                                        Notes: "{revisionEntry.notes}"
+                                        Notes: &quot;{revisionEntry.notes}&quot;
                                       </p>
                                     )}
                                   </div>
@@ -6345,7 +6352,7 @@ export default function AdminDashboard() {
                   {/* Top Analytics Metrics Grid */}
                   <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
                     <div className="glass-panel rounded-2xl p-4 space-y-1">
-                      <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider font-mono">Today's Sales</p>
+                      <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider font-mono">Today&apos;s Sales</p>
                       <h4 className="text-lg font-black text-emerald-400 font-mono">
                         {formatINR(analytics.summary?.revenueToday || 0)}
                       </h4>
@@ -9048,7 +9055,7 @@ export default function AdminDashboard() {
                                 <div className="border-b border-[#E8E4DC] pb-1.5">
                                   <span className="text-[#595F6E] font-bold block mb-1">DESIGN DESCRIPTION:</span>
                                   <p className="text-xs text-[#2A2E37] bg-white p-2.5 rounded-lg border border-[#E8E4DC] italic font-medium">
-                                    "{parsedItem.designDescription}"
+                                    &quot;{parsedItem.designDescription}&quot;
                                   </p>
                                 </div>
                                 <div className="flex justify-between items-center pt-0.5">
@@ -9131,7 +9138,7 @@ export default function AdminDashboard() {
                                 {dStr} — Logged by: <span className="text-[#533BE6] font-bold">{h.changedBy}</span>
                               </p>
                               <p className="text-xs text-[#595F6E] mt-1.5 italic font-medium">
-                                "{h.note || "Status updated."}"
+                                &quot;{h.note || "Status updated."}&quot;
                               </p>
                             </div>
                           );
@@ -9189,7 +9196,7 @@ export default function AdminDashboard() {
                                     </span>
                                     <span className="text-[#595F6E] font-semibold">{dStr}</span>
                                   </div>
-                                  <p className="text-xs text-[#1C1E23] font-medium italic">"{n.note}"</p>
+                                  <p className="text-xs text-[#1C1E23] font-medium italic">&quot;{n.note}&quot;</p>
                                 </div>
                               );
                             })
@@ -9245,7 +9252,7 @@ export default function AdminDashboard() {
               <div className="space-y-4">
                 <p className="text-xs text-gray-400 leading-relaxed">
                   Log the specific alignment revision coordinates or textual tweaks required. This instruction set
-                  will be dispatched directly to the customer's portal dashboard.
+                  will be dispatched directly to the customer&apos;s portal dashboard.
                 </p>
 
                 <div>

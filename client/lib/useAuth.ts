@@ -6,13 +6,10 @@ import { auth } from "@/lib/firebase";
 
 export function useAuth() {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => Boolean(auth));
 
   useEffect(() => {
-    if (!auth) {
-      setLoading(false);
-      return;
-    }
+    if (!auth) return;
     try {
       const unsubscribe = onIdTokenChanged(
         auth,
@@ -28,7 +25,8 @@ export function useAuth() {
       return () => unsubscribe();
     } catch (error) {
       console.error("Firebase init error:", error);
-      setLoading(false);
+      const timer = setTimeout(() => setLoading(false), 0);
+      return () => clearTimeout(timer);
     }
   }, []);
 

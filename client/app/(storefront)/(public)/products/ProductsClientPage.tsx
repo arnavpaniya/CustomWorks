@@ -94,20 +94,18 @@ export default function ProductsClientPage({
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(ITEMS_PER_PAGE);
 
-  // Sync category changes from props / URL
-  useEffect(() => {
-    if (urlCategory && urlCategory !== filters.category) {
-      setFilters((prev) => ({ ...prev, category: urlCategory }));
-    }
-  }, [urlCategory]);
-
-  // Sync maxPrice when catalog loads
-  useEffect(() => {
-    setFilters((prev) => ({
-      ...prev,
-      maxPrice: Math.max(prev.maxPrice, maxAvailablePrice),
-    }));
-  }, [maxAvailablePrice]);
+  // Adjust only on changed inputs so manual category and price choices survive rerenders.
+  const [previous, setPrevious] = useState({ urlCategory, maxAvailablePrice });
+  if (previous.urlCategory !== urlCategory || previous.maxAvailablePrice !== maxAvailablePrice) {
+    setPrevious({ urlCategory, maxAvailablePrice });
+    setFilters({
+      ...filters,
+      category: previous.urlCategory !== urlCategory && urlCategory ? urlCategory : filters.category,
+      maxPrice: previous.maxAvailablePrice !== maxAvailablePrice
+        ? Math.max(filters.maxPrice, maxAvailablePrice)
+        : filters.maxPrice,
+    });
+  }
 
   // Compute active filter count (excluding defaults)
   const activeFilterCount = useMemo(() => {

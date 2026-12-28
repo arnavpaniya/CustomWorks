@@ -9,7 +9,7 @@
     "test": "node --test"
   },
   "dependencies": {
-    "axios": "1.20.0",
+    "axios": "1.23.0",
     "bcryptjs": "2.4.3",
     "cloudinary": "2.11.0",
     "cors": "2.8.6",
@@ -27,7 +27,10 @@
     "zod": "4.6.7"
   },
   "overrides": {
-    "axios": "1.20.0"
+    "axios": "1.23.0",
+    "gcp-metadata@8": {
+      "gaxios": "7.3.1"
+    }
   },
   "devDependencies": {
     "nodemon": "3.1.14"

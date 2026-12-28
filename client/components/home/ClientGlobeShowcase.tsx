@@ -415,7 +415,7 @@ export default function ClientGlobeShowcase() {
 
   // Responsive sizing & offscreen pause observer
   useEffect(() => {
-    setMounted(true);
+
 
     const updateDimensions = () => {
       const w = window.innerWidth;
@@ -432,7 +432,10 @@ export default function ClientGlobeShowcase() {
       }
     };
 
-    updateDimensions();
+    const frame = requestAnimationFrame(() => {
+      updateDimensions();
+      setMounted(true);
+    });
     window.addEventListener("resize", updateDimensions);
 
     if (sectionRef.current && typeof IntersectionObserver !== "undefined") {
@@ -444,12 +447,16 @@ export default function ClientGlobeShowcase() {
       );
       observer.observe(sectionRef.current);
       return () => {
+        cancelAnimationFrame(frame);
         window.removeEventListener("resize", updateDimensions);
         observer.disconnect();
       };
     }
 
-    return () => window.removeEventListener("resize", updateDimensions);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", updateDimensions);
+    };
   }, []);
 
   // Continuous 3D Auto-Rotation loop
